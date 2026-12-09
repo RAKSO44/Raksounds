@@ -63,7 +63,7 @@ export function RestsPlayPage() {
       <TheoryHeading>¡Experimenta un poco!</TheoryHeading>
       <RichText
         segments={[
-          'Ahora la barrita también acepta silencios, puntillos y ligaduras. ¡Llénala de la forma que quieras y escucha cómo suena!',
+          'Ahora la barrita también acepta silencios, puntillos y ligaduras.',
         ]}
       />
 

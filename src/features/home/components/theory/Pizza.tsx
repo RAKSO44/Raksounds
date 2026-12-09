@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Animated, {
   Easing,
   SharedValue,
@@ -6,7 +6,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, ClipPath, Defs, Ellipse, G, Line, Path } from 'react-native-svg';
+import Svg, { Circle, Ellipse, G, Line, Path } from 'react-native-svg';
 
 import { controls, motion, useTheme } from '@/shared/theme';
 
@@ -17,6 +17,8 @@ const SAUCE = 39;
 const CHEESE = 36.5;
 /** Lo que la pizza se levanta sobre su labio (el relieve de los botones). */
 const LIP = 2.5;
+/** Radio del velo: cubre corteza y labio (el labio baja `LIP` desde el centro). */
+const VEIL = CRUST + LIP + 1;
 /** La pizza más fina que se corta: en 16 (la semicorchea). Cada corte posible es uno de estos. */
 const MAX_SLICES = 16;
 const CUTS = Array.from({ length: MAX_SLICES }, (_, index) => index);
@@ -65,6 +67,20 @@ function slicePath(fraction: number, radius: number): string {
   return `M${C} ${C} L${start.x} ${start.y} A${radius} ${radius} 0 ${large} 0 ${end.x} ${end.y} Z`;
 }
 
+/**
+ * Lo que queda FUERA de la porción `fraction`: de donde acaba la porción
+ * (hacia la izquierda) hasta volver a las 12.
+ */
+function restPath(fraction: number, radius: number): string {
+  'worklet';
+  if (fraction >= 0.999) return 'M0 0';
+  if (fraction <= 0.001) return slicePath(1, radius);
+  const start = edgePoint(fraction, radius);
+  const end = edgePoint(1, radius);
+  const large = 1 - fraction > 0.5 ? 1 : 0;
+  return `M${C} ${C} L${start.x} ${start.y} A${radius} ${radius} 0 ${large} 0 ${end.x} ${end.y} Z`;
+}
+
 /** Si el corte `cut` (de 16 posibles) existe en una pizza de `slices` porciones. */
 function hasCut(cut: number, slices: number): number {
   'worklet';
@@ -84,7 +100,8 @@ interface PizzaProps {
  * Una pizza en vectores, con el labio inferior de los botones de la app: la
  * "unidad entera" de las figuras. Cortada en porciones de `fraction`, solo
  * una se ve entera, empezando a las 12 hacia la izquierda (la mitad es la
- * mitad izquierda); lo demás queda difuminado.
+ * mitad izquierda); lo demás queda difuminado. Va sobre `colors.background`
+ * (el fondo de la teoría), que es el color del velo.
  *
  * Al cambiar `fraction`, la porción entera se encoge o crece girando hasta
  * su tamaño nuevo, y los cortes que sobran se desvanecen mientras aparecen
@@ -92,8 +109,6 @@ interface PizzaProps {
  */
 export function Pizza({ fraction, size = controls.pizzaSize }: PizzaProps) {
   const { colors } = useTheme();
-  // Un id de recorte por pizza: dos en pantalla no deben compartirlo.
-  const clipId = `pizza-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const slices = Math.round(1 / fraction);
 
   const shown = useSharedValue(fraction);
@@ -114,7 +129,7 @@ export function Pizza({ fraction, size = controls.pizzaSize }: PizzaProps) {
     previous.current = slices;
   }, [slices, shown, fromSlices, toSlices, progress]);
 
-  const sliceProps = useAnimatedProps(() => ({ d: slicePath(shown.value, C) }));
+  const veilProps = useAnimatedProps(() => ({ d: restPath(shown.value, VEIL) }));
 
   const body = (
     <G>
@@ -151,13 +166,18 @@ export function Pizza({ fraction, size = controls.pizzaSize }: PizzaProps) {
         slices === 1 ? 'Una pizza entera' : `Una porción de una pizza cortada en ${slices}`
       }
     >
-      <Defs>
-        <ClipPath id={clipId}>
-          <AnimatedPath animatedProps={sliceProps} />
-        </ClipPath>
-      </Defs>
-      <G opacity={controls.pizzaFadedOpacity}>{body}</G>
-      <G clipPath={`url(#${clipId})`}>{body}</G>
+      {body}
+      {/*
+       * Lo que no es la porción queda difuminado con un velo del color del
+       * fondo encima, no recortando la pizza: en Android un ClipPath no se
+       * vuelve a dibujar cuando su forma cambia por una prop animada, y la
+       * porción se quedaba con el tamaño de la primera figura.
+       */}
+      <AnimatedPath
+        animatedProps={veilProps}
+        fill={colors.background}
+        opacity={1 - controls.pizzaFadedOpacity}
+      />
       {/* Los cortes, del centro al borde de la corteza. */}
       {CUTS.map((cut) => (
         <Cut

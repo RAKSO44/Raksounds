@@ -67,7 +67,7 @@ export function FiguresPlayPage() {
       <TheoryHeading>¡Experimenta un poco!</TheoryHeading>
       <RichText
         segments={[
-          'Esta barrita puede contener el tamaño de una redonda. ¡Llénala de la forma que quieras y escucha cómo suena!',
+          'Esta barrita puede contener el tamaño de una redonda.',
         ]}
       />
 
