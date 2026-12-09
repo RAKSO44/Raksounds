@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { figureById, FigureId } from '@/domain/rhythm';
 import { motion, radii, spacing, typography, useTheme } from '@/shared/theme';
 
-import { FIGURE_DETAILS } from './figureDetails';
-import { RichText, Segment } from './RichText';
+import { DetailBlock, FIGURE_DETAILS } from './figureDetails';
+import { FigurePortion } from './FigurePortion';
+import { RichText } from './RichText';
 import { useTooltip } from './TooltipHost';
 
 /**
@@ -17,7 +18,7 @@ import { useTooltip } from './TooltipHost';
 interface FigureDetailBoxProps {
   figure: FigureId | null;
   /** Lo que se cuenta de cada una (las figuras, por defecto; o sus silencios). */
-  details?: Record<FigureId, readonly (readonly Segment[])[]>;
+  details?: Record<FigureId, readonly DetailBlock[]>;
   /** El título del detalle ("Blanca", "Silencio de blanca"). */
   titleOf?: (figure: FigureId) => string;
   /** La invitación mientras no hay ninguna elegida. */
@@ -47,35 +48,56 @@ export function FigureDetailBox({
   }, [figure, reveal]);
 
   return (
-    <View
-      ref={box}
-      onLayout={() => {
-        if (!pending.current) return;
-        pending.current = false;
-        reveal(box.current);
-      }}
-      style={[styles.box, { borderColor: colors.border }]}
-    >
-      {figure === null ? (
-        <View style={styles.empty}>
-          <Text style={[styles.prompt, { color: colors.textSecondary }]}>{prompt}</Text>
-        </View>
-      ) : (
-        <Animated.View
-          key={figure}
-          entering={FadeIn.duration(motion.enter)}
-          accessibilityLiveRegion="polite"
-          style={styles.detail}
-        >
-          <Text style={[styles.title, { color: colors.brandText }]}>{titleOf(figure)}</Text>
-          {details[figure].map((segments, index) => (
-            <RichText key={index} segments={segments} />
-          ))}
-        </Animated.View>
-      )}
-    </View>
+    // El recuadro cambia de alto deslizándose, nunca de golpe.
+    <Animated.View layout={SETTLE} style={[styles.box, { borderColor: colors.border }]}>
+      <View
+        ref={box}
+        onLayout={() => {
+          if (!pending.current) return;
+          pending.current = false;
+          reveal(box.current);
+        }}
+      >
+        {figure === null ? (
+          <Animated.View key="empty" entering={FadeIn.duration(motion.enter)} style={styles.empty}>
+            <Text style={[styles.prompt, { color: colors.textSecondary }]}>{prompt}</Text>
+          </Animated.View>
+        ) : (
+          <View accessibilityLiveRegion="polite" style={styles.detail}>
+            <Animated.Text
+              key={`title-${figure}`}
+              entering={FadeIn.duration(motion.enter)}
+              style={[styles.title, { color: colors.brandText }]}
+            >
+              {titleOf(figure)}
+            </Animated.Text>
+            {/* Los párrafos de la figura nueva entran con un fundido. La pizza
+                y la barra son SIEMPRE las mismas (misma `key`): pasan de una
+                figura a otra animando, no se cambian por otras. */}
+            {details[figure].map((block, index) =>
+              'portion' in block ? (
+                <Animated.View key="portion" layout={SETTLE}>
+                  <FigurePortion figure={block.portion} />
+                </Animated.View>
+              ) : (
+                <Animated.View
+                  key={`${figure}-${index}`}
+                  entering={FadeIn.duration(motion.enter)}
+                  layout={SETTLE}
+                >
+                  <RichText segments={block} />
+                </Animated.View>
+              ),
+            )}
+          </View>
+        )}
+      </View>
+    </Animated.View>
   );
 }
+
+/** Lo que se mueve al cambiar de figura llega a su sitio con curva de salida. */
+const SETTLE = LinearTransition.duration(motion.portion).easing(Easing.out(Easing.cubic));
 
 const styles = StyleSheet.create({
   box: {

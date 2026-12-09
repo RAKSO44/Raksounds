@@ -27,14 +27,14 @@ const INSTRUCTIONS: readonly (readonly Segment[])[] = [
 const TO_REMEMBER: readonly ChecklistItem[] = [
   {
     segments: [
-      'Las figuras necesitan una ',
+      'Las figuras musicales necesitan una ',
       { text: 'referencia', mark: 'highlight', tip: REFERENCE_TIP, tipIcon: 'heart' },
       ' sobre la cual contar.',
     ],
   },
   {
     segments: [
-      'Son ',
+      'Las figuras musicales son ',
       { text: '"las letras"', mark: 'highlight' },
       ' que usaremos para aprender a leer y escribir música.',
     ],
@@ -86,7 +86,7 @@ export function FiguresPlayPage() {
           disabled={!full || !playback.ready}
           onPress={() => {
             if (playing) stop();
-            else if (bar !== null) playback.play(barItems(bar));
+            else if (bar !== null) playback.play(barItems(bar), { accentFirstPulse: true });
           }}
         />
         <Text style={[styles.playerText, { color: colors.textSecondary }]}>

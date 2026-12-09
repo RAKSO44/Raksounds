@@ -12,7 +12,7 @@ import {
   totalUnits,
 } from '../rhythmItem';
 
-describe('elementos rítmicos (Módulo 4)', () => {
+describe('elementos rítmicos (Módulos 5 y 6)', () => {
   it('un silencio dura lo mismo que su figura', () => {
     expect(itemUnits(restItem('half'))).toBe(itemUnits(noteItem('half')));
     expect(itemUnits(restItem('sixteenth'))).toBe(1);

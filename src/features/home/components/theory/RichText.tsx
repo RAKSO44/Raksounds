@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { ReactNode, useId, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { beamedGlyph, figureById, FigureGlyph as Glyph, FigureId } from '@/domain/rhythm';
@@ -6,12 +6,13 @@ import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { glyphOf, GlyphSvg } from '../notation/FigureGlyph';
 import { Apple } from './Apple';
-import { TipIcon, useTooltip } from './TooltipHost';
+import { TipIcon, useOptionalTooltip, useTooltip } from './TooltipHost';
 
 /**
  * Un trozo de un párrafo de teoría: texto llano o una palabra destacada.
  * - `highlight`: pintada en el color de marca (la idea que hay que quedarse).
  * - `circle`: dentro de un óvalo (el dato clave, "siete").
+ * - `heart`: en el rojo del corazón del pulso (la palabra "pulso").
  * - `tip`: además se puede tocar y abre su definición. Solo entonces una
  *   palabra `highlight` va subrayada: el subrayado promete una definición.
  *   `tipIcon` cierra la definición con un ícono (el corazón del pulso).
@@ -28,7 +29,7 @@ export type Segment =
   | string
   | {
       readonly text: string;
-      readonly mark: 'highlight' | 'circle';
+      readonly mark: 'highlight' | 'circle' | 'heart';
       readonly tip?: string;
       readonly tipIcon?: TipIcon;
       readonly figure?: FigureId;
@@ -103,7 +104,7 @@ function groupSegments(
 
 interface MarkProps {
   text: string;
-  mark: 'highlight' | 'circle';
+  mark: 'highlight' | 'circle' | 'heart';
   tip?: string;
   tipIcon?: TipIcon;
   figure?: FigureId;
@@ -130,7 +131,7 @@ function Mark({ text, mark, tip, tipIcon, figure }: MarkProps) {
           styles.text,
           styles.strong,
           mark === 'highlight' && tip !== undefined && styles.underline,
-          { color: colors.brandText },
+          { color: mark === 'heart' ? colors.heart : colors.brandText },
         ]}
       >
         {text}
@@ -175,25 +176,60 @@ function labelOf(segment: FigureSegment): string {
 /**
  * Una o varias figuras dentro del texto, en una ficha de su tamaño: todas
  * apoyan la cabeza a la misma altura, como sobre una línea invisible.
+ *
+ * En la teoría (con un `TooltipHost` encima) cada figura se puede tocar y
+ * dice su nombre ("blanca"); fuera de ella es solo un dibujo.
  */
 function InlineFigures({ figures }: { figures: readonly FigureSegment[] }) {
   const { colors } = useTheme();
+  const tooltip = useOptionalTooltip();
   const space = controls.figureSpaceInline;
   const glyphs = figures.map(glyphOfSegment);
   const above = Math.max(...glyphs.map((glyph) => glyph.head.y));
 
   return (
     <View
-      accessible
-      accessibilityLabel={figures.map(labelOf).join(', ')}
+      // Con globos, cada figura se anuncia sola (es un botón); sin ellos, la ficha entera.
+      accessible={tooltip === null}
+      accessibilityLabel={tooltip === null ? figures.map(labelOf).join(', ') : undefined}
       style={[styles.figures, { backgroundColor: colors.brandTint, borderColor: colors.brand }]}
     >
-      {glyphs.map((glyph, index) => (
-        <View key={index} style={{ marginTop: (above - glyph.head.y) * space }}>
-          <GlyphSvg glyph={glyph} space={space} color={colors.brandText} />
-        </View>
-      ))}
+      {figures.map((figure, index) => {
+        const glyph = (
+          <View style={{ marginTop: (above - glyphs[index].head.y) * space }}>
+            <GlyphSvg glyph={glyphs[index]} space={space} color={colors.brandText} />
+          </View>
+        );
+        return tooltip === null ? (
+          <View key={index}>{glyph}</View>
+        ) : (
+          <NamedFigure key={index} label={labelOf(figure)}>
+            {glyph}
+          </NamedFigure>
+        );
+      })}
     </View>
+  );
+}
+
+/** Una figura del texto que, al tocarla, abre un globo con su nombre. */
+function NamedFigure({ label, children }: { label: string; children: ReactNode }) {
+  const tooltip = useTooltip();
+  const ref = useRef<View>(null);
+  // Una clave por figura: dos negras en la misma hoja son dos globos distintos.
+  const key = useId();
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint="Muestra su nombre"
+      onPress={() => tooltip.toggle(key, ref.current, label.toLowerCase())}
+    >
+      <View ref={ref} collapsable={false}>
+        {children}
+      </View>
+    </Pressable>
   );
 }
 

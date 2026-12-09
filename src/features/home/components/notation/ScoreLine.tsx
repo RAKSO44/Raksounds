@@ -48,7 +48,7 @@ interface ScoreLineProps {
 /**
  * Una línea rítmica: la línea con sus topes y, encima, lo escrito (notas,
  * silencios, puntillos, ligaduras), cada cosa donde le toca según su
- * duración. Es la partitura mínima del Módulo 4: se arma con cualquier
+ * duración. Es la partitura mínima de los Módulos 5 y 6: se arma con cualquier
  * secuencia, nada está dibujado a mano. Lo que prolonga un sonido (puntillo,
  * ligadura) va en rojo.
  */

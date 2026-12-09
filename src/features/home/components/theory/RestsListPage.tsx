@@ -30,7 +30,7 @@ const SAME_LENGTH: readonly { tag: string; label: string; items: readonly Rhythm
 ];
 
 /**
- * Módulo 4 · Página 2: cada figura tiene su silencio, que dura lo mismo. La
+ * Módulo 5 · Página 2: cada figura tiene su silencio, que dura lo mismo. La
  * tabla de figuras con su silencio al lado y, debajo, tres formas de ocupar
  * lo mismo que suenan distinto.
  */

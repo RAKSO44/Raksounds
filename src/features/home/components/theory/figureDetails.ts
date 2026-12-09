@@ -3,43 +3,55 @@ import { FigureId } from '@/domain/rhythm';
 import { Segment } from './RichText';
 
 /**
+ * Un bloque del recuadro de detalle: un párrafo, o cuánto ocupa la figura de
+ * la "unidad entera" (la pizza y la barra, `FigurePortion`).
+ */
+export type DetailBlock = readonly Segment[] | { readonly portion: FigureId };
+
+/**
  * Lo que dice el recuadro de detalle de la tabla de figuras al elegir una:
  * corto. Se va de la que más dura a la que menos, así que cada figura se
  * compara SOLO con la anterior ("dura la mitad de…"), nunca "el doble de".
+ * La redonda es la pizza entera; cada figura siguiente, la mitad de lo que
+ * se veía en la anterior.
  */
-export const FIGURE_DETAILS: Record<FigureId, readonly (readonly Segment[])[]> = {
+export const FIGURE_DETAILS: Record<FigureId, readonly DetailBlock[]> = {
   whole: [
-    ['Es la figura que más dura de las cinco.'],
-    ['No tiene plica (el palito): solo una cabeza hueca.'],
-  ],
-  half: [
-    ['Dura la mitad de ', { figure: 'whole' }, '.'],
-    ['Es hueca, como la redonda, pero ya tiene plica.'],
-  ],
-  quarter: [
-    ['Dura la mitad de ', { figure: 'half' }, '.'],
-    ['¡Es la figura que más vas a encontrar en las canciones!'],
-  ],
-  eighth: [
-    ['Dura la mitad de ', { figure: 'quarter' }, '.'],
     [
-      'A veces, cuando se escriben corcheas juntas, las unen así: ',
-      { beamed: 'eighth', count: 2 },
-      '. Tranquilo, es lo mismo que escribir ',
+      'Es la ',
+      { text: '"unidad entera"', mark: 'highlight' },
+      '. Imagínalo como una pizza:',
+    ],
+    { portion: 'whole' },
+  ],
+  half: [['Dura la mitad de ', { figure: 'whole' }], { portion: 'half' }],
+  quarter: [['Dura la mitad de ', { figure: 'half' }], { portion: 'quarter' }],
+  eighth: [
+    ['Dura la mitad de ', { figure: 'quarter' }],
+    { portion: 'eighth' },
+    ['Puedes escribirlas juntas así:'],
+    [{ figure: 'eighth' }, { figure: 'eighth' }, ' = ', { beamed: 'eighth', count: 2 }],
+    [
       { figure: 'eighth' },
       { figure: 'eighth' },
-      '.',
+      { figure: 'eighth' },
+      { figure: 'eighth' },
+      ' = ',
+      { beamed: 'eighth', count: 4 },
     ],
   ],
   sixteenth: [
-    ['Dura la mitad de ', { figure: 'eighth' }, '.'],
+    ['Dura la mitad de ', { figure: 'eighth' }],
+    { portion: 'sixteenth' },
+    ['Puedes escribirlas juntas así:'],
+    [{ figure: 'sixteenth' }, { figure: 'sixteenth' }, ' = ', { beamed: 'sixteenth', count: 2 }],
     [
-      'Juntas se unen con dos barras: ',
-      { beamed: 'sixteenth', count: 2 },
-      ', que es lo mismo que escribir ',
       { figure: 'sixteenth' },
       { figure: 'sixteenth' },
-      '.',
+      { figure: 'sixteenth' },
+      { figure: 'sixteenth' },
+      ' = ',
+      { beamed: 'sixteenth', count: 4 },
     ],
   ],
 };

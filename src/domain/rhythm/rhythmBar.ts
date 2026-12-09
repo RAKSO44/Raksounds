@@ -17,7 +17,7 @@ export interface PlacedFigure {
   readonly figure: FigureId;
   /** Venía puesta (la barra de un ejercicio a completar): no se quita ni se mueve. */
   readonly locked?: boolean;
-  /** Un silencio en vez de una nota (Módulo 4). */
+  /** Un silencio en vez de una nota (Módulo 5). */
   readonly rest?: boolean;
   /** Con puntillo: dura la mitad más. */
   readonly dotted?: boolean;

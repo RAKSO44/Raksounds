@@ -115,7 +115,8 @@ describe('TheoryScreen (Módulo 1)', () => {
       ['notes', 3],
       ['pulse', 2],
       ['figures', 4],
-      ['rests', 5],
+      ['rests', 2],
+      ['prolongations', 3],
     ] as const) {
       mockParams = { module };
       const { unmount } = await renderScreen();
@@ -215,9 +216,16 @@ describe('TheoryScreen (Módulo 3)', () => {
     // La blanca suena justo lo que vale: dos pulsos a 72 BPM, ni un ms más.
     expect(mockPlayTimed).toHaveBeenCalledWith(60, 0, (2 * 60000) / 72);
 
+    // "duración de los sonidos" ya no abre definición: solo va resaltada.
     await user.press(screen.getByText('duración de los sonidos'));
-    expect(screen.getByText('Tiempo que permanece sonando una nota')).toBeTruthy();
+    expect(screen.queryByText('Tiempo que permanece sonando una nota')).toBeNull();
     expect(screen.getByText('doble ')).toBeTruthy();
+    // Cada figura del texto dice su nombre al tocarla.
+    await user.press(screen.getByLabelText('Blanca'));
+    expect(screen.getByText('blanca')).toBeTruthy();
+    await user.press(screen.getByLabelText('Negra'));
+    expect(screen.getByText('negra')).toBeTruthy();
+    expect(screen.queryByText('blanca')).toBeNull();
     // La pregunta del pulso pasó a la hoja 3.
     expect(screen.queryByLabelText('Ver la respuesta')).toBeNull();
   });
@@ -246,13 +254,24 @@ describe('TheoryScreen (Módulo 3)', () => {
     });
     expect(screen.queryByText('Selecciona una figura musical para ver su detalle')).toBeNull();
     expect(screen.getByLabelText('2 corcheas unidas')).toBeTruthy();
+    expect(screen.getByLabelText('4 corcheas unidas')).toBeTruthy();
+    // La pizza de la que se ve 1 de 8 porciones.
+    expect(screen.getByLabelText('Una porción de una pizza cortada en 8')).toBeTruthy();
 
     await user.press(screen.getByLabelText('Ver semicorchea'));
     expect(screen.getByLabelText('2 semicorcheas unidas')).toBeTruthy();
+    expect(screen.getByLabelText('4 semicorcheas unidas')).toBeTruthy();
     expect(screen.queryByLabelText('2 corcheas unidas')).toBeNull();
 
+    await user.press(screen.getByLabelText('Ver redonda'));
+    expect(screen.getByText('"unidad entera"')).toBeTruthy();
+    expect(screen.getByLabelText('Una pizza entera')).toBeTruthy();
+
+    await user.press(screen.getByLabelText('Ver negra'));
+    expect(screen.getByLabelText('Una porción de una pizza cortada en 4')).toBeTruthy();
+
     // Tocar otra vez la elegida la deselecciona y vuelve el mensaje.
-    await user.press(screen.getByLabelText('Ver semicorchea'));
+    await user.press(screen.getByLabelText('Ver negra'));
     expect(screen.getByText('Selecciona una figura musical para ver su detalle')).toBeTruthy();
     expect(screen.queryByText('Para recordar:')).toBeNull();
   });
@@ -287,25 +306,12 @@ describe('TheoryScreen (Módulo 3)', () => {
       return user;
     };
 
-    it('el corazón despliega la respuesta: el pulso es la referencia', async () => {
-      const user = await openPage();
-      expect(screen.getByText('¿Respecto a qué cuentan?')).toBeTruthy();
-      expect(screen.getByLabelText('manzana')).toBeTruthy();
-
-      expect(screen.queryByText(/^Exacto 😊/)).toBeNull();
-      await user.press(screen.getByLabelText('Ver la respuesta'));
-      expect(screen.getByText(/^Exacto 😊/)).toBeTruthy();
-      expect(screen.getByText('El pulso')).toBeTruthy();
-      expect(screen.getByText('¡Es el pulso!')).toBeTruthy();
-      // Saltos de línea tras "personalizable." y "manzanas." (sin normalizar espacios).
-      const raw = { normalizer: (text: string) => text };
-      expect(screen.getByText(/personalizable\.\nNo los segundos/, raw)).toBeTruthy();
-      expect(screen.getByText(/manzanas\.\n¡Es el pulso!/, raw)).toBeTruthy();
-
-      // Se recoge al tocar de nuevo el corazón.
-      await user.press(screen.getByLabelText('Ver la respuesta'));
-      await act(() => jest.advanceTimersByTimeAsync(400));
-      expect(screen.queryByText(/^Exacto 😊/)).toBeNull();
+    it('las figuras se cuentan con el pulso: un pulso = una negra', async () => {
+      await openPage();
+      expect(screen.getByText('¿Cómo se usan las figuras musicales?')).toBeTruthy();
+      // "pulso" va en rojo: en el párrafo y en el recuadro.
+      expect(screen.getAllByText('pulso')).toHaveLength(2);
+      expect(screen.queryByLabelText('Ver la respuesta')).toBeNull();
     });
 
     /** Lo que el metrónomo avisa al programar y al sonar cada golpe. */
@@ -486,11 +492,10 @@ describe('TheoryScreen (Módulo 3) · reproducir la barra', () => {
   });
 });
 
-describe('TheoryScreen (Módulo 4)', () => {
+describe('TheoryScreen (Módulo 5)', () => {
   const { metronome } = jest.requireMock<{
     metronome: { play: jest.Mock };
   }>('@/infrastructure/audio/metronome');
-  const beat = 60000 / 72;
 
   beforeEach(() => {
     mockParams = { module: 'rests' };
@@ -542,11 +547,35 @@ describe('TheoryScreen (Módulo 4)', () => {
     expect(metronome.play.mock.calls[0][0]).toHaveLength(2);
   });
 
-  it('la hoja 3 enciende el puntillo: la blanca suena la mitad más', async () => {
+  it('la hoja 2 cierra la teoría de los silencios', async () => {
     const user = setupUser();
     await renderScreen();
     await act(() => jest.advanceTimersByTimeAsync(0));
-    await nextPage(user, 2);
+    await nextPage(user, 1);
+    await user.press(screen.getByLabelText('Terminar teoría'));
+    expect(useLessonProgressStore.getState().modules.rests?.theoryCompleted).toBe(true);
+  });
+});
+
+describe('TheoryScreen (Módulo 6)', () => {
+  const { metronome } = jest.requireMock<{
+    metronome: { play: jest.Mock };
+  }>('@/infrastructure/audio/metronome');
+  const beat = 60000 / 72;
+
+  beforeEach(() => {
+    mockParams = { module: 'prolongations' };
+    metronome.play.mockClear();
+  });
+
+  const nextPage = async (user: ReturnType<typeof setupUser>, times: number) => {
+    for (let i = 0; i < times; i += 1) await user.press(screen.getByLabelText('Página siguiente'));
+  };
+
+  it('la hoja 1 enciende el puntillo: la blanca suena la mitad más', async () => {
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
     expect(screen.getByText('El puntillo')).toBeTruthy();
 
     mockPlayTimed.mockClear();
@@ -561,11 +590,11 @@ describe('TheoryScreen (Módulo 4)', () => {
     expect(metronome.play.mock.calls.at(-1)?.[0]).toHaveLength(4);
   });
 
-  it('la hoja 4 liga dos negras: la segunda no se vuelve a tocar', async () => {
+  it('la hoja 2 liga dos negras: la segunda no se vuelve a tocar', async () => {
     const user = setupUser();
     await renderScreen();
     await act(() => jest.advanceTimersByTimeAsync(0));
-    await nextPage(user, 3);
+    await nextPage(user, 1);
     expect(screen.getByText('La ligadura')).toBeTruthy();
 
     mockPlayTimed.mockClear();
@@ -587,11 +616,11 @@ describe('TheoryScreen (Módulo 4)', () => {
     expect(mockPlayTimed.mock.calls.map((call) => call[2])).toEqual(dotted);
   });
 
-  it('la hoja 5 llena la barra con silencios, puntillo y ligadura', async () => {
+  it('la hoja 3 llena la barra con silencios, puntillo y ligadura', async () => {
     const user = setupUser();
     await renderScreen();
     await act(() => jest.advanceTimersByTimeAsync(0));
-    await nextPage(user, 4);
+    await nextPage(user, 2);
     expect(screen.getByText('¡Experimenta un poco!')).toBeTruthy();
 
     await user.press(screen.getByLabelText('Blanca. Toca para ponerla en la barra'));
@@ -615,6 +644,6 @@ describe('TheoryScreen (Módulo 4)', () => {
     expect(mockPlayTimed.mock.calls[0][2]).toBeCloseTo(3 * beat, 3);
 
     await user.press(screen.getByLabelText('Terminar teoría'));
-    expect(useLessonProgressStore.getState().modules.rests?.theoryCompleted).toBe(true);
+    expect(useLessonProgressStore.getState().modules.prolongations?.theoryCompleted).toBe(true);
   });
 });

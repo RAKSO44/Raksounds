@@ -37,7 +37,7 @@ const TO_REMEMBER: readonly ChecklistItem[] = [
 ];
 
 /**
- * Módulo 4 · Página 5: la barra de "¡Experimenta un poco!" del Módulo 3,
+ * Módulo 6 · Página 3: la barra de "¡Experimenta un poco!" del Módulo 3,
  * ahora con silencios, puntillo y ligadura. Llena, se escucha entera sobre
  * el pulso.
  */

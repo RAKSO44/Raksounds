@@ -1,7 +1,7 @@
 import { figureById, FigureId } from './figures';
 
 /**
- * Lo que se escribe en una línea rítmica (Módulo 4): una figura que SUENA
+ * Lo que se escribe en una línea rítmica (Módulos 5 y 6): una figura que SUENA
  * (nota) o que CALLA (silencio), con o sin puntillo, y si va ligada a la
  * siguiente. Son propiedades, no casos: cualquier figura puede ser silencio,
  * llevar puntillo o ligarse, y todo lo demás (cuánto dura, cómo se dibuja,

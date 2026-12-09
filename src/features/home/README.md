@@ -1,7 +1,7 @@
 # features/home/
 
 La ruta de aprendizaje (roadmap pedagógico). Hoy: Etapas 1 y 2 en la ruta, con
-lección solo en los Módulos 1 y 2 (el resto, "Próximamente").
+lección en los Módulos 1, 2 y 3 y teoría en el 5 y el 6 (el resto, "Próximamente").
 
 - `screens/HomeScreen` — tarjeta fija por etapa (`StageBanner`) y un
   `ModuleRow` por módulo: círculo que se abre en tarjeta con Teoría y

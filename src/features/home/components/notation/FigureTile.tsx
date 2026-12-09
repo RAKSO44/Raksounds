@@ -10,7 +10,7 @@ import { FigureGlyph, FramedFigureGlyph, FramedItemGlyph } from './FigureGlyph';
 
 interface FigureTileProps {
   figure: FigureId;
-  /** Su silencio en vez de la figura (Módulo 4): se dibuja con su línea corta. */
+  /** Su silencio en vez de la figura (Módulo 5): se dibuja con su línea corta. */
   rest?: boolean;
   /** Píxeles por espacio de pentagrama (tamaño de la figura). */
   space: number;

@@ -77,9 +77,9 @@ interface FigurePlaygroundProps {
   onSound?: () => void;
   /** Mientras la barra entera se reproduce, una línea roja la recorre. */
   playhead?: Playhead | null;
-  /** Debajo de las figuras, sus silencios (Módulo 4). */
+  /** Debajo de las figuras, sus silencios (Módulo 5). */
   rests?: boolean;
-  /** El puntillo y la ligadura como herramientas (Módulo 4). */
+  /** El puntillo y la ligadura como herramientas (Módulo 6). */
   modifiers?: boolean;
 }
 
@@ -95,7 +95,7 @@ function ghostLeft(fingerX: number, originX: number, ghostWidth: number, barWidt
 
 /**
  * "¡Experimenta un poco!": una barra que admite una redonda y, debajo, las
- * cinco figuras (y, en el Módulo 4, sus silencios). Se arrastran (o se tocan)
+ * cinco figuras (y, en los Módulos 5 y 6, sus silencios). Se arrastran (o se tocan)
  * para llenarla; las de la paleta no se acaban. La copia que viaja ya mide lo
  * que la figura ocupará; al acercarla a la barra, la figura se muestra en el
  * sitio donde caería y las demás se corren, y al alejarla todo vuelve a como

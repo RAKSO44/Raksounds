@@ -60,7 +60,7 @@ const NOTICE: readonly ChecklistItem[] = [
 ];
 
 /**
- * Módulo 4 · Página 4: la ligadura. Un interruptor liga y desliga dos
+ * Módulo 6 · Página 2: la ligadura. Un interruptor liga y desliga dos
  * negras (la barra de duración muestra un sonido o dos) y, debajo, para qué
  * sirve si ya existe el puntillo.
  */

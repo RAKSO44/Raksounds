@@ -1,4 +1,4 @@
-import { memo, ReactNode, useCallback, useRef, useState } from 'react';
+import { memo, ReactNode, useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { figureById, FigureId, FIGURES } from '@/domain/rhythm';
@@ -7,76 +7,47 @@ import { controls, spacing } from '@/shared/theme';
 
 import { FigurePulse, useFigurePulse } from '../../hooks/useFigurePulse';
 import { FigureTile } from '../notation/FigureTile';
-import { PulseHeart } from '../PulseHeart';
 import { PulseTrace } from '../PulseTrace';
 import { DashedBox } from './DashedBox';
 import { DashedDivider } from './DashedDivider';
-import { InlineTip } from './InlineTip';
 import { RichText, TheoryHeading } from './RichText';
-import { TheoryBullets } from './TheoryBullets';
-import { TipText, useTooltip } from './TooltipHost';
-
-const ANSWER_KEY = 'pulse-answer';
-const ANSWER: TipText = [
-  'Exacto 😊. ',
-  { text: 'El pulso', tone: 'heart' },
-  ' es nuestro sistema de tiempo totalmente personalizable.\n',
-  'No los segundos, ni los minutos, ni las manzanas.\n',
-  { text: '¡Es el pulso!', tone: 'heart' },
-];
 
 const ALL_FIGURES: readonly FigureId[] = FIGURES.map((figure) => figure.id);
 
 /**
- * Módulo 3 · Página 3: ¿respecto a qué cuentan las figuras? Respecto al
- * pulso. Se fija "un pulso = una negra" y, con eso, se oye cuánto vale cada
- * figura sobre el pulso.
+ * Módulo 3 · Página 3: las figuras se cuentan con el pulso. Se fija "un pulso
+ * = una negra", se oye, y con eso se oye cuánto vale cada figura sobre el pulso.
  */
 export function FiguresPulsePage() {
   return (
     <View style={styles.page}>
-      <TheoryHeading>¿Respecto a qué cuentan?</TheoryHeading>
+      <TheoryHeading>¿Cómo se usan las figuras musicales?</TheoryHeading>
       <RichText
         segments={[
-          '¡Genial! Ya aprendimos cuánto duran las figuras musicales, y sus valores relativos unas respecto de las otras.',
+          'Para usar las figuras musicales y contar con ellas, usaremos el ',
+          { text: 'pulso', mark: 'heart' },
+          '.',
         ]}
       />
       <RichText
-        segments={['Pero seguro te estás preguntando algo... ¿Respecto a qué cuentan? 🤔']}
-      />
-      <View style={styles.lines}>
-        <RichText segments={['Los números cuentan manzanas ', { apple: true }, '.']} />
-        <RichText segments={['Las figuras musicales, ¿qué cuentan?']} />
-      </View>
-      <RichText
         segments={[
-          'Para poder contar con estas figuras, necesitamos un sistema de tiempo. Algo que:',
+          'Aprenderemos esto a detalle en el módulo de "Compases y métrica". Por ahora, contaremos así:',
         ]}
       />
-      <TheoryBullets items={[['Sea constante'], ['Podamos decidir su velocidad']]} />
-      <AnswerHeart />
-
-      <DashedDivider />
-
-      <RichText
-        segments={[
-          'Aprenderemos a fondo cómo usar este sistema en el módulo "Compases y métrica".',
-        ]}
-      />
-      <RichText segments={['Por ahora, contaremos de la siguiente manera:']} />
+      <DashedBox>
+        <RichText
+          segments={['Un ', { text: 'pulso', mark: 'heart' }, ' = una negra ', { figure: 'quarter' }]}
+          strong
+          centered
+        />
+      </DashedBox>
       <PulseDemos
         between={
           <>
-            <DashedBox>
-              <RichText
-                segments={['Un pulso = una negra ', { figure: 'quarter' }]}
-                strong
-                centered
-              />
-            </DashedBox>
+            <DashedDivider />
             <RichText
               segments={[
-                'Con eso, ¡ya podemos deducir los pulsos que valdrían las demás figuras musicales!',
+                'Si la negra vale un pulso, como ya sabemos cuánto duran las demás figuras musicales, también podemos saber su duración respecto a ese pulso:',
               ]}
             />
           </>
@@ -174,41 +145,9 @@ const FigureChooser = memo(function FigureChooser({ selected, onChoose }: Figure
   );
 });
 
-const IDLE_BEAT = { count: 0, accent: false };
-
-/**
- * El corazón del pulso, centrado. Tocarlo da un latido y despliega debajo la
- * respuesta, empujando lo que sigue de la hoja.
- */
-function AnswerHeart() {
-  const tooltip = useTooltip();
-  const anchor = useRef<View>(null);
-  const [beat, setBeat] = useState(IDLE_BEAT);
-
-  return (
-    <View style={styles.answer}>
-      <View ref={anchor} collapsable={false} style={styles.heart}>
-        <PulseHeart
-          running={false}
-          beat={beat}
-          accessibilityLabel="Ver la respuesta"
-          onToggle={() => {
-            setBeat((current) => ({ count: current.count + 1, accent: true }));
-            tooltip.toggle(ANSWER_KEY, anchor.current, ANSWER, undefined, { inline: true });
-          }}
-        />
-      </View>
-      <InlineTip tipKey={ANSWER_KEY} text={ANSWER} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   page: {
     gap: spacing.lg,
-  },
-  lines: {
-    gap: spacing.xs,
   },
   demo: {
     flexDirection: 'row',
@@ -224,12 +163,5 @@ const styles = StyleSheet.create({
   chooser: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-  },
-  answer: {
-    // El corazón trae aire arriba para sus "BUM": se sube para que no quede lejos del texto.
-    marginTop: -spacing.xl,
-  },
-  heart: {
-    alignSelf: 'center',
   },
 });

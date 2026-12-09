@@ -10,6 +10,7 @@ import { controls, spacing, useTheme } from '@/shared/theme';
 
 import { LessonPath, ModuleRow } from '../components/ModuleRow';
 import { StageBanner } from '../components/StageBanner';
+import { hasTheory } from '../components/theory/theoryPages';
 import { StageDivider } from '../components/StageDivider';
 import { useStageScroll } from '../hooks/useStageScroll';
 import { useLessonProgressStore } from '../progressStore';
@@ -35,9 +36,10 @@ export function HomeScreen() {
   const progress = useLessonProgressStore((state) => state.modules);
   const [openNumber, setOpenNumber] = useState<number | null>(null);
   // Lo que aún no existe: un módulo entero o solo sus ejercicios.
-  const [soon, setSoon] = useState<{ module: PathModule; part: 'module' | 'practice' } | null>(
-    null,
-  );
+  const [soon, setSoon] = useState<{
+    module: PathModule;
+    part: 'module' | 'theory' | 'practice';
+  } | null>(null);
   const [visible, setVisible] = useState(true);
   // El alto de la tarjeta cambia con la etapa (un título de 2 líneas, otro de
   // 1). Si el relleno de la ruta o la línea que decide la etapa actual lo
@@ -113,9 +115,10 @@ export function HomeScreen() {
 
   const openLesson = useCallback(
     (pathname: LessonPath, id: ModuleId) => {
-      if (pathname === '/lesson/practice' && !hasPractice(id)) {
+      const theory = pathname === '/lesson/theory';
+      if (theory ? !hasTheory(id) : !hasPractice(id)) {
         const module = STAGES.flatMap((stage) => stage.modules).find((m) => m.lessonId === id);
-        if (module !== undefined) setSoon({ module, part: 'practice' });
+        if (module !== undefined) setSoon({ module, part: theory ? 'theory' : 'practice' });
         return;
       }
       router.push({ pathname, params: { module: id } });
@@ -198,7 +201,9 @@ export function HomeScreen() {
             ? ''
             : soon.part === 'module'
               ? `El módulo ${soon.module.number}, «${soon.module.title}», estará disponible muy pronto.`
-              : `Los ejercicios del módulo ${soon.module.number}, «${soon.module.title}», estarán disponibles muy pronto.`
+              : soon.part === 'theory'
+                ? `La teoría del módulo ${soon.module.number}, «${soon.module.title}», estará disponible muy pronto.`
+                : `Los ejercicios del módulo ${soon.module.number}, «${soon.module.title}», estarán disponibles muy pronto.`
         }
         confirmLabel="Entendido"
         confirmTone="brand"

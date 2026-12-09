@@ -23,7 +23,7 @@ export function glyphOf(id: FigureId): Glyph {
   return glyph;
 }
 
-/** Lo que cambia el dibujo de algo escrito (Módulo 4). */
+/** Lo que cambia el dibujo de algo escrito (Módulos 5 y 6). */
 export interface ItemLook {
   readonly figure: FigureId;
   readonly rest?: boolean;

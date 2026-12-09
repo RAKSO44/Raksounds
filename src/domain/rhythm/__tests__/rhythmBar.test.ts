@@ -96,7 +96,7 @@ describe('barra rítmica', () => {
   });
 });
 
-describe('barra rítmica con silencios, puntillo y ligadura (Módulo 4)', () => {
+describe('barra rítmica con silencios, puntillo y ligadura (Módulos 5 y 6)', () => {
   it('un silencio ocupa lo mismo que su figura', () => {
     const bar = insertFigure(emptyBar(16), 'half', 0, { rest: true });
     expect(bar).not.toBeNull();

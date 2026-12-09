@@ -53,10 +53,10 @@ describe('HomeScreen', () => {
     expect(screen.getByLabelText('Módulo 2: Pulso y tempo. Sin empezar')).toBeTruthy();
     expect(screen.getByLabelText('Módulo 3: Figuras musicales. Sin empezar')).toBeTruthy();
     expect(
-      screen.getByLabelText('Módulo 6: Lectura de charts rítmicos. Próximamente'),
+      screen.getByLabelText('Módulo 9: Lectura de charts rítmicos. Próximamente'),
     ).toBeTruthy();
-    expect(screen.getByLabelText('Módulo 12: Intervalos. Próximamente')).toBeTruthy();
-    expect(screen.getByLabelText('Módulo 16: Círculo de quintas. Próximamente')).toBeTruthy();
+    expect(screen.getByLabelText('Módulo 15: Intervalos. Próximamente')).toBeTruthy();
+    expect(screen.getByLabelText('Módulo 19: Círculo de quintas. Próximamente')).toBeTruthy();
   });
 
   it('la tarjeta de etapa abre la pantalla de etapas con la actual', async () => {
@@ -115,10 +115,28 @@ describe('HomeScreen', () => {
   it('un módulo sin lección avisa de que llega pronto', async () => {
     const user = userEvent.setup();
     await renderScreen();
-    await user.press(screen.getByLabelText(/^Módulo 5: Compases y métrica/));
+    await user.press(screen.getByLabelText(/^Módulo 4: Compases y métrica/));
     expect(screen.getByText('Próximamente')).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
     await user.press(screen.getByText('Entendido'));
+  });
+
+  it('los Patrones rítmicos se abren aunque su teoría y su práctica lleguen pronto', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByLabelText('Módulo 7: Patrones rítmicos 1. Sin empezar'));
+
+    await user.press(screen.getByLabelText('Teoría'));
+    expect(screen.getByText(/^La teoría del módulo 7/)).toBeTruthy();
+    expect(mockPush).not.toHaveBeenCalled();
+    await user.press(screen.getByText('Entendido'));
+
+    await user.press(screen.getByLabelText('Ejercicios'));
+    expect(screen.getByText(/^Los ejercicios del módulo 7/)).toBeTruthy();
+    expect(mockPush).not.toHaveBeenCalled();
+    await user.press(screen.getByText('Entendido'));
+
+    expect(screen.getByLabelText(/^Módulo 8: Patrones rítmicos 2/)).toBeTruthy();
   });
 
   it('el módulo 3 abre su teoría y su práctica', async () => {
@@ -166,7 +184,7 @@ describe('HomeScreen', () => {
     const user = userEvent.setup();
     await renderScreen();
 
-    await user.press(screen.getByLabelText('Módulo 12: Intervalos. Próximamente'));
+    await user.press(screen.getByLabelText('Módulo 15: Intervalos. Próximamente'));
     expect(useStageSelectionStore.getState().last).toBe(3);
   });
 });

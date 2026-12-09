@@ -26,7 +26,7 @@ const NOTICE: readonly ChecklistItem[] = [
 ];
 
 /**
- * Módulo 4 · Página 1: el silencio es una figura que representa una pausa.
+ * Módulo 5 · Página 1: el silencio es una figura que representa una pausa.
  * Cuatro negras sobre la línea: tocar una la cambia por su silencio (y al
  * revés), y al escucharlas el pulso sigue aunque no suene nada.
  */

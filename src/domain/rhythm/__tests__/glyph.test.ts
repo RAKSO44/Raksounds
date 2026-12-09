@@ -112,7 +112,7 @@ describe('centro óptico (tinta)', () => {
   });
 });
 
-describe('silencios, puntillo y ligadura (Módulo 4)', () => {
+describe('silencios, puntillo y ligadura (Módulos 5 y 6)', () => {
   const inBox = (glyph: ReturnType<typeof itemGlyph>) =>
     [...glyph.paths, ...glyph.marks].every((d) =>
       (d.match(/-?\d+(\.\d+)?,-?\d+(\.\d+)?/g) ?? []).every((pair) => {

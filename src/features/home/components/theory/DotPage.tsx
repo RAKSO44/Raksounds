@@ -27,7 +27,7 @@ const NOTICE: readonly ChecklistItem[] = [
 ];
 
 /**
- * Módulo 4 · Página 3: el puntillo. Un interruptor pone y quita el puntillo
+ * Módulo 6 · Página 1: el puntillo. Un interruptor pone y quita el puntillo
  * de la blanca; la línea la muestra donde suena y la barra de duración, lo
  * que dura: lo que suma el puntillo aparece en rojo.
  */

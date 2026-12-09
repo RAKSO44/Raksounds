@@ -9,7 +9,7 @@ interface FiguresTableProps {
   selected: FigureId | null;
   onSelect: (figure: FigureId) => void;
   /**
-   * La última columna muestra el silencio de cada figura (Módulo 4) en vez
+   * La última columna muestra el silencio de cada figura (Módulo 5) en vez
    * de su valor relativo. Tocar la figura o su silencio elige la fila.
    */
   rests?: boolean;

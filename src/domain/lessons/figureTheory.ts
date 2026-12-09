@@ -45,6 +45,8 @@ export interface ItemsClipOptions extends RhythmClipOptions {
    * lo que sobra se oye como silencio (con el pulso, si lo lleva).
    */
   lengthUnits?: number;
+  /** El primer golpe del pulso, acentuado (ver `Clip.accentFirstPulse`). */
+  accentFirstPulse?: boolean;
 }
 
 /**
@@ -60,14 +62,19 @@ export function rhythmClip(figures: readonly FigureId[], options: RhythmClipOpti
 }
 
 /**
- * Lo escrito con silencios, puntillos y ligaduras (Módulo 4): cada SONIDO es
+ * Lo escrito con silencios, puntillos y ligaduras (Módulos 5 y 6): cada SONIDO es
  * una nota que dura todo lo que vale, puntillo y notas ligadas incluidas (la
  * ligada no se vuelve a tocar); un silencio deja pasar su tiempo sin sonar.
  * El pulso, si lo lleva, sigue de principio a fin, también en los silencios.
  */
 export function itemsClip(
   items: readonly RhythmItem[],
-  { bpm = FIGURE_DEMO_BPM, pulse = false, lengthUnits = 0 }: ItemsClipOptions = {},
+  {
+    bpm = FIGURE_DEMO_BPM,
+    pulse = false,
+    lengthUnits = 0,
+    accentFirstPulse = false,
+  }: ItemsClipOptions = {},
 ): Clip {
   const unitMs = beatIntervalMs(bpm) / QUARTER_UNITS;
   const notes = sounds(items).map((sound) => ({
@@ -77,7 +84,13 @@ export function itemsClip(
   }));
   const lengthMs = Math.max(totalUnits(items), lengthUnits) * unitMs;
   return pulse
-    ? { kind: 'rhythm', notes, pulseOnsetsMs: pulseOnsetsWithin(lengthMs, bpm), lengthMs }
+    ? {
+        kind: 'rhythm',
+        notes,
+        pulseOnsetsMs: pulseOnsetsWithin(lengthMs, bpm),
+        lengthMs,
+        ...(accentFirstPulse && { accentFirstPulse }),
+      }
     : { kind: 'rhythm', notes, lengthMs };
 }
 

@@ -19,7 +19,10 @@ export function generatePractice(id: ModuleId, seed: number): LessonExercise[] {
     case 'figures':
       return generateModule3Practice(random);
     case 'rests':
-      // La teoría va primero; los ejercicios del Módulo 4 se diseñan después.
+    case 'prolongations':
+    case 'rhythmPatterns1':
+    case 'rhythmPatterns2':
+      // La teoría va primero; los ejercicios de los Módulos 5 a 8 se diseñan después.
       return [];
   }
 }
@@ -66,6 +69,9 @@ export function practiceIntro(id: ModuleId): readonly PromptPart[] | null {
     case 'notes':
     case 'pulse':
     case 'rests':
+    case 'prolongations':
+    case 'rhythmPatterns1':
+    case 'rhythmPatterns2':
       return null;
   }
 }
