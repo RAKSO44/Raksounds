@@ -13,6 +13,8 @@
 
 export type ScaleType =
   | 'major'
+  | 'harmonicMajor'
+  | 'melodicMajor'
   | 'naturalMinor'
   | 'harmonicMinor'
   | 'melodicMinor'
@@ -38,6 +40,22 @@ export const SCALE_FORMULAS: Record<ScaleType, ScaleFormula> = {
     type: 'major',
     kind: 'scale',
     semitones: [0, 2, 4, 5, 7, 9, 11, 12],
+    letterSteps: SCALE_LETTER_STEPS,
+  },
+  // La mayor con el 6.º grado bajado: la "armónica" de la mayor, espejo de la
+  // menor armónica (que sube el 7.º).
+  harmonicMajor: {
+    type: 'harmonicMajor',
+    kind: 'scale',
+    semitones: [0, 2, 4, 5, 7, 8, 11, 12],
+    letterSteps: SCALE_LETTER_STEPS,
+  },
+  // La mayor con el 6.º y el 7.º bajados (definición moderna, en una sola
+  // dirección): la primera mitad es mayor y la segunda, menor.
+  melodicMajor: {
+    type: 'melodicMajor',
+    kind: 'scale',
+    semitones: [0, 2, 4, 5, 7, 8, 10, 12],
     letterSteps: SCALE_LETTER_STEPS,
   },
   naturalMinor: {
@@ -75,6 +93,8 @@ export const SCALE_FORMULAS: Record<ScaleType, ScaleFormula> = {
 
 export const ALL_SCALE_TYPES: readonly ScaleType[] = [
   'major',
+  'harmonicMajor',
+  'melodicMajor',
   'naturalMinor',
   'harmonicMinor',
   'melodicMinor',

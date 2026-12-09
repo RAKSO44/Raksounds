@@ -96,3 +96,24 @@ export function keyboardRangeFor(
   }
   return { low, high };
 }
+
+/** La tecla blanca en `midi` o, si es negra, la blanca vecina hacia `step`. */
+function whiteAtOrBeyond(midi: number, step: 1 | -1): number {
+  return isBlackKey(midi) ? nextWhite(midi, step) : midi;
+}
+
+/**
+ * El rango justo para unas notas, sin aire: de la más grave a la más aguda.
+ * Como un teclado empieza y acaba en tecla blanca, un extremo negro se amplía
+ * a la blanca de al lado (una escala de C♯ va de C a D).
+ */
+export function tightKeyboardRange(midis: readonly number[]): {
+  readonly low: number;
+  readonly high: number;
+} {
+  if (midis.length === 0) throw new Error('Hacen falta notas para elegir el rango');
+  return {
+    low: whiteAtOrBeyond(Math.min(...midis), -1),
+    high: whiteAtOrBeyond(Math.max(...midis), 1),
+  };
+}

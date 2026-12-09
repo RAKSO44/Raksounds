@@ -5,9 +5,12 @@ import { ScaleType } from './scaleFormulas';
  * usuario en la Librería (Mayor / Menor); el subtipo concreto se elige después.
  *
  * Musicalmente:
- * - `major` reúne la escala mayor y su arpegio mayor.
+ * - `major` reúne las tres variantes de la escala mayor (natural, armónica,
+ *   melódica) y el arpegio mayor.
  * - `minor` reúne las tres variantes de la escala menor (natural, armónica,
  *   melódica) y el arpegio menor.
+ *
+ * Ambas familias siguen el mismo orden: natural, arpegio, armónica, melódica.
  */
 export type ScaleFamily = 'major' | 'minor';
 
@@ -15,8 +18,8 @@ export const SCALE_FAMILIES: readonly ScaleFamily[] = ['major', 'minor'];
 
 /** Subtipos de cada familia, en el orden en que se muestran. */
 export const SCALE_TYPES_BY_FAMILY: Record<ScaleFamily, readonly ScaleType[]> = {
-  major: ['major', 'majorArpeggio'],
-  minor: ['naturalMinor', 'harmonicMinor', 'melodicMinor', 'minorArpeggio'],
+  major: ['major', 'majorArpeggio', 'harmonicMajor', 'melodicMajor'],
+  minor: ['naturalMinor', 'minorArpeggio', 'harmonicMinor', 'melodicMinor'],
 };
 
 /** Familia a la que pertenece un tipo. */

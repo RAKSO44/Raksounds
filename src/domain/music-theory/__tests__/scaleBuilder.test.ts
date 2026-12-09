@@ -37,6 +37,27 @@ describe('buildScale — escalas', () => {
     expect(midis(C_SHARP, 4, 'major')).toEqual([61, 63, 65, 66, 68, 70, 72, 73]);
   });
 
+  it('C mayor armónica baja el 6.º grado (A♭)', () => {
+    expect(names(C, 4, 'harmonicMajor')).toEqual(['C4', 'D4', 'E4', 'F4', 'G4', 'A♭4', 'B4', 'C5']);
+  });
+
+  it('C mayor melódica baja 6.º y 7.º (A♭, B♭)', () => {
+    expect(names(C, 4, 'melodicMajor')).toEqual(['C4', 'D4', 'E4', 'F4', 'G4', 'A♭4', 'B♭4', 'C5']);
+  });
+
+  it('E♭ mayor armónica se deletrea con C♭ (no B)', () => {
+    expect(names(E_FLAT, 4, 'harmonicMajor')).toEqual([
+      'E♭4',
+      'F4',
+      'G4',
+      'A♭4',
+      'B♭4',
+      'C♭5',
+      'D5',
+      'E♭5',
+    ]);
+  });
+
   it('A menor natural: solo notas naturales, cerrando en la octava', () => {
     expect(names(A, 3, 'naturalMinor')).toEqual(['A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4']);
   });
