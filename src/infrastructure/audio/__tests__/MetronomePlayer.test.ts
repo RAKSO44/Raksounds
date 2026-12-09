@@ -86,6 +86,24 @@ describe('createMetronomePlayer', () => {
     expect(times[0]).toBeGreaterThan(10);
   });
 
+  it('con accentFirst, el primer golpe suena acentuado y los demás iguales entre sí', async () => {
+    const player = createMetronomePlayer(newContext);
+    await player.load();
+    const buffersOf = () =>
+      mockSources.map((source) => (source as unknown as { buffer: unknown }).buffer);
+
+    player.play([0, 500, 1000, 1500]);
+    const plain = buffersOf();
+    expect(new Set(plain).size).toBe(1);
+
+    mockSources.length = 0;
+    player.play([0, 500, 1000, 1500], { accentFirst: true });
+    const [first, ...rest] = buffersOf();
+    expect(new Set(rest).size).toBe(1);
+    expect(first).not.toBe(rest[0]);
+    expect(first).not.toBe(plain[0]);
+  });
+
   it('volver a programar corta lo pendiente', async () => {
     const player = createMetronomePlayer(newContext);
     await player.load();
