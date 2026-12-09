@@ -1,6 +1,6 @@
 # features/home/
 
-La ruta de aprendizaje (roadmap pedagógico). Hoy: Etapas 1 y 2 en la ruta, con
+La ruta de aprendizaje (roadmap pedagógico). Hoy: Etapas 0 a 4 en la ruta (desde la 0, Introducción), con
 lección en los Módulos 1, 2 y 3 y teoría en el 5 y el 6 (el resto, "Próximamente").
 
 - `screens/HomeScreen` — tarjeta fija por etapa (`StageBanner`) y un
@@ -15,4 +15,4 @@ lección en los Módulos 1, 2 y 3 y teoría en el 5 y el 6 (el resto, "Próximam
 - `progressStore.ts` — progreso persistido con MMKV.
 
 Lo que se pregunta y qué es correcto vive en
-`domain/lessons/`. Decisiones pedagógicas: `docs/roadmap/etapa-1/`.
+`domain/lessons/`. Decisiones pedagógicas: `docs/roadmap/etapa-0/`.

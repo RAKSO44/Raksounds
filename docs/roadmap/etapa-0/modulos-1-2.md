@@ -1,4 +1,4 @@
-# Etapa 1 · Módulos 1 y 2 — decisiones de implementación
+# Etapa 0 · Módulos 1 y 2 — decisiones de implementación
 
 Punto de partida: `especificacion.md` (misma carpeta). Aquí queda lo que se
 decidió al implementarlo, sobre todo donde se aparta del documento. Estas

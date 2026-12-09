@@ -135,22 +135,23 @@ cada módulo. Mientras tanto, la intención es:
   confirma lo aprendido, no lo examina.
 - Progresión dentro de la ruta: unísono → un paso → fragmentos de escala →
   intervalos fáciles → arpegios.
-- No llevan canto los módulos de ritmo (2–9), que ya se practican con toques,
+- No llevan canto los módulos de ritmo (2–8), que ya se practican con toques,
+  ni los de lectura de charts (9–16),
   ni los de notación, teoría pura o demasiado exigentes para cantar al
-  empezar (10, 12, 18, 19, 20, 22, 24, 25, 27, 28).
+  empezar (17, 19, 25, 26, 27, 29, 31, 32, 34, 35).
 
 | Módulo | Ejercicio de canto candidato |
 |---|---|
 | 1. Las notas musicales | Cantar la nota que suena (unísono) |
-| 11. Tonos y semitonos | Unísono y subir un tono desde la referencia |
-| 13. Escalas mayores | Do‑Re‑Mi → cinco notas → escala completa |
-| 14. Grados de la escala | Volver a la tónica; cantar los grados 1, 3 y 5 |
-| 15. Intervalos | Octava, 5.ª justa y 3.ª mayor desde una nota |
-| 16. Escala menor natural | Tres primeras notas en mayor y en menor |
-| 17. Escalas pentatónicas | Pentatónica mayor con guía |
-| 21. Acordes mayores y menores | Cantar la fundamental y luego la 3.ª de un acorde |
-| 23. Arpegios | Arpegio 1‑3‑5 mayor, luego menor |
-| 26. Funciones armónicas | Cantar la tónica a la que resuelve la dominante |
+| 18. Tonos y semitonos | Unísono y subir un tono desde la referencia |
+| 20. Escalas mayores | Do‑Re‑Mi → cinco notas → escala completa |
+| 21. Grados de la escala | Volver a la tónica; cantar los grados 1, 3 y 5 |
+| 22. Intervalos | Octava, 5.ª justa y 3.ª mayor desde una nota |
+| 23. Escala menor natural | Tres primeras notas en mayor y en menor |
+| 24. Escalas pentatónicas | Pentatónica mayor con guía |
+| 28. Acordes mayores y menores | Cantar la fundamental y luego la 3.ª de un acorde |
+| 30. Arpegios | Arpegio 1‑3‑5 mayor, luego menor |
+| 33. Funciones armónicas | Cantar la tónica a la que resuelve la dominante |
 
 ## 4. Organización general del contenido
 
@@ -159,21 +160,21 @@ El contenido estará dividido en etapas y módulos. El siguiente orden es la est
 Los módulos representan temas principales. No significa que cada uno deba desarrollarse en una sola lección. Cada módulo podrá dividirse en tantas microlecciones como sean necesarias.
 
 **Cambios de orden (2026-11-19):**
-- La escala mayor (ahora Módulo 13) y los grados (14) pasan antes que los
-  intervalos (15): así la calidad de un intervalo se mide desde la tónica.
+- La escala mayor (ahora Módulo 20) y los grados (21) pasan antes que los
+  intervalos (22): así la calidad de un intervalo se mide desde la tónica.
 - Las menores armónica y melódica salen de la etapa de escalas y van a la de
-  armonía (Módulo 27), detrás de las funciones armónicas.
-- El círculo de quintas se separa de tonalidades y armaduras (Módulo 19).
-- Nuevo Módulo 17, escalas pentatónicas, después de la menor natural.
-- Progresiones y círculos armónicos se fusionan en un solo módulo (28).
+  armonía (Módulo 34), detrás de las funciones armónicas.
+- El círculo de quintas se separa de tonalidades y armaduras (Módulo 26).
+- Nuevo Módulo 24, escalas pentatónicas, después de la menor natural.
+- Progresiones y círculos armónicos se fusionan en un solo módulo (35).
 - Los grados se nombran con números (1–7), no con solfeo móvil; los
   intervalos incluyen el unísono y, al final, aumentados y disminuidos.
 - El resultado eran 25 módulos (antes 23).
 - La antigua Etapa 1 (notas + ritmo) se divide en **Introducción**
-  (Módulos 1–2) y **Ritmo** (3–6, hoy 3–9). Son 6 etapas; los módulos no cambian de
+  (Módulos 1–2) y **Ritmo** (3–6, hoy 3–8). Eran 6 etapas (hoy 7, de la 0 a la 6); los módulos no cambiaron de
   número.
 
-**Cambios en la Etapa 2 (2026-11-25):**
+**Cambios en la Etapa 1 (2026-11-25):**
 - "Compases y métrica" sube a Módulo 4, justo después de las figuras: para
   entender un compás basta saber cuánto dura cada figura. Así los silencios
   y las prolongaciones ya se practican dentro de compases (siempre 4/4),
@@ -183,44 +184,65 @@ Los módulos representan temas principales. No significa que cada uno deba desar
   repartió entre los dos sin quitar nada.
 - Dos módulos nuevos de **patrones rítmicos** (7 y 8): los patrones cortos que
   más se repiten (galopa, síncopa, saltillo, tresillo). Van antes de la
-  lectura de charts (ahora 9), que los integra.
-- Los módulos de la Etapa 3 en adelante suben tres números: son 28.
+  lectura de charts (desde el 2026-12-09, la Etapa 2), que los integra.
+- Los módulos de Notas y distancias en adelante suben tres números: son 28.
+
+**Las etapas empiezan en 0 (2026-12-09):** la Introducción es la **Etapa 0**
+y Ritmo, la **Etapa 1**; las demás bajan un número (Armonía es la 6). Los
+módulos no cambian. Las notas de esta sección ya usan la numeración nueva,
+salvo "la antigua Etapa 1".
+
+**Nueva etapa de lectura de charts (2026-12-09):**
+- El Módulo 9, "Lectura de charts rítmicos", se vuelve una etapa entera
+  (**Etapa 2, Lectura de charts**, Módulos 9–16), con lo necesario para
+  leer un chart básico de MuseScore: sus partes, clave y armadura, la
+  notación rítmica de los charts, dinámicas, articulaciones, repeticiones y
+  saltos (D.C., D.S., Coda, Fine).
+- Va justo después de Ritmo porque solo necesita lo que enseña Ritmo.
+  Notas y distancias pasa a ser la Etapa 3 y los módulos de altura suben
+  siete números: son 35.
+- Clave y armadura (Módulo 10) son de altura, pero aquí solo se
+  **reconocen**: dónde van en el chart y para qué sirven, sin leer notas ni
+  armaduras. Leerlas se aprende en el Pentagrama (17) y en Tonalidades y
+  armaduras (25). Así se respeta que ritmo y altura sean ramas
+  independientes.
 
 **Etapas por tema, no intercaladas (decisión del 2026-11-19).** El alumno va
 a donde prefiera (nada se bloquea), así que la ruta funciona como un mapa:
 cada etapa agrupa un solo tema y el alumno elige cuál recorrer. Por eso no
 se alternan módulos de ritmo y de altura. La única etapa con las dos
-materias es la Etapa 1, Introducción.
+materias es la Etapa 0, Introducción.
 
-**Ritmo y altura son ramas independientes.** Los módulos de ritmo (2–9) no
+**Ritmo y altura son ramas independientes.** Los módulos de ritmo (2–8) y de
+lectura de charts (9–16) no
 son prerrequisito de ningún módulo de altura, y viceversa.
 
 **Regla: los módulos de altura no dependen del pentagrama.** Desde el
-Módulo 11 en adelante (tonos, alteraciones, escalas, grados, intervalos,
+Módulo 18 en adelante (tonos, alteraciones, escalas, grados, intervalos,
 acordes y arpegios) el visual principal es el **teclado**. El pentagrama
-(Módulo 10) puede aparecer como apoyo, pero ninguna explicación ni ejercicio
-de esos módulos puede exigir saber leerlo. Así el Módulo 10 se puede saltar
-sin perderse. El becuadro (Módulo 12) es un signo de partitura: se presenta
-de forma ligera, sin depender del Módulo 10.
+(Módulo 17) puede aparecer como apoyo, pero ninguna explicación ni ejercicio
+de esos módulos puede exigir saber leerlo. Así el Módulo 17 se puede saltar
+sin perderse. El becuadro (Módulo 19) es un signo de partitura: se presenta
+de forma ligera, sin depender del Módulo 17.
 
 **Ruta recomendada para canto.** Un alumno que viene a cantar escalas y
 arpegios puede seguir este camino sin confundirse:
 
-1. **Imprescindible:** 1 Notas → 11 Tonos y semitonos → 12 Alteraciones →
-   13 Escalas mayores.
-2. **Muy recomendado:** 14 Grados → 15 Intervalos → 16 Escala menor natural
-   → 17 Escalas pentatónicas. La última microlección del 15 (aumentados y
+1. **Imprescindible:** 1 Notas → 18 Tonos y semitonos → 19 Alteraciones →
+   20 Escalas mayores.
+2. **Muy recomendado:** 21 Grados → 22 Intervalos → 23 Escala menor natural
+   → 24 Escalas pentatónicas. La última microlección del 22 (aumentados y
    disminuidos) se puede dejar para después.
-3. **Para arpegios:** 20 Construcción de acordes → 21 Acordes mayores y
-   menores → 23 Arpegios.
+3. **Para arpegios:** 27 Construcción de acordes → 28 Acordes mayores y
+   menores → 30 Arpegios.
 
-Se pueden saltar sin problema 2–9 (ritmo), 10 (pentagrama) y 18–19
-(armaduras y círculo de quintas). El resto de la Etapa 5 y la Etapa 6
-completa quedan para quien quiera entender armonía. Dicho por etapas: de la
-Etapa 1 solo el Módulo 1, la 3 sin el pentagrama, la 4 hasta el Módulo 17
-y, para arpegios, parte de la 5.
+Se pueden saltar sin problema 2–8 (ritmo), 9–16 (lectura de charts), 17
+(pentagrama) y 25–26 (armaduras y círculo de quintas). El resto de la
+Etapa 5 y la Etapa 6 completa quedan para quien quiera entender armonía.
+Dicho por etapas: de la Etapa 0 solo el Módulo 1, la 3 sin el pentagrama,
+la 4 hasta el Módulo 24 y, para arpegios, parte de la 5.
 
-# Etapa 1 — Introducción
+# Etapa 0 — Introducción
 
 El objetivo es un primer contacto con las dos materias de la app: qué es una nota (altura) y qué es el pulso (ritmo). Es la puerta de entrada a cualquiera de las etapas siguientes.
 
@@ -252,9 +274,9 @@ primer contacto con el micrófono.
 - Seguir un pulso constante.
 - Identificar tempos aproximados.
 
-# Etapa 2 — Ritmo
+# Etapa 1 — Ritmo
 
-El objetivo es comprender la duración de los sonidos y los silencios, cómo se agrupan en compases, qué patrones se repiten más y cómo se leen en un chart rítmico.
+El objetivo es comprender la duración de los sonidos y los silencios, cómo se agrupan en compases y qué patrones se repiten más. Leerlos en un chart es la Etapa 2.
 
 ### Módulo 3. Figuras musicales
 - Redonda.
@@ -340,24 +362,116 @@ final porque es el único concepto nuevo: tres figuras en el tiempo de dos.
 Otros patrones (contratiempo, saltillo inverso) se pueden añadir si hace
 falta al trabajar el módulo.
 
-### Módulo 9. Lectura de charts rítmicos
-- Representación de patrones rítmicos.
-- Agrupación de figuras.
-- Lectura de patrones básicos.
-- Relación entre notación y ejecución rítmica.
+# Etapa 2 — Lectura de charts
+
+El objetivo es leer un chart básico, como los que se exportan de MuseScore:
+saber dónde está cada cosa, qué ritmo marca, cómo debe sonar y en qué orden
+se recorre. Solo necesita lo aprendido en Ritmo. El orden va de "dónde
+estoy" a "qué suena", luego a "cómo suena" y al final a "por dónde sigo".
+
+**Mecánicas previstas** (se deciden al trabajar cada módulo): tocar en el
+chart el elemento que se pide; escuchar y elegir (como en Ritmo); seguir el
+chart mientras suena, con un cursor; **ordenar el recorrido**, poniendo los
+compases en el orden en que se tocan (reutiliza el ejercicio de secuencia);
+y encontrar el error en un chart.
+
+### Módulo 9. Anatomía de un chart
+- Título y marca de tempo (♩ = 72).
+- Cifra de compás.
+- Barras de compás y doble barra final.
+- Números de compás.
 
 **Ejercicios propuestos:**
-- Leer patrones rítmicos sencillos.
-- Escuchar un patrón y seleccionar su representación.
-- Identificar errores en un chart.
-- Completar patrones incompletos.
-- Asociar notación con audio.
+- Tocar en el chart dónde está cada elemento.
+- Leer la marca de tempo y elegir el pulso que suena igual.
+- Contar los compases de un chart.
+
+Las marcas de ensayo (A, B) pueden entrar aquí o en Repeticiones.
+
+### Módulo 10. Clave y armadura
+- Para qué sirve la clave.
+- Clave de Sol, de Fa y la de percusión de los charts rítmicos.
+- Qué es la armadura.
+- Orden al inicio del pentagrama: clave, armadura y compás.
+
+**Ejercicios propuestos:**
+- Señalar cuál es cuál al inicio del pentagrama.
+- Ordenar los tres elementos.
+
+Solo se reconocen: leer notas es del Módulo 17 y leer armaduras, del 25.
+
+### Módulo 11. El ritmo en el chart
+- Notación de barras inclinadas (slashes).
+- Ritmo sobre una sola línea.
+- Silencio de compás entero.
+- Silencio de varios compases.
+
+**Ejercicios propuestos:**
+- Escuchar y elegir el compás que suena.
+- Seguir el chart con el cursor.
+- Tocar el ritmo al compás (la mecánica de Ritmo).
+
+### Módulo 12. Dinámicas
+- Piano, mezzo y forte.
+- De pp a ff.
+- Crescendo y decrescendo (reguladores).
+
+**Ejercicios propuestos:**
+- Escuchar y elegir la dinámica.
+- Ordenar de más suave a más fuerte.
+
+En audio las dinámicas solo bajan el volumen, nunca lo suben: el banco de
+piano ya suena al máximo (ver "Sin boost de volumen" en las notas de
+plataforma).
+
+### Módulo 13. Articulaciones y calderón
+- Staccato.
+- Acento.
+- Tenuto.
+- Calderón.
+
+**Ejercicios propuestos:**
+- Escuchar y decidir: corto o largo, con acento o sin él.
+- Asociar el signo con su sonido.
+
+### Módulo 14. Repeticiones
+- Barras de repetición.
+- Primera y segunda casilla.
+- Repetir el compás anterior (%).
+
+**Ejercicios propuestos:**
+- Ordenar el recorrido: poner los compases en el orden en que se tocan.
+- Escuchar y decidir si se respetó la repetición.
+
+Va antes de los saltos: D.S. y Coda solo se entienden si ya se sabe volver
+atrás.
+
+### Módulo 15. Saltos
+- D.C. y Fine.
+- Segno y D.S.
+- Coda y "To Coda".
+- D.C. al Fine y D.S. al Coda.
+
+**Ejercicios propuestos:**
+- Ordenar el recorrido, más largo que en Repeticiones.
+- Escuchar y decidir si el recorrido es correcto.
+
+### Módulo 16. Lectura completa
+- Un chart corto (8 a 16 compases) con todo lo anterior.
+
+**Ejercicios propuestos:**
+- Seguir el chart mientras suena.
+- Encontrar el error en un chart.
+- Elegir el audio que le corresponde.
+
+Los cifrados de acordes quedan fuera: son de altura y llegan con los
+acordes.
 
 # Etapa 3 — Notas y distancias
 
 El objetivo es comprender cómo se representan las notas y cómo se relacionan entre sí.
 
-### Módulo 10. Pentagrama y claves
+### Módulo 17. Pentagrama y claves
 - Líneas y espacios.
 - Notas en el pentagrama.
 - Clave de Sol.
@@ -369,7 +483,7 @@ El objetivo es comprender cómo se representan las notas y cómo se relacionan e
 - Completar secuencias.
 - Relacionar representaciones con nombres de notas.
 
-### Módulo 11. Tonos y semitonos
+### Módulo 18. Tonos y semitonos
 - Qué es un tono.
 - Qué es un semitono.
 - Distancias entre notas.
@@ -386,12 +500,12 @@ El objetivo es comprender cómo se representan las notas y cómo se relacionan e
 explicar todavía qué es una alteración, igual que el Módulo 1 usa "octava" sin
 explicar qué es un intervalo. Basta con algo como "la tecla negra entre Do y
 Re se llama Do#; en el siguiente módulo verás por qué". Los bemoles no
-aparecen hasta el Módulo 12.
+aparecen hasta el Módulo 19.
 
 **Canto (candidato):** cantar la nota de referencia (unísono) y, después,
 subir un tono desde ella.
 
-### Módulo 12. Alteraciones musicales
+### Módulo 19. Alteraciones musicales
 - Sostenido.
 - Bemol.
 - Becuadro.
@@ -405,15 +519,15 @@ subir un tono desde ella.
 - Identificar cambios de altura mediante audio.
 - Dar el otro nombre de una tecla (Do# ↔ Reb).
 
-Aquí se cierra lo que dejó abierto el Módulo 11: las teclas negras que se
+Aquí se cierra lo que dejó abierto el Módulo 18: las teclas negras que se
 llamaron "sostenido" también tienen nombre de bemol. Las enarmonías son
-prerrequisito del Módulo 13, donde el nombre correcto depende de la escala.
+prerrequisito del Módulo 20, donde el nombre correcto depende de la escala.
 
 # Etapa 4 — Escalas, intervalos y tonalidades
 
 El objetivo es comprender cómo se organizan las notas dentro de una escala, medir las distancias entre ellas y cómo se relacionan las tonalidades.
 
-### Módulo 13. Escalas mayores
+### Módulo 20. Escalas mayores
 - Qué es una escala.
 - Fórmula de tonos y semitonos (T‑T‑S‑T‑T‑T‑S).
 - Construcción de Do mayor.
@@ -428,13 +542,13 @@ El objetivo es comprender cómo se organizan las notas dentro de una escala, med
 - Elegir el nombre correcto de una nota alterada dentro de una escala.
 
 Enlace con lo anterior: las siete notas del Módulo 1 **son** la escala de Do
-mayor, y sus semitonos (Mi‑Fa y Si‑Do) son los dos que el Módulo 11 mostró
+mayor, y sus semitonos (Mi‑Fa y Si‑Do) son los dos que el Módulo 18 mostró
 entre teclas blancas, sin tecla negra en medio. La fórmula explica por qué suenan así.
 
 **Canto (candidato):** cantar Do‑Re‑Mi con guía, luego cinco notas, luego la
 escala completa.
 
-### Módulo 14. Grados de la escala
+### Módulo 21. Grados de la escala
 - Qué son los grados.
 - Grados 1 al 7.
 - Tónica.
@@ -457,12 +571,12 @@ acordes, en la Etapa 6.
 **Estables y con tendencia, no "función".** Aquí solo se escucha qué grados
 suenan a reposo (1, 3, 5) y cuáles piden moverse (el 7 empuja hacia el 1, el
 4 hacia el 3). Es una tendencia melódica. Las funciones armónicas (tónica,
-subdominante, dominante) necesitan acordes y se ven en el Módulo 26.
+subdominante, dominante) necesitan acordes y se ven en el Módulo 33.
 
 **Canto (candidato):** volver a la tónica tras escuchar un fragmento; cantar
 los grados 1, 3 y 5.
 
-### Módulo 15. Intervalos
+### Módulo 22. Intervalos
 - Qué es un intervalo.
 - Distancia entre dos notas.
 - Del unísono a la octava.
@@ -488,13 +602,13 @@ ejercicio de canto de la ruta.
 un semitono es aumentado; un justo o menor que se achica un semitono es
 disminuido. Basta con la 4.ª aumentada, la 5.ª disminuida (las dos son el
 tritono, Fa‑Si dentro de Do mayor) y la 5.ª aumentada. Son prerrequisito de
-los acordes disminuidos y aumentados (Módulo 22) y del acorde del grado 7
-(Módulo 25). En la ruta de canto se puede dejar para más adelante.
+los acordes disminuidos y aumentados (Módulo 29) y del acorde del grado 7
+(Módulo 32). En la ruta de canto se puede dejar para más adelante.
 
 **Canto (candidato):** cantar intervalos fáciles desde una nota dada: octava,
 5.ª justa y 3.ª mayor primero.
 
-### Módulo 16. Escala menor natural
+### Módulo 23. Escala menor natural
 - Escala menor natural.
 - Su fórmula de tonos y semitonos.
 - Diferencia de sonoridad con la mayor (3.ª, 6.ª y 7.ª más bajas).
@@ -506,13 +620,13 @@ los acordes disminuidos y aumentados (Módulo 22) y del acorde del grado 7
 - Completar escalas.
 - Reconocer diferencias mediante audio.
 
-Las menores armónica y melódica se ven en la Etapa 6 (Módulo 27), cuando ya
+Las menores armónica y melódica se ven en la Etapa 6 (Módulo 34), cuando ya
 se conoce la función de dominante que las justifica.
 
 **Canto (candidato):** cantar las tres primeras notas en mayor y en menor
 para contrastar la 3.ª.
 
-### Módulo 17. Escalas pentatónicas
+### Módulo 24. Escalas pentatónicas
 - Qué es una escala pentatónica (cinco notas).
 - Pentatónica mayor: grados 1‑2‑3‑5‑6 de la escala mayor.
 - Pentatónica menor: grados 1‑3‑4‑5‑7 de la menor natural.
@@ -530,7 +644,7 @@ improvisación).
 **Canto (candidato):** cantar la pentatónica mayor con guía; al no tener
 semitonos es más fácil de afinar que la escala completa.
 
-### Módulo 18. Tonalidades y armaduras
+### Módulo 25. Tonalidades y armaduras
 - Qué es una tonalidad.
 - Armaduras.
 - Tonalidades mayores y menores.
@@ -543,9 +657,9 @@ semitonos es más fácil de afinar que la escala completa.
 
 En las tonalidades menores el grado 7 suele aparecer alterado aunque no esté
 en la armadura. Aquí basta con mencionarlo; el porqué se explica en el
-Módulo 27.
+Módulo 34.
 
-### Módulo 19. Círculo de quintas
+### Módulo 26. Círculo de quintas
 - Qué es el círculo de quintas.
 - Orden de sostenidos y bemoles.
 - Tonalidades vecinas.
@@ -560,7 +674,7 @@ Módulo 27.
 
 El objetivo es comprender cómo se construyen los acordes y cómo se relacionan sus notas.
 
-### Módulo 20. Construcción de acordes
+### Módulo 27. Construcción de acordes
 - Qué es un acorde.
 - Fundamental.
 - Construcción por terceras.
@@ -572,7 +686,7 @@ El objetivo es comprender cómo se construyen los acordes y cómo se relacionan 
 - Ordenar notas.
 - Reconocer acordes visualmente.
 
-### Módulo 21. Acordes mayores y menores
+### Módulo 28. Acordes mayores y menores
 - Estructura de acordes mayores.
 - Estructura de acordes menores.
 - Diferencias entre ambos.
@@ -587,7 +701,7 @@ El objetivo es comprender cómo se construyen los acordes y cómo se relacionan 
 **Canto (candidato):** escuchar un acorde y cantar su fundamental; después,
 su 3.ª.
 
-### Módulo 22. Acordes disminuidos y aumentados
+### Módulo 29. Acordes disminuidos y aumentados
 - Estructura de acordes disminuidos (5.ª disminuida).
 - Estructura de acordes aumentados (5.ª aumentada).
 - Diferencias respecto a las tríadas mayores y menores.
@@ -598,7 +712,7 @@ su 3.ª.
 - Construir acordes.
 - Diferenciarlos auditivamente.
 
-### Módulo 23. Arpegios
+### Módulo 30. Arpegios
 - Qué es un arpegio.
 - Relación entre acordes y arpegios.
 - Arpegios mayores y menores.
@@ -612,7 +726,7 @@ su 3.ª.
 **Canto (candidato, muy recomendado):** cantar el arpegio mayor 1‑3‑5 con
 guía; después sin guía y en menor.
 
-### Módulo 24. Inversiones
+### Módulo 31. Inversiones
 - Posición fundamental.
 - Primera inversión.
 - Segunda inversión.
@@ -628,7 +742,7 @@ guía; después sin guía y en menor.
 
 El objetivo es comprender cómo se relacionan los acordes dentro de una tonalidad y cómo se construyen progresiones armónicas.
 
-### Módulo 25. Acordes diatónicos
+### Módulo 32. Acordes diatónicos
 - Qué son los acordes diatónicos.
 - Construcción de acordes dentro de una escala.
 - Relación entre escalas y acordes.
@@ -639,7 +753,7 @@ El objetivo es comprender cómo se relacionan los acordes dentro de una tonalida
 - Construir acordes diatónicos.
 - Reconocer relaciones entre grados y acordes.
 
-### Módulo 26. Funciones armónicas
+### Módulo 33. Funciones armónicas
 - Tónica.
 - Subdominante.
 - Dominante.
@@ -653,7 +767,7 @@ El objetivo es comprender cómo se relacionan los acordes dentro de una tonalida
 **Canto (candidato):** tras escuchar el acorde de dominante, cantar la tónica
 a la que resuelve.
 
-### Módulo 27. Escalas menores armónica y melódica
+### Módulo 34. Escalas menores armónica y melódica
 - La sensible: por qué la menor natural no "empuja" hacia la tónica.
 - Escala menor armónica (grado 7 elevado) y el acorde de dominante en menor.
 - Escala menor melódica: suaviza el salto de tono y medio de la armónica.
@@ -665,10 +779,10 @@ a la que resuelve.
 - Identificar el grado alterado.
 
 Va aquí y no en la Etapa 4 porque su razón de ser es armónica: la sensible
-existe para que el acorde de dominante (Módulo 26) sea mayor también en
+existe para que el acorde de dominante (Módulo 33) sea mayor también en
 menor.
 
-### Módulo 28. Progresiones y círculos armónicos
+### Módulo 35. Progresiones y círculos armónicos
 - Qué es una progresión.
 - Progresiones I–IV–V.
 - Progresiones I–V–vi–IV.

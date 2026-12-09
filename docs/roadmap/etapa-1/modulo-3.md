@@ -1,4 +1,4 @@
-# Etapa 2 · Módulo 3 (Figuras musicales) — decisiones de implementación
+# Etapa 1 · Módulo 3 (Figuras musicales) — decisiones de implementación
 
 Hecha a partir de bocetos del usuario (2026-11-20). Estas decisiones
 prevalecen sobre `roadmap.md`. La **práctica** (2026-11-21) está al final.
@@ -245,7 +245,7 @@ y ✓ son "las letras" que usaremos para aprender a leer y escribir música.
 
 ## Otros cambios del mismo pedido
 
-- La Etapa 1 se llama **Introducción** (antes "Primeros pasos").
+- La Etapa 0 (antes 1) se llama **Introducción** (antes "Primeros pasos").
 - El Home no muestra la barra de desplazamiento (el scroll sigue igual).
 
 ## Práctica (2026-11-21, revisada con el usuario)

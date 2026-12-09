@@ -1,11 +1,11 @@
 # Home — ruta de aprendizaje
 
 **Módulo 1 (Las notas musicales)** y **Módulo 2 (Pulso y tempo)** de la
-Etapa 1, y **Módulo 3 (Figuras musicales)** y la teoría de los **Módulos 5
-(Silencios)** y **6 (Prolongaciones)** de la Etapa 2. Documento de
-partida y decisiones en `docs/roadmap/etapa-1/` (las decisiones de
+Etapa 0, y **Módulo 3 (Figuras musicales)** y la teoría de los **Módulos 5
+(Silencios)** y **6 (Prolongaciones)** de la Etapa 1. Documento de
+partida y decisiones en `docs/roadmap/etapa-0/` (las decisiones de
 `modulos-1-2.md` prevalecen sobre la especificación) y
-`docs/roadmap/etapa-2/modulo-3.md`, `modulo-5.md` y `modulo-6.md`.
+`docs/roadmap/etapa-1/modulo-3.md`, `modulo-5.md` y `modulo-6.md`.
 
 - Las etapas y módulos de la ruta viven en `domain/lessons/stages.ts`. Arriba
   hay UNA sola tarjeta fija (`StageBanner`) con la etapa en curso; entre etapas,

@@ -17,7 +17,7 @@ import { pickOne, randomInt, shuffle, shuffleUnordered } from './random';
  * valor relativo, equivalencias, llenar la barra, figuras unidas por barras
  * y el oído (elegir cómo se escribe un ritmo y dictados en la barra).
  *
- * Límites de lo enseñado (ver `docs/roadmap/etapa-2/modulo-3.md`): nada de
+ * Límites de lo enseñado (ver `docs/roadmap/etapa-1/modulo-3.md`): nada de
  * pulsos por figura (se ve en Compases y métrica), silencios ni compases. De
  * oído, una figura sola no se reconoce: siempre hay una referencia (otra
  * figura conocida, o las del mismo ritmo comparadas entre sí).
