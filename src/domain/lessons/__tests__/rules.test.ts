@@ -270,12 +270,14 @@ describe('progreso', () => {
 });
 
 describe('etapas de la ruta', () => {
-  it('las etapas 1–4 tienen los módulos 1–19, numerados seguidos', () => {
+  it('las etapas 0–4 tienen los módulos 1–26, numerados seguidos', () => {
+    expect(STAGES.map((stage) => stage.number)).toEqual([0, 1, 2, 3, 4]);
     expect(STAGES.map((stage) => stage.modules.map((module) => module.number))).toEqual([
       [1, 2],
-      [3, 4, 5, 6, 7, 8, 9],
-      [10, 11, 12],
-      [13, 14, 15, 16, 17, 18, 19],
+      [3, 4, 5, 6, 7, 8],
+      [9, 10, 11, 12, 13, 14, 15, 16],
+      [17, 18, 19],
+      [20, 21, 22, 23, 24, 25, 26],
     ]);
   });
 

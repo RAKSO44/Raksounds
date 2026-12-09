@@ -43,20 +43,20 @@ const renderScreen = () => render(<HomeScreen />, { wrapper: Providers });
 const MODULE_1 = /^Módulo 1: Las notas musicales/;
 
 describe('HomeScreen', () => {
-  it('muestra las etapas 1 a 4 con todos sus módulos, sin bloqueos', async () => {
+  it('muestra las etapas 0 a 4 con todos sus módulos, sin bloqueos', async () => {
     await renderScreen();
-    expect(screen.getByLabelText(/^Etapa 1: Introducción/)).toBeTruthy();
-    expect(screen.getByLabelText('Etapa 2: Ritmo')).toBeTruthy();
+    expect(screen.getByLabelText(/^Etapa 0: Introducción/)).toBeTruthy();
+    expect(screen.getByLabelText('Etapa 1: Ritmo')).toBeTruthy();
+    expect(screen.getByLabelText('Etapa 2: Lectura de charts')).toBeTruthy();
     expect(screen.getByLabelText('Etapa 3: Notas y distancias')).toBeTruthy();
     expect(screen.getByLabelText('Etapa 4: Escalas, intervalos y tonalidades')).toBeTruthy();
     expect(screen.getByLabelText('Módulo 1: Las notas musicales. Sin empezar')).toBeTruthy();
     expect(screen.getByLabelText('Módulo 2: Pulso y tempo. Sin empezar')).toBeTruthy();
     expect(screen.getByLabelText('Módulo 3: Figuras musicales. Sin empezar')).toBeTruthy();
-    expect(
-      screen.getByLabelText('Módulo 9: Lectura de charts rítmicos. Próximamente'),
-    ).toBeTruthy();
-    expect(screen.getByLabelText('Módulo 15: Intervalos. Próximamente')).toBeTruthy();
-    expect(screen.getByLabelText('Módulo 19: Círculo de quintas. Próximamente')).toBeTruthy();
+    expect(screen.getByLabelText('Módulo 9: Anatomía de un chart. Próximamente')).toBeTruthy();
+    expect(screen.getByLabelText('Módulo 16: Lectura completa. Próximamente')).toBeTruthy();
+    expect(screen.getByLabelText('Módulo 22: Intervalos. Próximamente')).toBeTruthy();
+    expect(screen.getByLabelText('Módulo 26: Círculo de quintas. Próximamente')).toBeTruthy();
   });
 
   it('la tarjeta de etapa abre la pantalla de etapas con la actual', async () => {
@@ -184,7 +184,7 @@ describe('HomeScreen', () => {
     const user = userEvent.setup();
     await renderScreen();
 
-    await user.press(screen.getByLabelText('Módulo 15: Intervalos. Próximamente'));
-    expect(useStageSelectionStore.getState().last).toBe(3);
+    await user.press(screen.getByLabelText('Módulo 22: Intervalos. Próximamente'));
+    expect(useStageSelectionStore.getState().last).toBe(4);
   });
 });

@@ -8,6 +8,7 @@ import { PushButtonTone } from '@/shared/design-system';
  */
 const STAGE_TONES: readonly PushButtonTone[] = ['accentAlt', 'secondary', 'accent', 'success'];
 
+/** Las etapas empiezan en 0 (Introducción). */
 export function stageTone(stageNumber: number): PushButtonTone {
-  return STAGE_TONES[(stageNumber - 1) % STAGE_TONES.length] ?? 'secondary';
+  return STAGE_TONES[stageNumber % STAGE_TONES.length] ?? 'secondary';
 }

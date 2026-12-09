@@ -46,7 +46,7 @@ export function HomeScreen() {
   // siguieran, cambiar de etapa movería esa línea, devolvería la etapa anterior
   // y la tarjeta parpadearía entre las dos. Por eso ninguno depende de la etapa
   // que se muestra:
-  // - `bannerHeight` (relleno de arriba): el alto con la Etapa 1, la única que
+  // - `bannerHeight` (relleno de arriba): el alto con la Etapa 0, la única que
   //   se ve con la ruta arriba del todo.
   // - `stageLine` (línea de cambio): el alto MÁS BAJO medido; solo puede bajar,
   //   así que no oscila, y un divisor ya está tapado al cruzarla.

@@ -81,7 +81,7 @@ export function useStageScroll(stageCount: number, topInset: number) {
       // Se publica la copia de JS entera, nunca `[...tops.value]`: escribir un
       // shared value desde JS se aplica en el hilo de UI MÁS TARDE, así que las
       // etapas que se miden en la misma pasada leían el array viejo y cada
-      // escritura pisaba la anterior (la tarjeta saltaba de la etapa 1 a la 3).
+      // escritura pisaba la anterior (la tarjeta saltaba de la etapa 0 a la 2).
       if (publishFrame.current === null) {
         publishFrame.current = requestAnimationFrame(() => {
           publishFrame.current = null;
