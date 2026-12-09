@@ -3,6 +3,9 @@
   no una especificación cerrada: las decisiones tomadas al implementar viven
   en los archivos de cada módulo de esta carpeta y prevalecen sobre este.
   Implementados: Módulos 1 y 2 (ver modulos-1-2.md).
+  Numeración: aquí "Etapa 1" es la antigua (Módulos 1–6). Hoy las etapas
+  empiezan en 0: esos módulos se reparten entre la Etapa 0 (Introducción) y
+  la Etapa 1 (Ritmo). Ver docs/roadmap/roadmap.md.
 -->
 
 # ETAPA 1 · Reconocimiento musical y ritmo

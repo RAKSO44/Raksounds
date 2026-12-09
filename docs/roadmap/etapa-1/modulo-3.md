@@ -119,8 +119,9 @@ hoja propia, la 3, y "¡Experimenta un poco!" pasó a ser la 4.)
    al cerrarse (tocar fuera, el globo o el corazón) todo vuelve a su sitio.
    Tras un separador:
    - "Aprenderemos a fondo cómo usar este sistema en el módulo "Compases y
-     métrica"" (el usuario escribió "Etapa 2: Compases y métricas", pero la
-     Etapa 2 se llama "Ritmo" y "Compases y métrica" es su Módulo 4).
+     métrica"" (el usuario escribió "Etapa 2: Compases y métricas", pero esa
+     etapa se llama "Ritmo" —hoy la Etapa 1, al numerarse desde 0— y
+     "Compases y métrica" es su Módulo 4).
    - Reproducir/pausar + oxímetro con una **negra** en cada pulso. Luego un
      recuadro discontinuo "Un pulso = una negra ♩".
    - "Con eso, ¡ya podemos deducir los pulsos que valdrían las demás
