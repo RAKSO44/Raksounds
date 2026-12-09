@@ -1,11 +1,13 @@
 # Librería
 
-Una pantalla de exploración libre con 4 tipos de contenido:
+Una pantalla de exploración libre. El tipo se elige en dos niveles: familia
+(Mayor / Menor) y, dentro de ella, cuatro subtipos en el mismo orden
+(decisión 2026-12-09):
 
-1. Escala mayor
-2. Escala menor (natural, armónica y melódica — las 3 variantes)
-3. Arpegio mayor
-4. Arpegio menor
+- Mayor: Escala natural mayor · Arpegio mayor · Escala armónica mayor ·
+  Escala melódica mayor
+- Menor: Escala natural menor · Arpegio menor · Escala armónica menor ·
+  Escala melódica menor
 
 Reglas de negocio clave:
 
@@ -16,8 +18,27 @@ Reglas de negocio clave:
   un ajuste en Configuraciones para cambiar el timbre, pero eso NO es parte de este MVP.
 - Fórmulas de grados en semitonos desde la tónica:
   - Mayor: `[0,2,4,5,7,9,11]`
+  - Mayor armónica: `[0,2,4,5,7,8,11]` (♭6)
+  - Mayor melódica: `[0,2,4,5,7,8,10]` (♭6 y ♭7; definición moderna, una
+    sola dirección — elegida por el usuario)
   - Menor natural: `[0,2,3,5,7,8,10]`
   - Menor armónica: `[0,2,3,5,7,8,11]`
-  - Menor melódica (ascendente): `[0,2,3,5,7,9,11]`
+  - Menor melódica (solo ascendente, confirmado por el usuario): `[0,2,3,5,7,9,11]`
   - Arpegio mayor: `[0,4,7,12]`
   - Arpegio menor: `[0,3,7,12]`
+
+Piano y scroll (2026-12-09):
+
+- Bajo los botones de las notas hay un **piano de la tónica a su octava**
+  (ampliado a la tecla blanca vecina si la tónica es negra:
+  `tightKeyboardRange`). Todas las teclas suenan.
+- Las teclas **no se pintan** (se probó con morado suave y no convenció al
+  usuario, 2026-12-09): conservan su color de piano y cada nota de la escala
+  lleva una **ficha redonda con su nombre** cerca del borde inferior, como
+  en los diagramas de escalas. La tónica y su octava, en morado entero; el
+  resto, en morado tenue con borde de marca (`pianoMarker*`, iguales en
+  claro y oscuro porque las teclas son claras en ambos).
+- Al elegir otro subtipo (o familia), la pantalla baja sola lo justo para
+  ver todos los botones de las notas (`useRevealOnChange` + `useRevealScroll`).
+- Los botones y teclas usan `yieldsToScroll` (`Tap` en vez de `LongPress`):
+  un arrastre que empieza sobre ellos hace scroll, como en la ruta del Inicio.

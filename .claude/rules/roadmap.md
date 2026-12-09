@@ -1,18 +1,24 @@
 # Roadmap pedagógico (Home) — Módulos 1–3 hechos; el resto, solo cuando se pida
 
 El documento fuente es `docs/roadmap/roadmap.md`: visión, metodología
-(microlecciones estilo Duolingo), las 6 etapas / 25 módulos y la forma de
+(microlecciones estilo Duolingo), las 6 etapas / 28 módulos y la forma de
 trabajo. **Léelo entero antes de tocar cualquier cosa del roadmap.**
 
 Estado: implementados **Módulo 1 y Módulo 2** (Etapa 1, Introducción) y el
 **Módulo 3** (Figuras musicales, teoría y práctica de 17 ejercicios,
-`docs/roadmap/etapa-2/modulo-3.md`) y la **teoría del Módulo 4** (Silencios y prolongaciones,
-5 hojas, sin práctica todavía: `docs/roadmap/etapa-2/modulo-4.md`)
+`docs/roadmap/etapa-2/modulo-3.md`) y la **teoría de los Módulos 5 y 6** (Silencios, 2 hojas, y
+Prolongaciones, 3 hojas; sin práctica todavía: `docs/roadmap/etapa-2/modulo-5.md`
+y `modulo-6.md`. Hasta el 2026-11-25 eran un solo Módulo 4; ese número es
+ahora "Compases y métrica")
 (`docs/roadmap/etapa-1/`: especificación de partida + `modulos-1-2.md` con
-las decisiones, que prevalecen). Los Módulos 5–16 (Etapas 2 a 4) aparecen en
-la ruta como "Próximamente" con su título y el temario del roadmap (pedido
-por el usuario el 2026-11-17), pero SIN contenido: su teoría y práctica no se
-escriben hasta que el usuario pida trabajarlos. Nada en la ruta se bloquea.
+las decisiones, que prevalecen). Los demás módulos hasta el 19 (Etapas 2 a 4)
+aparecen en la ruta como "Próximamente" con su título y el temario del
+roadmap (pedido por el usuario el 2026-11-17), pero SIN contenido: su teoría
+y práctica no se escriben hasta que el usuario pida trabajarlos. Excepción
+(2026-12-09): **Patrones rítmicos 1 y 2 (Módulos 7 y 8)** ya se abren como
+los construidos (tienen `ModuleId` y su tarjeta se despliega), pero su
+teoría (`THEORY_PAGES` vacío) y su práctica avisan "Próximamente". Nada en
+la ruta se bloquea.
 
 ## Reglas que no se negocian (resumen del documento)
 
@@ -55,7 +61,7 @@ ajustar antes de seguir. Cada módulo debe poder probarse sin los posteriores.
 - Una mecánica nueva (p. ej. `build-rhythm` para figuras) se añade como un
   tipo más de `LessonExercise` y una vista en `components/practice/`.
 - Reutilizar lo que ya existe antes de crear: generadores de
-  `domain/ear-training/` (intervalos ≈ Módulos 8 y 12), `music-theory/`
-  (escalas/arpegios ≈ Módulos 10, 13, 14, 20). `AnswerOption`,
+  `domain/ear-training/` (intervalos ≈ Módulos 11 y 15), `music-theory/`
+  (escalas/arpegios ≈ Módulos 13, 16, 17, 23). `AnswerOption`,
   `AnswerFeedbackSheet`, `ExerciseProgressBar` y `BottomActionBar` ya viven en
   `shared/design-system/`; `RoundSummaryView` sigue en Ejercicios.
