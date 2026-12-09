@@ -10,7 +10,7 @@ import { controls, motion, spacing, useTheme } from '@/shared/theme';
 import { TheoryPager } from '../components/theory/TheoryPager';
 import { THEORY_PAGES } from '../components/theory/theoryPages';
 import { TooltipHost } from '../components/theory/TooltipHost';
-import { useRevealScroll } from '../hooks/useRevealScroll';
+import { useRevealScroll } from '@/shared/scroll';
 import { useLessonProgressStore } from '../progressStore';
 
 /**
@@ -27,10 +27,11 @@ export function TheoryScreen() {
   const [page, setPage] = useState(0);
   const [direction, setDirection] = useState<'next' | 'previous'>('next');
   // Un globo abierto bajo el borde de la pantalla se trae a la vista.
-  const { scrollRef, onScrollLayout, onScroll, reveal } = useRevealScroll(CONTENT_PADDING_TOP);
+  const { scrollRef, onScrollLayout, onScroll, reveal } = useRevealScroll(CONTENT_PADDING_TOP, page);
 
-  if (module === undefined) {
-    // Enlace viejo o escrito a mano: solo queda volver a la ruta.
+  if (module === undefined || THEORY_PAGES[module.id].length === 0) {
+    // Enlace viejo o escrito a mano, o un módulo sin teoría todavía: solo
+    // queda volver a la ruta.
     return (
       <View style={[styles.root, { backgroundColor: colors.background }]}>
         <Header title="Teoría" onBack={() => router.back()} />

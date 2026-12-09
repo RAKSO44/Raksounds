@@ -40,6 +40,7 @@ module.exports = {
   Easing,
   useSharedValue: (initial) => ({ value: initial }),
   useAnimatedStyle: () => ({}),
+  useAnimatedProps: () => ({}),
   // La animación "termina" al instante: su callback de fin corre ya.
   withTiming: (toValue, _config, callback) => {
     callback?.(true);

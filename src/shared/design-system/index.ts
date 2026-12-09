@@ -10,3 +10,4 @@ export * from './AnswerOption';
 export * from './AnswerFeedbackSheet';
 export * from './BottomActionBar';
 export * from './ExerciseProgressBar';
+export { createPressGesture } from './pressGesture';

@@ -1,10 +1,12 @@
 import { ComponentProps, ReactNode, useCallback, useMemo } from 'react';
 import { StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { hapticPressIn } from '@/shared/haptics';
+
+import { createPressGesture } from './pressGesture';
 import {
   controls,
   elevation,
@@ -39,15 +41,7 @@ export interface ToneColors {
   onFace: string;
 }
 
-/**
- * Cuánto puede moverse el dedo sin que el gesto se cancele, en px.
- *
- * Es holgado para que un dedo que se reacomoda sobre una tecla no la corte,
- * pero finito a propósito: al superarlo el gesto se cancela y el ScrollView de
- * la pantalla toma el control, de modo que arrastrar sigue haciendo scroll en
- * vez de quedarse pulsando el botón.
- */
-export const PRESS_SLOP = 20;
+export { PRESS_SLOP } from './pressGesture';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -120,6 +114,11 @@ interface PushButtonProps {
    * labio, snap y háptica: solo cambia la forma.
    */
   diameter?: number;
+  /**
+   * Si el arrastre que empieza sobre el botón debe hacer scroll (ver
+   * `createPressGesture`). Para pantallas desplazables llenas de botones.
+   */
+  yieldsToScroll?: boolean;
   accessibilityLabel?: string;
   minWidth?: number;
   fullWidth?: boolean;
@@ -161,6 +160,7 @@ export function PushButton({
   iconPlacement = 'above',
   fillHeight = false,
   diameter,
+  yieldsToScroll = false,
   accessibilityLabel,
   minWidth,
   fullWidth,
@@ -192,25 +192,14 @@ export function PushButton({
 
   const gesture = useMemo(
     () =>
-      Gesture.LongPress()
-        // minDuration(0) hace que se active al tocar, no tras una espera: es lo
-        // que da el note-on inmediato de una tecla.
-        .minDuration(0)
-        // Sin límite de duración: la tecla puede mantenerse pulsada indefinidamente.
-        .maxDistance(PRESS_SLOP)
-        .enabled(!disabled)
-        // Los callbacks corren en el hilo de JS, que es donde viven el motor de
-        // audio y la háptica.
-        .runOnJS(true)
-        .onStart(handlePressIn)
-        // `success` es false si el dedo salió del botón: ahí no cuenta como tap.
-        .onEnd((_event, success) => {
-          if (success) onPress?.();
-        })
-        // Corre siempre (soltado o cancelación), así una nota nunca se queda
-        // sonando porque el gesto se interrumpió.
-        .onFinalize(handlePressOut),
-    [handlePressIn, handlePressOut, onPress, disabled],
+      createPressGesture({
+        yieldsToScroll,
+        enabled: !disabled,
+        onPressIn: handlePressIn,
+        onPress,
+        onPressOut: handlePressOut,
+      }),
+    [yieldsToScroll, handlePressIn, handlePressOut, onPress, disabled],
   );
 
   const iconStart = iconPlacement === 'start';
