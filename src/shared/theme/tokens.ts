@@ -67,6 +67,10 @@ export const controls = {
   pianoBlackKeyRatio: 0.62,
   /** Labio 3D de las teclas (más fino que el de un botón: son muchas y juntas). */
   pianoKeyLip: 3,
+  /** Ficha con el nombre de la nota sobre una tecla de la escala, y su aire con el borde. */
+  pianoMarkerSize: 26,
+  pianoMarkerInset: 8,
+  pianoMarkerBorder: 2,
   /** Alto de la flecha que señala la nota pedida bajo el teclado. */
   pianoArrowSize: 28,
   /** Barra de afinación: grosor del canal y de la marca, y alto de la marca. */
@@ -169,6 +173,9 @@ export const controls = {
   appleIconSize: 28,
   /** Manzana dentro de un párrafo ("Los números cuentan manzanas 🍎"). */
   appleInlineSize: 22,
+  /** La pizza del detalle de cada figura, y la opacidad de la parte que no le toca. */
+  pizzaSize: 128,
+  pizzaFadedOpacity: 0.22,
   /**
    * Línea de duración de la teoría de figuras: alto de la fila, grosor de la
    * línea, alto de sus topes y ancho del cursor rojo que la recorre mientras
@@ -207,6 +214,23 @@ export const controls = {
   figureCellWidth: 58,
   /** Lado mínimo de la ficha grande de una figura (la que se pregunta). */
   figureCardSize: 104,
+  /**
+   * Línea rítmica de la teoría de los Módulos 5 y 6 (las figuras sobre una línea, a
+   * escala de su duración): píxeles por espacio, aire a los lados de la línea
+   * y aire de la primera figura tras el tope de inicio, en espacios.
+   */
+  scoreLineSpace: 9,
+  scoreLinePadding: 4,
+  scoreLineHeadInset: 1.4,
+  /** Lo que cubre la zona tocable de cada figura sobre la línea, hacia arriba y abajo. */
+  scoreLineTouchSlop: 8,
+  /** Barra de duración bajo la línea: alto, grosor del borde y separación del rayado. */
+  durationBarHeight: 22,
+  durationBarStroke: 2,
+  durationBarHatchGap: 7,
+  durationBarHatchStroke: 1.5,
+  /** Separación entre la línea rítmica y su barra de duración. */
+  durationBarGap: 10,
 } as const;
 
 /** Duraciones (ms) de las animaciones. Cortas y directas, nunca rebotes. */
@@ -221,6 +245,11 @@ export const motion = {
   shake: 50,
   /** Avance de la barra de progreso de la ronda. */
   progress: 260,
+  /**
+   * El detalle de una figura cambia a otra: la porción de la pizza gira hasta
+   * su tamaño nuevo, la barra se acomoda y el recuadro cambia de alto.
+   */
+  portion: 380,
   /** Subida/bajada de la hoja inferior de corrección. */
   sheet: 220,
   /** Ensanchado del micrófono de cuadrado a píldora (y vuelta). */
@@ -319,4 +348,6 @@ export const typography = {
   /** Frase de un globo de definición: corta y un poco más grande que el texto chico. */
   tooltip: { fontSize: 16, lineHeight: 22, fontFamily: fonts.semibold },
   tabLabel: { fontSize: 11, fontFamily: fonts.bold },
+  /** Nombre de la nota en la ficha de una tecla (cabe en una tecla negra). */
+  pianoMarker: { fontSize: 10, lineHeight: 14, fontFamily: fonts.extrabold },
 } as const satisfies Record<string, TextStyle>;

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { isFull, RhythmBar } from '@/domain/rhythm';
+import { barItems, isFull, RhythmBar } from '@/domain/rhythm';
 import { PushButton } from '@/shared/design-system';
 import { spacing, typography, useTheme } from '@/shared/theme';
 
@@ -27,14 +27,14 @@ const INSTRUCTIONS: readonly (readonly Segment[])[] = [
 const TO_REMEMBER: readonly ChecklistItem[] = [
   {
     segments: [
-      'Las figuras necesitan una ',
+      'Las figuras musicales necesitan una ',
       { text: 'referencia', mark: 'highlight', tip: REFERENCE_TIP, tipIcon: 'heart' },
       ' sobre la cual contar.',
     ],
   },
   {
     segments: [
-      'Son ',
+      'Las figuras musicales son ',
       { text: '"las letras"', mark: 'highlight' },
       ' que usaremos para aprender a leer y escribir música.',
     ],
@@ -67,7 +67,7 @@ export function FiguresPlayPage() {
       <TheoryHeading>¡Experimenta un poco!</TheoryHeading>
       <RichText
         segments={[
-          'Esta barrita puede contener el tamaño de una redonda. ¡Llénala de la forma que quieras y escucha cómo suena!',
+          'Esta barrita puede contener el tamaño de una redonda.',
         ]}
       />
 
@@ -86,7 +86,7 @@ export function FiguresPlayPage() {
           disabled={!full || !playback.ready}
           onPress={() => {
             if (playing) stop();
-            else if (bar !== null) playback.play(bar.figures.map((placed) => placed.figure));
+            else if (bar !== null) playback.play(barItems(bar), { accentFirstPulse: true });
           }}
         />
         <Text style={[styles.playerText, { color: colors.textSecondary }]}>

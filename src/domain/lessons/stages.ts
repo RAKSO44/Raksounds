@@ -5,8 +5,13 @@
  * "próximamente", sin adelantar nada de su contenido educativo.
  */
 
-/** Módulos con lección construida. */
-export type ModuleId = 'notes' | 'pulse' | 'figures';
+/**
+ * Módulos que se abren en la ruta. Los Patrones rítmicos se abren aunque aún
+ * no tengan teoría ni práctica (pedido del usuario, 2026-12-09): su tarjeta
+ * se despliega como la de los demás y cada parte avisa "Próximamente".
+ */
+export type ModuleId =
+  'notes' | 'pulse' | 'figures' | 'rests' | 'prolongations' | 'rhythmPatterns1' | 'rhythmPatterns2';
 
 /** Un módulo con lección: teoría y práctica. */
 export interface LessonModule {
@@ -27,6 +32,7 @@ export interface PathModule {
 }
 
 export interface Stage {
+  /** Número visible ("Etapa 0"): la Introducción es la 0 y Ritmo, la 1. */
   readonly number: number;
   readonly title: string;
   readonly modules: readonly PathModule[];
@@ -36,11 +42,15 @@ export const LESSON_MODULES: readonly LessonModule[] = [
   { id: 'notes', number: 1, title: 'Las notas musicales' },
   { id: 'pulse', number: 2, title: 'Pulso y tempo' },
   { id: 'figures', number: 3, title: 'Figuras musicales' },
+  { id: 'rests', number: 5, title: 'Silencios' },
+  { id: 'prolongations', number: 6, title: 'Prolongaciones' },
+  { id: 'rhythmPatterns1', number: 7, title: 'Patrones rítmicos 1' },
+  { id: 'rhythmPatterns2', number: 8, title: 'Patrones rítmicos 2' },
 ];
 
 export const STAGES: readonly Stage[] = [
   {
-    number: 1,
+    number: 0,
     title: 'Introducción',
     modules: [
       {
@@ -63,7 +73,7 @@ export const STAGES: readonly Stage[] = [
     ],
   },
   {
-    number: 2,
+    number: 1,
     title: 'Ritmo',
     modules: [
       {
@@ -78,17 +88,6 @@ export const STAGES: readonly Stage[] = [
       },
       {
         number: 4,
-        title: 'Silencios y prolongaciones',
-        topics: [
-          'Silencios musicales',
-          'Puntillo',
-          'Ligadura',
-          'Relación entre duración y silencio',
-        ],
-        lessonId: null,
-      },
-      {
-        number: 5,
         title: 'Compases y métrica',
         topics: [
           'Qué es un compás',
@@ -99,14 +98,104 @@ export const STAGES: readonly Stage[] = [
         lessonId: null,
       },
       {
-        number: 6,
-        title: 'Lectura de charts rítmicos',
+        number: 5,
+        title: 'Silencios',
         topics: [
-          'Representación de patrones rítmicos',
-          'Agrupación de figuras',
-          'Lectura de patrones básicos',
-          'Relación entre notación y ejecución',
+          'Qué es un silencio',
+          'El silencio de cada figura',
+          'Relación entre duración y silencio',
         ],
+        lessonId: 'rests',
+      },
+      {
+        number: 6,
+        title: 'Prolongaciones',
+        topics: ['Puntillo', 'Ligadura', 'Puntillo o ligadura'],
+        lessonId: 'prolongations',
+      },
+      {
+        number: 7,
+        title: 'Patrones rítmicos 1',
+        topics: ['Qué es un patrón rítmico', 'Galopa y galopa inversa', 'Síncopa'],
+        lessonId: 'rhythmPatterns1',
+      },
+      {
+        number: 8,
+        title: 'Patrones rítmicos 2',
+        topics: ['Saltillo', 'Tresillo'],
+        lessonId: 'rhythmPatterns2',
+      },
+    ],
+  },
+  {
+    number: 2,
+    title: 'Lectura de charts',
+    modules: [
+      {
+        number: 9,
+        title: 'Anatomía de un chart',
+        topics: [
+          'Título y marca de tempo',
+          'Cifra de compás',
+          'Barras de compás y doble barra final',
+          'Números de compás',
+        ],
+        lessonId: null,
+      },
+      {
+        number: 10,
+        title: 'Clave y armadura',
+        topics: [
+          'Para qué sirve la clave',
+          'Clave de Sol, de Fa y de percusión',
+          'Qué es la armadura',
+          'Orden: clave, armadura y compás',
+        ],
+        lessonId: null,
+      },
+      {
+        number: 11,
+        title: 'El ritmo en el chart',
+        topics: [
+          'Notación de barras inclinadas',
+          'Ritmo sobre una línea',
+          'Silencio de compás entero',
+          'Silencio de varios compases',
+        ],
+        lessonId: null,
+      },
+      {
+        number: 12,
+        title: 'Dinámicas',
+        topics: ['Piano, mezzo y forte', 'De pp a ff', 'Crescendo y decrescendo'],
+        lessonId: null,
+      },
+      {
+        number: 13,
+        title: 'Articulaciones y calderón',
+        topics: ['Staccato', 'Acento', 'Tenuto', 'Calderón'],
+        lessonId: null,
+      },
+      {
+        number: 14,
+        title: 'Repeticiones',
+        topics: [
+          'Barras de repetición',
+          'Primera y segunda casilla',
+          'Repetir el compás anterior',
+        ],
+        lessonId: null,
+      },
+      {
+        number: 15,
+        title: 'Saltos',
+        topics: ['D.C. y Fine', 'Segno y D.S.', 'Coda y "To Coda"', 'D.C. al Fine y D.S. al Coda'],
+        lessonId: null,
+      },
+      {
+        number: 16,
+        title: 'Lectura completa',
+        topics: ['Recorrer un chart de principio a fin', 'Seguir un chart mientras suena'],
         lessonId: null,
       },
     ],
@@ -116,13 +205,13 @@ export const STAGES: readonly Stage[] = [
     title: 'Notas y distancias',
     modules: [
       {
-        number: 7,
+        number: 17,
         title: 'Pentagrama y claves',
         topics: ['Líneas y espacios', 'Notas en el pentagrama', 'Clave de Sol', 'Clave de Fa'],
         lessonId: null,
       },
       {
-        number: 8,
+        number: 18,
         title: 'Tonos y semitonos',
         topics: [
           'Qué es un tono',
@@ -133,7 +222,7 @@ export const STAGES: readonly Stage[] = [
         lessonId: null,
       },
       {
-        number: 9,
+        number: 19,
         title: 'Alteraciones musicales',
         topics: [
           'Sostenido',
@@ -151,7 +240,7 @@ export const STAGES: readonly Stage[] = [
     title: 'Escalas, intervalos y tonalidades',
     modules: [
       {
-        number: 10,
+        number: 20,
         title: 'Escalas mayores',
         topics: [
           'Qué es una escala',
@@ -162,7 +251,7 @@ export const STAGES: readonly Stage[] = [
         lessonId: null,
       },
       {
-        number: 11,
+        number: 21,
         title: 'Grados de la escala',
         topics: [
           'Qué son los grados',
@@ -174,7 +263,7 @@ export const STAGES: readonly Stage[] = [
         lessonId: null,
       },
       {
-        number: 12,
+        number: 22,
         title: 'Intervalos',
         topics: [
           'Qué es un intervalo',
@@ -186,7 +275,7 @@ export const STAGES: readonly Stage[] = [
         lessonId: null,
       },
       {
-        number: 13,
+        number: 23,
         title: 'Escala menor natural',
         topics: [
           'Escala menor natural',
@@ -197,7 +286,7 @@ export const STAGES: readonly Stage[] = [
         lessonId: null,
       },
       {
-        number: 14,
+        number: 24,
         title: 'Escalas pentatónicas',
         topics: [
           'Qué es una escala pentatónica',
@@ -208,7 +297,7 @@ export const STAGES: readonly Stage[] = [
         lessonId: null,
       },
       {
-        number: 15,
+        number: 25,
         title: 'Tonalidades y armaduras',
         topics: [
           'Qué es una tonalidad',
@@ -219,7 +308,7 @@ export const STAGES: readonly Stage[] = [
         lessonId: null,
       },
       {
-        number: 16,
+        number: 26,
         title: 'Círculo de quintas',
         topics: [
           'Qué es el círculo de quintas',

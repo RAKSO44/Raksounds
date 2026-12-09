@@ -7,15 +7,14 @@ export const FAMILY_LABELS: Record<ScaleFamily, string> = {
   minor: 'Menor',
 };
 
-/**
- * Etiqueta del subtipo dentro de su familia. Como la familia ya indica el modo,
- * el arpegio se muestra solo como "Arpegio" (mayor o menor según la familia).
- */
+/** Etiqueta del subtipo, completa: dice la variante y el modo ("Escala armónica mayor"). */
 export const SUBTYPE_LABELS: Record<ScaleType, string> = {
-  major: 'Escala Mayor',
-  majorArpeggio: 'Arpegio',
-  naturalMinor: 'Escala Natural',
-  harmonicMinor: 'Escala armónica',
-  melodicMinor: 'Escala melódica',
-  minorArpeggio: 'Arpegio',
+  major: 'Escala natural mayor',
+  majorArpeggio: 'Arpegio mayor',
+  harmonicMajor: 'Escala armónica mayor',
+  melodicMajor: 'Escala melódica mayor',
+  naturalMinor: 'Escala natural menor',
+  minorArpeggio: 'Arpegio menor',
+  harmonicMinor: 'Escala armónica menor',
+  melodicMinor: 'Escala melódica menor',
 };

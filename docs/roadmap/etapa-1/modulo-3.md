@@ -1,4 +1,4 @@
-# Etapa 2 · Módulo 3 (Figuras musicales) — decisiones de implementación
+# Etapa 1 · Módulo 3 (Figuras musicales) — decisiones de implementación
 
 Hecha a partir de bocetos del usuario (2026-11-20). Estas decisiones
 prevalecen sobre `roadmap.md`. La **práctica** (2026-11-21) está al final.
@@ -25,6 +25,43 @@ dinámicos que las usen.
   se mueven a `shared/`.
 
 ## Teoría — cuatro hojas
+
+**Cambios del 2026-12-09** (prevalecen sobre lo descrito abajo):
+
+- Hoja 1: "duración de los sonidos" solo resaltada, sin definición. El
+  cierre es "La 𝅗𝅥 dura el doble que la ♩".
+- Toda figura dentro de un texto de la teoría, al tocarla, abre un globo
+  con su nombre ("blanca"). En la práctica (sin `TooltipHost`) no: no debe
+  delatar la respuesta.
+- Hoja 2, detalle: la redonda es "la *"unidad entera"*. Imagínalo como una
+  pizza:" y cada figura dice solo "Dura la mitad de [anterior]". Debajo de
+  cada una, una pizza SVG (`Pizza`) cortada en 1, 2, 4, 8 o 16 porciones con
+  solo la que le toca entera (desde las 12 hacia la izquierda) y el resto
+  difuminado, y la barra de la hoja 4 con la figura ocupando su parte
+  (`FigurePortion`). Corchea y semicorchea: "Puedes escribirlas juntas así:"
+  2 sueltas = 2 unidas, 4 sueltas = 4 unidas (el usuario escribió "2" en la
+  segunda de semicorcheas; se tomó como 4).
+- Hoja 3: título "¿Cómo se usan las figuras musicales?". Se quitaron la
+  pregunta "¿respecto a qué cuentan?", las manzanas, las viñetas y el
+  corazón con la respuesta. Ahora: "…usaremos el *pulso*" (en rojo) →
+  "Aprenderemos esto a detalle en el módulo de "Compases y métrica". Por
+  ahora, contaremos así:" → recuadro "Un *pulso* = una negra ♩" → el
+  reproductor de la negra → separador → "Si la negra vale un pulso…" → el
+  reproductor con las cinco figuras.
+- Hoja 4: los dos puntos de "Para recordar" empiezan por "Las figuras
+  musicales…".
+
+**Cambios del 2026-12-09 (segunda ronda):**
+
+- Hoja 4: al escuchar la barra, el **primer pulso suena acentuado** y los
+  otros tres débiles, como el tiempo fuerte de un compás
+  (`accentFirstPulse` del clip → `metronome.play(…, { accentFirst })`).
+- Hoja 2: cambiar de figura ya no cambia el recuadro de golpe. La pizza y la
+  barra son siempre las mismas: la porción entera gira hasta su tamaño
+  nuevo y los cortes que sobran se desvanecen mientras aparecen los nuevos;
+  la figura de la barra se acomoda a su ancho; los párrafos nuevos entran
+  con un fundido y el recuadro cambia de alto deslizándose
+  (`motion.portion`, curva de salida, sin cambios de escala).
 
 (Eran tres; el 2026-11-22 el usuario separó la pregunta del pulso en una
 hoja propia, la 3, y "¡Experimenta un poco!" pasó a ser la 4.)
@@ -82,8 +119,9 @@ hoja propia, la 3, y "¡Experimenta un poco!" pasó a ser la 4.)
    al cerrarse (tocar fuera, el globo o el corazón) todo vuelve a su sitio.
    Tras un separador:
    - "Aprenderemos a fondo cómo usar este sistema en el módulo "Compases y
-     métrica"" (el usuario escribió "Etapa 2: Compases y métricas", pero la
-     Etapa 2 se llama "Ritmo" y "Compases y métrica" es su Módulo 5).
+     métrica"" (el usuario escribió "Etapa 2: Compases y métricas", pero esa
+     etapa se llama "Ritmo" —hoy la Etapa 1, al numerarse desde 0— y
+     "Compases y métrica" es su Módulo 4).
    - Reproducir/pausar + oxímetro con una **negra** en cada pulso. Luego un
      recuadro discontinuo "Un pulso = una negra ♩".
    - "Con eso, ¡ya podemos deducir los pulsos que valdrían las demás
@@ -208,7 +246,7 @@ y ✓ son "las letras" que usaremos para aprender a leer y escribir música.
 
 ## Otros cambios del mismo pedido
 
-- La Etapa 1 se llama **Introducción** (antes "Primeros pasos").
+- La Etapa 0 (antes 1) se llama **Introducción** (antes "Primeros pasos").
 - El Home no muestra la barra de desplazamiento (el scroll sigue igual).
 
 ## Práctica (2026-11-21, revisada con el usuario)

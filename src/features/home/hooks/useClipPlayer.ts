@@ -84,7 +84,10 @@ export function useClipPlayer(): ClipPlayer {
         // de audio, cada nota con su duración exacta. Con pulso de fondo, las
         // notas se programan en el instante del primer golpe y en el MISMO
         // reloj que él: así cada nota cae justo encima de su golpe.
-        const pulse = clip.pulseOnsetsMs === undefined ? null : metronome.play(clip.pulseOnsetsMs);
+        const pulse =
+          clip.pulseOnsetsMs === undefined
+            ? null
+            : metronome.play(clip.pulseOnsetsMs, { accentFirst: clip.accentFirstPulse });
         start = pulse?.startMs ?? performance.now();
         const startAt = pulse?.atMs ?? audioClock.now();
         for (const note of clip.notes) {

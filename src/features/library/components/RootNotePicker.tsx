@@ -20,6 +20,7 @@ export function RootNotePicker({ selected, onSelect }: RootNotePickerProps) {
           label={formatNoteName(root)}
           selected={sameNoteName(root, selected)}
           onPress={() => onSelect(root)}
+          yieldsToScroll
           minWidth={56}
         />
       ))}

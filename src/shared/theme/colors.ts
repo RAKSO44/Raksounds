@@ -54,12 +54,27 @@ export interface ThemeColors {
 
   /** Corazón del pulso (teoría del Módulo 2): sus "BUM" y su línea. */
   heart: string;
+  /**
+   * Lo que PROLONGA un sonido (teoría del Módulo 6): el puntillo, la
+   * ligadura, lo que suman en la barra de duración y su botón encendido.
+   */
+  prolongation: string;
+  prolongationShadow: string;
+  prolongationTint: string;
+  prolongationText: string;
   /** Manzanas que cuentan cantidades (teoría del Módulo 3): cuerpo, labio, hoja, rabo y brillo. */
   apple: string;
   appleShadow: string;
   appleLeaf: string;
   appleStem: string;
   appleShine: string;
+  /** La pizza de la teoría de figuras (la "unidad entera" repartida). */
+  pizzaCrust: string;
+  pizzaCrustShadow: string;
+  pizzaSauce: string;
+  pizzaCheese: string;
+  pizzaPepperoni: string;
+  pizzaBasil: string;
 
   /**
    * Color propio de cada figura en la barra rítmica (Módulo 3): el borde
@@ -130,6 +145,16 @@ export interface ThemeColors {
   pianoBlackKey: string;
   pianoBlackKeyEdge: string;
   /**
+   * Ficha sobre una tecla de la escala (Librería). Igual en los dos temas,
+   * porque las teclas son claras en ambos: la tónica en morado entero y el
+   * resto en morado tenue con borde de marca.
+   */
+  pianoMarkerRoot: string;
+  pianoMarkerRootText: string;
+  pianoMarker: string;
+  pianoMarkerBorder: string;
+  pianoMarkerText: string;
+  /**
    * Texto sobre una tecla blanca. Oscuro en los DOS temas: la tecla sigue
    * siendo clara en oscuro, y un texto del tema (claro) no se leería encima.
    */
@@ -192,10 +217,20 @@ export const lightColors: ThemeColors = {
   appleLeaf: palette.green,
   appleStem: palette.walnut,
   appleShine: palette.shine,
+  pizzaCrust: palette.crust,
+  pizzaCrustShadow: palette.crustShadow,
+  pizzaSauce: palette.sauce,
+  pizzaCheese: palette.cheese,
+  pizzaPepperoni: palette.pepperoni,
+  pizzaBasil: palette.green,
   danger: palette.red,
   dangerShadow: palette.redShadow,
   dangerTint: palette.redTintLight,
   dangerText: palette.redTextLight,
+  prolongation: palette.red,
+  prolongationShadow: palette.redShadow,
+  prolongationTint: palette.redTintLight,
+  prolongationText: palette.redTextLight,
 
   figureWholeEdge: palette.blueEdgeLight,
   figureWholeTint: palette.bluePanel,
@@ -241,6 +276,11 @@ export const lightColors: ThemeColors = {
   pianoWhiteKeyEdge: palette.swanShadow,
   pianoBlackKey: palette.ebony,
   pianoBlackKeyEdge: palette.ebonyEdge,
+  pianoMarkerRoot: palette.purple,
+  pianoMarkerRootText: palette.ivory,
+  pianoMarker: palette.purplePanel,
+  pianoMarkerBorder: palette.purple,
+  pianoMarkerText: palette.purpleShadow,
   pianoKeyText: palette.eel,
   pianoKeyTextMuted: palette.wolf,
   metronomeWoodLight: palette.walnutLight,
@@ -295,10 +335,20 @@ export const darkColors: ThemeColors = {
   appleLeaf: palette.green,
   appleStem: palette.walnut,
   appleShine: palette.shine,
+  pizzaCrust: palette.crust,
+  pizzaCrustShadow: palette.crustShadow,
+  pizzaSauce: palette.sauce,
+  pizzaCheese: palette.cheese,
+  pizzaPepperoni: palette.pepperoni,
+  pizzaBasil: palette.green,
   danger: palette.red,
   dangerShadow: palette.redShadow,
   dangerTint: palette.redTintDark,
   dangerText: palette.redTextDark,
+  prolongation: palette.red,
+  prolongationShadow: palette.redShadow,
+  prolongationTint: palette.redTintDark,
+  prolongationText: palette.redTextDark,
 
   figureWholeEdge: palette.blueEdgeDark,
   figureWholeTint: palette.blueTintDark,
@@ -344,6 +394,11 @@ export const darkColors: ThemeColors = {
   pianoWhiteKeyEdge: palette.hare,
   pianoBlackKey: palette.ebony,
   pianoBlackKeyEdge: palette.ebonyEdge,
+  pianoMarkerRoot: palette.purple,
+  pianoMarkerRootText: palette.ivory,
+  pianoMarker: palette.purplePanel,
+  pianoMarkerBorder: palette.purple,
+  pianoMarkerText: palette.purpleShadow,
   pianoKeyText: palette.eel,
   pianoKeyTextMuted: palette.wolf,
   metronomeWoodLight: palette.walnutLight,

@@ -143,14 +143,18 @@ export function createMetronomePlayer(getContext: () => AudioContext): IMetronom
       return loading;
     },
 
-    play(onsetsMs: readonly number[]): PulseStart | null {
+    play(onsetsMs: readonly number[], { accentFirst = false } = {}): PulseStart | null {
       stop();
       const ctx = context;
       const gain = output;
-      if (!ctx || !gain || !buffers) return null;
+      const voices = buffers;
+      if (!ctx || !gain || !voices) return null;
 
       const startAt = ctx.currentTime + LEAD_S;
-      for (const onset of onsetsMs) hit(ctx, gain, buffers.click, startAt + onset / 1000);
+      onsetsMs.forEach((onset, index) => {
+        const voice = !accentFirst ? voices.click : index === 0 ? voices.accent : voices.weak;
+        hit(ctx, gain, voice, startAt + onset / 1000);
+      });
       return { startMs: nowMs() + LEAD_S * 1000, atMs: startAt * 1000 };
     },
 

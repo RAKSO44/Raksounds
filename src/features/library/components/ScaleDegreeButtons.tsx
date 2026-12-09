@@ -51,6 +51,7 @@ export function ScaleDegreeButtons({
               disabled={disabled}
               onPressIn={() => onPressDegree(degree)}
               onPressOut={() => onReleaseDegree(degree)}
+              yieldsToScroll
               minWidth={64}
             />
           </Animated.View>

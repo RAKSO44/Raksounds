@@ -120,6 +120,13 @@ export const palette = {
   ebony: '#2B2B2B',
   ebonyEdge: '#111111',
 
+  // Pizza de la teoría de figuras: corteza dorada, salsa, queso y pepperoni.
+  crust: '#F2B256',
+  crustShadow: '#C7852E',
+  sauce: '#E8553E',
+  cheese: '#FFD45C',
+  pepperoni: '#D9382E',
+
   // Metrónomo dibujado en la app: nogal, escala crema, latón y acero.
   walnutLight: '#BC7A50',
   walnut: '#9C5C38',

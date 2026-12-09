@@ -1,4 +1,4 @@
-import { buildKeyboard, isBlackKey, keyboardRangeFor } from '../keyboard';
+import { buildKeyboard, isBlackKey, keyboardRangeFor, tightKeyboardRange } from '../keyboard';
 
 describe('isBlackKey', () => {
   it('C, D, E, F, G, A y B son blancas; sus alteraciones, negras', () => {
@@ -61,5 +61,26 @@ describe('keyboardRangeFor', () => {
     const { low, high } = keyboardRangeFor(midis, 10);
     const keys = buildKeyboard(low, high).keys.map((key) => key.midi);
     midis.forEach((midi) => expect(keys).toContain(midi));
+  });
+});
+
+describe('tightKeyboardRange', () => {
+  it('con extremos blancos usa exactamente esas teclas (C4–C5)', () => {
+    expect(tightKeyboardRange([60, 64, 67, 72])).toEqual({ low: 60, high: 72 });
+  });
+
+  it('amplía a la blanca vecina un extremo negro (C♯4–C♯5 → C4–D5)', () => {
+    expect(tightKeyboardRange([61, 65, 68, 73])).toEqual({ low: 60, high: 74 });
+  });
+
+  it('el rango resultante siempre se puede dibujar', () => {
+    for (let root = 60; root < 72; root += 1) {
+      const { low, high } = tightKeyboardRange([root, root + 12]);
+      expect(() => buildKeyboard(low, high)).not.toThrow();
+    }
+  });
+
+  it('sin notas no hay rango', () => {
+    expect(() => tightKeyboardRange([])).toThrow();
   });
 });

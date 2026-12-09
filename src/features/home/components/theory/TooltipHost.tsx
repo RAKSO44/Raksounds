@@ -73,6 +73,15 @@ interface TooltipApi {
 
 const TooltipContext = createContext<TooltipApi | null>(null);
 
+/**
+ * El host de globos si lo hay, o `null`. Para lo que solo ofrece globos en la
+ * teoría y se dibuja igual fuera de ella (en la práctica, sin host, una figura
+ * no debe delatar su nombre).
+ */
+export function useOptionalTooltip(): TooltipApi | null {
+  return useContext(TooltipContext);
+}
+
 export function useTooltip(): TooltipApi {
   const api = useContext(TooltipContext);
   if (api === null) throw new Error('useTooltip necesita un <TooltipHost> por encima');

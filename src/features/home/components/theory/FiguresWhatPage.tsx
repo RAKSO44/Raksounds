@@ -7,7 +7,6 @@ import { useFigureSound } from '../../hooks/useFigureSound';
 import { FigureTile } from '../notation/FigureTile';
 import { Apple } from './Apple';
 import { DashedDivider } from './DashedDivider';
-import { DURATION_TIP } from './definitions';
 import { DurationLine } from './DurationLine';
 import { RichText, TheoryHeading } from './RichText';
 
@@ -48,7 +47,7 @@ export function FiguresWhatPage() {
       <RichText
         segments={[
           'En música, las figuras musicales nos ayudan a representar la ',
-          { text: 'duración de los sonidos', mark: 'highlight', tip: DURATION_TIP },
+          { text: 'duración de los sonidos', mark: 'highlight' },
           ':',
         ]}
       />
@@ -79,13 +78,7 @@ export function FiguresWhatPage() {
       <DashedDivider />
 
       <RichText
-        segments={[
-          'Vemos que, según las barritas al costado de esas 2 figuras musicales, la de arriba (',
-          { figure: 'half' },
-          ') dura el doble que la de abajo (',
-          { figure: 'quarter' },
-          ').',
-        ]}
+        segments={['La ', { figure: 'half' }, ' dura el doble que la ', { figure: 'quarter' }]}
       />
     </View>
   );

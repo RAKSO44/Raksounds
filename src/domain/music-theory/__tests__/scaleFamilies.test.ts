@@ -12,12 +12,17 @@ describe('scaleFamilies', () => {
   });
 
   it('agrupa los subtipos esperados en cada familia', () => {
-    expect(SCALE_TYPES_BY_FAMILY.major).toEqual(['major', 'majorArpeggio']);
+    expect(SCALE_TYPES_BY_FAMILY.major).toEqual([
+      'major',
+      'majorArpeggio',
+      'harmonicMajor',
+      'melodicMajor',
+    ]);
     expect(SCALE_TYPES_BY_FAMILY.minor).toEqual([
       'naturalMinor',
+      'minorArpeggio',
       'harmonicMinor',
       'melodicMinor',
-      'minorArpeggio',
     ]);
   });
 
@@ -29,6 +34,8 @@ describe('scaleFamilies', () => {
   it('familyOf devuelve la familia correcta de cada tipo', () => {
     expect(familyOf('major')).toBe('major');
     expect(familyOf('majorArpeggio')).toBe('major');
+    expect(familyOf('harmonicMajor')).toBe('major');
+    expect(familyOf('melodicMajor')).toBe('major');
     expect(familyOf('naturalMinor')).toBe('minor');
     expect(familyOf('minorArpeggio')).toBe('minor');
   });

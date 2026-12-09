@@ -79,6 +79,6 @@ Reglas de negocio clave:
 
 - Cuando la mayoría de los módulos del Home estén construidos, cada tipo de
   ejercicio indicará qué módulos conviene haber revisado antes (p. ej. la
-  entonación de intervalos → Módulos 8 y 12). Es una recomendación, no un
+  entonación de intervalos → Módulos 11 y 15). Es una recomendación, no un
   bloqueo: nada se bloquea, igual que en la ruta. Las dependencias salen de
   `docs/roadmap/roadmap.md` (ruta recomendada para canto).

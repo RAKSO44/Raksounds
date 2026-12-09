@@ -34,8 +34,9 @@ beforeEach(() => {
 describe('StagesScreen', () => {
   it('lista todas las etapas con la actual resaltada', async () => {
     await render(<StagesScreen />, { wrapper: Providers });
-    expect(screen.getByLabelText(/^Ir a la etapa 1: /)).toBeTruthy();
-    expect(screen.getByLabelText(/^Ir a la etapa 2: .* \(etapa actual\)$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Ir a la etapa 0: /)).toBeTruthy();
+    expect(screen.getByLabelText(/^Ir a la etapa 1: .* \(etapa actual\)$/)).toBeTruthy();
+    expect(screen.getByLabelText('Ir a la etapa 2: Lectura de charts')).toBeTruthy();
     expect(screen.getByLabelText('Ir a la etapa 3: Notas y distancias')).toBeTruthy();
     expect(screen.getByLabelText('Ir a la etapa 4: Escalas, intervalos y tonalidades')).toBeTruthy();
   });
@@ -45,8 +46,8 @@ describe('StagesScreen', () => {
     await render(<StagesScreen />, { wrapper: Providers });
 
     await user.press(screen.getByLabelText('Ir a la etapa 4: Escalas, intervalos y tonalidades'));
-    expect(useStageSelectionStore.getState().pending).toBe(3);
-    expect(useStageSelectionStore.getState().last).toBe(3);
+    expect(useStageSelectionStore.getState().pending).toBe(4);
+    expect(useStageSelectionStore.getState().last).toBe(4);
     expect(mockBack).toHaveBeenCalled();
   });
 });

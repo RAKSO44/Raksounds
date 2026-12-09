@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  buildKeyboard,
   buildScale,
   CHROMATIC_ROOTS,
   defaultTypeOfFamily,
@@ -10,6 +11,8 @@ import {
   ScaleDegree,
   ScaleFamily,
   ScaleType,
+  KeyboardLayout,
+  tightKeyboardRange,
 } from '@/domain/music-theory';
 import { VoiceHandle } from '@/domain/audio';
 // Punto de composición entre el dominio musical y la implementación real de
@@ -40,6 +43,11 @@ export interface ScalePlayer {
   pressDegree: (degree: ScaleDegree) => void;
   /** El dedo suelta la tecla: la nota se libera gradualmente. */
   releaseDegree: (degree: ScaleDegree) => void;
+  /** El piano bajo los botones: de la tónica a su octava. */
+  keyboard: KeyboardLayout;
+  /** Cualquier tecla del piano, sea de la escala o no. */
+  pressKey: (midi: number) => void;
+  releaseKey: (midi: number) => void;
 }
 
 export function useScalePlayer(): ScalePlayer {
@@ -62,33 +70,52 @@ export function useScalePlayer(): ScalePlayer {
   }, []);
 
   const scale = useMemo(() => buildScale(root, DEFAULT_ROOT_OCTAVE, scaleType), [root, scaleType]);
+  // El rango sigue a la tónica (no al tipo): cambiar de escala solo cambia
+  // qué teclas se resaltan, no el tamaño del piano.
+  const rootMidi = scale.degrees[0].midi;
+  const keyboard = useMemo(() => {
+    const { low, high } = tightKeyboardRange([rootMidi, rootMidi + 12]);
+    return buildKeyboard(low, high);
+  }, [rootMidi]);
 
-  // Voz que está sonando por cada grado pulsado. Es un ref y no estado porque
-  // sonar una nota no repinta nada, y varias teclas pueden estar pulsadas a la
-  // vez: cada una necesita recordar SU voz para poder soltarla por separado.
-  const heldVoices = useRef(new Map<number, VoiceHandle>());
+  // Voz que está sonando por cada tecla pulsada (un botón de grado o una
+  // tecla del piano). Es un ref y no estado porque sonar una nota no repinta
+  // nada, y varias teclas pueden estar pulsadas a la vez: cada una necesita
+  // recordar SU voz para poder soltarla por separado.
+  const heldVoices = useRef(new Map<string, VoiceHandle>());
 
-  const pressDegree = useCallback(
-    (degree: ScaleDegree) => {
+  const press = useCallback(
+    (id: string, midi: number) => {
       if (!ready) return;
       const held = heldVoices.current;
       // Defensa por si un press-out se perdiera (gesto cancelado de forma rara):
       // sin esto la voz anterior quedaría sonando hasta agotar la muestra.
-      const previous = held.get(degree.degreeIndex);
+      const previous = held.get(id);
       if (previous !== undefined) pianoPlayer.noteOff(previous);
 
-      held.set(degree.degreeIndex, pianoPlayer.noteOn(degree.midi));
+      held.set(id, pianoPlayer.noteOn(midi));
     },
     [ready],
   );
 
-  const releaseDegree = useCallback((degree: ScaleDegree) => {
+  const release = useCallback((id: string) => {
     const held = heldVoices.current;
-    const voice = held.get(degree.degreeIndex);
+    const voice = held.get(id);
     if (voice === undefined) return;
-    held.delete(degree.degreeIndex);
+    held.delete(id);
     pianoPlayer.noteOff(voice);
   }, []);
+
+  const pressDegree = useCallback(
+    (degree: ScaleDegree) => press(`degree-${degree.degreeIndex}`, degree.midi),
+    [press],
+  );
+  const releaseDegree = useCallback(
+    (degree: ScaleDegree) => release(`degree-${degree.degreeIndex}`),
+    [release],
+  );
+  const pressKey = useCallback((midi: number) => press(`key-${midi}`, midi), [press]);
+  const releaseKey = useCallback((midi: number) => release(`key-${midi}`), [release]);
 
   // Al salir de la Librería (cambio de tab) no debe quedar ninguna nota colgada.
   useEffect(() => {
@@ -110,5 +137,8 @@ export function useScalePlayer(): ScalePlayer {
     ready,
     pressDegree,
     releaseDegree,
+    keyboard,
+    pressKey,
+    releaseKey,
   };
 }

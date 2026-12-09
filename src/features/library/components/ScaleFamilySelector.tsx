@@ -22,6 +22,7 @@ export function ScaleFamilySelector({ selected, onSelect }: ScaleFamilySelectorP
           label={FAMILY_LABELS[family]}
           selected={family === selected}
           onPress={() => onSelect(family)}
+          yieldsToScroll
           style={styles.item}
         />
       ))}

@@ -12,15 +12,15 @@ llegar a lo complejo.
 ## Alcance ACTUAL (MVP) — léelo con atención
 
 Hay cuatro secciones construidas: **Home** ("Inicio": ruta de aprendizaje,
-con lección en los Módulos 1, 2 y 3), **Librería**, **Ejercicios**
+con lección en los Módulos 1, 2 y 3, y teoría del 5 y el 6), **Librería**, **Ejercicios**
 (auditivos y de entonación) y **Configuración** (ya no es pestaña: se abre
 desde el engranaje de la cabecera del Home, ruta `/settings`).
 NO implementes todavía:
 
 - Autenticación ni base de datos (llegará después, probablemente con Supabase)
-- Contenido de los módulos del Home más allá del 3: se trabajan de uno en uno y
+- Contenido de los módulos del Home más allá de lo ya construido: se trabajan de uno en uno y
   solo cuando el usuario lo pida (`.claude/rules/roadmap.md`). En la ruta ya
-  aparecen los Módulos 4–16 (Etapas 2 a 4) como "Próximamente", solo con su
+  aparecen los demás Módulos hasta el 26 (Etapas 1 a 4; la Introducción es la Etapa 0) como "Próximamente", solo con su
   título y temario
 - La sección "Perfil" (logros, diamantes, desbloqueables)
 - Persistencia del progreso de los Ejercicios (rachas, historial de rondas):
@@ -29,8 +29,9 @@ NO implementes todavía:
 - Grabación de la voz a archivo (la entonación solo ESCUCHA en vivo: los
   bloques del micrófono se analizan y se descartan)
 
-Perfil existe como **placeholder** ("Próximamente") con su pestaña en el tab
-bar, solo para que la arquitectura ya lo contemple.
+Perfil existe como **placeholder** ("Próximamente"), solo para que la
+arquitectura ya lo contemple. Desde el 2026-12-09 su pestaña está **oculta**
+(`href: null` en `app/(tabs)/_layout.tsx`) a pedido del usuario.
 
 ## Qué hace cada sección (especificación en `docs/features/`)
 
@@ -40,7 +41,7 @@ tocarla y actualízalo cuando se tome una decisión nueva:
 - **Home** (`docs/features/home.md`): ruta por etapas; cada módulo es un círculo
   que se estira hasta una tarjeta con Teoría y Ejercicios. **Nada se bloquea**:
   el progreso solo se indica en dorado. Decisiones pedagógicas en
-  `docs/roadmap/etapa-1/modulos-1-2.md`.
+  `docs/roadmap/etapa-0/modulos-1-2.md`.
 - **Librería** (`docs/features/library.md`): escalas y arpegios desde
   cualquiera de las 12 notas; cada nota es un botón que suena con piano real.
 - **Ejercicios** (`docs/features/exercises.md`): rondas auditivas (intervalo y
