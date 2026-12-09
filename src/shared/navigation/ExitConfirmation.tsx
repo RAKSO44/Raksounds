@@ -30,7 +30,7 @@ export function ExitConfirmation() {
   return (
     <ConfirmDialog
       visible={confirming}
-      title="¿Salir de Raksound?"
+      title="¿Salir de la app?"
       message="Se cerrará la aplicación."
       confirmLabel="Salir"
       cancelLabel="Quedarme"

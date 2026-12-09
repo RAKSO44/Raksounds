@@ -28,9 +28,11 @@ export default function TabsLayout() {
         <Tabs.Screen name="index" options={{ title: 'Home' }} />
         <Tabs.Screen name="library" options={{ title: 'Librería' }} />
         <Tabs.Screen name="exercises" options={{ title: 'Ejercicios' }} />
-        {/* Perfil es un placeholder ("Próximamente"). Configuración ya no es
-          pestaña: se abre desde el engranaje de la cabecera del Home. */}
-        <Tabs.Screen name="profile" options={{ title: 'Perfil' }} />
+        {/* Perfil es un placeholder ("Próximamente"), oculto por ahora a
+          pedido del usuario (2026-12-09): la ruta sigue existiendo para que la
+          arquitectura lo contemple, pero no tiene pestaña. Configuración
+          tampoco es pestaña: se abre desde el engranaje del Home. */}
+        <Tabs.Screen name="profile" options={{ title: 'Perfil', href: null }} />
       </Tabs>
     </>
   );
