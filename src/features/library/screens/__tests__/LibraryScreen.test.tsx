@@ -126,7 +126,7 @@ describe('LibraryScreen', () => {
     await renderScreen();
 
     await user.press(screen.getByText('Menor'));
-    await user.press(screen.getByText('Arpegio'));
+    await user.press(screen.getByText('Arpegio menor'));
 
     for (const note of ['C4', 'E♭4', 'G4', 'C5']) {
       expect(screen.getByText(note)).toBeOnTheScreen();
@@ -140,12 +140,60 @@ describe('LibraryScreen', () => {
     const user = userEvent.setup();
     await renderScreen();
 
-    await user.press(screen.getByText('A'));
+    // La primera "A" es la del selector de nota base (la otra, la ficha de su tecla).
+    await user.press(screen.getAllByText('A')[0]);
     // La familia Mayor ya está activa por defecto; su arpegio es el mayor.
-    await user.press(screen.getByText('Arpegio'));
+    await user.press(screen.getByText('Arpegio mayor'));
 
     for (const note of ['A4', 'C♯5', 'E5', 'A5']) {
       expect(screen.getByText(note)).toBeOnTheScreen();
     }
+  });
+
+  it('cada familia ofrece natural, arpegio, armónica y melódica', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+
+    for (const label of [
+      'Escala natural mayor',
+      'Arpegio mayor',
+      'Escala armónica mayor',
+      'Escala melódica mayor',
+    ]) {
+      expect(screen.getByText(label)).toBeOnTheScreen();
+    }
+    // C mayor melódica: 6.º y 7.º bajados
+    await user.press(screen.getByText('Escala melódica mayor'));
+    for (const note of ['A♭4', 'B♭4']) {
+      expect(screen.getByText(note)).toBeOnTheScreen();
+    }
+
+    await user.press(screen.getByText('Menor'));
+    for (const label of [
+      'Escala natural menor',
+      'Arpegio menor',
+      'Escala armónica menor',
+      'Escala melódica menor',
+    ]) {
+      expect(screen.getByText(label)).toBeOnTheScreen();
+    }
+  });
+
+  it('el piano va de la tónica a su octava, resalta la escala y todas sus teclas suenan', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+
+    // C mayor: C4–C5, con 8 teclas de la escala (la octava incluida); la
+    // tónica y su octava se marcan aparte.
+    expect(screen.getAllByLabelText(/^Tecla .*, (tónica|de la escala)$/)).toHaveLength(8);
+    expect(screen.getAllByLabelText('Tecla C, tónica')).toHaveLength(2);
+    expect(screen.getByLabelText('Tecla C♯')).toBeOnTheScreen();
+
+    await user.press(screen.getByLabelText('Tecla C♯'));
+    expect(mockNoteOn).toHaveBeenCalledWith(61);
+
+    // Con el arpegio solo se resaltan sus 4 notas.
+    await user.press(screen.getByText('Arpegio mayor'));
+    expect(screen.getAllByLabelText(/^Tecla .*, (tónica|de la escala)$/)).toHaveLength(4);
   });
 });

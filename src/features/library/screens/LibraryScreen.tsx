@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Header } from '@/shared/design-system';
 import { useSettingsAction } from '@/shared/navigation';
+import { useRevealScroll } from '@/shared/scroll';
 import { useSettingsStore } from '@/shared/settings';
 import { spacing, typography, useTheme } from '@/shared/theme';
 
@@ -9,8 +10,10 @@ import {
   RootNotePicker,
   ScaleDegreeButtons,
   ScaleFamilySelector,
+  ScaleKeyboard,
   ScaleSubtypeSelector,
 } from '../components';
+import { useRevealOnChange } from '../hooks/useRevealOnChange';
 import { useScalePlayer } from '../hooks/useScalePlayer';
 
 export function LibraryScreen() {
@@ -27,14 +30,27 @@ export function LibraryScreen() {
     ready,
     pressDegree,
     releaseDegree,
+    keyboard,
+    pressKey,
+    releaseKey,
   } = useScalePlayer();
   const showOctave = useSettingsStore((state) => state.showOctave);
+  // Al elegir otra escala, los botones de las notas se traen a la vista.
+  const { scrollRef, onScrollLayout, onScroll, reveal } = useRevealScroll(0);
+  const onNotesLayout = useRevealOnChange(scaleType, reveal);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <Header title="Librería" action={settings} />
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollRef}
+        onLayout={onScrollLayout}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <SectionLabel>Nota base</SectionLabel>
         <RootNotePicker selected={root} onSelect={setRoot} />
 
@@ -43,12 +59,21 @@ export function LibraryScreen() {
         <ScaleSubtypeSelector family={family} selected={scaleType} onSelect={setScaleType} />
 
         <SectionLabel>Notas</SectionLabel>
-        <ScaleDegreeButtons
+        <View onLayout={onNotesLayout}>
+          <ScaleDegreeButtons
+            degrees={scale.degrees}
+            onPressDegree={pressDegree}
+            onReleaseDegree={releaseDegree}
+            disabled={!ready}
+            showOctave={showOctave}
+          />
+        </View>
+        <ScaleKeyboard
+          layout={keyboard}
           degrees={scale.degrees}
-          onPressDegree={pressDegree}
-          onReleaseDegree={releaseDegree}
           disabled={!ready}
-          showOctave={showOctave}
+          onPressKey={pressKey}
+          onReleaseKey={releaseKey}
         />
         {!ready && (
           <Text style={[styles.hint, { color: colors.textSecondary }]}>Cargando sonidos…</Text>
