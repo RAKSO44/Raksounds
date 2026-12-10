@@ -294,9 +294,10 @@ El objetivo es comprender la duración de los sonidos y los silencios, cómo se 
 
 ### Módulo 4. Compases y métrica
 - Qué es un compás.
-- Barras de compás.
-- Numerador y denominador.
-- Compases 2/4, 3/4 y 4/4.
+- La barra de compás.
+- El indicador de compás (numerador y denominador).
+- La métrica: 3/4, 4/4 y 6/8 (cambiado el 2026-12-09: sin 2/4; la doble
+  barra y la barra final van en su propio módulo).
 
 **Ejercicios propuestos:**
 - Contar pulsos.

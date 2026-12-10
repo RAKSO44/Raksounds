@@ -1,6 +1,6 @@
 # Módulo 4 — Compases y métrica (decisiones)
 
-Estado: **teoría implementada (4 hojas)**. La práctica todavía no existe: la
+Estado: **teoría implementada (3 hojas)**. La práctica todavía no existe: la
 entrada de Ejercicios del módulo muestra "Próximamente" (`generatePractice`
 devuelve `[]`).
 
@@ -12,69 +12,78 @@ pulsos fuertes y débiles. El módulo enseña las dos cosas.
 
 ## Teoría (`components/theory/theoryPages.ts` → `meter`)
 
-1. **¿Qué es un compás?**: retoma "algunos pulsos son más fuertes que
-   otros" del Módulo 2. Los fuertes llegan cada cierta cantidad de pulsos y
-   la música se ordena en grupos: cada grupo es un compás. Hay una línea con
-   tres compases de cuatro negras, sus barras, la barra final y la **cuenta
-   de los pulsos** debajo (1 2 3 4 | 1 2 3 4…, con el fuerte en el rojo del
-   pulso). Al escucharla, el primer pulso de cada compás suena acentuado.
-   Tres ✓: cada compás empieza con un pulso fuerte, la cuenta vuelve a 1 y,
-   mientras el compás no cambie, todos tienen los mismos pulsos.
-2. **Las barras de compás**: las tres que más se ven, cada una dibujada
-   sobre un trozo de línea (`BarLineSample`): barra de compás (separa
-   compases), doble barra (separa partes o avisa de un cambio, p. ej. de
-   compás) y barra final (fina + gruesa: el final de la obra). Dos ✓: las
-   barras no suenan ni duran, y lo que hay entre dos barras es un compás. La
-   barra de repetición (con puntos) se dejó fuera: es otro concepto (repetir)
-   y no hace falta todavía.
-3. **La cifra indicadora**: el numerador dice cuántos pulsos tiene cada
-   compás y el denominador, qué figura vale un pulso, con un 3/4 de ejemplo
-   ("se lee *tres por cuatro*"). Después explica por qué un 4 es la negra:
-   es la figura de la que caben 4 en una redonda (fila de las cinco figuras
-   con 1, 2, 4, 8 y 16). Eso cierra el "un pulso = una negra" que el Módulo 3
-   dejó pendiente para este módulo. Hay una línea en 3/4 con dos compases
-   escritos distinto (blanca + negra, y tres negras) que suman lo mismo. Dos
-   ✓: se escribe una sola vez (y otra vez solo si el compás cambia), y lo de
-   dentro suma justo sus pulsos.
-4. **Compases de 2/4, 3/4 y 4/4**: un selector tipo segmento (el elegido
-   `solid`, el resto `selectable`) y dos compases de negras del elegido,
-   con su cifra y su cuenta. En un recuadro van el patrón de acentos, que
-   sale de `beatStrength` y no está escrito a mano, y dónde se oye: 2/4 en
-   marchas y polkas, 3/4 en el vals, y 4/4, el más usado en pop y rock, que
-   a veces se escribe con una C. Dos ✓: el primero siempre es el fuerte, y
-   en 4/4 el tercero es semifuerte.
+Rehecha el 2026-12-09 con el feedback del usuario (la primera versión tenía
+4 hojas: compás, barras, cifra indicadora y compases de 2/4, 3/4 y 4/4).
+
+1. **¿Qué es un compás?**: de frente y corto: "Un compás es un grupo de
+   pulsos: como una cajita donde siempre caben los mismos", y "cada compás se
+   separa del siguiente con una barra de compás". Una línea de DOS compases
+   de cuatro negras con la cuenta debajo y una llave morada "un compás" bajo
+   cada uno (`BarBraces`): así se ve dónde empieza y termina cada uno. Al
+   escucharla, el primer pulso de cada compás suena acentuado. Tres ✓ (sin
+   "Nota que:"): empieza con un pulso fuerte, la cuenta vuelve a 1, y la barra
+   no suena ni dura.
+2. **El indicador de compás**: dos ruedas (`NumberWheel`, como la hora del
+   iPhone: se arrastran arriba/abajo, vibran en cada número y también se
+   toca el vecino) con el numerador en azul (1 a 12) y el denominador en rojo
+   (1, 2, 4, 8, 16). Sin caja: los dos números elegidos van juntos y grandes,
+   como un 3/4 escrito, y solo asoma tenue el vecino de afuera (arriba del
+   numerador, abajo del denominador). A su derecha, en un recuadro, "Cada compás tiene
+   **cuatro** pulsos, y cada pulso equivale a una **negra**" (solo cambian la
+   palabra azul y la roja) y debajo cómo se lee ("cuatro cuartos"). Debajo,
+   una línea de pulsos (`PulseLine`, como el dibujo del usuario): una marca
+   roja por pulso, la del fuerte más alta, barras y llaves "un compás". Va sin
+   figuras A PROPÓSITO: con negras se entendería que en un 4/4 solo van
+   negras. Un botón reproduce esos pulsos (`meterPulseClip`) con la línea
+   roja, y una barra de tempo (`BpmSlider`, "♩ = 80 BPM") cambia el tempo de
+   la NEGRA: así el denominador se oye (4/8 va el doble de rápido que 4/4).
+   Cambiar el compás o el tempo corta lo que suena. Luego, por qué un 4 es la
+   negra (fila de las cinco figuras con 1, 2, 4, 8 y 16) y un 4/4 lleno de
+   formas sencillas (blanca + dos negras; una redonda). Dos ✓: se escribe una sola vez, y lo de dentro suma justo sus
+   pulsos.
+3. **La métrica**: "Dentro del compás hay pulsos fuertes y débiles. Cómo se
+   reparten se llama métrica". Los más comunes son 3/4, 4/4 y 6/8 (selector
+   tipo segmento), con dos compases de una figura por pulso, su cuenta, el
+   patrón de acentos (sale de `beatStrength`) y dónde se oye: vals, pop/rock
+   (con la C) y, en 6/8, que el pulso es la corchea y se cuenta "1, 2, 3, 4,
+   5, 6" (baladas, canciones de cuna). Dos ✓: el primero siempre es el
+   fuerte, y en 4/4 y 6/8 el de la mitad es semifuerte.
 
 ## Decisiones
 
-- **Solo compases con la negra de pulso.** El temario son 2/4, 3/4 y 4/4. El
-  denominador se explica con las cinco figuras para que se entienda el
-  número, pero no se muestra ningún compás de otro denominador.
-- **No se habla de compás simple/compuesto ni de binario/ternario.** No está
-  en el temario y ninguna hoja lo necesita.
-- **No se dice que la cifra "no es una fracción".** Ninguna fuente
-  consultada lo afirma de forma explícita. Se dibuja como se escribe: un
-  número sobre otro y sin raya.
+- **"Indicador de compás", nunca "cifra indicadora"**, y se lee como
+  fracción: "tres cuartos", "seis octavos", "un cuarto" (`meterReading`).
+  "Tres por cuatro" también es una lectura extendida, pero el usuario eligió
+  esta.
+- **Nada de partituras todavía**: no se nombran, y de las barras solo queda
+  la de compás. La doble barra y la barra final tendrán su módulo.
+- **Sin 2/4.** Los comunes que se enseñan son 3/4, 4/4 y 6/8 (pedido del
+  usuario). El 6/8 se cuenta en seis, con la corchea de pulso; no se habla de
+  compases simples/compuestos.
+- **Espaciado de partitura en las líneas con compás** (como MuseScore): cada
+  compás mide lo mismo, lo escrito arranca con aire tras la barra
+  (`scoreLineBarLead`) y se reparte por duración hasta la barra siguiente.
+  La línea roja pasa por cada nota en su pulso y cruza el aire de la barra
+  en lo que dura el último pulso, en vez de ir a velocidad fija sobre una
+  regla (`lineLayout` + `playheadStops`). Las líneas sin compás (Módulos 3,
+  5 y 6) siguen como regla, porque su barra de duración depende de ella.
 - **El semifuerte se enseña, pero no suena distinto.** El metrónomo tiene
-  dos golpes, el acentuado y el débil, así que en 4/4 el tercer pulso suena
-  como débil. La cuenta lo distingue por color: el fuerte en rojo, el
-  semifuerte oscuro y los débiles tenues.
+  dos golpes, el acentuado y el débil. La cuenta lo distingue por color: el
+  fuerte en rojo, el semifuerte oscuro y los débiles tenues.
 
 ## Implementación
 
 - Dominio (`domain/rhythm/meter.ts`): un `Meter` es `{ beats, beatFigure }`.
-  De ahí salen el denominador (`denominatorOf`, cuántas caben en una
-  redonda), la duración del compás (`barUnitsOf`), la fuerza de cada pulso
-  (`beatStrength`) y la cuenta que vuelve a 1 (`beatCount`). `METERS` son los
-  tres del módulo.
-- `ScoreLine` acepta un `meter`: dibuja las barras entre compases (a mitad
-  del aire entre la última figura de un compás y la primera del siguiente) y,
-  según se pida, la cifra indicadora (`TimeSignature`), la cuenta
-  (`BeatCount`) y la barra final (`finalBar`).
-- Acento por compás: el clip y el metrónomo reciben `beatsPerBar`, y el
-  primer golpe de cada compás suena acentuado. Reemplaza al antiguo
-  `accentFirstPulse`/`accentFirst`, que solo acentuaba el primer golpe. La
-  barra de "¡Experimenta un poco!" del Módulo 3 usa `beatsPerBar: 4` y suena
-  igual que antes.
+  De ahí salen el denominador (`denominatorOf`), la duración del compás
+  (`barUnitsOf`), la fuerza de cada pulso (`beatStrength`, semifuerte a la
+  mitad en 4 y 6), la cuenta que vuelve a 1 (`beatCount`) y la lectura
+  (`meterReading`, `numberWord`). `METERS` son 3/4, 4/4 y 6/8.
+- `ScoreLine` con `meter`: espaciado por compás (`notation/lineLayout.ts`),
+  barras entre compases, y según se pida el indicador (`TimeSignature`), la
+  cuenta (`BeatCount`) y las llaves (`showBarBraces`).
+- Pulso por compás: `itemsClip` recibe `pulseUnits` (la corchea en 6/8: cada
+  corchea dura un golpe) y `beatsPerBar` (el primero de cada compás,
+  acentuado). `useRhythmDemos.toggle` recibe el `Meter` entero.
 
 ## Fuentes consultadas (2026-12-09)
 
@@ -100,3 +109,5 @@ pulsos fuertes y débiles. El módulo enseña las dos cosas.
   cuántos tiene un compás, reconocer compases y diferenciar por métrica).
 - Si algún día hace falta que el semifuerte suene, el metrónomo necesitará
   un tercer golpe.
+- Probar en el teléfono el arrastre de las ruedas dentro de la hoja (que no
+  pelee con el scroll) y el cruce de la línea roja entre compases.

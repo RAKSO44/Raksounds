@@ -38,11 +38,17 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   práctica completada (≥ 80 %: 12/15, 9/11, 14/17) → cara dorada; en la tarjeta, cada botón se
   vuelve dorado. El cambio se anima al volver al Home (color + un destello
   que cruza el nodo, `useStatusTransition`), nunca a escondidas.
-- Teoría: una o más hojas (el Módulo 3 tiene 4, el 4 tiene 4, el 5 tiene 2 y el 6 tiene 3) que se pasan con ← n/total → (el ✓ final la marca como
+- Teoría: una o más hojas (el Módulo 3 tiene 4, el 4 tiene 3, el 5 tiene 2 y el 6 tiene 3) que se pasan con ← n/total → (el ✓ final la marca como
   leída); nada obliga a interactuar para avanzar. Los términos destacados
   (`RichText`) y los títulos de tabla abren una definición (`TooltipHost`):
   globo sin color (superficie + borde, como Duolingo) con UNA frase corta,
   del ancho que pide esa frase y centrado bajo el término.
+- Salir de la teoría (pedido el 2026-12-09): el gesto de "atrás" del sistema
+  (botón de Android, deslizar en iOS, "atrás" del navegador) pasa a la hoja
+  anterior; en la primera hoja pregunta "¿Salir del módulo?". La flecha de la
+  cabecera pregunta siempre, en cualquier hoja. El ✓ final sale sin
+  preguntar. Lo hace `useBackGesture` (`shared/navigation/`, con variante
+  `.web.ts` que apila una entrada "guardia" en el historial).
 - Práctica: ejercicios generados de una semilla, plantilla fija por módulo
   (Módulo 1: 15; Módulo 2: 11; Módulo 3: 17 — no hace falta llegar a 15 ni repetir un
   tipo de ejercicio que ya salió; `practiceLength`).
