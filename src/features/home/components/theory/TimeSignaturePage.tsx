@@ -38,13 +38,15 @@ const DENOMINATORS = FIGURES.map(wholeDivisions);
 const PULSE_BARS = 2;
 const PULSES_TAG = 'pulses';
 
-/** Dos compases de 4/4 llenos de formas distintas y sencillas: blanca + dos negras, y una redonda. */
+/** Dos compases de 4/4 llenos de formas distintas: cuatro negras, y dos blancas. */
 const MIXED_METER: Meter = { beats: 4, beatFigure: 'quarter' };
 const MIXED: readonly RhythmItem[] = [
+  noteItem('quarter'),
+  noteItem('quarter'),
+  noteItem('quarter'),
+  noteItem('quarter'),
   noteItem('half'),
-  noteItem('quarter'),
-  noteItem('quarter'),
-  noteItem('whole'),
+  noteItem('half'),
 ];
 const MIXED_CAPACITY = 2 * barUnitsOf(MIXED_METER);
 
@@ -70,7 +72,7 @@ const NOTICE: readonly ChecklistItem[] = [
  * azul, el denominador en rojo) cambian el compás a voluntad, y con ellas la
  * frase que lo explica, cómo se lee y una línea de pulsos (sin figuras: en
  * un 4/4 no van solo negras, van cuatro pulsos de negra). Después, por qué
- * el 4 es la negra y un 3/4 lleno de figuras distintas que suman lo mismo.
+ * el 4 es la negra y un 4/4 lleno de figuras distintas que suman lo mismo.
  */
 export function TimeSignaturePage() {
   const { colors } = useTheme();
