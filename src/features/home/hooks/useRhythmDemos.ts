@@ -12,9 +12,15 @@ export interface RhythmDemos {
   playheadOf: (tag: string) => Playhead | null;
   /**
    * Reproducir/pausar la línea `tag`: si ya suena, se corta; si no, suena
-   * entera (`lengthUnits`), cortando la que sonara.
+   * entera (`lengthUnits`), cortando la que sonara. Con `beatsPerBar`, el
+   * primer pulso de cada compás suena acentuado.
    */
-  toggle: (tag: string, items: readonly RhythmItem[], lengthUnits: number) => void;
+  toggle: (
+    tag: string,
+    items: readonly RhythmItem[],
+    lengthUnits: number,
+    beatsPerBar?: number,
+  ) => void;
   stop: () => void;
 }
 
@@ -32,9 +38,9 @@ export function useRhythmDemos(): RhythmDemos {
     [playhead],
   );
   const toggle = useCallback(
-    (tag: string, items: readonly RhythmItem[], lengthUnits: number) => {
+    (tag: string, items: readonly RhythmItem[], lengthUnits: number, beatsPerBar?: number) => {
       if (playhead?.tag === tag) stop();
-      else play(items, { lengthUnits, tag });
+      else play(items, { lengthUnits, tag, beatsPerBar });
     },
     [play, playhead, stop],
   );

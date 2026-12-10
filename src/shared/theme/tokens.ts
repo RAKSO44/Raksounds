@@ -222,6 +222,19 @@ export const controls = {
   scoreLineSpace: 9,
   scoreLinePadding: 4,
   scoreLineHeadInset: 1.4,
+  /**
+   * Compases sobre la línea (Módulo 4): ancho reservado a la cifra indicadora
+   * (en espacios), grosor de la línea gruesa de la barra final y separación
+   * entre sus dos líneas, y alto de la fila que cuenta los pulsos.
+   */
+  scoreLineMeterWidth: 3.2,
+  finalBarThick: 5,
+  finalBarGap: 3,
+  beatCountHeight: 24,
+  /** Muestra de una barra de compás (hoja de las barras): ancho del trozo de línea. */
+  barLineSampleWidth: 56,
+  /** Columna de los números grandes en la hoja de la cifra indicadora. */
+  timeSignatureNumberWidth: 32,
   /** Lo que cubre la zona tocable de cada figura sobre la línea, hacia arriba y abajo. */
   scoreLineTouchSlop: 8,
   /** Barra de duración bajo la línea: alto, grosor del borde y separación del rayado. */
@@ -338,6 +351,8 @@ export const typography = {
   noteLarge: { fontSize: 32, fontFamily: fonts.extrabold },
   /** Enunciado de un ejercicio ("¿Cuál de estas es su 5ª justa?"). */
   question: { fontSize: 17, fontFamily: fonts.bold },
+  /** Cada número de la cifra indicadora del compás ("3" sobre "4"). */
+  timeSignature: { fontSize: 22, lineHeight: 24, fontFamily: fonts.extrabold },
   /** Cifra destacada de una estadística del resumen. */
   stat: { fontSize: 24, fontFamily: fonts.extrabold },
   /** Cifra principal del resumen de una ronda (el porcentaje de aciertos). */

@@ -2,11 +2,14 @@ import { ComponentType } from 'react';
 
 import { ModuleId } from '@/domain/lessons';
 
+import { BarLinesPage } from './BarLinesPage';
 import { DotPage } from './DotPage';
 import { FiguresListPage } from './FiguresListPage';
 import { FiguresPlayPage } from './FiguresPlayPage';
 import { FiguresPulsePage } from './FiguresPulsePage';
 import { FiguresWhatPage } from './FiguresWhatPage';
+import { MetersPage } from './MetersPage';
+import { MeterWhatPage } from './MeterWhatPage';
 import { NotesOctavePage } from './NotesOctavePage';
 import { NotesOrderPage } from './NotesOrderPage';
 import { NotesWhatPage } from './NotesWhatPage';
@@ -15,6 +18,7 @@ import { RestsListPage } from './RestsListPage';
 import { RestsPlayPage } from './RestsPlayPage';
 import { RestsWhatPage } from './RestsWhatPage';
 import { TempoWhatPage } from './TempoWhatPage';
+import { TimeSignaturePage } from './TimeSignaturePage';
 import { TiePage } from './TiePage';
 
 /**
@@ -26,6 +30,7 @@ export const THEORY_PAGES: Record<ModuleId, readonly ComponentType[]> = {
   notes: [NotesWhatPage, NotesOrderPage, NotesOctavePage],
   pulse: [PulseWhatPage, TempoWhatPage],
   figures: [FiguresWhatPage, FiguresListPage, FiguresPulsePage, FiguresPlayPage],
+  meter: [MeterWhatPage, BarLinesPage, TimeSignaturePage, MetersPage],
   rests: [RestsWhatPage, RestsListPage],
   prolongations: [DotPage, TiePage, RestsPlayPage],
   rhythmPatterns1: [],

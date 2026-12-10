@@ -115,6 +115,7 @@ describe('TheoryScreen (Módulo 1)', () => {
       ['notes', 3],
       ['pulse', 2],
       ['figures', 4],
+      ['meter', 4],
       ['rests', 2],
       ['prolongations', 3],
     ] as const) {
@@ -645,5 +646,72 @@ describe('TheoryScreen (Módulo 6)', () => {
 
     await user.press(screen.getByLabelText('Terminar teoría'));
     expect(useLessonProgressStore.getState().modules.prolongations?.theoryCompleted).toBe(true);
+  });
+});
+
+describe('TheoryScreen (Módulo 4)', () => {
+  const { metronome } = jest.requireMock<{
+    metronome: { play: jest.Mock };
+  }>('@/infrastructure/audio/metronome');
+
+  beforeEach(() => {
+    mockParams = { module: 'meter' };
+    metronome.play.mockClear();
+  });
+
+  const layout = (tag: string) =>
+    fireEvent(screen.getByTestId(`score-${tag}`), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 160 } },
+    });
+  const nextPage = async (user: ReturnType<typeof setupUser>, times: number) => {
+    for (let i = 0; i < times; i += 1) await user.press(screen.getByLabelText('Página siguiente'));
+  };
+
+  it('la hoja 1 cuenta los pulsos y acentúa el primero de cada compás', async () => {
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    expect(screen.getByText('¿Qué es un compás?')).toBeTruthy();
+    await layout('bars');
+    // Tres compases de 4: la cuenta vuelve a 1 en cada uno.
+    expect(screen.getAllByText('1')).toHaveLength(3);
+    expect(screen.getAllByText('4')).toHaveLength(3);
+
+    await user.press(screen.getByLabelText('Escuchar tres compases de cuatro pulsos'));
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(12);
+    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 4 });
+  });
+
+  it('la hoja 3 explica la cifra indicadora con un 3/4', async () => {
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    await nextPage(user, 2);
+    expect(screen.getByText('La cifra indicadora')).toBeTruthy();
+    expect(screen.getByLabelText('Blanca: 2')).toBeTruthy();
+    await layout('three-four');
+    expect(screen.getByLabelText('Compás de 3 por 4')).toBeTruthy();
+
+    await user.press(screen.getByLabelText('Escuchar dos compases de tres por cuatro'));
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(6);
+    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 3 });
+  });
+
+  it('la hoja 4 cambia de compás: otro acento y otra descripción', async () => {
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    await nextPage(user, 3);
+    expect(screen.getByText('Fuerte – débil – semifuerte – débil')).toBeTruthy();
+
+    await user.press(screen.getByLabelText('Compás de 3 por 4'));
+    expect(screen.getByText('Fuerte – débil – débil')).toBeTruthy();
+    await layout('meter-3/4');
+    await user.press(screen.getByLabelText('Escuchar dos compases de 3 por 4'));
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(6);
+    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 3 });
+
+    await user.press(screen.getByLabelText('Terminar teoría'));
+    expect(useLessonProgressStore.getState().modules.meter?.theoryCompleted).toBe(true);
   });
 });

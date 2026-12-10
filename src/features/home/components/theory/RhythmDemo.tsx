@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { RhythmItem } from '@/domain/rhythm';
+import { Meter, RhythmItem } from '@/domain/rhythm';
 import { PushButton } from '@/shared/design-system';
 import { spacing, typography, useTheme } from '@/shared/theme';
 
@@ -15,13 +15,15 @@ interface PlayButtonProps {
   capacity: number;
   /** Lo que suena, para el lector de pantalla ("Escuchar la blanca con puntillo"). */
   label: string;
+  /** El compás: sus barras en la línea y, al sonar, el primer pulso de cada uno acentuado. */
+  meter?: Meter;
 }
 
 /**
  * Reproducir/pausar una línea rítmica: morado, y pausar la corta en seco
  * (al volver a reproducir arranca desde el principio).
  */
-export function RhythmPlayButton({ demos, tag, items, capacity, label }: PlayButtonProps) {
+export function RhythmPlayButton({ demos, tag, items, capacity, label, meter }: PlayButtonProps) {
   const playing = demos.isPlaying(tag);
   return (
     <PushButton
@@ -30,7 +32,7 @@ export function RhythmPlayButton({ demos, tag, items, capacity, label }: PlayBut
       icon={playing ? 'pause' : 'play'}
       accessibilityLabel={playing ? 'Detener' : `Escuchar ${label}`}
       disabled={!demos.ready}
-      onPress={() => demos.toggle(tag, items, capacity)}
+      onPress={() => demos.toggle(tag, items, capacity, meter?.beats)}
     />
   );
 }
@@ -42,6 +44,10 @@ interface RhythmDemoProps extends PlayButtonProps {
   showDuration?: boolean;
   onPressItem?: (index: number) => void;
   itemHint?: string;
+  /** Con el compás: su cifra indicadora, la cuenta de los pulsos y la barra final. */
+  showTimeSignature?: boolean;
+  showCount?: boolean;
+  finalBar?: boolean;
 }
 
 /**
@@ -54,6 +60,9 @@ export function RhythmDemo({
   showDuration = false,
   onPressItem,
   itemHint,
+  showTimeSignature,
+  showCount,
+  finalBar,
   ...play
 }: RhythmDemoProps) {
   return (
@@ -65,6 +74,10 @@ export function RhythmDemo({
       <ScoreLine
         items={play.items}
         capacity={play.capacity}
+        meter={play.meter}
+        showTimeSignature={showTimeSignature}
+        showCount={showCount}
+        finalBar={finalBar}
         showDuration={showDuration}
         playhead={play.demos.playheadOf(play.tag)}
         onPressItem={onPressItem}

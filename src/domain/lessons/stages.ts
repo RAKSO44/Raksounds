@@ -1,17 +1,25 @@
 /**
  * Las etapas y módulos del roadmap (`docs/roadmap/roadmap.md`) tal como se
- * muestran en la ruta del Home. Solo los módulos con `lessonId` tienen
+ * muestran en la ruta del Home. Solo los módulos con `lessonId` pueden tener
  * contenido (teoría y práctica); el resto aparecen en la ruta como
- * "próximamente", sin adelantar nada de su contenido educativo.
+ * "próximamente", solo con su título y temario: su tarjeta se abre para
+ * verlo y Teoría y Ejercicios avisan de que llegan pronto.
  */
 
 /**
- * Módulos que se abren en la ruta. Los Patrones rítmicos se abren aunque aún
- * no tengan teoría ni práctica (pedido del usuario, 2026-12-09): su tarjeta
- * se despliega como la de los demás y cada parte avisa "Próximamente".
+ * Módulos con lección. Los Patrones rítmicos ya tienen id aunque aún no
+ * tengan teoría ni práctica: en la ruta salen "Próximamente", como los demás
+ * sin contenido.
  */
 export type ModuleId =
-  'notes' | 'pulse' | 'figures' | 'rests' | 'prolongations' | 'rhythmPatterns1' | 'rhythmPatterns2';
+  | 'notes'
+  | 'pulse'
+  | 'figures'
+  | 'meter'
+  | 'rests'
+  | 'prolongations'
+  | 'rhythmPatterns1'
+  | 'rhythmPatterns2';
 
 /** Un módulo con lección: teoría y práctica. */
 export interface LessonModule {
@@ -42,6 +50,7 @@ export const LESSON_MODULES: readonly LessonModule[] = [
   { id: 'notes', number: 1, title: 'Las notas musicales' },
   { id: 'pulse', number: 2, title: 'Pulso y tempo' },
   { id: 'figures', number: 3, title: 'Figuras musicales' },
+  { id: 'meter', number: 4, title: 'Compases y métrica' },
   { id: 'rests', number: 5, title: 'Silencios' },
   { id: 'prolongations', number: 6, title: 'Prolongaciones' },
   { id: 'rhythmPatterns1', number: 7, title: 'Patrones rítmicos 1' },
@@ -95,7 +104,7 @@ export const STAGES: readonly Stage[] = [
           'Numerador y denominador',
           'Compases 2/4, 3/4 y 4/4',
         ],
-        lessonId: null,
+        lessonId: 'meter',
       },
       {
         number: 5,
