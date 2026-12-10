@@ -87,7 +87,7 @@ export function useClipPlayer(): ClipPlayer {
         const pulse =
           clip.pulseOnsetsMs === undefined
             ? null
-            : metronome.play(clip.pulseOnsetsMs, { accentFirst: clip.accentFirstPulse });
+            : metronome.play(clip.pulseOnsetsMs, { beatsPerBar: clip.beatsPerBar });
         start = pulse?.startMs ?? performance.now();
         const startAt = pulse?.atMs ?? audioClock.now();
         for (const note of clip.notes) {

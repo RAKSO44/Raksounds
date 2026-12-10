@@ -411,9 +411,9 @@ describe('sonido de silencios, puntillo y ligadura (Módulos 5 y 6)', () => {
   });
 
   it('el puntillo alarga la nota y la ligadura no vuelve a tocar la segunda', () => {
-    expect(itemsClip([noteItem('whole')], { pulse: true })).not.toHaveProperty('accentFirstPulse');
-    expect(itemsClip([noteItem('whole')], { pulse: true, accentFirstPulse: true })).toMatchObject({
-      accentFirstPulse: true,
+    expect(itemsClip([noteItem('whole')], { pulse: true })).not.toHaveProperty('beatsPerBar');
+    expect(itemsClip([noteItem('whole')], { pulse: true, beatsPerBar: 4 })).toMatchObject({
+      beatsPerBar: 4,
     });
     expect(notesOf(itemsClip([noteItem('half', { dotted: true })], at60))).toEqual([[0, 3 * beat]]);
     expect(

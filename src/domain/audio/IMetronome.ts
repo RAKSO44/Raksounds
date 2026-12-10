@@ -59,13 +59,14 @@ export interface IMetronome {
    * Programa un golpe en cada instante de `onsetsMs` (ms desde el inicio) y
    * cancela lo que hubiera programado antes.
    *
-   * Con `accentFirst`, el primero suena acentuado y el resto débiles (el
-   * tiempo fuerte de un compás); sin él, todos con el mismo golpe.
+   * Con `beatsPerBar`, los golpes se agrupan en compases: el primero de cada
+   * compás suena acentuado (el tiempo fuerte) y el resto débiles; sin él,
+   * todos con el mismo golpe.
    *
    * Devuelve cuándo sonará el instante 0 en los dos relojes, o `null` si el
    * motor no está listo (no suena nada).
    */
-  play(onsetsMs: readonly number[], options?: { accentFirst?: boolean }): PulseStart | null;
+  play(onsetsMs: readonly number[], options?: { beatsPerBar?: number }): PulseStart | null;
 
   /**
    * Arranca un pulso continuo (el corazón de la teoría, los metrónomos de la

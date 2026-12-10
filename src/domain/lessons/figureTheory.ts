@@ -45,8 +45,8 @@ export interface ItemsClipOptions extends RhythmClipOptions {
    * lo que sobra se oye como silencio (con el pulso, si lo lleva).
    */
   lengthUnits?: number;
-  /** El primer golpe del pulso, acentuado (ver `Clip.accentFirstPulse`). */
-  accentFirstPulse?: boolean;
+  /** Golpes por compás: el primero de cada uno, acentuado (ver `Clip.beatsPerBar`). */
+  beatsPerBar?: number;
 }
 
 /**
@@ -73,7 +73,7 @@ export function itemsClip(
     bpm = FIGURE_DEMO_BPM,
     pulse = false,
     lengthUnits = 0,
-    accentFirstPulse = false,
+    beatsPerBar,
   }: ItemsClipOptions = {},
 ): Clip {
   const unitMs = beatIntervalMs(bpm) / QUARTER_UNITS;
@@ -89,7 +89,7 @@ export function itemsClip(
         notes,
         pulseOnsetsMs: pulseOnsetsWithin(lengthMs, bpm),
         lengthMs,
-        ...(accentFirstPulse && { accentFirstPulse }),
+        ...(beatsPerBar !== undefined && { beatsPerBar }),
       }
     : { kind: 'rhythm', notes, lengthMs };
 }

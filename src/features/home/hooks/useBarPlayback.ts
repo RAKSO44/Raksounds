@@ -23,8 +23,8 @@ export interface PlayOptions {
   lengthUnits?: number;
   /** Qué línea es (ver `Playhead.tag`). */
   tag?: string;
-  /** El primer pulso, acentuado: la barra se oye como un compás. */
-  accentFirstPulse?: boolean;
+  /** Golpes por compás: el primero de cada uno, acentuado (se oyen los compases). */
+  beatsPerBar?: number;
 }
 
 export interface BarPlayback {
@@ -54,8 +54,8 @@ export function useBarPlayback(): BarPlayback {
   }, [stopClip]);
 
   const play = useCallback(
-    (items: readonly RhythmItem[], { lengthUnits, tag, accentFirstPulse }: PlayOptions = {}) => {
-      const clip = itemsClip(items, { pulse: true, lengthUnits, accentFirstPulse });
+    (items: readonly RhythmItem[], { lengthUnits, tag, beatsPerBar }: PlayOptions = {}) => {
+      const clip = itemsClip(items, { pulse: true, lengthUnits, beatsPerBar });
       const start = playClip(clip, { onEnd: () => setPlayhead(null) });
       if (start === null) return;
       take.current += 1;

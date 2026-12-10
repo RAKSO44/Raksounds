@@ -86,7 +86,7 @@ export function FiguresPlayPage() {
           disabled={!full || !playback.ready}
           onPress={() => {
             if (playing) stop();
-            else if (bar !== null) playback.play(barItems(bar), { accentFirstPulse: true });
+            else if (bar !== null) playback.play(barItems(bar), { beatsPerBar: 4 });
           }}
         />
         <Text style={[styles.playerText, { color: colors.textSecondary }]}>
