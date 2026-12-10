@@ -73,8 +73,16 @@ export function RichText({ segments, strong = false, centered = false }: RichTex
               {word}
             </Text>
           ))
-        ) : (
+        ) : group.mark === 'circle' || group.figure !== undefined ? (
+          // El óvalo y la figura junto al texto son una sola pieza: no se parten.
           <Mark key={index} {...group} />
+        ) : (
+          // Palabra por palabra, como el texto llano: así una marca de varias
+          // palabras envuelve donde haga falta en vez de bajar entera de línea.
+          // Todas abren la misma definición (la clave es la marca entera).
+          (group.text.match(/\S+\s*/g) ?? []).map((word, wordIndex) => (
+            <Mark key={`${index}-${wordIndex}`} {...group} text={word} tipKey={group.text} />
+          ))
         ),
       )}
     </View>
@@ -116,9 +124,11 @@ interface MarkProps {
   tip?: string;
   tipIcon?: TipIcon;
   figure?: FigureId;
+  /** La marca entera, si esta pieza es una de sus palabras: la definición es una sola. */
+  tipKey?: string;
 }
 
-function Mark({ text, mark, tip, tipIcon, figure }: MarkProps) {
+function Mark({ text, mark, tip, tipIcon, figure, tipKey = text }: MarkProps) {
   const { colors } = useTheme();
   const tooltip = useTooltip();
   const ref = useRef<View>(null);
@@ -160,7 +170,7 @@ function Mark({ text, mark, tip, tipIcon, figure }: MarkProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityHint="Muestra su definición"
-      onPress={() => tooltip.toggle(text, ref.current, tip, tipIcon)}
+      onPress={() => tooltip.toggle(tipKey, ref.current, tip, tipIcon)}
     >
       {word}
     </Pressable>

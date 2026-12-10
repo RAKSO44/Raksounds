@@ -283,7 +283,8 @@ describe('TheoryScreen (Módulo 3)', () => {
     expect(mockPlayTimed).toHaveBeenCalledWith(60, 0, (2 * 60000) / 72);
 
     // "duración de los sonidos" ya no abre definición: solo va resaltada.
-    await user.press(screen.getByText('duración de los sonidos'));
+    // Una marca de varias palabras va palabra por palabra (envuelve como el texto).
+    await user.press(screen.getByText('sonidos'));
     expect(screen.queryByText('Tiempo que permanece sonando una nota')).toBeNull();
     expect(screen.getByText('doble ')).toBeTruthy();
     // Cada figura del texto dice su nombre al tocarla.
@@ -330,7 +331,8 @@ describe('TheoryScreen (Módulo 3)', () => {
     expect(screen.queryByLabelText('2 corcheas unidas')).toBeNull();
 
     await user.press(screen.getByLabelText('Ver redonda'));
-    expect(screen.getByText('"unidad entera"')).toBeTruthy();
+    expect(screen.getByText('"unidad ')).toBeTruthy();
+    expect(screen.getByText('entera"')).toBeTruthy();
     expect(screen.getByLabelText('Una pizza entera')).toBeTruthy();
 
     await user.press(screen.getByLabelText('Ver negra'));
@@ -484,7 +486,8 @@ describe('TheoryScreen (Módulo 3)', () => {
     await user.press(screen.getByLabelText('Página siguiente'));
     await user.press(screen.getByLabelText('Página siguiente'));
     expect(screen.getByText('¡Experimenta un poco!')).toBeTruthy();
-    expect(screen.getByText('Mantén presionadas')).toBeTruthy();
+    expect(screen.getByText('Mantén ')).toBeTruthy();
+    expect(screen.getByText('presionadas')).toBeTruthy();
     expect(screen.getByText('Llena por completo la barra para escuchar cómo suena.')).toBeTruthy();
 
     // Tocar una figura de abajo la pone al final; no se acaban.
@@ -739,8 +742,9 @@ describe('TheoryScreen (Módulo 4)', () => {
     expect(screen.getByText('¿Qué es un compás?')).toBeTruthy();
     expect(screen.queryByText('Nota que:')).toBeNull();
     await layout('bars');
-    // Dos compases de 4: la cuenta vuelve a 1 en cada uno, y cada uno lleva su llave.
-    expect(screen.getAllByText('1')).toHaveLength(2);
+    // Dos compases de 4: la cuenta vuelve a 1 en cada uno, y cada uno lleva su
+    // llave. (El tercer "1" es el del texto: "vuelve a 1".)
+    expect(screen.getAllByText('1')).toHaveLength(3);
     expect(screen.getAllByText('4')).toHaveLength(2);
     expect(screen.getAllByText('un compás')).toHaveLength(2);
 
