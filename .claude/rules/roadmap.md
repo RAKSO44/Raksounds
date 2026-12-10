@@ -6,20 +6,21 @@ trabajo. **Léelo entero antes de tocar cualquier cosa del roadmap.**
 
 Estado: implementados **Módulo 1 y Módulo 2** (Etapa 0, Introducción) y el
 **Módulo 3** (Figuras musicales, teoría y práctica de 17 ejercicios,
-`docs/roadmap/etapa-1/modulo-3.md`) y la **teoría de los Módulos 5 y 6** (Silencios, 2 hojas, y
-Prolongaciones, 3 hojas; sin práctica todavía: `docs/roadmap/etapa-1/modulo-5.md`
-y `modulo-6.md`. Hasta el 2026-11-25 eran un solo Módulo 4; ese número es
+`docs/roadmap/etapa-1/modulo-3.md`) y la **teoría de los Módulos 4, 5 y 6** (Compases y
+métrica, 4 hojas; Silencios, 2 hojas, y Prolongaciones, 3 hojas; sin práctica
+todavía: `docs/roadmap/etapa-1/modulo-4.md`, `modulo-5.md` y `modulo-6.md`. Hasta el 2026-11-25 eran un solo Módulo 4; ese número es
 ahora "Compases y métrica")
 (`docs/roadmap/etapa-0/`: especificación de partida + `modulos-1-2.md` con
 las decisiones, que prevalecen). Los demás módulos hasta el 26 (Etapas 1
 a 4; las etapas empiezan en 0, y la 2, Lectura de charts, existe desde el
 2026-12-09) aparecen en la ruta como "Próximamente" con su título y el temario del
 roadmap (pedido por el usuario el 2026-11-17), pero SIN contenido: su teoría
-y práctica no se escriben hasta que el usuario pida trabajarlos. Excepción
-(2026-12-09): **Patrones rítmicos 1 y 2 (Módulos 7 y 8)** ya se abren como
-los construidos (tienen `ModuleId` y su tarjeta se despliega), pero su
-teoría (`THEORY_PAGES` vacío) y su práctica avisan "Próximamente". Nada en
-la ruta se bloquea.
+y práctica no se escriben hasta que el usuario pida trabajarlos. Desde el
+2026-12-09 su tarjeta se despliega para ver el temario y el aviso
+"Próximamente" sale al pulsar Teoría o Ejercicios. **Patrones rítmicos 1 y 2
+(Módulos 7 y 8)** ya tienen `ModuleId` (`THEORY_PAGES` vacío y sin
+práctica), pero salen igual que los demás "Próximamente": neutros, sin
+color. Nada en la ruta se bloquea.
 
 ## Reglas que no se negocian (resumen del documento)
 

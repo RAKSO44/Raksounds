@@ -36,6 +36,6 @@ Silencios, puntillo y ligadura comparten el mismo modelo; está descrito en
 
 - Práctica del Módulo 5.
 - La hoja 2 dejó fuera la columna de pulsos porque el compás venía después;
-  ahora el compás (Módulo 4) va antes, así que se puede revisar.
+  ahora el compás (Módulo 4, ya con teoría) va antes, así que se puede revisar.
 - En la barra, un silencio va en el recuadro del color de su figura (decisión
   abierta en la propuesta; se puede cambiar).

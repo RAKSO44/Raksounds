@@ -55,7 +55,8 @@ dinámicos que las usen.
 
 - Hoja 4: al escuchar la barra, el **primer pulso suena acentuado** y los
   otros tres débiles, como el tiempo fuerte de un compás
-  (`accentFirstPulse` del clip → `metronome.play(…, { accentFirst })`).
+  (`accentFirstPulse` del clip → `metronome.play(…, { accentFirst })`; desde
+  el Módulo 4 es `beatsPerBar: 4`, que acentúa el primero de cada compás).
 - Hoja 2: cambiar de figura ya no cambia el recuadro de golpe. La pizza y la
   barra son siempre las mismas: la porción entera gira hasta su tamaño
   nuevo y los cortes que sobran se desvanecen mientras aparecen los nuevos;

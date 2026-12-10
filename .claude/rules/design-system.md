@@ -32,7 +32,8 @@ suelto en un feature).
 - **`ConfirmDialog`** — diálogo modal para una acción que se pierde si se hace
   sin querer (abandonar una ronda). Dos `PushButton`: el destructivo en rojo
   (`solid`) y el de quedarse como `selectable` neutro. Sin `cancelLabel` es un
-  aviso de un solo botón (el "Próximamente" de los módulos sin lección).
+  aviso de un solo botón (el "Próximamente" de la teoría o los ejercicios que
+aún no existen).
 - **`Header`** — cabecera morada que pinta el área de la status bar. Con
   `onBack` muestra una flecha de volver a la izquierda del título; con `action`,
   un ícono a la derecha (el engranaje de Configuración en el Home).

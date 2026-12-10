@@ -1,11 +1,12 @@
 # Home — ruta de aprendizaje
 
 **Módulo 1 (Las notas musicales)** y **Módulo 2 (Pulso y tempo)** de la
-Etapa 0, y **Módulo 3 (Figuras musicales)** y la teoría de los **Módulos 5
-(Silencios)** y **6 (Prolongaciones)** de la Etapa 1. Documento de
-partida y decisiones en `docs/roadmap/etapa-0/` (las decisiones de
-`modulos-1-2.md` prevalecen sobre la especificación) y
-`docs/roadmap/etapa-1/modulo-3.md`, `modulo-5.md` y `modulo-6.md`.
+Etapa 0, y **Módulo 3 (Figuras musicales)** y la teoría de los **Módulos 4
+(Compases y métrica)**, **5 (Silencios)** y **6 (Prolongaciones)** de la
+Etapa 1. Documento de partida y decisiones en `docs/roadmap/etapa-0/` (las
+decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
+`docs/roadmap/etapa-1/modulo-3.md`, `modulo-4.md`, `modulo-5.md` y
+`modulo-6.md`.
 
 - Las etapas y módulos de la ruta viven en `domain/lessons/stages.ts`. Arriba
   hay UNA sola tarjeta fija (`StageBanner`) con la etapa en curso; entre etapas,
@@ -26,12 +27,18 @@ partida y decisiones en `docs/roadmap/etapa-0/` (las decisiones de
   mismo círculo se estira (ancho y alto, nunca escala) hasta una tarjeta con su
   temario y DOS botones: **Teoría** (libro) y **Ejercicios** (play). Abrir uno
   cierra el otro; tocar el temario lo devuelve a círculo.
+- Un módulo **"Próximamente"** (sin teoría ni ejercicios todavía: los que no
+  tienen lección y también los Patrones rítmicos 1 y 2) sale neutro, sin el
+  color de su etapa y con "Próximamente" bajo el título. Desde el 2026-12-09
+  se abre igual que los demás para ver su temario; el aviso "Próximamente"
+  sale recién al pulsar su Teoría o sus Ejercicios. En un módulo con solo una
+  de las dos partes (4, 5 y 6), solo la que falta avisa.
 - **NADA SE BLOQUEA**: se entra a cualquier módulo, teoría o práctica en
   cualquier orden. El progreso solo se indica: teoría leída → labio dorado;
   práctica completada (≥ 80 %: 12/15, 9/11, 14/17) → cara dorada; en la tarjeta, cada botón se
   vuelve dorado. El cambio se anima al volver al Home (color + un destello
   que cruza el nodo, `useStatusTransition`), nunca a escondidas.
-- Teoría: una o más hojas (el Módulo 3 tiene 4, el 5 tiene 2 y el 6 tiene 3) que se pasan con ← n/total → (el ✓ final la marca como
+- Teoría: una o más hojas (el Módulo 3 tiene 4, el 4 tiene 4, el 5 tiene 2 y el 6 tiene 3) que se pasan con ← n/total → (el ✓ final la marca como
   leída); nada obliga a interactuar para avanzar. Los términos destacados
   (`RichText`) y los títulos de tabla abren una definición (`TooltipHost`):
   globo sin color (superficie + borde, como Duolingo) con UNA frase corta,
