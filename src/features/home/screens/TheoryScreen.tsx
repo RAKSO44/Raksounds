@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
-import { moduleById } from '@/domain/lessons';
-import { Header } from '@/shared/design-system';
+import { moduleById, ModuleId } from '@/domain/lessons';
+import { ConfirmDialog, Header } from '@/shared/design-system';
+import { useBackGesture } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { TheoryPager } from '../components/theory/TheoryPager';
@@ -14,20 +15,19 @@ import { useRevealScroll } from '@/shared/scroll';
 import { useLessonProgressStore } from '../progressStore';
 
 /**
- * La teoría de un módulo: hasta 3 hojas que se pasan con ← y →. Nada obliga a
- * hacer algo antes de seguir; el check de la última hoja da la teoría por
+ * La teoría de un módulo: unas pocas hojas que se pasan con ← y →. Nada obliga
+ * a hacer algo antes de seguir; el check de la última hoja da la teoría por
  * leída (el labio del módulo se vuelve dorado en el Home) y vuelve a la ruta.
+ *
+ * El gesto de "atrás" del sistema pasa a la hoja anterior, como la flecha ←;
+ * solo en la primera pregunta si se quiere salir. La flecha de la cabecera
+ * pregunta siempre, esté en la hoja que esté.
  */
 export function TheoryScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ module?: string }>();
   const module = moduleById(params.module);
-  const completeTheory = useLessonProgressStore((state) => state.completeTheory);
-  const [page, setPage] = useState(0);
-  const [direction, setDirection] = useState<'next' | 'previous'>('next');
-  // Un globo abierto bajo el borde de la pantalla se trae a la vista.
-  const { scrollRef, onScrollLayout, onScroll, reveal } = useRevealScroll(CONTENT_PADDING_TOP, page);
 
   if (module === undefined || THEORY_PAGES[module.id].length === 0) {
     // Enlace viejo o escrito a mano, o un módulo sin teoría todavía: solo
@@ -38,23 +38,52 @@ export function TheoryScreen() {
       </View>
     );
   }
+  return <TheorySheets moduleId={module.id} title={module.title} />;
+}
 
-  const pages = THEORY_PAGES[module.id];
-  const Page = pages[page];
+interface TheorySheetsProps {
+  moduleId: ModuleId;
+  title: string;
+}
+
+function TheorySheets({ moduleId, title }: TheorySheetsProps) {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const completeTheory = useLessonProgressStore((state) => state.completeTheory);
+  const [page, setPage] = useState(0);
+  const [direction, setDirection] = useState<'next' | 'previous'>('next');
+  const [leaving, setLeaving] = useState(false);
+  // Un globo abierto bajo el borde de la pantalla se trae a la vista.
+  const { scrollRef, onScrollLayout, onScroll, reveal } = useRevealScroll(CONTENT_PADDING_TOP, page);
+
   const go = (target: number) => {
     setDirection(target > page ? 'next' : 'previous');
     setPage(target);
   };
+  // El gesto de "atrás" pasa la hoja hacia atrás; en la primera, pregunta.
+  const leave = useBackGesture(
+    useCallback(() => {
+      if (page === 0) {
+        setLeaving(true);
+        return;
+      }
+      setDirection('previous');
+      setPage(page - 1);
+    }, [page]),
+  );
+
+  const pages = THEORY_PAGES[moduleId];
+  const Page = pages[page];
   const finish = () => {
-    completeTheory(module.id);
-    router.back();
+    completeTheory(moduleId);
+    leave(() => router.back());
   };
   // La hoja nueva entra por el lado hacia el que se avanza.
   const entering = (direction === 'next' ? FadeInRight : FadeInLeft).duration(motion.enter);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title={module.title} onBack={() => router.back()} />
+      <Header title={title} onBack={() => setLeaving(true)} />
 
       {/* La `key` vuelve cada hoja a su inicio (scroll arriba, sin globos abiertos). */}
       <ScrollView
@@ -79,6 +108,19 @@ export function TheoryScreen() {
         onPrevious={() => go(page - 1)}
         onNext={() => go(page + 1)}
         onFinish={finish}
+      />
+
+      <ConfirmDialog
+        visible={leaving}
+        title="¿Salir del módulo?"
+        message="Volverás a la ruta. La teoría seguirá aquí cuando quieras retomarla."
+        confirmLabel="Salir"
+        cancelLabel="Seguir"
+        onConfirm={() => {
+          setLeaving(false);
+          leave(() => router.back());
+        }}
+        onCancel={() => setLeaving(false)}
       />
     </View>
   );

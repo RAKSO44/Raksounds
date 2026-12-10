@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { BackHandler } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
@@ -27,6 +28,23 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
 }));
 
+// Sin contenedor de navegación en el test: el bloqueo de salida no hace nada
+// y el gesto de "atrás" se prueba con el BackHandler de Android.
+jest.mock('expo-router/react-navigation', () => ({ usePreventRemove: jest.fn() }));
+
+/** Los manejadores de "atrás" vigentes, en el orden en que se registraron. */
+let backHandlers: (() => boolean)[] = [];
+
+/**
+ * Simula el gesto de "atrás" de Android como lo hace `BackHandler`: corre los
+ * manejadores vigentes del más reciente al más antiguo hasta que uno lo consume.
+ */
+async function pressHardwareBack() {
+  await act(async () => {
+    [...backHandlers].reverse().some((handler) => handler());
+  });
+}
+
 const mockNoteOn = jest.fn<number, [number]>(() => 1);
 const mockPlayTimed = jest.fn<number, [number, number, number]>(() => 1);
 const mockNoteOff = jest.fn();
@@ -43,6 +61,12 @@ jest.mock('@/infrastructure/audio/PianoSamplerPlayer', () => ({
 }));
 
 beforeEach(() => {
+  backHandlers = [];
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+    const consume = () => handler({ type: 'hardwareBackPress', timeStamp: 0 }) === true;
+    backHandlers.push(consume);
+    return { remove: () => (backHandlers = backHandlers.filter((h) => h !== consume)) };
+  });
   jest.useFakeTimers();
   mockBack.mockClear();
   mockNoteOn.mockClear();
@@ -53,6 +77,7 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers();
+  jest.mocked(BackHandler.addEventListener).mockRestore();
 });
 
 const renderScreen = () => render(<TheoryScreen />, { wrapper: Providers });
@@ -77,6 +102,40 @@ describe('TheoryScreen (Módulo 1)', () => {
     expect(useLessonProgressStore.getState().modules.notes).toBeUndefined();
     await user.press(screen.getByLabelText('Terminar teoría'));
     expect(useLessonProgressStore.getState().modules.notes?.theoryCompleted).toBe(true);
+    expect(mockBack).toHaveBeenCalled();
+  });
+
+  it('el gesto de "atrás" pasa a la hoja anterior y en la primera pregunta si salir', async () => {
+    const user = setupUser();
+    await renderScreen();
+
+    await user.press(screen.getByLabelText('Página siguiente'));
+    await user.press(screen.getByLabelText('Página siguiente'));
+    expect(screen.getByLabelText('Página 3 de 3')).toBeTruthy();
+
+    await pressHardwareBack();
+    expect(screen.getByLabelText('Página 2 de 3')).toBeTruthy();
+    await pressHardwareBack();
+    expect(screen.getByLabelText('Página 1 de 3')).toBeTruthy();
+    expect(screen.queryByText('¿Salir del módulo?')).toBeNull();
+
+    await pressHardwareBack();
+    expect(screen.getByText('¿Salir del módulo?')).toBeTruthy();
+    await user.press(screen.getByText('Seguir'));
+    expect(screen.queryByText('¿Salir del módulo?')).toBeNull();
+    expect(mockBack).not.toHaveBeenCalled();
+  });
+
+  it('la flecha de la cabecera pregunta desde cualquier hoja', async () => {
+    const user = setupUser();
+    await renderScreen();
+
+    await user.press(screen.getByLabelText('Página siguiente'));
+    await user.press(screen.getByLabelText('Volver'));
+    expect(screen.getByText('¿Salir del módulo?')).toBeTruthy();
+    expect(screen.getByLabelText('Página 2 de 3')).toBeTruthy();
+
+    await user.press(screen.getByText('Salir'));
     expect(mockBack).toHaveBeenCalled();
   });
 
