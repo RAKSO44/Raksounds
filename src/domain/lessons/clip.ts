@@ -25,8 +25,9 @@ export type Clip =
       /** Golpes del pulso que suenan de fondo (ms desde el inicio), si los lleva. */
       readonly pulseOnsetsMs?: readonly number[];
       /**
-       * Golpes por compás: el primero de cada compás va acentuado (el tiempo
-       * fuerte) y los demás débiles. Sin esto, todos suenan iguales.
+       * Golpes por compás: cada golpe suena con su fuerza en el compás (el
+       * primero fuerte, el de la mitad de 4 y 6 semifuerte, el resto débiles;
+       * ver `strengthInBar`). Sin esto, todos suenan iguales.
        */
       readonly beatsPerBar?: number;
       /**

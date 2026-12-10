@@ -10,6 +10,7 @@ import {
   meterReading,
   METERS,
   numberWord,
+  pulseStrengths,
 } from '..';
 
 const twoFour: Meter = { beats: 2, beatFigure: 'quarter' };
@@ -115,5 +116,22 @@ describe('pulsos fuertes y débiles', () => {
     expect([0, 1, 2, 3, 4, 5].map((beat) => beatCount(threeFour, beat))).toEqual([
       1, 2, 3, 1, 2, 3,
     ]);
+  });
+});
+
+describe('pulseStrengths', () => {
+  it('da la fuerza de cada golpe seguido, compás tras compás (lo que suena en el metrónomo)', () => {
+    expect(pulseStrengths(8, 4)).toEqual([
+      'strong',
+      'weak',
+      'semiStrong',
+      'weak',
+      'strong',
+      'weak',
+      'semiStrong',
+      'weak',
+    ]);
+    expect(pulseStrengths(4, 3)).toEqual(['strong', 'weak', 'weak', 'strong']);
+    expect(pulseStrengths(0, 4)).toEqual([]);
   });
 });

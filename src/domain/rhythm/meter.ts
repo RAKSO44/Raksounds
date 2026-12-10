@@ -63,10 +63,20 @@ export type BeatStrength = 'strong' | 'semiStrong' | 'weak';
 
 /** La fuerza del pulso `beat` (desde 0) dentro de su compás; vale cualquier índice. */
 export function beatStrength(meter: Meter, beat: number): BeatStrength {
-  const inBar = beat % meter.beats;
+  return strengthInBar(meter.beats, beat);
+}
+
+/** La fuerza del golpe `beat` (desde 0) en compases de `beatsPerBar` pulsos: solo importa el numerador. */
+export function strengthInBar(beatsPerBar: number, beat: number): BeatStrength {
+  const inBar = beat % beatsPerBar;
   if (inBar === 0) return 'strong';
-  if ((meter.beats === 4 || meter.beats === 6) && inBar === meter.beats / 2) return 'semiStrong';
+  if ((beatsPerBar === 4 || beatsPerBar === 6) && inBar === beatsPerBar / 2) return 'semiStrong';
   return 'weak';
+}
+
+/** La fuerza de cada uno de `count` golpes seguidos, agrupados en compases de `beatsPerBar`. */
+export function pulseStrengths(count: number, beatsPerBar: number): BeatStrength[] {
+  return Array.from({ length: count }, (_, beat) => strengthInBar(beatsPerBar, beat));
 }
 
 /** El número con que se cuenta el pulso `beat` (desde 0): vuelve a 1 en cada compás. */

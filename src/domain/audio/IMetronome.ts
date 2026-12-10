@@ -1,3 +1,4 @@
+import type { BeatStrength } from '../rhythm';
 import { AudioTimeMs } from './IAudioClock';
 
 /**
@@ -59,14 +60,17 @@ export interface IMetronome {
    * Programa un golpe en cada instante de `onsetsMs` (ms desde el inicio) y
    * cancela lo que hubiera programado antes.
    *
-   * Con `beatsPerBar`, los golpes se agrupan en compases: el primero de cada
-   * compás suena acentuado (el tiempo fuerte) y el resto débiles; sin él,
-   * todos con el mismo golpe.
+   * Con `strengths` (uno por golpe, ver `pulseStrengths` en `domain/rhythm`),
+   * cada golpe suena según su fuerza: el fuerte más agudo y a pleno, el
+   * semifuerte en medio y el débil más suave. Sin él, todos con el mismo golpe.
    *
    * Devuelve cuándo sonará el instante 0 en los dos relojes, o `null` si el
    * motor no está listo (no suena nada).
    */
-  play(onsetsMs: readonly number[], options?: { beatsPerBar?: number }): PulseStart | null;
+  play(
+    onsetsMs: readonly number[],
+    options?: { strengths?: readonly BeatStrength[] },
+  ): PulseStart | null;
 
   /**
    * Arranca un pulso continuo (el corazón de la teoría, los metrónomos de la

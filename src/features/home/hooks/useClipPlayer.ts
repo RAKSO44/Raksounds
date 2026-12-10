@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { NO_VOICE, VoiceHandle } from '@/domain/audio';
 import { Clip, CLIP_NOTE_MS, clipDurationMs, clipEventTimes } from '@/domain/lessons';
+import { pulseStrengths } from '@/domain/rhythm';
 // Punto de composición con los motores reales: el piano (notas) y el
 // metrónomo (golpes con precisión de muestra), que comparten reloj de audio.
 import { audioClock } from '@/infrastructure/audio/audioEngine';
@@ -87,7 +88,12 @@ export function useClipPlayer(): ClipPlayer {
         const pulse =
           clip.pulseOnsetsMs === undefined
             ? null
-            : metronome.play(clip.pulseOnsetsMs, { beatsPerBar: clip.beatsPerBar });
+            : metronome.play(
+                clip.pulseOnsetsMs,
+                clip.beatsPerBar === undefined
+                  ? {}
+                  : { strengths: pulseStrengths(clip.pulseOnsetsMs.length, clip.beatsPerBar) },
+              );
         start = pulse?.startMs ?? performance.now();
         const startAt = pulse?.atMs ?? audioClock.now();
         for (const note of clip.notes) {

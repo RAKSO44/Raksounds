@@ -81,6 +81,12 @@ afterEach(() => {
 });
 
 const renderScreen = () => render(<TheoryScreen />, { wrapper: Providers });
+
+/** Dos compases: fuerte, débil, semifuerte, débil (4/4) y la mitad de 6/8 semifuerte. */
+const FOUR_FOUR_BAR = ['strong', 'weak', 'semiStrong', 'weak'];
+const FOUR_FOUR_STRENGTHS = [...FOUR_FOUR_BAR, ...FOUR_FOUR_BAR];
+const SIX_EIGHT_BAR = ['strong', 'weak', 'weak', 'semiStrong', 'weak', 'weak'];
+const SIX_EIGHT_STRENGTHS = [...SIX_EIGHT_BAR, ...SIX_EIGHT_BAR];
 const setupUser = () => userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
 describe('TheoryScreen (Módulo 1)', () => {
@@ -740,7 +746,7 @@ describe('TheoryScreen (Módulo 4)', () => {
 
     await user.press(screen.getByLabelText('Escuchar dos compases de cuatro pulsos'));
     expect(metronome.play.mock.calls[0][0]).toHaveLength(8);
-    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 4 });
+    expect(metronome.play.mock.calls[0][1]).toEqual({ strengths: FOUR_FOUR_STRENGTHS });
   });
 
   it('la hoja 2 cambia el indicador con las ruedas: la frase y la lectura lo siguen', async () => {
@@ -774,7 +780,7 @@ describe('TheoryScreen (Módulo 4)', () => {
     expect(screen.getByLabelText('Compás de cuatro cuartos')).toBeTruthy();
     await user.press(screen.getByLabelText('Escuchar dos compases de cuatro cuartos'));
     expect(metronome.play.mock.calls[0][0]).toHaveLength(8);
-    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 4 });
+    expect(metronome.play.mock.calls[0][1]).toEqual({ strengths: FOUR_FOUR_STRENGTHS });
   });
 
   it('la hoja 2 hace oír los pulsos: con un 8 abajo van el doble de rápido', async () => {
@@ -786,7 +792,7 @@ describe('TheoryScreen (Módulo 4)', () => {
     await user.press(screen.getByLabelText('Escuchar los pulsos'));
     const quarters = metronome.play.mock.calls[0][0] as number[];
     expect(quarters).toHaveLength(8);
-    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 4 });
+    expect(metronome.play.mock.calls[0][1]).toEqual({ strengths: FOUR_FOUR_STRENGTHS });
 
     // Cambiar el denominador corta lo que suena; al volver a escuchar, ya en 4/8.
     await act(() => {
@@ -822,7 +828,7 @@ describe('TheoryScreen (Módulo 4)', () => {
     await user.press(screen.getByLabelText('Escuchar dos compases de seis octavos'));
     // Un golpe por corchea: seis por compás.
     expect(metronome.play.mock.calls[0][0]).toHaveLength(12);
-    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 6 });
+    expect(metronome.play.mock.calls[0][1]).toEqual({ strengths: SIX_EIGHT_STRENGTHS });
 
     await user.press(screen.getByLabelText('Terminar teoría'));
     expect(useLessonProgressStore.getState().modules.meter?.theoryCompleted).toBe(true);
