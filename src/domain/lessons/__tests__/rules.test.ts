@@ -421,6 +421,14 @@ describe('sonido de silencios, puntillo y ligadura (Módulos 5 y 6)', () => {
     ).toEqual([[0, 2.5 * beat]]);
   });
 
+  it('con la corchea de pulso (6/8), cada corchea dura un golpe', () => {
+    const sixEighths = Array.from({ length: 6 }, () => noteItem('eighth'));
+    const clip = itemsClip(sixEighths, { ...at60, pulseUnits: 2, beatsPerBar: 6 });
+    if (clip.kind !== 'rhythm') throw new Error('clip de ritmo');
+    expect(clip.pulseOnsetsMs).toEqual([0, 1, 2, 3, 4, 5].map((n) => n * beat));
+    expect(notesOf(clip)).toEqual([0, 1, 2, 3, 4, 5].map((n) => [n * beat, beat]));
+  });
+
   it('una línea más larga que lo escrito suena entera (con pulso) hasta el final', () => {
     const clip = itemsClip([noteItem('half')], { ...at60, lengthUnits: 16 });
     if (clip.kind !== 'rhythm') throw new Error('clip de ritmo');

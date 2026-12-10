@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { RhythmItem } from '@/domain/rhythm';
+import { beatUnitsOf, Meter, RhythmItem } from '@/domain/rhythm';
 
 import { Playhead, useBarPlayback } from './useBarPlayback';
 
@@ -12,15 +12,13 @@ export interface RhythmDemos {
   playheadOf: (tag: string) => Playhead | null;
   /**
    * Reproducir/pausar la línea `tag`: si ya suena, se corta; si no, suena
-   * entera (`lengthUnits`), cortando la que sonara. Con `beatsPerBar`, el
-   * primer pulso de cada compás suena acentuado.
+   * entera (`lengthUnits`), cortando la que sonara. Con `meter`, el pulso
+   * es el del compás (la corchea en 6/8) y el primero de cada compás suena
+   * acentuado.
    */
-  toggle: (
-    tag: string,
-    items: readonly RhythmItem[],
-    lengthUnits: number,
-    beatsPerBar?: number,
-  ) => void;
+  toggle: (tag: string, items: readonly RhythmItem[], lengthUnits: number, meter?: Meter) => void;
+  /** Igual que `toggle`, pero suenan solo los pulsos de `bars` compases, con la negra a `bpm`. */
+  togglePulses: (tag: string, meter: Meter, bars: number, bpm: number) => void;
   stop: () => void;
 }
 
@@ -30,7 +28,7 @@ export interface RhythmDemos {
  * muestra su línea roja.
  */
 export function useRhythmDemos(): RhythmDemos {
-  const { ready, playhead, play, stop } = useBarPlayback();
+  const { ready, playhead, play, playPulses, stop } = useBarPlayback();
 
   const isPlaying = useCallback((tag: string) => playhead?.tag === tag, [playhead]);
   const playheadOf = useCallback(
@@ -38,12 +36,25 @@ export function useRhythmDemos(): RhythmDemos {
     [playhead],
   );
   const toggle = useCallback(
-    (tag: string, items: readonly RhythmItem[], lengthUnits: number, beatsPerBar?: number) => {
+    (tag: string, items: readonly RhythmItem[], lengthUnits: number, meter?: Meter) => {
       if (playhead?.tag === tag) stop();
-      else play(items, { lengthUnits, tag, beatsPerBar });
+      else
+        play(items, {
+          lengthUnits,
+          tag,
+          ...(meter !== undefined && { beatsPerBar: meter.beats, pulseUnits: beatUnitsOf(meter) }),
+        });
     },
     [play, playhead, stop],
   );
 
-  return { ready, isPlaying, playheadOf, toggle, stop };
+  const togglePulses = useCallback(
+    (tag: string, meter: Meter, bars: number, bpm: number) => {
+      if (playhead?.tag === tag) stop();
+      else playPulses(meter, bars, bpm, tag);
+    },
+    [playPulses, playhead, stop],
+  );
+
+  return { ready, isPlaying, playheadOf, toggle, togglePulses, stop };
 }

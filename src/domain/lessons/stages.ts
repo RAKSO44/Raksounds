@@ -100,9 +100,9 @@ export const STAGES: readonly Stage[] = [
         title: 'Compases y métrica',
         topics: [
           'Qué es un compás',
-          'Barras de compás',
-          'Numerador y denominador',
-          'Compases 2/4, 3/4 y 4/4',
+          'La barra de compás',
+          'El indicador de compás',
+          'La métrica: 3/4, 4/4 y 6/8',
         ],
         lessonId: 'meter',
       },
@@ -188,11 +188,7 @@ export const STAGES: readonly Stage[] = [
       {
         number: 14,
         title: 'Repeticiones',
-        topics: [
-          'Barras de repetición',
-          'Primera y segunda casilla',
-          'Repetir el compás anterior',
-        ],
+        topics: ['Barras de repetición', 'Primera y segunda casilla', 'Repetir el compás anterior'],
         lessonId: null,
       },
       {

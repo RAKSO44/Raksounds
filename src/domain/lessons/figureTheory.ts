@@ -47,6 +47,11 @@ export interface ItemsClipOptions extends RhythmClipOptions {
   lengthUnits?: number;
   /** Golpes por compás: el primero de cada uno, acentuado (ver `Clip.beatsPerBar`). */
   beatsPerBar?: number;
+  /**
+   * Lo que vale un golpe del pulso, en semicorcheas: la negra (4) si no se
+   * dice. En 6/8 el pulso es la corchea (2): cada corchea dura un golpe.
+   */
+  pulseUnits?: number;
 }
 
 /**
@@ -74,9 +79,10 @@ export function itemsClip(
     pulse = false,
     lengthUnits = 0,
     beatsPerBar,
+    pulseUnits = QUARTER_UNITS,
   }: ItemsClipOptions = {},
 ): Clip {
-  const unitMs = beatIntervalMs(bpm) / QUARTER_UNITS;
+  const unitMs = beatIntervalMs(bpm) / pulseUnits;
   const notes = sounds(items).map((sound) => ({
     midi: FIGURE_DEMO_MIDI,
     atMs: sound.start * unitMs,

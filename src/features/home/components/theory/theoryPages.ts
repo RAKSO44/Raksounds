@@ -2,7 +2,6 @@ import { ComponentType } from 'react';
 
 import { ModuleId } from '@/domain/lessons';
 
-import { BarLinesPage } from './BarLinesPage';
 import { DotPage } from './DotPage';
 import { FiguresListPage } from './FiguresListPage';
 import { FiguresPlayPage } from './FiguresPlayPage';
@@ -30,7 +29,7 @@ export const THEORY_PAGES: Record<ModuleId, readonly ComponentType[]> = {
   notes: [NotesWhatPage, NotesOrderPage, NotesOctavePage],
   pulse: [PulseWhatPage, TempoWhatPage],
   figures: [FiguresWhatPage, FiguresListPage, FiguresPulsePage, FiguresPlayPage],
-  meter: [MeterWhatPage, BarLinesPage, TimeSignaturePage, MetersPage],
+  meter: [MeterWhatPage, TimeSignaturePage, MetersPage],
   rests: [RestsWhatPage, RestsListPage],
   prolongations: [DotPage, TiePage, RestsPlayPage],
   rhythmPatterns1: [],

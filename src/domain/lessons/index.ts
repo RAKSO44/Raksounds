@@ -1,6 +1,7 @@
 export * from './clip';
 export * from './exercise';
 export * from './figureTheory';
+export * from './meterTheory';
 export * from './module1Practice';
 export * from './module2Practice';
 export * from './module3Practice';

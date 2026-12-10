@@ -7,16 +7,37 @@ import {
   figureOfDenominator,
   Meter,
   meterLabel,
+  meterReading,
   METERS,
+  numberWord,
 } from '..';
 
 const twoFour: Meter = { beats: 2, beatFigure: 'quarter' };
 const threeFour: Meter = { beats: 3, beatFigure: 'quarter' };
 const fourFour: Meter = { beats: 4, beatFigure: 'quarter' };
 
-describe('cifra indicadora', () => {
-  it('el módulo enseña 2/4, 3/4 y 4/4', () => {
-    expect(METERS.map(meterLabel)).toEqual(['2/4', '3/4', '4/4']);
+const sixEight: Meter = { beats: 6, beatFigure: 'eighth' };
+
+describe('indicador de compás', () => {
+  it('los más comunes son 3/4, 4/4 y 6/8', () => {
+    expect(METERS.map(meterLabel)).toEqual(['3/4', '4/4', '6/8']);
+  });
+
+  it('se lee como una fracción, con el singular para un solo pulso', () => {
+    expect(meterReading(threeFour)).toBe('tres cuartos');
+    expect(meterReading(fourFour)).toBe('cuatro cuartos');
+    expect(meterReading(sixEight)).toBe('seis octavos');
+    expect(meterReading({ beats: 2, beatFigure: 'half' })).toBe('dos medios');
+    expect(meterReading({ beats: 12, beatFigure: 'sixteenth' })).toBe('doce dieciseisavos');
+    expect(meterReading({ beats: 5, beatFigure: 'whole' })).toBe('cinco enteros');
+    expect(meterReading({ beats: 1, beatFigure: 'quarter' })).toBe('un cuarto');
+  });
+
+  it('nombra los números del 1 al 12 y nada fuera de eso', () => {
+    expect(numberWord(1)).toBe('uno');
+    expect(numberWord(12)).toBe('doce');
+    expect(() => numberWord(13)).toThrow(RangeError);
+    expect(() => numberWord(0)).toThrow(RangeError);
   });
 
   it('el denominador dice qué figura vale un pulso: cuántas caben en una redonda', () => {
@@ -73,6 +94,18 @@ describe('pulsos fuertes y débiles', () => {
       'strong',
       'weak',
       'semiStrong',
+      'weak',
+      'strong',
+    ]);
+  });
+
+  it('en 6/8 el cuarto pulso es semifuerte', () => {
+    expect([0, 1, 2, 3, 4, 5, 6].map((beat) => beatStrength(sixEight, beat))).toEqual([
+      'strong',
+      'weak',
+      'weak',
+      'semiStrong',
+      'weak',
       'weak',
       'strong',
     ]);

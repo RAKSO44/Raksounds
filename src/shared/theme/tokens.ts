@@ -223,18 +223,37 @@ export const controls = {
   scoreLinePadding: 4,
   scoreLineHeadInset: 1.4,
   /**
-   * Compases sobre la línea (Módulo 4): ancho reservado a la cifra indicadora
-   * (en espacios), grosor de la línea gruesa de la barra final y separación
-   * entre sus dos líneas, y alto de la fila que cuenta los pulsos.
+   * Compases sobre la línea (Módulo 4): ancho reservado al indicador de
+   * compás y aire tras cada barra antes de lo escrito (los dos en espacios),
+   * y alto de la fila que cuenta los pulsos.
    */
   scoreLineMeterWidth: 3.2,
-  finalBarThick: 5,
-  finalBarGap: 3,
+  scoreLineBarLead: 2.2,
   beatCountHeight: 24,
-  /** Muestra de una barra de compás (hoja de las barras): ancho del trozo de línea. */
-  barLineSampleWidth: 56,
-  /** Columna de los números grandes en la hoja de la cifra indicadora. */
-  timeSignatureNumberWidth: 32,
+  /**
+   * Llaves de "un compás" bajo la línea: lo que baja cada mitad de la llave,
+   * lo que se aparta de cada barra, alto del texto y alto total de la fila.
+   */
+  barBraceDepth: 6,
+  barBraceInset: 6,
+  barBraceLabelHeight: 22,
+  barBracesHeight: 34,
+  /**
+   * Línea de pulsos del selector del indicador: alto de la marca del pulso
+   * fuerte, del semifuerte y de los débiles, y su grosor.
+   */
+  pulseMarkStrong: 30,
+  pulseMarkSemiStrong: 22,
+  pulseMarkWeak: 16,
+  pulseMarkStroke: 3,
+  /**
+   * Rueda de un número del indicador de compás: ancho, alto de cada número
+   * (lo que hay que arrastrar para pasar al siguiente) y cuánto asoma el
+   * vecino del lado de afuera.
+   */
+  numberWheelWidth: 72,
+  numberWheelRow: 50,
+  numberWheelPeek: 26,
   /** Lo que cubre la zona tocable de cada figura sobre la línea, hacia arriba y abajo. */
   scoreLineTouchSlop: 8,
   /** Barra de duración bajo la línea: alto, grosor del borde y separación del rayado. */
@@ -353,6 +372,8 @@ export const typography = {
   question: { fontSize: 17, fontFamily: fonts.bold },
   /** Cada número de la cifra indicadora del compás ("3" sobre "4"). */
   timeSignature: { fontSize: 22, lineHeight: 24, fontFamily: fonts.extrabold },
+  /** Los números grandes del selector del indicador de compás, juntos como un 3/4 escrito. */
+  signatureWheel: { fontSize: 46, lineHeight: 50, fontFamily: fonts.extrabold },
   /** Cifra destacada de una estadística del resumen. */
   stat: { fontSize: 24, fontFamily: fonts.extrabold },
   /** Cifra principal del resumen de una ronda (el porcentaje de aciertos). */

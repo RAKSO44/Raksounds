@@ -32,7 +32,7 @@ export function RhythmPlayButton({ demos, tag, items, capacity, label, meter }: 
       icon={playing ? 'pause' : 'play'}
       accessibilityLabel={playing ? 'Detener' : `Escuchar ${label}`}
       disabled={!demos.ready}
-      onPress={() => demos.toggle(tag, items, capacity, meter?.beats)}
+      onPress={() => demos.toggle(tag, items, capacity, meter)}
     />
   );
 }
@@ -44,10 +44,10 @@ interface RhythmDemoProps extends PlayButtonProps {
   showDuration?: boolean;
   onPressItem?: (index: number) => void;
   itemHint?: string;
-  /** Con el compás: su cifra indicadora, la cuenta de los pulsos y la barra final. */
+  /** Con el compás: su indicador, la cuenta de los pulsos y las llaves de "un compás". */
   showTimeSignature?: boolean;
   showCount?: boolean;
-  finalBar?: boolean;
+  showBarBraces?: boolean;
 }
 
 /**
@@ -62,7 +62,7 @@ export function RhythmDemo({
   itemHint,
   showTimeSignature,
   showCount,
-  finalBar,
+  showBarBraces,
   ...play
 }: RhythmDemoProps) {
   return (
@@ -77,7 +77,7 @@ export function RhythmDemo({
         meter={play.meter}
         showTimeSignature={showTimeSignature}
         showCount={showCount}
-        finalBar={finalBar}
+        showBarBraces={showBarBraces}
         showDuration={showDuration}
         playhead={play.demos.playheadOf(play.tag)}
         onPressItem={onPressItem}

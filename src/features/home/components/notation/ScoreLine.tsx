@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import {
   barUnitsOf,
+  beatUnitsOf,
   figureById,
   isTied,
   itemStarts,
@@ -19,9 +20,11 @@ import { controls, useTheme } from '@/shared/theme';
 
 import { Playhead } from '../../hooks/useBarPlayback';
 import { useFigureGesture } from '../../hooks/useFigureGesture';
+import { BarBraces } from './BarBraces';
 import { BeatCount } from './BeatCount';
 import { DurationBar } from './DurationBar';
 import { FIGURE_FRAME, GlyphSvg, itemGlyphOf } from './FigureGlyph';
+import { lineLayout, playheadStops } from './lineLayout';
 import { PlayheadLine } from './PlayheadLine';
 import { TimeSignature, TIME_SIGNATURE_BELOW } from './TimeSignature';
 
@@ -31,18 +34,9 @@ const PAD = controls.scoreLinePadding;
 const BELOW = Math.max(FIGURE_FRAME.below, TIE_DROP + tieDepth(Infinity) + 0.3);
 const LINE_Y = PAD + FIGURE_FRAME.above * SPACE;
 const LINE_HEIGHT = LINE_Y + BELOW * SPACE + PAD;
-/** Con la cifra indicadora, el denominador cuelga bajo la línea: la línea crece si hace falta. */
+/** Con el indicador de compás, el denominador cuelga bajo la línea: la línea crece si hace falta. */
 const LINE_HEIGHT_WITH_METER = Math.max(LINE_HEIGHT, LINE_Y + TIME_SIGNATURE_BELOW + PAD);
 const METER_WIDTH = controls.scoreLineMeterWidth * SPACE;
-/**
- * Una barra de compás va en el aire entre la última figura de un compás y
- * la primera del siguiente (que empieza `scoreLineHeadInset` después del
- * borde): a mitad de ese margen, no pegada a la figura anterior.
- */
-const BAR_LINE_SHIFT = (controls.scoreLineHeadInset * SPACE) / 2;
-/** La barra final necesita su propio aire a la derecha de lo escrito. */
-const FINAL_BAR_SPACE =
-  BAR_LINE_SHIFT + controls.rhythmBarStroke + controls.finalBarGap + controls.finalBarThick;
 /** De la cabeza a donde nace o muere la ligadura, en espacios. */
 const TIE_INSET = 0.45;
 
@@ -51,15 +45,15 @@ interface ScoreLineProps {
   /** Lo que mide la línea, en semicorcheas: cada figura ocupa su parte del ancho. */
   capacity: number;
   /**
-   * El compás (Módulo 4): una barra de compás al final de cada uno. Con
-   * `showTimeSignature`, su cifra indicadora al principio; con `showCount`,
-   * debajo, el número de cada pulso.
+   * El compás (Módulo 4): una barra de compás entre uno y otro, y lo escrito
+   * espaciado como en una partitura. Con `showTimeSignature`, su indicador
+   * al principio; con `showCount`, debajo, el número de cada pulso; con
+   * `showBarBraces`, una llave por compás con "un compás".
    */
   meter?: Meter;
   showTimeSignature?: boolean;
   showCount?: boolean;
-  /** Termina con la barra final (fina + gruesa) en vez del tope simple. */
-  finalBar?: boolean;
+  showBarBraces?: boolean;
   /** Debajo, la barra de duración: cuánto dura cada sonido y qué lo prolonga. */
   showDuration?: boolean;
   /** Mientras suena, la línea roja la recorre (si es de esta línea). */
@@ -74,7 +68,7 @@ interface ScoreLineProps {
 /**
  * Una línea rítmica: la línea con sus topes y, encima, lo escrito (notas,
  * silencios, puntillos, ligaduras), cada cosa donde le toca según su
- * duración. Con un compás, además sus barras, su cifra indicadora y la
+ * duración. Con un compás, además sus barras, su indicador de compás y la
  * cuenta de los pulsos. Es la partitura mínima de los Módulos 4 a 6: se arma con cualquier
  * secuencia, nada está dibujado a mano. Lo que prolonga un sonido (puntillo,
  * ligadura) va en rojo.
@@ -85,7 +79,7 @@ export function ScoreLine({
   meter,
   showTimeSignature = false,
   showCount = false,
-  finalBar = false,
+  showBarBraces = false,
   showDuration = false,
   playhead = null,
   onPressItem,
@@ -97,27 +91,23 @@ export function ScoreLine({
   const starts = itemStarts(items);
   const withSignature = meter !== undefined && showTimeSignature;
   const withCount = meter !== undefined && showCount;
-  // Lo escrito empieza después de la cifra indicadora.
+  const withBraces = meter !== undefined && showBarBraces;
+  // Lo escrito empieza después del indicador de compás.
   const left = withSignature ? METER_WIDTH : 0;
-  const contentWidth = width - left - (finalBar ? FINAL_BAR_SPACE : 0);
+  const contentWidth = width - left;
   const unit = contentWidth / capacity;
-  const headX = (index: number) =>
-    left + starts[index] * unit + controls.scoreLineHeadInset * SPACE;
+  const layout = lineLayout(contentWidth, capacity, meter && barUnitsOf(meter));
+  const headX = (index: number) => left + layout.xOf(starts[index]);
   const lineHeight = withSignature ? LINE_HEIGHT_WITH_METER : LINE_HEIGHT;
   const countTop = lineHeight;
+  const bracesTop = countTop + (withCount ? controls.beatCountHeight : 0);
   const durationTop =
-    lineHeight + (withCount ? controls.beatCountHeight : 0) + controls.durationBarGap;
+    bracesTop + (withBraces ? controls.barBracesHeight : 0) + controls.durationBarGap;
   const totalHeight =
-    lineHeight +
-    (withCount ? controls.beatCountHeight : 0) +
+    bracesTop +
+    (withBraces ? controls.barBracesHeight : 0) +
     (showDuration ? controls.durationBarGap + controls.durationBarHeight : 0);
-  const barLines =
-    meter === undefined
-      ? []
-      : Array.from(
-          { length: Math.max(0, Math.ceil(capacity / barUnitsOf(meter)) - 1) },
-          (_, index) => left + (index + 1) * barUnitsOf(meter) * unit + BAR_LINE_SHIFT,
-        );
+  const barLines = layout.barLines.map((x) => left + x);
 
   return (
     <View
@@ -138,28 +128,7 @@ export function ScoreLine({
               ]}
             />
           ))}
-          {finalBar ? (
-            <>
-              <View
-                style={[
-                  styles.tick,
-                  {
-                    right: controls.finalBarThick + controls.finalBarGap,
-                    backgroundColor: colors.textPrimary,
-                  },
-                ]}
-              />
-              <View
-                style={[
-                  styles.tick,
-                  styles.end,
-                  { width: controls.finalBarThick, backgroundColor: colors.textPrimary },
-                ]}
-              />
-            </>
-          ) : (
-            <View style={[styles.tick, styles.end, { backgroundColor: colors.textPrimary }]} />
-          )}
+          <View style={[styles.tick, styles.end, { backgroundColor: colors.textPrimary }]} />
           {withSignature && (
             <View style={[styles.signature, { width: METER_WIDTH }]}>
               <TimeSignature meter={meter} lineY={LINE_Y} />
@@ -226,12 +195,13 @@ export function ScoreLine({
 
           {withCount && (
             <View style={[styles.count, { top: countTop, left }]}>
-              <BeatCount
-                meter={meter}
-                capacity={capacity}
-                width={contentWidth}
-                firstX={controls.scoreLineHeadInset * SPACE}
-              />
+              <BeatCount meter={meter} capacity={capacity} width={contentWidth} xOf={layout.xOf} />
+            </View>
+          )}
+
+          {withBraces && (
+            <View style={[styles.count, { top: bracesTop, left }]}>
+              <BarBraces bars={layout.bars} width={contentWidth} />
             </View>
           )}
 
@@ -243,7 +213,21 @@ export function ScoreLine({
 
           {playhead !== null && (
             <View pointerEvents="none" style={[styles.playhead, { left }]}>
-              <PlayheadLine playhead={playhead} width={contentWidth} height={totalHeight} />
+              <PlayheadLine
+                playhead={playhead}
+                width={contentWidth}
+                height={totalHeight}
+                stops={
+                  meter === undefined
+                    ? undefined
+                    : playheadStops(
+                        layout,
+                        capacity,
+                        beatUnitsOf(meter),
+                        contentWidth - controls.durationCursorWidth / 2,
+                      )
+                }
+              />
             </View>
           )}
         </>

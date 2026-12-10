@@ -174,7 +174,7 @@ describe('TheoryScreen (Módulo 1)', () => {
       ['notes', 3],
       ['pulse', 2],
       ['figures', 4],
-      ['meter', 4],
+      ['meter', 3],
       ['rests', 2],
       ['prolongations', 3],
     ] as const) {
@@ -726,49 +726,103 @@ describe('TheoryScreen (Módulo 4)', () => {
     for (let i = 0; i < times; i += 1) await user.press(screen.getByLabelText('Página siguiente'));
   };
 
-  it('la hoja 1 cuenta los pulsos y acentúa el primero de cada compás', async () => {
+  it('la hoja 1 dice qué es un compás, lo señala con llaves y acentúa su primer pulso', async () => {
     const user = setupUser();
     await renderScreen();
     await act(() => jest.advanceTimersByTimeAsync(0));
     expect(screen.getByText('¿Qué es un compás?')).toBeTruthy();
+    expect(screen.queryByText('Nota que:')).toBeNull();
     await layout('bars');
-    // Tres compases de 4: la cuenta vuelve a 1 en cada uno.
-    expect(screen.getAllByText('1')).toHaveLength(3);
-    expect(screen.getAllByText('4')).toHaveLength(3);
+    // Dos compases de 4: la cuenta vuelve a 1 en cada uno, y cada uno lleva su llave.
+    expect(screen.getAllByText('1')).toHaveLength(2);
+    expect(screen.getAllByText('4')).toHaveLength(2);
+    expect(screen.getAllByText('un compás')).toHaveLength(2);
 
-    await user.press(screen.getByLabelText('Escuchar tres compases de cuatro pulsos'));
-    expect(metronome.play.mock.calls[0][0]).toHaveLength(12);
+    await user.press(screen.getByLabelText('Escuchar dos compases de cuatro pulsos'));
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(8);
     expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 4 });
   });
 
-  it('la hoja 3 explica la cifra indicadora con un 3/4', async () => {
+  it('la hoja 2 cambia el indicador con las ruedas: la frase y la lectura lo siguen', async () => {
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    await nextPage(user, 1);
+    expect(screen.getByText('El indicador de compás')).toBeTruthy();
+    expect(screen.getByText('"cuatro cuartos"')).toBeTruthy();
+    expect(screen.getByText('cuatro')).toBeTruthy();
+
+    const turn = (label: string, actionName: 'increment' | 'decrement') =>
+      act(() => {
+        fireEvent(screen.getByLabelText(label), 'accessibilityAction', {
+          nativeEvent: { actionName },
+        });
+      });
+    await turn('Numerador: pulsos por compás', 'increment');
+    await turn('Numerador: pulsos por compás', 'increment');
+    await turn('Denominador: la figura que vale un pulso', 'increment');
+    expect(screen.getByText('"seis octavos"')).toBeTruthy();
+    expect(screen.getByText('seis')).toBeTruthy();
+    expect(screen.getByText('corchea')).toBeTruthy();
+
+    // La rueda no pasa de sus extremos: el denominador acaba en 16.
+    for (let i = 0; i < 3; i += 1)
+      await turn('Denominador: la figura que vale un pulso', 'increment');
+    expect(screen.getByText('"seis dieciseisavos"')).toBeTruthy();
+
+    await layout('four-four');
+    expect(screen.getByLabelText('Compás de cuatro cuartos')).toBeTruthy();
+    await user.press(screen.getByLabelText('Escuchar dos compases de cuatro cuartos'));
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(8);
+    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 4 });
+  });
+
+  it('la hoja 2 hace oír los pulsos: con un 8 abajo van el doble de rápido', async () => {
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    await nextPage(user, 1);
+
+    await user.press(screen.getByLabelText('Escuchar los pulsos'));
+    const quarters = metronome.play.mock.calls[0][0] as number[];
+    expect(quarters).toHaveLength(8);
+    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 4 });
+
+    // Cambiar el denominador corta lo que suena; al volver a escuchar, ya en 4/8.
+    await act(() => {
+      fireEvent(
+        screen.getByLabelText('Denominador: la figura que vale un pulso'),
+        'accessibilityAction',
+        {
+          nativeEvent: { actionName: 'increment' },
+        },
+      );
+    });
+    expect(screen.getByLabelText('Escuchar los pulsos')).toBeTruthy();
+    await user.press(screen.getByLabelText('Escuchar los pulsos'));
+    const eighths = metronome.play.mock.calls[1][0] as number[];
+    expect(eighths[1] - eighths[0]).toBeCloseTo((quarters[1] - quarters[0]) / 2);
+  });
+
+  it('la hoja 3 nombra la métrica y hace oír 3/4, 4/4 y 6/8', async () => {
     const user = setupUser();
     await renderScreen();
     await act(() => jest.advanceTimersByTimeAsync(0));
     await nextPage(user, 2);
-    expect(screen.getByText('La cifra indicadora')).toBeTruthy();
-    expect(screen.getByLabelText('Blanca: 2')).toBeTruthy();
-    await layout('three-four');
-    expect(screen.getByLabelText('Compás de 3 por 4')).toBeTruthy();
-
-    await user.press(screen.getByLabelText('Escuchar dos compases de tres por cuatro'));
-    expect(metronome.play.mock.calls[0][0]).toHaveLength(6);
-    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 3 });
-  });
-
-  it('la hoja 4 cambia de compás: otro acento y otra descripción', async () => {
-    const user = setupUser();
-    await renderScreen();
-    await act(() => jest.advanceTimersByTimeAsync(0));
-    await nextPage(user, 3);
+    expect(screen.getByText('La métrica')).toBeTruthy();
     expect(screen.getByText('Fuerte – débil – semifuerte – débil')).toBeTruthy();
+    expect(screen.queryByLabelText('Compás de dos cuartos')).toBeNull();
 
-    await user.press(screen.getByLabelText('Compás de 3 por 4'));
+    await user.press(screen.getByLabelText('Compás de tres cuartos'));
     expect(screen.getByText('Fuerte – débil – débil')).toBeTruthy();
-    await layout('meter-3/4');
-    await user.press(screen.getByLabelText('Escuchar dos compases de 3 por 4'));
-    expect(metronome.play.mock.calls[0][0]).toHaveLength(6);
-    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 3 });
+
+    await user.press(screen.getByLabelText('Compás de seis octavos'));
+    expect(screen.getByText('Fuerte – débil – débil – semifuerte – débil – débil')).toBeTruthy();
+    await layout('meter-6/8');
+    await user.press(screen.getByLabelText('Escuchar dos compases de seis octavos'));
+    // Un golpe por corchea: seis por compás.
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(12);
+    expect(metronome.play.mock.calls[0][1]).toEqual({ beatsPerBar: 6 });
 
     await user.press(screen.getByLabelText('Terminar teoría'));
     expect(useLessonProgressStore.getState().modules.meter?.theoryCompleted).toBe(true);

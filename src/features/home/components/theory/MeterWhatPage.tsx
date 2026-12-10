@@ -9,9 +9,9 @@ import { DemoHint, RhythmDemo } from './RhythmDemo';
 import { RichText, TheoryHeading } from './RichText';
 import { ChecklistItem, TheoryChecklist } from './TheoryChecklist';
 
-/** Tres compases de cuatro negras: la agrupación se oye por el acento de cada primer pulso. */
+/** Dos compases de cuatro negras: cada llave señala uno, y el primer pulso de cada uno suena acentuado. */
 const METER: Meter = { beats: 4, beatFigure: 'quarter' };
-const BARS = 3;
+const BARS = 2;
 const CAPACITY = BARS * barUnitsOf(METER);
 const QUARTERS: readonly RhythmItem[] = Array.from({ length: BARS * METER.beats }, () =>
   noteItem('quarter'),
@@ -19,27 +19,25 @@ const QUARTERS: readonly RhythmItem[] = Array.from({ length: BARS * METER.beats 
 
 const NOTICE: readonly ChecklistItem[] = [
   {
-    segments: [
-      'Cada compás ',
-      { text: 'empieza con un pulso fuerte', mark: 'highlight' },
-      '.',
-    ],
+    segments: ['Cada compás ', { text: 'empieza con un pulso fuerte', mark: 'highlight' }, '.'],
+  },
+  {
+    segments: ['La cuenta ', { text: 'vuelve a 1', mark: 'highlight' }, ' en cada compás.'],
   },
   {
     segments: [
-      'La cuenta ',
-      { text: 'vuelve a 1', mark: 'highlight' },
-      ' al empezar cada compás.',
+      'La barra de compás ',
+      { text: 'no suena ni dura', mark: 'highlight' },
+      ': solo separa un compás del siguiente.',
     ],
   },
-  { segments: ['Mientras el compás no cambie, todos tienen la misma cantidad de pulsos.'] },
 ];
 
 /**
- * Módulo 4 · Página 1: el compás agrupa los pulsos. Retoma "algunos pulsos
- * son más fuertes que otros" del Módulo 2: el fuerte llega cada cuatro y
- * marca dónde empieza cada grupo. La línea cuenta los pulsos y suena con el
- * primero de cada compás acentuado.
+ * Módulo 4 · Página 1: qué es un compás, dicho de frente (un grupo de
+ * pulsos, como una cajita) y la barra que separa uno de otro. Dos compases
+ * con una llave "un compás" bajo cada uno, contados y con el primer pulso
+ * acentuado al sonar.
  */
 export function MeterWhatPage() {
   const demos = useRhythmDemos();
@@ -49,16 +47,18 @@ export function MeterWhatPage() {
       <TheoryHeading>¿Qué es un compás?</TheoryHeading>
       <RichText
         segments={[
-          'En el módulo de Pulso y tempo vimos que algunos ',
+          'Un ',
+          { text: 'compás', mark: 'highlight' },
+          ' es un grupo de ',
           { text: 'pulsos', mark: 'heart' },
-          ' son más fuertes que otros.',
+          ': como una cajita donde siempre caben los mismos.',
         ]}
       />
       <RichText
         segments={[
-          'Esos pulsos fuertes llegan cada cierta cantidad de pulsos, y así la música se ordena en grupos. Cada grupo es un ',
-          { text: 'compás', mark: 'highlight' },
-          '.',
+          'Cada compás se separa del siguiente con una ',
+          { text: 'barra de compás', mark: 'highlight' },
+          ', una línea vertical.',
         ]}
       />
 
@@ -69,22 +69,13 @@ export function MeterWhatPage() {
         capacity={CAPACITY}
         meter={METER}
         showCount
-        finalBar
-        label="tres compases de cuatro pulsos"
+        showBarBraces
+        label="dos compases de cuatro pulsos"
         header={<DemoHint>Escucha: el primer pulso de cada compás suena más fuerte.</DemoHint>}
-      />
-
-      <RichText
-        segments={[
-          'Aquí, cada compás tiene ',
-          { text: '4 pulsos', mark: 'circle' },
-          '. Para seguirlo, se cuenta "1, 2, 3, 4" y se vuelve a empezar.',
-        ]}
       />
 
       <DashedDivider />
 
-      <RichText segments={['Nota que:']} />
       <TheoryChecklist items={NOTICE} />
     </View>
   );

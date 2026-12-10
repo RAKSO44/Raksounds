@@ -12,8 +12,8 @@ interface BeatCountProps {
   capacity: number;
   /** El ancho de la línea, en píxeles. */
   width: number;
-  /** Dónde cae lo que suena al inicio de cada pulso, desde su inicio (la cabeza de la nota). */
-  firstX: number;
+  /** Dónde va lo que empieza en `units` (ver `lineLayout`): cada número, bajo su pulso. */
+  xOf: (units: number) => number;
 }
 
 /**
@@ -21,10 +21,9 @@ interface BeatCountProps {
  * cada compás. El color dice cuánto pesa cada pulso: el fuerte en el rojo del
  * pulso, el semifuerte oscuro y los débiles tenues.
  */
-export function BeatCount({ meter, capacity, width, firstX }: BeatCountProps) {
+export function BeatCount({ meter, capacity, width, xOf }: BeatCountProps) {
   const { colors } = useTheme();
   const beatUnits = beatUnitsOf(meter);
-  const unit = width / capacity;
   const beats = Math.floor(capacity / beatUnits);
 
   return (
@@ -34,7 +33,7 @@ export function BeatCount({ meter, capacity, width, firstX }: BeatCountProps) {
           key={beat}
           style={[
             styles.number,
-            { left: beat * beatUnits * unit + firstX - NUMBER_WIDTH / 2 },
+            { left: xOf(beat * beatUnits) - NUMBER_WIDTH / 2 },
             strengthStyle(beatStrength(meter, beat), colors),
           ]}
         >

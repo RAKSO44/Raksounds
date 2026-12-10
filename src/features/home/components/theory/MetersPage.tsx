@@ -5,9 +5,9 @@ import {
   barUnitsOf,
   BeatStrength,
   beatStrength,
-  denominatorOf,
   Meter,
   meterLabel,
+  meterReading,
   METERS,
   noteItem,
 } from '@/domain/rhythm';
@@ -21,7 +21,7 @@ import { DemoHint, RhythmDemo } from './RhythmDemo';
 import { RichText, Segment, TheoryHeading } from './RichText';
 import { ChecklistItem, TheoryChecklist } from './TheoryChecklist';
 
-/** Dos compases de negras: lo justo para oír cómo vuelve el pulso fuerte. */
+/** Dos compases, una figura por pulso: lo justo para oír cómo vuelve el pulso fuerte. */
 const BARS = 2;
 
 const STRENGTH_NAMES: Record<BeatStrength, string> = {
@@ -32,12 +32,18 @@ const STRENGTH_NAMES: Record<BeatStrength, string> = {
 
 /** Dónde se oye cada compás. */
 const USES: Record<string, readonly Segment[]> = {
-  '2/4': ['Es el compás de muchas ', { text: 'marchas', mark: 'highlight' }, ' y polkas.'],
   '3/4': ['Es el compás del ', { text: 'vals', mark: 'highlight' }, '.'],
   '4/4': [
     'Es el ',
     { text: 'más usado', mark: 'highlight' },
     ' en el pop y el rock. A veces, en vez de 4/4, se escribe una letra C.',
+  ],
+  '6/8': [
+    'Aquí el ',
+    { text: 'pulso', mark: 'heart' },
+    ' es la corchea: se cuenta "1, 2, 3, 4, 5, 6". Se oye en muchas ',
+    { text: 'baladas', mark: 'highlight' },
+    ' y canciones de cuna.',
   ],
 };
 
@@ -51,7 +57,7 @@ const NOTICE: readonly ChecklistItem[] = [
   },
   {
     segments: [
-      'En 4/4, el tercero es ',
+      'En 4/4 y en 6/8, el pulso de la mitad es ',
       { text: 'semifuerte', mark: 'highlight' },
       ': más que los débiles, menos que el primero.',
     ],
@@ -60,35 +66,45 @@ const NOTICE: readonly ChecklistItem[] = [
 
 /** "Fuerte – débil – débil", sacado de la regla del dominio. */
 function strengthPattern(meter: Meter): string {
-  const names = Array.from({ length: meter.beats }, (_, beat) =>
-    STRENGTH_NAMES[beatStrength(meter, beat)],
+  const names = Array.from(
+    { length: meter.beats },
+    (_, beat) => STRENGTH_NAMES[beatStrength(meter, beat)],
   );
   const text = names.join(' – ');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /**
- * Módulo 4 · Página 4: los compases de 2/4, 3/4 y 4/4. Se elige uno y se
- * oyen dos compases con su pulso fuerte; debajo, cómo se acentúa y dónde
- * se escucha.
+ * Módulo 4 · Página 3: la métrica, con los compases más comunes (3/4, 4/4 y
+ * 6/8). Se elige uno y se oyen dos compases con su pulso fuerte; debajo,
+ * cómo se acentúa y dónde se escucha.
  */
 export function MetersPage() {
   const { colors } = useTheme();
   const demos = useRhythmDemos();
-  const [meter, setMeter] = useState<Meter>(METERS[2]);
+  const [meter, setMeter] = useState<Meter>(METERS[1]);
   const label = meterLabel(meter);
-  const items = Array.from({ length: BARS * meter.beats }, () => noteItem('quarter'));
+  const items = Array.from({ length: BARS * meter.beats }, () => noteItem(meter.beatFigure));
 
   return (
     <View style={styles.page}>
-      <TheoryHeading>Compases de 2/4, 3/4 y 4/4</TheoryHeading>
+      <TheoryHeading>La métrica</TheoryHeading>
       <RichText
         segments={[
-          'Son los compases más comunes. En los tres, el ',
-          { text: 'pulso', mark: 'heart' },
-          ' es la negra: lo que cambia es ',
-          { text: 'cuántos pulsos', mark: 'highlight' },
-          ' tiene cada compás.',
+          'Dentro del compás hay pulsos fuertes y débiles. Cómo se reparten se llama ',
+          { text: 'métrica', mark: 'highlight' },
+          '.',
+        ]}
+      />
+      <RichText
+        segments={[
+          'Los compases más comunes son el ',
+          { text: '3/4', mark: 'highlight' },
+          ', el ',
+          { text: '4/4', mark: 'highlight' },
+          ' y el ',
+          { text: '6/8', mark: 'highlight' },
+          '. Elige uno y escucha su métrica:',
         ]}
       />
 
@@ -100,7 +116,7 @@ export function MetersPage() {
               key={optionLabel}
               label={optionLabel}
               variant={optionLabel === label ? 'solid' : 'selectable'}
-              accessibilityLabel={`Compás de ${option.beats} por ${denominatorOf(option)}`}
+              accessibilityLabel={`Compás de ${meterReading(option)}`}
               onPress={() => {
                 demos.stop();
                 setMeter(option);
@@ -119,19 +135,19 @@ export function MetersPage() {
         meter={meter}
         showTimeSignature
         showCount
-        finalBar
-        label={`dos compases de ${meter.beats} por ${denominatorOf(meter)}`}
+        label={`dos compases de ${meterReading(meter)}`}
         header={<DemoHint>Escucha dónde cae el pulso fuerte y cuenta en voz alta.</DemoHint>}
       />
 
       <DashedBox>
-        <Text style={[styles.pattern, { color: colors.textPrimary }]}>{strengthPattern(meter)}</Text>
+        <Text style={[styles.pattern, { color: colors.textPrimary }]}>
+          {strengthPattern(meter)}
+        </Text>
         <RichText segments={USES[label]} />
       </DashedBox>
 
       <DashedDivider />
 
-      <RichText segments={['Nota que:']} />
       <TheoryChecklist items={NOTICE} />
     </View>
   );

@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { denominatorOf, Meter } from '@/domain/rhythm';
+import { denominatorOf, Meter, meterReading } from '@/domain/rhythm';
 import { typography, useTheme } from '@/shared/theme';
 
 /** Aire entre la línea y cada número. */
@@ -16,7 +16,7 @@ interface TimeSignatureProps {
 }
 
 /**
- * La cifra indicadora: el numerador sobre la línea y el denominador bajo
+ * El indicador de compás: el numerador sobre la línea y el denominador bajo
  * ella, uno encima del otro y sin raya entre los dos. Ocupa todo el ancho
  * de su contenedor.
  */
@@ -28,7 +28,7 @@ export function TimeSignature({ meter, lineY }: TimeSignatureProps) {
   return (
     <View
       accessible
-      accessibilityLabel={`Compás de ${meter.beats} por ${denominator}`}
+      accessibilityLabel={`Compás de ${meterReading(meter)}`}
       style={StyleSheet.absoluteFill}
     >
       <Text style={[style, { top: lineY - GAP - NUMBER_HEIGHT }]}>{meter.beats}</Text>

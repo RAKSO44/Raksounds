@@ -1,10 +1,10 @@
 import { figureById, FigureId, FIGURES, wholeDivisions } from './figures';
 
 /**
- * Compases y métrica (Módulo 4). Un compás agrupa los pulsos de a N: el
- * primero de cada grupo es el fuerte. La cifra indicadora lo escribe con dos
- * números: el de arriba (numerador) dice cuántos pulsos tiene el compás y el
- * de abajo (denominador), qué figura vale un pulso.
+ * Compases y métrica (Módulo 4). Un compás es un grupo de pulsos: el
+ * primero de cada grupo es el fuerte. El indicador de compás lo escribe con
+ * dos números: el de arriba (numerador) dice cuántos pulsos tiene el compás
+ * y el de abajo (denominador), qué figura vale un pulso.
  */
 export interface Meter {
   /** El numerador: pulsos por compás. */
@@ -13,12 +13,16 @@ export interface Meter {
   readonly beatFigure: FigureId;
 }
 
-/** Los compases que enseña el módulo, con la negra como pulso. */
+/** Los compases más comunes, los que el módulo hace oír: 3/4, 4/4 y 6/8. */
 export const METERS = [
-  { beats: 2, beatFigure: 'quarter' },
   { beats: 3, beatFigure: 'quarter' },
   { beats: 4, beatFigure: 'quarter' },
+  { beats: 6, beatFigure: 'eighth' },
 ] as const satisfies readonly Meter[];
+
+/** Lo que el numerador puede valer en el selector del indicador de compás. */
+export const MIN_BEATS = 1;
+export const MAX_BEATS = 12;
 
 /**
  * El denominador: cuántas de la figura del pulso caben en una redonda
@@ -51,8 +55,9 @@ export function barUnitsOf(meter: Meter): number {
 
 /**
  * Cómo se acentúa cada pulso. El primero siempre es fuerte; en los compases
- * de cuatro, el tercero lleva un acento menor (semifuerte): "fuerte, débil,
- * semifuerte, débil". El resto es débil.
+ * de cuatro y de seis, el pulso de la mitad lleva un acento menor
+ * (semifuerte): "fuerte, débil, semifuerte, débil" y "fuerte, débil, débil,
+ * semifuerte, débil, débil". El resto es débil.
  */
 export type BeatStrength = 'strong' | 'semiStrong' | 'weak';
 
@@ -60,11 +65,52 @@ export type BeatStrength = 'strong' | 'semiStrong' | 'weak';
 export function beatStrength(meter: Meter, beat: number): BeatStrength {
   const inBar = beat % meter.beats;
   if (inBar === 0) return 'strong';
-  if (meter.beats === 4 && inBar === 2) return 'semiStrong';
+  if ((meter.beats === 4 || meter.beats === 6) && inBar === meter.beats / 2) return 'semiStrong';
   return 'weak';
 }
 
 /** El número con que se cuenta el pulso `beat` (desde 0): vuelve a 1 en cada compás. */
 export function beatCount(meter: Meter, beat: number): number {
   return (beat % meter.beats) + 1;
+}
+
+const NUMBER_WORDS = [
+  'uno',
+  'dos',
+  'tres',
+  'cuatro',
+  'cinco',
+  'seis',
+  'siete',
+  'ocho',
+  'nueve',
+  'diez',
+  'once',
+  'doce',
+] as const;
+
+/** "cuatro" (de 1 a 12, los que caben en el numerador). */
+export function numberWord(value: number): string {
+  const word = NUMBER_WORDS[value - 1];
+  if (word === undefined) throw new RangeError(`Sin nombre para ${value}`);
+  return word;
+}
+
+/** Cómo se lee cada denominador, en singular y en plural ("un cuarto", "tres cuartos"). */
+const DENOMINATOR_NAMES: Readonly<Record<number, readonly [string, string]>> = {
+  1: ['entero', 'enteros'],
+  2: ['medio', 'medios'],
+  4: ['cuarto', 'cuartos'],
+  8: ['octavo', 'octavos'],
+  16: ['dieciseisavo', 'dieciseisavos'],
+};
+
+/**
+ * Cómo se lee el indicador, como una fracción: 3/4 es "tres cuartos", 6/8
+ * "seis octavos" y 1/4 "un cuarto". (También se oye "tres por cuatro"; el
+ * módulo usa esta lectura.)
+ */
+export function meterReading(meter: Meter): string {
+  const [one, many] = DENOMINATOR_NAMES[denominatorOf(meter)];
+  return meter.beats === 1 ? `un ${one}` : `${numberWord(meter.beats)} ${many}`;
 }

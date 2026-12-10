@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 
-import { clipDurationMs, itemsClip } from '@/domain/lessons';
-import { RhythmItem } from '@/domain/rhythm';
+import { Clip, clipDurationMs, itemsClip, meterPulseClip } from '@/domain/lessons';
+import { Meter, RhythmItem } from '@/domain/rhythm';
 
 import { useClipPlayer } from './useClipPlayer';
 
@@ -25,6 +25,8 @@ export interface PlayOptions {
   tag?: string;
   /** Golpes por compás: el primero de cada uno, acentuado (se oyen los compases). */
   beatsPerBar?: number;
+  /** Lo que vale un golpe del pulso, en semicorcheas (ver `itemsClip`). */
+  pulseUnits?: number;
 }
 
 export interface BarPlayback {
@@ -33,6 +35,8 @@ export interface BarPlayback {
   playhead: Playhead | null;
   /** Hace sonar lo escrito sobre el pulso, de principio a fin. */
   play: (items: readonly RhythmItem[], options?: PlayOptions) => void;
+  /** Hace sonar solo los pulsos de `bars` compases, con la negra a `bpm` (ver `meterPulseClip`). */
+  playPulses: (meter: Meter, bars: number, bpm: number, tag?: string) => void;
   /** La corta y la deja en cero. */
   stop: () => void;
 }
@@ -53,21 +57,35 @@ export function useBarPlayback(): BarPlayback {
     setPlayhead(null);
   }, [stopClip]);
 
-  const play = useCallback(
-    (items: readonly RhythmItem[], { lengthUnits, tag, beatsPerBar }: PlayOptions = {}) => {
-      const clip = itemsClip(items, { pulse: true, lengthUnits, beatsPerBar });
-      const start = playClip(clip, { onEnd: () => setPlayhead(null) });
-      if (start === null) return;
+  const start = useCallback(
+    (clip: Clip, tag: string | null) => {
+      const startMs = playClip(clip, { onEnd: () => setPlayhead(null) });
+      if (startMs === null) return;
       take.current += 1;
       setPlayhead({
         take: take.current,
-        delayMs: Math.max(0, start - performance.now()),
+        delayMs: Math.max(0, startMs - performance.now()),
         durationMs: clipDurationMs(clip),
-        tag: tag ?? null,
+        tag,
       });
     },
     [playClip],
   );
 
-  return { ready, playhead, play, stop };
+  const play = useCallback(
+    (
+      items: readonly RhythmItem[],
+      { lengthUnits, tag, beatsPerBar, pulseUnits }: PlayOptions = {},
+    ) =>
+      start(itemsClip(items, { pulse: true, lengthUnits, beatsPerBar, pulseUnits }), tag ?? null),
+    [start],
+  );
+
+  const playPulses = useCallback(
+    (meter: Meter, bars: number, bpm: number, tag?: string) =>
+      start(meterPulseClip(meter, bars, bpm), tag ?? null),
+    [start],
+  );
+
+  return { ready, playhead, play, playPulses, stop };
 }
