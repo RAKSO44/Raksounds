@@ -20,6 +20,12 @@ export const METERS = [
   { beats: 6, beatFigure: 'eighth' },
 ] as const satisfies readonly Meter[];
 
+/**
+ * El 4/4: desde el Módulo 4 toda línea rítmica de la teoría lo lleva escrito
+ * (ya se sabe leer el indicador de compás).
+ */
+export const FOUR_FOUR: Meter = METERS[1];
+
 /** Lo que el numerador puede valer en el selector del indicador de compás. */
 export const MIN_BEATS = 1;
 export const MAX_BEATS = 12;

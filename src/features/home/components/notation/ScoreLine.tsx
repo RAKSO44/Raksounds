@@ -95,7 +95,6 @@ export function ScoreLine({
   // Lo escrito empieza después del indicador de compás.
   const left = withSignature ? METER_WIDTH : 0;
   const contentWidth = width - left;
-  const unit = contentWidth / capacity;
   const layout = lineLayout(contentWidth, capacity, meter && barUnitsOf(meter));
   const headX = (index: number) => left + layout.xOf(starts[index]);
   const lineHeight = withSignature ? LINE_HEIGHT_WITH_METER : LINE_HEIGHT;
@@ -185,9 +184,11 @@ export function ScoreLine({
               <ItemTouch
                 key={index}
                 index={index}
-                left={left + starts[index] * unit}
+                left={left + layout.edgeOf(starts[index])}
                 height={lineHeight}
-                width={itemUnits(item) * unit}
+                width={
+                  layout.edgeOf(starts[index] + itemUnits(item)) - layout.edgeOf(starts[index])
+                }
                 label={itemLabel(item, itemHint)}
                 onPress={onPressItem}
               />
@@ -207,7 +208,7 @@ export function ScoreLine({
 
           {showDuration && (
             <View style={[styles.duration, { top: durationTop, left }]}>
-              <DurationBar items={items} capacity={capacity} width={contentWidth} />
+              <DurationBar items={items} width={contentWidth} edgeOf={layout.edgeOf} />
             </View>
           )}
 

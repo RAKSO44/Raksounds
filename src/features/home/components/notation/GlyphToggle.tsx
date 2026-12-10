@@ -1,9 +1,9 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { FigureGlyph as Glyph } from '@/domain/rhythm';
-import { elevation, radii, spacing, useTheme } from '@/shared/theme';
+import { elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { useFigureGesture } from '../../hooks/useFigureGesture';
 import { GlyphSvg } from './FigureGlyph';
@@ -17,6 +17,8 @@ interface GlyphToggleProps {
   on: boolean;
   onToggle: () => void;
   accessibilityLabel: string;
+  /** Su nombre escrito junto al dibujo ("Puntillo"), si el dibujo solo no basta. */
+  label?: string;
 }
 
 /**
@@ -25,7 +27,14 @@ interface GlyphToggleProps {
  * encendido toma el rojo de lo que PROLONGA un sonido, el mismo color con el
  * que se pinta en la línea lo que agrega.
  */
-export function GlyphToggle({ glyph, space, on, onToggle, accessibilityLabel }: GlyphToggleProps) {
+export function GlyphToggle({
+  glyph,
+  space,
+  on,
+  onToggle,
+  accessibilityLabel,
+  label,
+}: GlyphToggleProps) {
   const { colors } = useTheme();
   const { gesture, pressed } = useFigureGesture({ onPress: onToggle });
   const faceStyle = useAnimatedStyle(() => ({
@@ -63,6 +72,13 @@ export function GlyphToggle({ glyph, space, on, onToggle, accessibilityLabel }: 
             color={on ? colors.prolongationText : colors.textPrimary}
             markColor={on ? colors.prolongation : colors.textSecondary}
           />
+          {label !== undefined && (
+            <Text
+              style={[styles.label, { color: on ? colors.prolongationText : colors.textPrimary }]}
+            >
+              {label}
+            </Text>
+          )}
         </Animated.View>
       </View>
     </GestureDetector>
@@ -84,7 +100,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radii.md,
     borderWidth: 2,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.sm,
+  },
+  label: {
+    ...typography.chip,
+    flexShrink: 0,
   },
 });

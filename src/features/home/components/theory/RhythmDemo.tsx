@@ -88,8 +88,13 @@ export function RhythmDemo({
   );
 }
 
+interface RhythmDemoRowProps extends PlayButtonProps {
+  /** Con `meter`: su indicador al principio de la línea. */
+  showTimeSignature?: boolean;
+}
+
 /** Reproducir a la izquierda y la línea rítmica a la derecha, en una fila. */
-export function RhythmDemoRow(props: PlayButtonProps) {
+export function RhythmDemoRow({ showTimeSignature, ...props }: RhythmDemoRowProps) {
   return (
     <View style={styles.row}>
       <RhythmPlayButton {...props} />
@@ -97,6 +102,8 @@ export function RhythmDemoRow(props: PlayButtonProps) {
         <ScoreLine
           items={props.items}
           capacity={props.capacity}
+          meter={props.meter}
+          showTimeSignature={showTimeSignature}
           playhead={props.demos.playheadOf(props.tag)}
           testID={`score-${props.tag}`}
         />

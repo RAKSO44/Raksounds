@@ -6,6 +6,12 @@ const SPACE = controls.scoreLineSpace;
 export interface LineLayout {
   /** Dónde va lo que empieza en `units` (la cabeza de su nota). */
   xOf: (units: number) => number;
+  /**
+   * Dónde empieza el LUGAR de lo que empieza en `units`: un poco antes de su
+   * cabeza, o la barra si abre el compás. Lo que dura de `a` a `b` ocupa de
+   * `edgeOf(a)` a `edgeOf(b)` (zonas táctiles, barra de duración).
+   */
+  edgeOf: (units: number) => number;
   /** Las barras de compás de dentro (sin los topes de los extremos). */
   barLines: readonly number[];
   /** Cada compás, de barra a barra. */
@@ -27,6 +33,7 @@ export function lineLayout(width: number, capacity: number, barUnits?: number): 
     const unit = width / capacity;
     return {
       xOf: (units) => units * unit + controls.scoreLineHeadInset * SPACE,
+      edgeOf: (units) => units * unit,
       barLines: [],
       bars: [{ from: 0, to: width }],
     };
@@ -39,11 +46,17 @@ export function lineLayout(width: number, capacity: number, barUnits?: number): 
     from: bar * barWidth,
     to: (bar + 1) * barWidth,
   }));
+  const xOf = (units: number) => {
+    const bar = Math.min(count - 1, Math.floor(units / barUnits));
+    const within = (units - bar * barUnits) / barUnits;
+    return bar * barWidth + lead + within * (barWidth - lead);
+  };
   return {
-    xOf: (units) => {
-      const bar = Math.min(count - 1, Math.floor(units / barUnits));
-      const within = (units - bar * barUnits) / barUnits;
-      return bar * barWidth + lead + within * (barWidth - lead);
+    xOf,
+    edgeOf: (units) => {
+      if (units >= count * barUnits) return width;
+      if (units % barUnits === 0) return (units / barUnits) * barWidth;
+      return xOf(units) - controls.scoreLineHeadInset * SPACE;
     },
     barLines: bars.slice(1).map(({ from }) => from),
     bars,

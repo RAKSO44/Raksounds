@@ -600,7 +600,7 @@ describe('TheoryScreen (Módulo 5)', () => {
     expect(screen.getByLabelText('Escuchar las negras y los silencios')).toBeTruthy();
   });
 
-  it('la hoja 2 muestra cada silencio y tres formas de ocupar lo mismo', async () => {
+  it('la hoja 2 muestra cada silencio y tres formas de llenar un compás de 4/4', async () => {
     const user = setupUser();
     await renderScreen();
     await act(() => jest.advanceTimersByTimeAsync(0));
@@ -611,9 +611,13 @@ describe('TheoryScreen (Módulo 5)', () => {
     expect(screen.getByText('sentado')).toBeTruthy();
 
     mockPlayTimed.mockClear();
-    await user.press(screen.getByLabelText('Escuchar la negra y el silencio de negra'));
-    expect(mockPlayTimed).toHaveBeenCalledTimes(1);
-    expect(metronome.play.mock.calls[0][0]).toHaveLength(2);
+    // Las tres líneas llevan escrito su 4/4.
+    for (const tag of ['halves', 'quarters', 'quarter-rest']) await layout(tag);
+    expect(screen.getAllByLabelText('Compás de cuatro cuartos')).toHaveLength(3);
+    await user.press(screen.getByLabelText('Escuchar las negras con silencios de negra'));
+    // Negra, silencio, negra, silencio: suenan dos, sobre los cuatro pulsos del compás.
+    expect(mockPlayTimed).toHaveBeenCalledTimes(2);
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(4);
   });
 
   it('la hoja 2 cierra la teoría de los silencios', async () => {
@@ -691,14 +695,20 @@ describe('TheoryScreen (Módulo 6)', () => {
     await act(() => jest.advanceTimersByTimeAsync(0));
     await nextPage(user, 2);
     expect(screen.getByText('¡Experimenta un poco!')).toBeTruthy();
+    // El compás lleva su 4/4 y la ayuda de una línea dice qué hacer.
+    expect(screen.getByLabelText('Compás de cuatro cuartos')).toBeTruthy();
+    expect(screen.getByText(/^Toca o arrastra para llenar el compás/)).toBeTruthy();
 
     await user.press(screen.getByLabelText('Blanca. Toca para ponerla en la barra'));
     await user.press(screen.getByLabelText('Negra. Toca para ponerla en la barra'));
     await user.press(screen.getByLabelText(/^Silencio de negra\. Toca para ponerlo/));
     expect(screen.getByLabelText(/^Silencio de negra\. Mantenla/)).toBeTruthy();
 
-    // Ligar la blanca con la negra.
+    // Ligar la blanca con la negra: la ayuda explica la herramienta encendida.
     await user.press(screen.getByLabelText(/^Ligadura:/));
+    expect(
+      screen.getByText('Toca una nota del compás para ligarla con la siguiente.'),
+    ).toBeTruthy();
     await user.press(screen.getByLabelText(/^Blanca\. Mantenla/));
 
     // Con la barra llena, el puntillo no cabe: la blanca sigue igual.

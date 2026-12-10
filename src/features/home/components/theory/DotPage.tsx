@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { figureById, FigureId, noteItem, phraseGlyph } from '@/domain/rhythm';
+import {
+  barUnitsOf,
+  figureById,
+  FigureId,
+  FOUR_FOUR,
+  noteItem,
+  phraseGlyph,
+} from '@/domain/rhythm';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
 import { useRhythmDemos } from '../../hooks/useRhythmDemos';
@@ -11,9 +18,9 @@ import { DemoColon, DemoHint, RhythmDemo } from './RhythmDemo';
 import { RichText, TheoryHeading } from './RichText';
 import { ChecklistItem, TheoryChecklist } from './TheoryChecklist';
 
-/** La figura de la demostración y la línea donde suena (una redonda). */
+/** La figura de la demostración y la línea donde suena (un compás de 4/4). */
 const FIGURE: FigureId = 'half';
-const CAPACITY = 16;
+const CAPACITY = barUnitsOf(FOUR_FOUR);
 const TOGGLE_GLYPH = phraseGlyph([{ figure: figureById(FIGURE), rest: false, dotted: true }], []);
 
 const NOTICE: readonly ChecklistItem[] = [
@@ -54,6 +61,8 @@ export function DotPage() {
         tag="dot"
         items={items}
         capacity={CAPACITY}
+        meter={FOUR_FOUR}
+        showTimeSignature
         label={dotted ? `la ${name} con puntillo` : `la ${name}`}
         showDuration
         header={
