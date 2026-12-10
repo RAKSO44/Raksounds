@@ -42,7 +42,7 @@ Rehecha el 2026-12-09 con el feedback del usuario (la primera versión tenía
    Cambiar el compás o el tempo corta lo que suena. Nada de texto fijo entre
    el tempo y los compases: lo explica la frase del recuadro. Luego, por qué un 4 es la
    negra (fila de las cinco figuras con 1, 2, 4, 8 y 16) y un 4/4 lleno de
-   formas sencillas (blanca + dos negras; una redonda). Dos ✓: se escribe una sola vez, y lo de dentro suma justo sus
+   formas sencillas (cuatro negras; dos blancas). Dos ✓: se escribe una sola vez, y lo de dentro suma justo sus
    pulsos.
 3. **La métrica**: "Dentro del compás hay pulsos fuertes y débiles. Cómo se
    reparten se llama métrica". Los más comunes son 3/4, 4/4 y 6/8 (selector
@@ -70,9 +70,14 @@ Rehecha el 2026-12-09 con el feedback del usuario (la primera versión tenía
   en lo que dura el último pulso, en vez de ir a velocidad fija sobre una
   regla (`lineLayout` + `playheadStops`). Las líneas sin compás (Módulos 3,
   5 y 6) siguen como regla, porque su barra de duración depende de ella.
-- **El semifuerte se enseña, pero no suena distinto.** El metrónomo tiene
-  dos golpes, el acentuado y el débil. La cuenta lo distingue por color: el
-  fuerte en rojo, el semifuerte oscuro y los débiles tenues.
+- **El semifuerte suena distinto** (pedido el 2026-12-09: en 6/8 no se
+  notaba). El metrónomo tiene tres golpes por compás: el fuerte, agudo y a
+  pleno; el semifuerte, un débil apenas marcado (un semitono más agudo y algo
+  más fuerte: a medio camino del fuerte sonaba demasiado acentuado); y el
+  débil, el más grave y suave. La cuenta lo distingue además por color: el fuerte en rojo,
+  el semifuerte oscuro y los débiles tenues. Vale para todo pulso por compases
+  (también el 4/4 de los Módulos 3, 5 y 6); el corazón del pulso continuo
+  sigue con fuerte y débil.
 
 ## Implementación
 
@@ -85,8 +90,9 @@ Rehecha el 2026-12-09 con el feedback del usuario (la primera versión tenía
   barras entre compases, y según se pida el indicador (`TimeSignature`), la
   cuenta (`BeatCount`) y las llaves (`showBarBraces`).
 - Pulso por compás: `itemsClip` recibe `pulseUnits` (la corchea en 6/8: cada
-  corchea dura un golpe) y `beatsPerBar` (el primero de cada compás,
-  acentuado). `useRhythmDemos.toggle` recibe el `Meter` entero.
+  corchea dura un golpe) y `beatsPerBar`; `useClipPlayer` lo convierte en la
+  fuerza de cada golpe (`pulseStrengths`) y el metrónomo la hace sonar
+  (`IMetronome.play(onsets, { strengths })`). `useRhythmDemos.toggle` recibe el `Meter` entero.
 
 ## Fuentes consultadas (2026-12-09)
 
@@ -110,7 +116,5 @@ Rehecha el 2026-12-09 con el feedback del usuario (la primera versión tenía
 
 - Práctica del Módulo 4 (el roadmap propone contar pulsos, identificar
   cuántos tiene un compás, reconocer compases y diferenciar por métrica).
-- Si algún día hace falta que el semifuerte suene, el metrónomo necesitará
-  un tercer golpe.
 - Probar en el teléfono el arrastre de las ruedas dentro de la hoja (que no
   pelee con el scroll) y el cruce de la línea roja entre compases.

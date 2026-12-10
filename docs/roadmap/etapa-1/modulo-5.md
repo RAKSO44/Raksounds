@@ -16,16 +16,24 @@ puntillo, la ligadura y "¡Experimenta un poco!" están en
 1. **¿Qué es un silencio?** — "Es una figura musical que representa una
    pausa" (resaltado, sin subrayar: no abre definición). Botón de reproducir
    morado arriba, con la instrucción al lado (sin "Prueba:" ni recuadro
-   punteado). Debajo, la línea rítmica con cuatro negras: tocar una la cambia
-   por su silencio. Al reproducir, la línea roja del pulso la recorre. Cierra
+   punteado). Debajo, un compás de 4/4 con su indicador y cuatro negras
+   (espaciadas como en una partitura, con aire tras el indicador): tocar una
+   la cambia por su silencio. Al reproducir, la línea roja del pulso la recorre. Cierra
    con "Nota que:" (dos puntos, con mayúscula).
 2. **¿Qué silencios existen?** — La tabla de figuras con la columna
    **Silencio** (sin columna de pulsos: la redonda no vale 4 pulsos en todos
    los compases, y el compás venía después). Tocar la figura o su silencio
    abre el detalle (cuánto dura y un truco: el de redonda cuelga de la
    línea, el de blanca se sienta en ella). Luego, con un ✓: "Como ves, ocupar
-   lo mismo NO ES sonar igual", con blanca / negra negra / negra + silencio,
-   cada una con su reproductor y su línea.
+   lo mismo NO ES sonar igual", con tres compases de 4/4 (cada uno con su
+   indicador): dos blancas / cuatro negras / negra, silencio de negra,
+   negra, silencio de negra (2026-12-09; antes eran media redonda), cada uno
+   con su reproductor y su línea.
+
+Desde el Módulo 4 el compás ya se sabe leer: **toda línea rítmica de los
+Módulos 5 y 6 lleva su indicador de 4/4** (`FOUR_FOUR` en
+`domain/rhythm/meter.ts`) y se espacia por compás (`lineLayout`), así la
+primera figura no queda pegada al principio.
 
 ## Regla: nada fijo
 

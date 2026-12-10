@@ -13,21 +13,45 @@ puede usar silencios en la barra.
 
 1. **El puntillo** — Según el boceto del usuario (2026-11-24): reproductor
    morado + interruptor (blanca con puntillo; encendido en rojo) + ":
-   Activa el puntillo y escucha la diferencia". Debajo, la línea con la
-   figura y la **barra de duración** partida en pulsos: lo que vale la figura
-   va rayado en gris y lo que suma el puntillo, en rojo ("+ la mitad de lo
-   que dura la figura"). Dos ✓: se puede poner a cualquier figura (también
+   Activa el puntillo y escucha la diferencia". Debajo, un compás de 4/4 con
+   su indicador y la **barra de duración** (ver abajo): lo que suma el
+   puntillo aparece en rojo, alargando la pastilla ("+ la mitad de lo que
+   dura la figura"). El puntillo se dibuja más grueso que el de imprenta
+   (radio 0,3 espacios): con 0,2 casi no se notaba. Dos ✓: se puede poner a cualquier figura (también
    silencios) y siempre suma la mitad.
 2. **La ligadura** — Mismo esquema con un interruptor de ligadura entre la 2.ª
-   y la 3.ª de cuatro negras (la barra de duración muestra un sonido menos y
-   la parte ligada en rojo). Tras la línea punteada: "¿Y para qué la
+   y la 3.ª de cuatro negras: un eslabón rojo une sus dos pastillas azules
+   (se tocan como un solo sonido, pero las dos figuras siguen a la vista). Tras la línea punteada: "¿Y para qué la
    ligadura, si ya existe el puntillo?": blanca ligada a corchea (duración que
    ninguna figura escribe sola) y la equivalencia blanca con puntillo =
    blanca ligada a negra.
-3. **¡Experimenta un poco!** — La barra del Módulo 3 con una fila de
-   silencios y dos herramientas (puntillo y ligadura): con una encendida,
-   tocar una figura de la barra se lo pone o se lo quita; si no cabe o no se
-   puede, la barra tiembla.
+3. **¡Experimenta un poco!** — La barra del Módulo 3, ahora un compás de 4/4
+   con su indicador, con una fila de silencios y dos herramientas con su
+   nombre escrito ("Puntillo", "Ligadura"): con una encendida, tocar una
+   figura de la barra se lo pone o se lo quita; si no cabe o no se puede, la
+   barra tiembla. Simplificada el 2026-12-09: el botón de escuchar va
+   ARRIBA de la barra (antes, bajo unas instrucciones largas, obligaba a
+   bajar para darle play y subir para ver la línea roja), con una sola línea
+   de ayuda que cambia según lo que hace tocar (llenar, compás lleno, o la
+   herramienta encendida). Se escucha con los acentos del 4/4.
+
+### Barra de duración (rediseño 2026-12-09)
+
+La primera versión (una barra rayada partida en pulsos) no se entendía: no
+se veía qué se prolongaba. Ahora es como la barra de progreso de los
+ejercicios: una pista y, encima, **una pastilla azul de color entero por
+cada NOTA**, bajo su figura y tan larga como vale; un silencio deja la pista
+vacía. Lo que prolonga va en rojo, pero distinto según qué es:
+
+- El **puntillo** alarga la pastilla de su figura en rojo (es la misma nota).
+- La **ligadura** NO reemplaza a la nota ligada (primera versión: la segunda
+  pastilla se volvía roja entera, y el usuario lo rechazó: "estoy ligando,
+  no prolongando y reemplazando lo que viene"). Las dos pastillas azules
+  siguen y un eslabón rojo, más fino, las une montado sobre sus extremos.
+
+Todo con una animación corta de salida (`motion.progress`): la pastilla
+crece o se acorta y el eslabón se tiende desde el hueco. Sigue el espaciado de la línea
+(`LineLayout.edgeOf`), con o sin compás.
 
 ## Regla: nada fijo
 
