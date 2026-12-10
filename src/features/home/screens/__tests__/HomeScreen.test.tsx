@@ -112,19 +112,29 @@ describe('HomeScreen', () => {
     expect(screen.queryByText('BPM')).toBeNull();
   });
 
-  it('un módulo sin lección avisa de que llega pronto', async () => {
+  it('un módulo sin lección se abre y avisa al pulsar su teoría o sus ejercicios', async () => {
     const user = userEvent.setup();
     await renderScreen();
-    await user.press(screen.getByLabelText(/^Módulo 9: /));
-    expect(screen.getByText('Próximamente')).toBeTruthy();
+    await user.press(screen.getByLabelText('Módulo 9: Anatomía de un chart. Próximamente'));
+    expect(screen.queryByText('Entendido')).toBeNull();
+    expect(screen.getByLabelText('Cerrar módulo 9')).toBeTruthy();
+
+    await user.press(screen.getByLabelText('Teoría'));
+    expect(screen.getByText(/^La teoría del módulo 9/)).toBeTruthy();
+    expect(mockPush).not.toHaveBeenCalled();
+    await user.press(screen.getByText('Entendido'));
+
+    await user.press(screen.getByLabelText('Ejercicios'));
+    expect(screen.getByText(/^Los ejercicios del módulo 9/)).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
     await user.press(screen.getByText('Entendido'));
   });
 
-  it('los Patrones rítmicos se abren aunque su teoría y su práctica lleguen pronto', async () => {
+  it('los Patrones rítmicos salen como próximamente y avisan al abrir sus partes', async () => {
     const user = userEvent.setup();
     await renderScreen();
-    await user.press(screen.getByLabelText('Módulo 7: Patrones rítmicos 1. Sin empezar'));
+    expect(screen.getByLabelText('Módulo 8: Patrones rítmicos 2. Próximamente')).toBeTruthy();
+    await user.press(screen.getByLabelText('Módulo 7: Patrones rítmicos 1. Próximamente'));
 
     await user.press(screen.getByLabelText('Teoría'));
     expect(screen.getByText(/^La teoría del módulo 7/)).toBeTruthy();
@@ -135,8 +145,6 @@ describe('HomeScreen', () => {
     expect(screen.getByText(/^Los ejercicios del módulo 7/)).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
     await user.press(screen.getByText('Entendido'));
-
-    expect(screen.getByLabelText(/^Módulo 8: Patrones rítmicos 2/)).toBeTruthy();
   });
 
   it('el módulo 3 abre su teoría y su práctica', async () => {

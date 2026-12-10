@@ -13,7 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { ModuleId, PathModule } from '@/domain/lessons';
+import { PathModule } from '@/domain/lessons';
 import { PRESS_SLOP, PushButtonTone, resolveTone } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, elevation, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
@@ -48,6 +48,11 @@ export type LessonPath = '/lesson/theory' | '/lesson/practice';
 
 interface ModuleRowProps {
   module: PathModule;
+  /**
+   * Aún sin teoría ni ejercicios: el círculo sale neutro y lleva
+   * "Próximamente", pero se abre igual para ver su temario.
+   */
+  upcoming: boolean;
   /** Posición de la etapa del módulo en la ruta (se devuelve en `onToggle`). */
   stageIndex: number;
   /** Color de la etapa del módulo (círculo, etiqueta y botones). */
@@ -71,7 +76,8 @@ interface ModuleRowProps {
    * demás no vuelven a pintarse ni a registrar sus estilos animados.
    */
   onToggle: (module: PathModule, stageIndex: number) => void;
-  onOpenLesson: (pathname: LessonPath, id: ModuleId) => void;
+  /** Pulsar Teoría o Ejercicios: la pantalla abre la lección o avisa "Próximamente". */
+  onOpenLesson: (pathname: LessonPath, module: PathModule) => void;
 }
 
 /**
@@ -80,8 +86,8 @@ interface ModuleRowProps {
  * y las entradas de Teoría y Práctica (y al tocar el temario vuelve a círculo).
  *
  * El color del círculo cuenta el progreso: el labio se vuelve dorado al leer
- * la teoría y la cara al completar la práctica. Un módulo sin lección es
- * neutro y su toque lo decide la pantalla (el aviso de "Próximamente").
+ * la teoría y la cara al completar la práctica. Un módulo "Próximamente" es
+ * neutro, pero se abre igual: el aviso llega al pulsar Teoría o Ejercicios.
  *
  * Nada crece por escala: la forma cambia de ANCHO y ALTO (como el micrófono),
  * y el contenido nunca cambia a la vez que la forma: el ícono se va al empezar
@@ -89,6 +95,7 @@ interface ModuleRowProps {
  */
 export const ModuleRow = memo(function ModuleRow({
   module,
+  upcoming,
   stageIndex,
   tone,
   open,
@@ -101,7 +108,6 @@ export const ModuleRow = memo(function ModuleRow({
 }: ModuleRowProps) {
   const { colors } = useTheme();
   const stage = resolveTone(tone, colors);
-  const upcoming = module.lessonId === null;
   const status = useStatusTransition({ theory: theoryDone, practice: practiceDone }, visible);
 
   const morph = useSharedValue(0);
@@ -202,14 +208,13 @@ export const ModuleRow = memo(function ModuleRow({
   // arrastrar el ScrollView se lleva el gesto y la ruta hace scroll. La cara
   // se hunde igualmente al apoyar (`onBegin`), como un PushButton.
   const toggle = useCallback(() => onToggle(module, stageIndex), [onToggle, module, stageIndex]);
-  const lessonId = module.lessonId;
   const openTheory = useCallback(
-    () => lessonId && onOpenLesson('/lesson/theory', lessonId),
-    [onOpenLesson, lessonId],
+    () => onOpenLesson('/lesson/theory', module),
+    [onOpenLesson, module],
   );
   const openPractice = useCallback(
-    () => lessonId && onOpenLesson('/lesson/practice', lessonId),
-    [onOpenLesson, lessonId],
+    () => onOpenLesson('/lesson/practice', module),
+    [onOpenLesson, module],
   );
 
   const pressGesture = useCallback(

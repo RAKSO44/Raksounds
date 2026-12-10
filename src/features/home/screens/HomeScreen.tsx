@@ -26,8 +26,9 @@ import { stageTone } from '../stageTone';
  * interactuó (guardada en el dispositivo).
  *
  * Tocar un módulo lo abre en tarjeta (y cierra el que estuviera abierto);
- * tocarlo de nuevo lo cierra. Nada está bloqueado: un módulo sin lección
- * todavía solo avisa de que llega pronto.
+ * tocarlo de nuevo lo cierra. Nada está bloqueado: un módulo "Próximamente"
+ * también se abre para ver su temario, y es al pulsar su Teoría o sus
+ * Ejercicios cuando avisa de que llegan pronto.
  */
 export function HomeScreen() {
   const { colors } = useTheme();
@@ -35,11 +36,10 @@ export function HomeScreen() {
   const settings = useSettingsAction();
   const progress = useLessonProgressStore((state) => state.modules);
   const [openNumber, setOpenNumber] = useState<number | null>(null);
-  // Lo que aún no existe: un módulo entero o solo sus ejercicios.
-  const [soon, setSoon] = useState<{
-    module: PathModule;
-    part: 'module' | 'theory' | 'practice';
-  } | null>(null);
+  // La parte que aún no existe: la teoría o los ejercicios de un módulo.
+  const [soon, setSoon] = useState<{ module: PathModule; part: 'theory' | 'practice' } | null>(
+    null,
+  );
   const [visible, setVisible] = useState(true);
   // El alto de la tarjeta cambia con la etapa (un título de 2 líneas, otro de
   // 1). Si el relleno de la ruta o la línea que decide la etapa actual lo
@@ -106,19 +106,15 @@ export function HomeScreen() {
   // deben volver a pintarse los dos que cambian, no toda la ruta.
   const toggle = useCallback((module: PathModule, stageIndex: number) => {
     useStageSelectionStore.getState().touch(stageIndex);
-    if (module.lessonId === null) {
-      setSoon({ module, part: 'module' });
-      return;
-    }
     setOpenNumber((now) => (now === module.number ? null : module.number));
   }, []);
 
   const openLesson = useCallback(
-    (pathname: LessonPath, id: ModuleId) => {
+    (pathname: LessonPath, module: PathModule) => {
       const theory = pathname === '/lesson/theory';
-      if (theory ? !hasTheory(id) : !hasPractice(id)) {
-        const module = STAGES.flatMap((stage) => stage.modules).find((m) => m.lessonId === id);
-        if (module !== undefined) setSoon({ module, part: theory ? 'theory' : 'practice' });
+      const id = module.lessonId;
+      if (id === null || (theory ? !hasTheory(id) : !hasPractice(id))) {
+        setSoon({ module, part: theory ? 'theory' : 'practice' });
         return;
       }
       router.push({ pathname, params: { module: id } });
@@ -168,6 +164,7 @@ export function HomeScreen() {
                     <ModuleRow
                       key={module.number}
                       module={module}
+                      upcoming={isUpcoming(module.lessonId)}
                       stageIndex={index}
                       tone={stageTone(stage.number)}
                       open={openNumber === module.number}
@@ -199,11 +196,9 @@ export function HomeScreen() {
         message={
           soon === null
             ? ''
-            : soon.part === 'module'
-              ? `El módulo ${soon.module.number}, «${soon.module.title}», estará disponible muy pronto.`
-              : soon.part === 'theory'
-                ? `La teoría del módulo ${soon.module.number}, «${soon.module.title}», estará disponible muy pronto.`
-                : `Los ejercicios del módulo ${soon.module.number}, «${soon.module.title}», estarán disponibles muy pronto.`
+            : soon.part === 'theory'
+              ? `La teoría del módulo ${soon.module.number}, «${soon.module.title}», estará disponible muy pronto.`
+              : `Los ejercicios del módulo ${soon.module.number}, «${soon.module.title}», estarán disponibles muy pronto.`
         }
         confirmLabel="Entendido"
         confirmTone="brand"
@@ -212,6 +207,14 @@ export function HomeScreen() {
       />
     </View>
   );
+}
+
+/**
+ * "Próximamente": sin teoría ni ejercicios todavía (también un módulo que ya
+ * tiene `ModuleId`, como los Patrones rítmicos). Sale neutro, sin color.
+ */
+function isUpcoming(id: ModuleId | null): boolean {
+  return id === null || (!hasTheory(id) && !hasPractice(id));
 }
 
 const styles = StyleSheet.create({
