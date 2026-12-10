@@ -122,10 +122,23 @@ export const ModuleRow = memo(function ModuleRow({
   // forma que se está estirando: así el texto no se reacomoda a mitad.
   const contentWidth = Math.max(0, width - BORDER * 2);
   if (open && !mounted) setMounted(true);
+  // Cerrado con el Home oculto: el temario se va ya, sin esperar al morph.
+  if (!open && !visible && mounted) {
+    setMounted(false);
+    setMeasured(false);
+  }
 
   useEffect(() => {
     if (open) {
       if (measured) morph.value = withTiming(1, MORPH);
+      return;
+    }
+    // Con el Home oculto (se entró a una lección, se cambió de pestaña) la
+    // tarjeta se cierra de golpe, sin morph: los fotogramas de una animación
+    // sobre una pantalla que ya no está en la ventana pueden no llegar a las
+    // vistas, y al volver quedaba la forma de tarjeta abierta y vacía.
+    if (!visible) {
+      morph.value = 0;
       return;
     }
     morph.value = withTiming(0, MORPH, (finished) => {
@@ -133,7 +146,7 @@ export const ModuleRow = memo(function ModuleRow({
       runOnJS(setMounted)(false);
       runOnJS(setMeasured)(false);
     });
-  }, [open, measured, morph]);
+  }, [open, measured, morph, visible]);
 
   useEffect(() => {
     rowWidth.value = width;
