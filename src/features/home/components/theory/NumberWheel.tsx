@@ -19,34 +19,27 @@ interface NumberWheelProps {
   onChange: (value: number) => void;
   /** El color del número elegido. */
   color: string;
-  /**
-   * De qué lado asoma el vecino: el numerador asoma arriba y el denominador
-   * abajo, para que los dos elegidos queden juntos como en un 3/4.
-   */
-  peek: 'above' | 'below';
   /** Qué elige, para el lector de pantalla ("Pulsos por compás"). */
   accessibilityLabel: string;
 }
 
 const ROW = controls.numberWheelRow;
-const PEEK = controls.numberWheelPeek;
 /** Al soltar, se asienta en su número con una salida suave (sin rebote). */
 const SETTLE = { duration: motion.enter, easing: Easing.out(Easing.cubic) };
 
 /**
  * Un número del indicador de compás que gira como una rueda (la hora del
  * iPhone): se arrastra arriba o abajo, vibra al pasar por cada número y, al
- * soltar, se asienta en el más cercano. Sin caja: el elegido se ve como el
- * número escrito del indicador, y solo asoma, tenue y cortado, el vecino del
- * lado de afuera (tocarlo también lo elige). Nada cambia de tamaño: los
- * números solo se desplazan y se atenúan.
+ * soltar, se asienta en el más cercano. Se ve un solo número, como el
+ * escrito en el indicador: la ventana es de una fila y recorta a los
+ * vecinos, que solo se asoman mientras se arrastra. Nada cambia de tamaño:
+ * los números solo se desplazan.
  */
 export function NumberWheel({
   values,
   value,
   onChange,
   color,
-  peek,
   accessibilityLabel,
 }: NumberWheelProps) {
   const { colors } = useTheme();
@@ -71,7 +64,7 @@ export function NumberWheel({
       offset.value = withTiming(next, SETTLE);
       select(next);
     };
-    const pan = Gesture.Pan()
+    return Gesture.Pan()
       .runOnJS(true)
       .activeOffsetY([-4, 4])
       .onStart(() => {
@@ -85,15 +78,7 @@ export function NumberWheel({
         select(Math.round(position));
       })
       .onEnd(() => settle(shown.value));
-    // Tocar el vecino que asoma lo elige.
-    const tap = Gesture.Tap()
-      .runOnJS(true)
-      .onEnd((event) => {
-        if (peek === 'above' && event.y < PEEK) settle(Math.max(0, shown.value - 1));
-        else if (peek === 'below' && event.y > ROW) settle(Math.min(last, shown.value + 1));
-      });
-    return Gesture.Race(pan, tap);
-  }, [last, offset, shown, dragFrom, onChange, values, peek]);
+  }, [last, offset, shown, dragFrom, onChange, values]);
 
   // Con lector de pantalla: subir o bajar de a uno.
   const step = (delta: number) => {
@@ -106,10 +91,8 @@ export function NumberWheel({
     onChange(values[next]);
   };
 
-  // Dónde queda la fila del elegido dentro de la ventana.
-  const selectedTop = peek === 'above' ? PEEK : 0;
   const columnStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: selectedTop - offset.value * ROW }],
+    transform: [{ translateY: -offset.value * ROW }],
   }));
 
   return (
@@ -163,7 +146,7 @@ function WheelNumber({ label, position, offset, color }: WheelNumberProps) {
 const styles = StyleSheet.create({
   wheel: {
     width: controls.numberWheelWidth,
-    height: ROW + PEEK,
+    height: ROW,
     overflow: 'hidden',
   },
   row: {

@@ -24,20 +24,23 @@ Rehecha el 2026-12-09 con el feedback del usuario (la primera versión tenía
    "Nota que:"): empieza con un pulso fuerte, la cuenta vuelve a 1, y la barra
    no suena ni dura.
 2. **El indicador de compás**: dos ruedas (`NumberWheel`, como la hora del
-   iPhone: se arrastran arriba/abajo, vibran en cada número y también se
-   toca el vecino) con el numerador en azul (1 a 12) y el denominador en rojo
-   (1, 2, 4, 8, 16). Sin caja: los dos números elegidos van juntos y grandes,
-   como un 3/4 escrito, y solo asoma tenue el vecino de afuera (arriba del
-   numerador, abajo del denominador). A su derecha, en un recuadro, "Cada compás tiene
+   iPhone: se arrastran arriba/abajo y vibran en cada número) con el
+   numerador en azul (1 a 12) y el denominador en rojo (1, 2, 4, 8, 16).
+   Se ve como un indicador escrito: un número grande sobre otro, con una
+   raya entre los dos como en el dibujo del usuario; cada rueda muestra un
+   solo número y los vecinos solo asoman mientras se arrastra (la primera
+   versión dejaba asomar un vecino y no se entendía). A su derecha, en un recuadro, "Cada compás tiene
    **cuatro** pulsos, y cada pulso equivale a una **negra**" (solo cambian la
    palabra azul y la roja) y debajo cómo se lee ("cuatro cuartos"). Debajo,
    una línea de pulsos (`PulseLine`, como el dibujo del usuario): una marca
    roja por pulso, la del fuerte más alta, barras y llaves "un compás". Va sin
    figuras A PROPÓSITO: con negras se entendería que en un 4/4 solo van
-   negras. Un botón reproduce esos pulsos (`meterPulseClip`) con la línea
+   negras. Va JUSTO debajo del indicador, para que se vea que cambiarlo
+   cambia los compases. Debajo, un botón reproduce esos pulsos (`meterPulseClip`) con la línea
    roja, y una barra de tempo (`BpmSlider`, "♩ = 80 BPM") cambia el tempo de
    la NEGRA: así el denominador se oye (4/8 va el doble de rápido que 4/4).
-   Cambiar el compás o el tempo corta lo que suena. Luego, por qué un 4 es la
+   Cambiar el compás o el tempo corta lo que suena. Nada de texto fijo entre
+   el tempo y los compases: lo explica la frase del recuadro. Luego, por qué un 4 es la
    negra (fila de las cinco figuras con 1, 2, 4, 8 y 16) y un 4/4 lleno de
    formas sencillas (blanca + dos negras; una redonda). Dos ✓: se escribe una sola vez, y lo de dentro suma justo sus
    pulsos.

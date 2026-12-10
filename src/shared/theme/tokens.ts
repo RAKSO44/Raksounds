@@ -247,13 +247,13 @@ export const controls = {
   pulseMarkWeak: 16,
   pulseMarkStroke: 3,
   /**
-   * Rueda de un número del indicador de compás: ancho, alto de cada número
-   * (lo que hay que arrastrar para pasar al siguiente) y cuánto asoma el
-   * vecino del lado de afuera.
+   * Selector del indicador de compás, escrito como uno de verdad: ancho y
+   * alto de cada número (lo que hay que arrastrar para pasar al siguiente)
+   * y grosor de la barra que los separa.
    */
-  numberWheelWidth: 72,
-  numberWheelRow: 50,
-  numberWheelPeek: 26,
+  numberWheelWidth: 88,
+  numberWheelRow: 64,
+  signatureBarHeight: 5,
   /** Lo que cubre la zona tocable de cada figura sobre la línea, hacia arriba y abajo. */
   scoreLineTouchSlop: 8,
   /** Barra de duración bajo la línea: alto, grosor del borde y separación del rayado. */
@@ -373,7 +373,7 @@ export const typography = {
   /** Cada número de la cifra indicadora del compás ("3" sobre "4"). */
   timeSignature: { fontSize: 22, lineHeight: 24, fontFamily: fonts.extrabold },
   /** Los números grandes del selector del indicador de compás, juntos como un 3/4 escrito. */
-  signatureWheel: { fontSize: 46, lineHeight: 50, fontFamily: fonts.extrabold },
+  signatureWheel: { fontSize: 58, lineHeight: 64, fontFamily: fonts.extrabold },
   /** Cifra destacada de una estadística del resumen. */
   stat: { fontSize: 24, fontFamily: fonts.extrabold },
   /** Cifra principal del resumen de una ronda (el porcentaje de aciertos). */

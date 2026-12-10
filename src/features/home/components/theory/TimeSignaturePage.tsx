@@ -119,7 +119,7 @@ export function TimeSignaturePage() {
         ]}
       />
 
-      <DemoHint>Arrastra los números hacia arriba o hacia abajo.</DemoHint>
+      <DemoHint>Arrastra cada número hacia arriba o hacia abajo para cambiarlo.</DemoHint>
       <View style={styles.signature}>
         <View style={styles.wheels}>
           <NumberWheel
@@ -127,15 +127,14 @@ export function TimeSignaturePage() {
             value={beats}
             onChange={changeBeats}
             color={colors.secondaryText}
-            peek="above"
             accessibilityLabel="Numerador: pulsos por compás"
           />
+          <View style={[styles.signatureBar, { backgroundColor: colors.textPrimary }]} />
           <NumberWheel
             values={DENOMINATORS}
             value={denominator}
             onChange={changeDenominator}
             color={colors.heart}
-            peek="below"
             accessibilityLabel="Denominador: la figura que vale un pulso"
           />
         </View>
@@ -161,6 +160,8 @@ export function TimeSignaturePage() {
         </View>
       </View>
 
+      <PulseLine meter={meter} bars={PULSE_BARS} playhead={demos.playheadOf(PULSES_TAG)} />
+
       <View style={styles.player}>
         <PushButton
           variant="solid"
@@ -175,15 +176,6 @@ export function TimeSignaturePage() {
         </View>
       </View>
       <BpmSlider bpm={bpm} onChange={changeBpm} />
-      <RichText
-        segments={[
-          'El tempo cuenta negras: con un 8 abajo cada pulso es una corchea, y los pulsos van ',
-          { text: 'el doble de rápido', mark: 'highlight' },
-          '.',
-        ]}
-      />
-
-      <PulseLine meter={meter} bars={PULSE_BARS} playhead={demos.playheadOf(PULSES_TAG)} />
 
       <DashedDivider />
 
@@ -259,6 +251,11 @@ const styles = StyleSheet.create({
   },
   wheels: {
     alignItems: 'center',
+  },
+  signatureBar: {
+    width: controls.numberWheelWidth,
+    height: controls.signatureBarHeight,
+    borderRadius: controls.signatureBarHeight / 2,
   },
   player: {
     flexDirection: 'row',
