@@ -539,10 +539,12 @@ describe('práctica del Módulo 3 (figuras)', () => {
       expect(
         clip.notes.map((note) => Math.round((note.durationMs / SIXTEENTH_MS) * 1000) / 1000),
       ).toEqual(pattern.answer.split('-').map(unitsOf));
-      // El ritmo suena sobre el pulso: un golpe por negra.
+      // Un compás solo (4), un golpe por negra mientras suena y uno que cierra.
       expect(clip.pulseOnsetsMs?.length).toBe(
-        Math.ceil(sum(pattern.answer.split('-') as FigureId[]) / 4),
+        4 + Math.ceil(sum(pattern.answer.split('-') as FigureId[]) / 4) + 1,
       );
+      expect(clip.beatsPerBar).toBe(4);
+      expect(Math.round(clip.notes[0].atMs / SIXTEENTH_MS)).toBe(16);
     }
   });
 

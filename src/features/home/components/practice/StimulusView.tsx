@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Clip, Notation, notationFigures, rhythmClip, Stimulus } from '@/domain/lessons';
+import { Clip, exerciseClip, Notation, notationFigures, Stimulus } from '@/domain/lessons';
 import { figureById, FigureId } from '@/domain/rhythm';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -121,7 +121,7 @@ export function StimulusView({ stimulus, player, solution, revealed }: StimulusV
             onPressIn={
               silent
                 ? undefined
-                : () => player.play(rhythmClip(notationFigures(stimulus.notation), { pulse: true }))
+                : () => player.play(exerciseClip(notationFigures(stimulus.notation)))
             }
           />
         </View>
@@ -136,7 +136,7 @@ export function StimulusView({ stimulus, player, solution, revealed }: StimulusV
             <ListenButton
               accessibilityLabel="Las dos notas"
               disabled={!player.ready}
-              onPress={() => player.play(rhythmClip([known, hidden], { pulse: true }))}
+              onPress={() => player.play(exerciseClip([known, hidden], { countIn: true }))}
             />
           </View>
           <View style={styles.pair}>
@@ -144,14 +144,14 @@ export function StimulusView({ stimulus, player, solution, revealed }: StimulusV
               notation={one(known)}
               space={controls.figureSpaceHero}
               accessibilityLabel={`Primera nota: ${figureById(known).name.toLowerCase()}`}
-              onPressIn={() => player.play(rhythmClip([known], { pulse: true }))}
+              onPressIn={() => player.play(exerciseClip([known]))}
             />
             {revealed ? (
               <NotationTile
                 notation={one(hidden)}
                 space={controls.figureSpaceHero}
                 highlighted
-                onPressIn={() => player.play(rhythmClip([hidden], { pulse: true }))}
+                onPressIn={() => player.play(exerciseClip([hidden]))}
               />
             ) : (
               <NotationSlot accessibilityLabel="Segunda nota: la que hay que adivinar" />

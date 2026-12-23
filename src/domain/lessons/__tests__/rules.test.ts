@@ -1,7 +1,17 @@
 import { RandomSource } from '../../ear-training';
-import { figureById, figureDurationMs, FigureId, FIGURES, noteItem, restItem } from '../../rhythm';
-import { clipDurationMs } from '../clip';
 import {
+  figureById,
+  figureDurationMs,
+  FigureId,
+  FIGURES,
+  noteItem,
+  pulseStrengths,
+  restItem,
+} from '../../rhythm';
+import { clipDurationMs, PULSE_TAIL_MS } from '../clip';
+import {
+  EXERCISE_PULSE,
+  exerciseClip,
   FIGURE_DEMO_BPM,
   FIGURE_DEMO_MIDI,
   figureClip,
@@ -438,6 +448,52 @@ describe('sonido de silencios, puntillo y ligadura (Módulos 5 y 6)', () => {
     if (clip.kind !== 'rhythm') throw new Error('clip de ritmo');
     expect(clip.pulseOnsetsMs).toHaveLength(4);
     expect(clipDurationMs(clip)).toBe(4 * beat);
+  });
+});
+
+describe('pulso de los ejercicios con figuras', () => {
+  const beat = 60000 / FIGURE_DEMO_BPM;
+  const rhythm = (clip: ReturnType<typeof exerciseClip>) => {
+    if (clip.kind !== 'rhythm') throw new Error('clip de ritmo');
+    return clip;
+  };
+  /** Los golpes, contados en pulsos desde el inicio. */
+  const beatsOf = (clip: ReturnType<typeof exerciseClip>) =>
+    (rhythm(clip).pulseOnsetsMs ?? []).map((ms) => Math.round((ms / beat) * 1000) / 1000);
+
+  it('de oído: un compás completo solo, el ritmo en el primer pulso del siguiente y un cierre', () => {
+    const clip = rhythm(exerciseClip(['half', 'quarter', 'quarter'], { countIn: true }));
+    expect(beatsOf(clip)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(clip.notes[0].atMs).toBeCloseTo(4 * beat);
+    // El cierre cae cuando la última nota ya terminó: suena solo.
+    const last = clip.notes[clip.notes.length - 1];
+    expect(last.atMs + last.durationMs).toBeCloseTo(8 * beat);
+    expect(clipDurationMs(clip)).toBeCloseTo(8 * beat + PULSE_TAIL_MS);
+    // Cada compás empieza fuerte, el cierre incluido.
+    const strengths = pulseStrengths(9, clip.beatsPerBar ?? 0);
+    expect([0, 4, 8].map((index) => strengths[index])).toEqual(['strong', 'strong', 'strong']);
+  });
+
+  it('un ritmo que acaba a mitad de un pulso cierra en el pulso siguiente', () => {
+    const clip = exerciseClip(['eighth', 'eighth', 'sixteenth', 'sixteenth'], { countIn: true });
+    expect(beatsOf(clip)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+
+  it('una figura tocada suena al instante, sin compás previo, y también cierra', () => {
+    const eighth = rhythm(exerciseClip(['eighth']));
+    expect(eighth.notes[0].atMs).toBe(0);
+    expect(beatsOf(eighth)).toEqual([0, 1]);
+    expect(beatsOf(exerciseClip(['whole']))).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it('el compás previo dura lo que diga el compás: en 3/4, tres pulsos', () => {
+    const clip = itemsClip([noteItem('quarter')], {
+      ...EXERCISE_PULSE,
+      beatsPerBar: 3,
+      countIn: true,
+    });
+    expect(beatsOf(clip)).toEqual([0, 1, 2, 3, 4]);
+    expect(rhythm(clip).notes[0].atMs).toBeCloseTo(3 * beat);
   });
 });
 

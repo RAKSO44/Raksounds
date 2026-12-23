@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { ChoiceExercise, LessonOption, notationFigures, rhythmClip } from '@/domain/lessons';
+import { ChoiceExercise, exerciseClip, LessonOption, notationFigures } from '@/domain/lessons';
 import { AnswerOption, answerOptionState } from '@/shared/design-system';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -58,7 +58,7 @@ export function ChoiceExerciseView({
       notation !== undefined
         ? silent
           ? undefined
-          : () => player.play(rhythmClip(notationFigures(notation), { pulse: true }))
+          : () => player.play(exerciseClip(notationFigures(notation)))
         : midi === undefined
           ? undefined
           : () => player.playNote(midi);

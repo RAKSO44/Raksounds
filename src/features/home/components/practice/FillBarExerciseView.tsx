@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { FillBarExercise, judgeFilledBar, rhythmClip } from '@/domain/lessons';
+import { exerciseClip, FillBarExercise, judgeFilledBar } from '@/domain/lessons';
 import { figureById, FigureId, FigureSpan, isFull, lockedBar, RhythmBar } from '@/domain/rhythm';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -68,7 +68,7 @@ export function FillBarExerciseView({
           <ListenButton
             accessibilityLabel="El ritmo"
             disabled={!player.ready}
-            onPress={() => player.play(rhythmClip(dictation, { pulse: true }))}
+            onPress={() => player.play(exerciseClip(dictation, { countIn: true }))}
           />
         </View>
       )}
@@ -110,7 +110,7 @@ function ExampleBar({ capacity, figures, player }: ExampleBarProps) {
   const [width, setWidth] = useState(0);
   const [bar] = useState(() => lockedBar(capacity, figures));
   const play = useCallback(
-    (span: FigureSpan) => player.play(rhythmClip([span.figure], { pulse: true })),
+    (span: FigureSpan) => player.play(exerciseClip([span.figure])),
     [player],
   );
   return (

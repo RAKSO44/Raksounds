@@ -1,6 +1,6 @@
 import { RandomSource } from '../ear-training';
 import { figureById, FigureId, FIGURES, halfOf, wholeDivisions } from '../rhythm';
-import { rhythmClip, PLAYGROUND_BAR_UNITS } from './figureTheory';
+import { exerciseClip, PLAYGROUND_BAR_UNITS } from './figureTheory';
 import {
   ChoiceExercise,
   FillBarExercise,
@@ -519,7 +519,7 @@ function patternByEar(
     explanation: `Sonó: ${answer.map(nameOf).join(', ')}.`,
     stimulus: {
       kind: 'clips',
-      clips: [{ name: 'El ritmo', clip: rhythmClip(answer, { pulse: true }) }],
+      clips: [{ name: 'El ritmo', clip: exerciseClip(answer, { countIn: true }) }],
     },
     options: patterns.map((pattern) => figuresOption(pattern)),
     answer: answer.join('-'),
