@@ -23,10 +23,11 @@ function Providers({ children }: { children: ReactNode }) {
 const renderScreen = () => render(<CreditsScreen />, { wrapper: Providers });
 
 describe('CreditsScreen', () => {
-  it('acredita al autor de la app', async () => {
+  it('no muestra la tarjeta de creación de la app (eso se queda en docs)', async () => {
     await renderScreen();
 
-    expect(screen.getByText('Oscar Alonso Cruzalegui Castillo')).toBeOnTheScreen();
+    expect(screen.queryByText('Creación de la app')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Oscar Alonso Cruzalegui Castillo')).not.toBeOnTheScreen();
   });
 
   it('muestra el mensaje del autor', async () => {
@@ -49,14 +50,14 @@ describe('CreditsScreen', () => {
     expect(screen.getByText(/fueron modificadas/)).toBeOnTheScreen();
   });
 
-  it('tocar el nombre del autor abre su correo', async () => {
+  it('tocar la licencia de las muestras abre su página', async () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     const user = userEvent.setup();
     await renderScreen();
 
-    await user.press(screen.getByLabelText('Oscar Alonso Cruzalegui Castillo'));
+    await user.press(screen.getByLabelText('Licencia CC BY 3.0'));
 
-    expect(openURL).toHaveBeenCalledWith('mailto:oscarcruzaleguicastillo@gmail.com');
+    expect(openURL).toHaveBeenCalledWith('https://creativecommons.org/licenses/by/3.0/');
     openURL.mockRestore();
   });
 });

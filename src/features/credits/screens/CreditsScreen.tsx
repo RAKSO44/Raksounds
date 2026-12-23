@@ -21,18 +21,6 @@ export function CreditsScreen() {
       <Header title="Créditos" onBack={() => router.back()} />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <SectionCard icon="account-music" title="Creación de la app">
-          <View style={styles.block}>
-            <CreditLink
-              label="Oscar Alonso Cruzalegui Castillo"
-              url="mailto:oscarcruzaleguicastillo@gmail.com"
-            />
-            <Text style={[styles.body, { color: colors.textSecondary }]}>
-              Diseño, desarrollo y dirección musical de Raksound.
-            </Text>
-          </View>
-        </SectionCard>
-
         <SectionCard icon="message-text" title="Mensaje del autor">
           <View style={styles.block}>
             <Text style={[styles.body, { color: colors.textPrimary }]}>
