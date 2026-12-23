@@ -17,7 +17,7 @@ import {
 } from '@/domain/lessons';
 import { ConfirmDialog, Header } from '@/shared/design-system';
 import { useHardwareBack, useSettingsAction } from '@/shared/navigation';
-import { controls, spacing, useTheme } from '@/shared/theme';
+import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { LessonPath, ModuleRow } from '../components/ModuleRow';
 import { PracticeSetSheet } from '../components/PracticeSetSheet';
@@ -77,11 +77,15 @@ export function HomeScreen() {
     stageLine,
   );
 
-  // Al salir (a una lección, a otra pestaña) se cierra lo abierto; y mientras
-  // no se ve, los nodos no animan sus cambios de estado. Al volver de la
+  // Al salir (a una lección, a otra pestaña) se cierra lo abierto, pero recién
+  // cuando la pantalla nueva ya lo tapa: cerrarlo antes hacía saltar toda la
+  // ruta a la vista, detrás de la lección que entraba. Y mientras no se ve, los nodos no animan sus cambios de estado. Al volver de la
   // pantalla de etapas, se salta a la elegida.
+  const closing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(closing.current), []);
   useFocusEffect(
     useCallback(() => {
+      clearTimeout(closing.current);
       setVisible(true);
       const { pending, clear } = useStageSelectionStore.getState();
       if (pending !== null) {
@@ -90,7 +94,7 @@ export function HomeScreen() {
       }
       return () => {
         setVisible(false);
-        setOpenNumber(null);
+        closing.current = setTimeout(() => setOpenNumber(null), motion.screenCover);
       };
     }, [scrollToStage]),
   );

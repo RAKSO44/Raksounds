@@ -290,6 +290,11 @@ export const motion = {
   sheet: 220,
   /** Un panel sube desde abajo (o baja) mientras el fondo se oscurece (o se aclara). */
   panel: 300,
+  /**
+   * Lo que tarda una pantalla nueva en tapar a la anterior: lo que cambie
+   * detrás espera a esto, o se vería saltar durante la transición.
+   */
+  screenCover: 350,
   /** Ensanchado del micrófono de cuadrado a píldora (y vuelta). */
   micResize: 180,
   /** Fundido del contenido del micrófono (ícono, puntos) antes/después de ensancharse. */
