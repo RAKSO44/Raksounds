@@ -10,7 +10,7 @@ type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 /** Icono por ruta. Íconos redondeados y "juguetones" (MaterialCommunityIcons). */
 const TAB_ICONS: Record<string, IconName> = {
-  index: 'map-marker-path',
+  index: 'map',
   library: 'music-circle',
   exercises: 'headphones',
   profile: 'account-circle',
