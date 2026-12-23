@@ -10,7 +10,14 @@ import {
 } from '../exercise';
 import { FIGURE_DEMO_BPM } from '../figureTheory';
 import { TAPS_PER_EXERCISE } from '../module2Practice';
-import { generatePractice, hasPractice, practiceIntro, practiceLength } from '../practice';
+import {
+  generatePractice,
+  generateVariant,
+  hasPractice,
+  practiceIntro,
+  practiceLength,
+} from '../practice';
+import { PracticeSetId } from '../practiceSets';
 import { isRegular } from '../tempo';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i * 7919 + 1);
@@ -98,32 +105,35 @@ function expectValid(exercise: LessonExercise) {
 }
 
 describe.each([
-  ['notes', 15],
-  ['pulse', 11],
-  ['figures', 17],
-] as const)('práctica del módulo %s', (id, length) => {
+  ['notes', null, 15],
+  ['pulse', null, 11],
+  ['figures', 'lesson1', 12],
+  ['figures', 'lesson2', 12],
+  ['figures', 'lesson3', 14],
+  ['figures', 'mixed', 14],
+] as const)('práctica del módulo %s (%s)', (id, set, length) => {
   it(`genera ${length} ejercicios en las posiciones 1–${length}`, () => {
-    const exercises = generatePractice(id, 42);
-    expect(practiceLength(id)).toBe(length);
+    const exercises = generatePractice(id, 42, set);
+    expect(practiceLength(id, set)).toBe(length);
     expect(exercises.map((e) => e.position)).toEqual(Array.from({ length }, (_, i) => i + 1));
   });
 
   it('la misma semilla da el mismo intento y otra semilla lo varía', () => {
-    expect(generatePractice(id, 7)).toEqual(generatePractice(id, 7));
-    const variants = new Set(SEEDS.map((seed) => JSON.stringify(generatePractice(id, seed))));
+    expect(generatePractice(id, 7, set)).toEqual(generatePractice(id, 7, set));
+    const variants = new Set(SEEDS.map((seed) => JSON.stringify(generatePractice(id, seed, set))));
     expect(variants.size).toBeGreaterThan(1);
   });
 
   it('todos los ejercicios son válidos con cualquier semilla', () => {
     for (const seed of SEEDS) {
-      generatePractice(id, seed)?.forEach(expectValid);
+      generatePractice(id, seed, set)?.forEach(expectValid);
     }
   });
 
   it('cada posición mantiene su mecánica en todos los intentos', () => {
-    const reference = generatePractice(id, 1)?.map((e) => e.mechanic);
+    const reference = generatePractice(id, 1, set)?.map((e) => e.mechanic);
     for (const seed of SEEDS) {
-      expect(generatePractice(id, seed)?.map((e) => e.mechanic)).toEqual(reference);
+      expect(generatePractice(id, seed, set)?.map((e) => e.mechanic)).toEqual(reference);
     }
   });
 });
@@ -327,40 +337,110 @@ describe('introducción de la práctica', () => {
   });
 });
 
-describe('práctica del Módulo 3 (figuras)', () => {
-  const at = (seed: number, position: number) => generatePractice('figures', seed)[position - 1];
-  const fillAt = (seed: number, position: number): FillBarExercise => {
-    const exercise = at(seed, position);
-    if (exercise.mechanic !== 'fill-bar') throw new Error(`${position} no es de llenar`);
-    return exercise;
-  };
+const SETS = ['lesson1', 'lesson2', 'lesson3', 'mixed'] as const;
+/** Las figuras que ya se conocen al llegar a la posición `position` de cada lección. */
+function known(set: PracticeSetId, position: number): FigureId[] {
+  const count = set === 'lesson1' ? (position < 5 ? 2 : 3) : set === 'lesson2' ? 4 : 5;
+  return FIGURES.slice(0, count).map((figure) => figure.id);
+}
 
-  it('todos los módulos ya tienen práctica', () => {
+/** Toda figura que un ejercicio muestra o hace sonar. */
+function figuresIn(exercise: LessonExercise): FigureId[] {
+  if (exercise.mechanic === 'fill-bar') {
+    return [...exercise.palette, ...exercise.given, ...exercise.example];
+  }
+  const found: FigureId[] = (exercise.promptParts ?? []).flatMap((part) =>
+    typeof part === 'string' ? [] : [part.figure],
+  );
+  const items =
+    exercise.mechanic === 'choice'
+      ? exercise.options
+      : exercise.mechanic === 'sequence'
+        ? exercise.tiles
+        : [];
+  for (const item of items) {
+    if (item.notation !== undefined) found.push(...notationFigures(item.notation));
+    const named = FIGURES.find((figure) => figure.id === item.id);
+    if (named !== undefined) found.push(named.id);
+  }
+  if (exercise.mechanic === 'choice' && exercise.stimulus !== null) {
+    const { stimulus } = exercise;
+    if (stimulus.kind === 'notation') found.push(...notationFigures(stimulus.notation));
+    if (stimulus.kind === 'reference') found.push(stimulus.known, stimulus.hidden);
+  }
+  return found;
+}
+
+describe('práctica del Módulo 3 (figuras)', () => {
+  /** Cada ejercicio de una lección, con todas las semillas. */
+  const all = (set: PracticeSetId) =>
+    SEEDS.flatMap((seed) => generatePractice('figures', seed, set));
+  const everything = SETS.flatMap(all);
+  const at = (set: PracticeSetId, position: number) =>
+    all(set).filter((exercise) => exercise.position === position);
+  const choices = (matches: (prompt: string) => boolean) => {
+    const found = everything.filter((exercise) => matches(exercise.prompt));
+    expect(found.length).toBeGreaterThan(0);
+    return found.map((exercise) => {
+      if (exercise.mechanic !== 'choice') throw new Error(exercise.prompt);
+      return exercise;
+    });
+  };
+  const fills = (kind: FillBarExercise['rule']['kind']) =>
+    everything.filter(
+      (exercise): exercise is FillBarExercise =>
+        exercise.mechanic === 'fill-bar' && exercise.rule.kind === kind,
+    );
+
+  it('los módulos 1 a 3 ya tienen práctica', () => {
     expect(hasPractice('notes')).toBe(true);
     expect(hasPractice('pulse')).toBe(true);
     expect(hasPractice('figures')).toBe(true);
   });
 
-  it('"¿cómo se llama?": la figura dibujada es la respuesta; el 3 es corchea o semicorchea', () => {
+  it.each(SETS)('%s nunca muestra una figura que aún no entró', (set) => {
+    for (const exercise of all(set)) {
+      const allowed = known(set, exercise.position);
+      const outside = figuresIn(exercise).filter((id) => !allowed.includes(id));
+      expect({ position: exercise.position, outside }).toEqual({
+        position: exercise.position,
+        outside: [],
+      });
+    }
+  });
+
+  it('cada lección empieza presentando su figura nueva', () => {
+    for (const [set, position, figure] of [
+      ['lesson1', 5, 'quarter'],
+      ['lesson2', 1, 'eighth'],
+      ['lesson3', 1, 'sixteenth'],
+    ] as const) {
+      for (const exercise of at(set, position)) expect(exercise).toMatchObject({ answer: figure });
+    }
+  });
+
+  it('lección 1: el 2 pregunta por la que no salió en el 1, y el dictado no repite el ritmo del 11', () => {
     for (const seed of SEEDS) {
-      for (const position of [1, 3]) {
-        const exercise = at(seed, position);
-        if (exercise.mechanic !== 'choice' || exercise.stimulus?.kind !== 'notation') {
-          throw new Error();
-        }
-        expect(exercise.stimulus.notation).toEqual({
-          kind: 'figures',
-          figures: [exercise.answer],
-        });
-        if (position === 3) expect(['eighth', 'sixteenth']).toContain(exercise.answer);
-      }
+      const lesson = generatePractice('figures', seed, 'lesson1');
+      const [first, second] = lesson;
+      const [pattern, written] = lesson.slice(10);
+      if (first.mechanic !== 'choice' || second.mechanic !== 'choice') throw new Error();
+      if (pattern.mechanic !== 'choice' || written.mechanic !== 'fill-bar') throw new Error();
+      expect([first.answer, second.answer].sort()).toEqual(['half', 'whole']);
+      expect(written.example.join('-')).not.toBe(pattern.answer);
+    }
+  });
+
+  it('"¿cómo se llama?": la figura dibujada es la respuesta', () => {
+    for (const exercise of choices((prompt) => prompt.startsWith('¿Cómo se llama'))) {
+      expect(exercise.stimulus).toMatchObject({
+        notation: { kind: 'figures', figures: [exercise.answer] },
+      });
     }
   });
 
   it('"¿cuál dura más / menos?" responde según lo que dura cada una', () => {
-    for (const seed of SEEDS) {
-      const exercise = at(seed, 4);
-      if (exercise.mechanic !== 'choice') throw new Error();
+    for (const exercise of choices((prompt) => /^¿Cuál dura (más|menos)/.test(prompt))) {
       const [a, b] = exercise.options.map((option) => option.id);
       const longer = unitsOf(a) > unitsOf(b) ? a : b;
       const shorter = longer === a ? b : a;
@@ -369,32 +449,24 @@ describe('práctica del Módulo 3 (figuras)', () => {
   });
 
   it('"la mitad de": la respuesta dura justo la mitad de la figura pedida', () => {
-    for (const seed of SEEDS) {
-      const exercise = at(seed, 5);
-      if (exercise.mechanic !== 'choice') throw new Error();
+    for (const exercise of choices((prompt) => prompt.includes('la mitad de'))) {
       const asked = exercise.promptParts?.find((part) => typeof part !== 'string');
       if (asked === undefined || typeof asked === 'string') throw new Error();
       expect(unitsOf(exercise.answer) * 2).toBe(unitsOf(asked.figure));
-      expect(exercise.options).toHaveLength(3);
     }
   });
 
-  it('ordenar: 4 figuras de la que más dura a la que menos; las 5 al revés al final', () => {
-    for (const seed of SEEDS) {
-      const first = at(seed, 6);
-      const last = at(seed, 17);
-      if (first.mechanic !== 'sequence' || last.mechanic !== 'sequence') throw new Error();
-      const units = first.answer.map(unitsOf);
-      expect(units).toHaveLength(4);
-      expect(units).toEqual([...units].sort((a, b) => b - a));
-      expect(last.answer).toEqual(FIGURES.map((figure) => figure.id).reverse());
+  it('ordenar: el orden pedido es el de las duraciones', () => {
+    for (const exercise of everything) {
+      if (exercise.mechanic !== 'sequence') continue;
+      const sign = exercise.prompt.includes('la que más dura a') ? -1 : 1;
+      const units = exercise.answer.map(unitsOf);
+      expect(units).toEqual([...units].sort((a, b) => sign * (a - b)));
     }
   });
 
   it('valor relativo: 1/n con n las que caben en una redonda, entre tres valores seguidos', () => {
-    for (const seed of SEEDS) {
-      const exercise = at(seed, 7);
-      if (exercise.mechanic !== 'choice') throw new Error();
+    for (const exercise of choices((prompt) => prompt.startsWith('Si la redonda'))) {
       const values = exercise.options.map((option) => Number(option.id));
       expect(values).toHaveLength(3);
       expect(values[1]).toBe(values[0] * 2);
@@ -406,13 +478,10 @@ describe('práctica del Módulo 3 (figuras)', () => {
     }
   });
 
-  it('equivalencia: varía las figuras, cada opción es una fila par y la correcta suma lo mismo', () => {
+  it('equivalencia: cada opción es una fila par y solo la correcta suma lo mismo', () => {
     const pairs = new Set<string>();
-    for (const seed of SEEDS) {
-      const exercise = at(seed, 8);
-      if (exercise.mechanic !== 'choice' || exercise.stimulus?.kind !== 'notation') {
-        throw new Error();
-      }
+    for (const exercise of choices((prompt) => prompt.includes('la misma duración'))) {
+      if (exercise.stimulus?.kind !== 'notation') throw new Error();
       const [long] = notationFigures(exercise.stimulus.notation);
       const rows = exercise.options.map((option) => {
         if (option.notation === undefined) throw new Error();
@@ -430,65 +499,81 @@ describe('práctica del Módulo 3 (figuras)', () => {
     expect(pairs.size).toBe(5);
   });
 
-  it('completar la barra: lo que falta no se llena con una sola figura', () => {
-    for (const seed of SEEDS) {
-      const exercise = fillAt(seed, 9);
+  it('completar la barra: salvo en la lección 1, no se llena con una sola figura', () => {
+    for (const exercise of [...at('lesson2', 9), ...at('lesson3', 10), ...at('mixed', 8)]) {
+      if (exercise.mechanic !== 'fill-bar') throw new Error();
       const missing = exercise.capacity - sum(exercise.given);
       expect(missing).toBeGreaterThan(0);
       expect(FIGURES.map((figure) => figure.units)).not.toContain(missing);
     }
+    expect(at('lesson1', 4)[0]).toMatchObject({
+      given: ['half'],
+      example: ['half', 'half'],
+      explanation: 'Las figuras deben sumar una redonda, sin pasarse: faltaba una blanca.',
+    });
   });
 
-  it('llenar con regla: alterna "exactamente N" y "combinando"', () => {
-    const kinds = new Set<string>();
-    for (const seed of SEEDS) {
-      const exercise = fillAt(seed, 14);
-      kinds.add(exercise.rule.kind);
+  it('llenar con regla: "exactamente N" y "combinando", con la barra vacía', () => {
+    for (const exercise of [...fills('count'), ...fills('mix')]) {
       expect(exercise.given).toEqual([]);
       if (exercise.rule.kind === 'mix') expect(exercise.palette).toEqual(exercise.rule.figures);
     }
-    expect(kinds).toEqual(new Set(['count', 'mix']));
+    expect(new Set(at('mixed', 11).map((e) => e.mechanic === 'fill-bar' && e.rule.kind))).toEqual(
+      new Set(['count']),
+    );
   });
 
   it('de oído, las opciones no suenan hasta corregir; el patrón es el mismo ritmo reordenado', () => {
-    for (const seed of SEEDS) {
-      for (const position of [10, 11, 12, 15]) {
-        expect(at(seed, position)).toMatchObject({ mechanic: 'choice', mutedOptions: true });
-      }
-      for (const [position, size] of [
-        [12, 3],
-        [15, 4],
-      ]) {
-        const pattern = at(seed, position);
-        if (pattern.mechanic !== 'choice' || pattern.stimulus?.kind !== 'clips') throw new Error();
-        expect(pattern.options).toHaveLength(3);
-        expect(new Set(pattern.options.map((option) => option.id)).size).toBe(3);
-        const sorted = pattern.options.map((option) => option.id.split('-').sort().join());
-        expect(new Set(sorted).size).toBe(1);
-        expect(pattern.answer.split('-')).toHaveLength(size);
-        const [{ clip }] = pattern.stimulus.clips;
-        if (clip.kind !== 'rhythm') throw new Error();
-        expect(
-          clip.notes.map((note) => Math.round((note.durationMs / SIXTEENTH_MS) * 1000) / 1000),
-        ).toEqual(pattern.answer.split('-').map(unitsOf));
-        // El ritmo suena sobre el pulso: un golpe por negra.
-        expect(clip.pulseOnsetsMs?.length).toBe(
-          Math.ceil(sum(pattern.answer.split('-') as FigureId[]) / 4),
-        );
+    for (const exercise of choices((prompt) => prompt.startsWith('La primera nota'))) {
+      expect(exercise.mutedOptions).toBe(true);
+      expect(exercise.options).toHaveLength(3);
+    }
+    for (const pattern of choices((prompt) => prompt.startsWith('Escucha y elige'))) {
+      expect(pattern.mutedOptions).toBe(true);
+      if (pattern.stimulus?.kind !== 'clips') throw new Error();
+      expect(pattern.options).toHaveLength(3);
+      const sorted = pattern.options.map((option) => option.id.split('-').sort().join());
+      expect(new Set(sorted).size).toBe(1);
+      const [{ clip }] = pattern.stimulus.clips;
+      if (clip.kind !== 'rhythm') throw new Error();
+      expect(
+        clip.notes.map((note) => Math.round((note.durationMs / SIXTEENTH_MS) * 1000) / 1000),
+      ).toEqual(pattern.answer.split('-').map(unitsOf));
+      // El ritmo suena sobre el pulso: un golpe por negra.
+      expect(clip.pulseOnsetsMs?.length).toBe(
+        Math.ceil(sum(pattern.answer.split('-') as FigureId[]) / 4),
+      );
+    }
+  });
+
+  it('dictados: el ritmo llena la barra, usa la figura nueva y trae o no la primera puesta', () => {
+    for (const [set, position, featured, withFirst] of [
+      ['lesson1', 12, 'quarter', true],
+      ['lesson2', 12, 'eighth', true],
+      ['lesson3', 14, 'sixteenth', false],
+      ['mixed', 10, 'eighth', true],
+      ['mixed', 14, 'sixteenth', false],
+    ] as const) {
+      for (const exercise of at(set, position)) {
+        if (exercise.mechanic !== 'fill-bar' || exercise.rule.kind !== 'dictation') {
+          throw new Error();
+        }
+        const { figures } = exercise.rule;
+        expect(sum(figures)).toBe(exercise.capacity);
+        expect(new Set(figures).size).toBeGreaterThanOrEqual(2);
+        expect(figures).toContain(featured);
+        expect(exercise.given).toEqual(withFirst ? figures.slice(0, 1) : []);
       }
     }
   });
 
-  it('dictados: el ritmo llena la barra; el primero trae su primera figura, el segundo nada', () => {
-    for (const seed of SEEDS) {
-      for (const position of [13, 16]) {
-        const exercise = fillAt(seed, position);
-        if (exercise.rule.kind !== 'dictation') throw new Error();
-        const { figures } = exercise.rule;
-        expect(sum(figures)).toBe(exercise.capacity);
-        expect(new Set(figures).size).toBeGreaterThanOrEqual(2);
-        expect(exercise.given).toEqual(position === 13 ? figures.slice(0, 1) : []);
-        expect(judgeFilledBar(exercise, figures)).toBe(true);
+  it('la variante de un fallo conserva posición y mecánica, y cambia la pregunta si puede', () => {
+    for (const seed of SEEDS.slice(0, 40)) {
+      for (const failed of generatePractice('figures', seed, 'mixed')) {
+        const variant = generateVariant('figures', 'mixed', failed, seed + 1000);
+        expect(variant.position).toBe(failed.position);
+        expect(variant.mechanic).toBe(failed.mechanic);
+        expect(variant).not.toEqual(failed);
       }
     }
   });

@@ -9,6 +9,8 @@ import {
   moduleById,
   practiceLength,
   practicePassScore,
+  PracticeSet,
+  practiceSetOf,
   progressOf,
 } from '@/domain/lessons';
 import { BottomActionBar, Header } from '@/shared/design-system';
@@ -51,22 +53,28 @@ function useCountUp(from: number, to: number): number {
  * Si hubo fallos, "Reintentar fallos" (neutro, sobre "Continuar") repite
  * SOLO esas posiciones con ejercicios nuevos; al volver, el resultado suma lo
  * recuperado ("+3", 12 → 15) y eso cuenta para completar la práctica.
+ *
+ * En una lección (`set`) los fallos ya se recuperaron dentro: siempre está
+ * completada, y la cifra cuenta los aciertos a la primera.
  */
 export function PracticeResultScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{
     module?: string;
+    set?: string;
+    completed?: string;
     score?: string;
     gained?: string;
     failed?: string;
   }>();
   const module = moduleById(params.module);
-  const total = module === undefined ? 0 : practiceLength(module.id);
+  const set = module === undefined ? null : practiceSetOf(module.id, params.set);
+  const total = module === undefined ? 0 : practiceLength(module.id, set?.id);
   const score = Math.max(0, Math.min(total, Number(params.score) || 0));
   const gained = Math.max(0, Math.min(score, Number(params.gained) || 0));
   const failed = params.failed ?? '';
-  const passed = isPracticePassed(score, total);
+  const passed = set !== null || isPracticePassed(score, total);
   const shown = useCountUp(score - gained, score);
   const progress = useLessonProgressStore((state) =>
     module === undefined ? null : progressOf(state.modules, module.id),
@@ -97,15 +105,20 @@ export function PracticeResultScreen() {
     });
 
   const color = passed ? colors.successText : colors.dangerText;
+  const moduleMessage = progress?.theoryCompleted
+    ? '¡Módulo completado!'
+    : '¡Práctica completada! Te falta la teoría para completar el módulo.';
   const message = passed
-    ? progress?.theoryCompleted
-      ? '¡Módulo completado!'
-      : '¡Práctica completada! Te falta la teoría para completar el módulo.'
+    ? set !== null && params.completed !== '1'
+      ? setMessage(set)
+      : moduleMessage
     : `Necesitas ${practicePassScore(total)} aciertos para completar la práctica. ¡Inténtalo otra vez!`;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title={module ? `Módulo ${module.number} · Resultado` : 'Resultado'} />
+      <Header
+        title={module ? `Módulo ${module.number} · ${set?.name ?? 'Resultado'}` : 'Resultado'}
+      />
 
       <ScrollView contentContainerStyle={styles.content}>
         <Animated.View entering={FadeInDown.duration(motion.enter)} style={styles.hero}>
@@ -117,6 +130,11 @@ export function PracticeResultScreen() {
           <Text style={[styles.score, { color }]}>
             {shown}/{total}
           </Text>
+          {set !== null && (
+            <Text style={[styles.caption, { color: colors.textSecondary }]}>
+              aciertos a la primera
+            </Text>
+          )}
           {gained > 0 && (
             <Animated.Text
               entering={FadeInDown.duration(motion.enter).delay(motion.stagger)}
@@ -126,7 +144,7 @@ export function PracticeResultScreen() {
             </Animated.Text>
           )}
           <Text style={[styles.message, { color: colors.textPrimary }]}>{message}</Text>
-          {progress !== null && progress.bestScore !== null && (
+          {set === null && progress !== null && progress.bestScore !== null && (
             <Text style={[styles.caption, { color: colors.textSecondary }]}>
               {/* Un récord de cuando la práctica tenía más ejercicios no pasa del total. */}
               Tu mejor resultado: {Math.min(progress.bestScore, total)}/{total}
@@ -139,13 +157,17 @@ export function PracticeResultScreen() {
         label="Continuar"
         onPress={finish}
         secondary={
-          failed !== '' && score < total
+          set === null && failed !== '' && score < total
             ? { label: 'Reintentar fallos', onPress: retryFailed }
             : undefined
         }
       />
     </View>
   );
+}
+
+function setMessage(set: PracticeSet): string {
+  return set.id === 'mixed' ? '¡Práctica terminada!' : `¡${set.name} completada!`;
 }
 
 const styles = StyleSheet.create({

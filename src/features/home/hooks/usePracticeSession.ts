@@ -3,13 +3,18 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   generatePractice,
   generateRetry,
+  generateVariant,
   isAnswerCorrect,
   LessonAnswer,
   LessonExercise,
   ModuleId,
+  PracticeSetId,
 } from '@/domain/lessons';
 
 import { useLessonSounds } from './useLessonSounds';
+
+/** Separa las semillas de una repetición y la siguiente (cada una prueba varias seguidas). */
+const REPEAT_SEED_STEP = 1000;
 
 export type PracticePhase = 'answering' | 'revealed';
 
@@ -22,9 +27,13 @@ export interface PracticeSession {
   answer: LessonAnswer | null;
   /** Resultado del ejercicio en pantalla, tras corregir. */
   isCorrect: boolean | null;
-  /** Aciertos acumulados. */
+  /** Ejercicios resueltos, contando los recuperados al repetirlos. */
   score: number;
-  /** Aciertos finales; `null` hasta responder el último. */
+  /** Ejercicios del intento, sin contar las repeticiones. */
+  total: number;
+  /** Ya se está repitiendo lo que falló (solo en las lecciones). */
+  reviewing: boolean;
+  /** Aciertos finales a la primera; `null` hasta responder el último. */
   finalScore: number | null;
   /** Posiciones de la plantilla falladas en esta tanda (para reintentarlas). */
   failed: readonly number[];
@@ -38,18 +47,27 @@ export interface PracticeSession {
  * Las preguntas no se regeneran mientras la pantalla vive: repintar no cambia
  * el ejercicio en curso. Qué es correcto lo decide el dominio
  * (`isAnswerCorrect`); aquí solo se avanza.
+ *
+ * En una lección (`set`), cada fallo añade al final otra versión de ese
+ * ejercicio, y vuelve a añadirse hasta acertarla: la lección termina cuando no
+ * queda nada por resolver.
  */
 export function usePracticeSession(
   moduleId: ModuleId,
   seed: number,
   /** Solo estas posiciones ("Reintentar fallos"); `null` = el intento entero. */
   retry: readonly number[] | null = null,
+  /** La lección, en los módulos cuya práctica se divide en varias. */
+  set: PracticeSetId | null = null,
 ): PracticeSession {
-  const exercises = useMemo(
+  const planned = useMemo(
     () =>
-      retry === null ? generatePractice(moduleId, seed) : generateRetry(moduleId, seed, retry),
-    [moduleId, seed, retry],
+      retry === null ? generatePractice(moduleId, seed, set) : generateRetry(moduleId, seed, retry),
+    [moduleId, seed, retry, set],
   );
+  const [repeats, setRepeats] = useState<readonly LessonExercise[]>([]);
+  const exercises = useMemo(() => [...planned, ...repeats], [planned, repeats]);
+  const total = planned.length;
   const playEffect = useLessonSounds();
 
   const [index, setIndex] = useState(0);
@@ -89,20 +107,28 @@ export function usePracticeSession(
       next[index] = correct;
       return next;
     });
+    if (!correct && set !== null) {
+      // Cada repetición parte de otra semilla: `index` nunca se repite.
+      const variantSeed = seed + (index + 1) * REPEAT_SEED_STEP;
+      setRepeats((previous) => [
+        ...previous,
+        generateVariant(moduleId, set, exercise, variantSeed),
+      ]);
+    }
     setPhase('revealed');
     playEffect(correct ? 'success' : 'error');
-  }, [exercise, answer, phase, index, playEffect]);
+  }, [exercise, answer, phase, index, playEffect, moduleId, set, seed]);
 
   const advance = useCallback(() => {
     if (phase !== 'revealed') return;
     if (index + 1 >= exercises.length) {
-      setFinalScore(results.filter(Boolean).length);
+      setFinalScore(results.slice(0, total).filter(Boolean).length);
       return;
     }
     setIndex(index + 1);
     setAnswerState(null);
     setPhase('answering');
-  }, [phase, index, exercises.length, results]);
+  }, [phase, index, exercises.length, results, total]);
 
   return {
     exercises,
@@ -112,6 +138,8 @@ export function usePracticeSession(
     answer,
     isCorrect,
     score,
+    total,
+    reviewing: index >= total,
     finalScore,
     failed,
     setAnswer,

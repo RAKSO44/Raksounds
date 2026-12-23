@@ -256,7 +256,7 @@ describe('ejercicios del Módulo 2', () => {
 });
 
 describe('ejercicios del Módulo 3', () => {
-  const figuresAt = (position: number) => generatePractice('figures', 2024)[position - 1];
+  const figuresAt = (position: number) => generatePractice('figures', 2024, 'mixed')[position - 1];
   /** Lo que dura una semicorchea al tempo del módulo (72 BPM). */
   const sixteenth = 60000 / 72 / 4;
   /** Lo que se oye de una figura: una nota que dura justo lo que vale, sobre el pulso. */
@@ -271,7 +271,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('opciones con figuras: cada una suena lo que dura al tocarla y se elige', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(2);
+    const exercise = figuresAt(3);
     if (exercise.mechanic !== 'choice') throw new Error();
     const { onAnswer } = await show(exercise);
     for (const option of exercise.options) {
@@ -283,7 +283,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('de oído: las opciones no suenan hasta corregir', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(10);
+    const exercise = figuresAt(7);
     if (exercise.mechanic !== 'choice') throw new Error();
     const [option] = exercise.options;
     const { onAnswer } = await show(exercise);
@@ -295,7 +295,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('de oído: al corregir aparece la segunda nota y las opciones ya suenan', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(10);
+    const exercise = figuresAt(7);
     if (exercise.mechanic !== 'choice') throw new Error();
     const [option] = exercise.options;
     await show(exercise, true);
@@ -306,7 +306,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('referencia: "Escucha" hace sonar la negra y la segunda nota, pegadas', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(10);
+    const exercise = figuresAt(7);
     if (exercise.mechanic !== 'choice' || exercise.stimulus?.kind !== 'reference') {
       throw new Error();
     }
@@ -327,7 +327,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('equivalencia: la figura grande suena y cada fila de figuras se puede elegir', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(8);
+    const exercise = figuresAt(5);
     if (exercise.mechanic !== 'choice') throw new Error();
     const { onAnswer } = await show(exercise);
     expect(screen.queryByText('Recuerda que la duración es referencial')).toBeNull();
@@ -339,7 +339,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('completar la barra: con la barra llena entrega todas sus figuras', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(9);
+    const exercise = figuresAt(8);
     if (exercise.mechanic !== 'fill-bar') throw new Error();
     const { onAnswer } = await show(exercise);
     expect(onAnswer).toHaveBeenLastCalledWith(null);
@@ -353,7 +353,7 @@ describe('ejercicios del Módulo 3', () => {
   });
 
   it('completar la barra: si al corregir no estaba bien, muestra una forma correcta', async () => {
-    const exercise = figuresAt(9);
+    const exercise = figuresAt(8);
     await show(exercise, true);
     expect(screen.getByText('Una forma correcta:')).toBeTruthy();
     expect(screen.queryByLabelText(/Toca para ponerla en la barra/)).toBeNull();
@@ -361,7 +361,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('dictado: el parlante toca el ritmo entero y escribirlo bien lo entrega', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(16);
+    const exercise = figuresAt(14);
     if (exercise.mechanic !== 'fill-bar' || exercise.rule.kind !== 'dictation') throw new Error();
     const { figures } = exercise.rule;
     const { onAnswer } = await show(exercise);
@@ -377,13 +377,13 @@ describe('ejercicios del Módulo 3', () => {
   });
 
   it('dictado: al fallar muestra lo que sonó', async () => {
-    await show(figuresAt(13), true);
+    await show(figuresAt(10), true);
     expect(screen.getByText('Lo que sonó:')).toBeTruthy();
   });
 
   it('ordenar figuras: las fichas NO suenan (se ordenan leyendo) y se colocan', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(17);
+    const exercise = figuresAt(6);
     if (exercise.mechanic !== 'sequence') throw new Error();
     const { onAnswer } = await show(exercise);
     for (const id of exercise.answer) {

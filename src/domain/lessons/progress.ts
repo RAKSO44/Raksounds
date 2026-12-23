@@ -1,3 +1,4 @@
+import { PracticeSetId, practiceLessons, practiceSets } from './practiceSets';
 import { ModuleId } from './stages';
 
 /**
@@ -27,6 +28,11 @@ export interface ModuleProgress {
   readonly bestScore: number | null;
   readonly lastScore: number | null;
   readonly attempts: number;
+  /**
+   * Lecciones de práctica terminadas, en los módulos que se dividen en varias.
+   * Opcional: el progreso guardado antes de que existieran no lo trae.
+   */
+  readonly completedSets?: readonly PracticeSetId[];
 }
 
 export type ProgressMap = Partial<Record<ModuleId, ModuleProgress>>;
@@ -94,5 +100,48 @@ export function recordPractice(
     bestScore: Math.max(progress.bestScore ?? 0, score),
     practiceCompleted: progress.practiceCompleted || passed,
     practiceCompletedAt: progress.practiceCompletedAt ?? (passed ? at : null),
+  };
+}
+
+/**
+ * ¿Lección terminada? Quien completó la práctica del módulo cuando era una sola
+ * las conserva todas como hechas.
+ */
+export function isSetCompleted(progress: ModuleProgress, set: PracticeSetId): boolean {
+  if (set === 'mixed') return false;
+  return progress.practiceCompleted || (progress.completedSets ?? []).includes(set);
+}
+
+/** Lecciones terminadas de un módulo (0 si su práctica no se divide). */
+export function completedLessonCount(progress: ModuleProgress, id: ModuleId): number {
+  return practiceLessons(id).filter((set) => isSetCompleted(progress, set.id)).length;
+}
+
+/** Lo que toca ahora: la primera lección pendiente o, con todas hechas, la mixta. */
+export function nextPracticeSet(progress: ModuleProgress, id: ModuleId): PracticeSetId | null {
+  return practiceSets(id).find((set) => !isSetCompleted(progress, set.id))?.id ?? null;
+}
+
+/**
+ * Registra una lección terminada. No hay nota mínima: los fallos se repiten
+ * hasta acertarlos, así que terminarla es completarla. Con la última, se
+ * completa la práctica del módulo.
+ */
+export function recordSet(
+  progress: ModuleProgress,
+  id: ModuleId,
+  set: PracticeSetId,
+  at: string,
+): ModuleProgress {
+  const attempts = progress.attempts + 1;
+  if (set === 'mixed') return { ...progress, attempts };
+  const completedSets = [...new Set([...(progress.completedSets ?? []), set])];
+  const all = practiceLessons(id).every((lesson) => completedSets.includes(lesson.id));
+  return {
+    ...progress,
+    attempts,
+    completedSets,
+    practiceCompleted: progress.practiceCompleted || all,
+    practiceCompletedAt: progress.practiceCompletedAt ?? (all ? at : null),
   };
 }

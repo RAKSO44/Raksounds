@@ -2,7 +2,7 @@ import { ReactNode, useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { render, screen, userEvent } from '@testing-library/react-native';
 
-import { completeTheory, EMPTY_PROGRESS, recordPractice } from '@/domain/lessons';
+import { completeTheory, EMPTY_PROGRESS, recordPractice, recordSet } from '@/domain/lessons';
 import { ThemeProvider } from '@/shared/theme';
 
 import { useLessonProgressStore } from '../../progressStore';
@@ -147,7 +147,7 @@ describe('HomeScreen', () => {
     await user.press(screen.getByText('Entendido'));
   });
 
-  it('el módulo 3 abre su teoría y su práctica', async () => {
+  it('el módulo 3 abre su teoría y, en Ejercicios, el panel con la lección que toca', async () => {
     const user = userEvent.setup();
     await renderScreen();
     await user.press(screen.getByLabelText(/^Módulo 3: Figuras musicales/));
@@ -158,11 +158,46 @@ describe('HomeScreen', () => {
       params: { module: 'figures' },
     });
 
-    await user.press(screen.getByLabelText('Ejercicios'));
+    await user.press(screen.getByLabelText('Ejercicios (0 de 3 lecciones)'));
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByLabelText('Empezar: Lección 1'));
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: '/lesson/practice',
-      params: { module: 'figures' },
+      params: { module: 'figures', set: 'lesson1' },
     });
+  });
+
+  it('el panel propone la siguiente lección y deja repetir una hecha o saltar a la mixta', async () => {
+    useLessonProgressStore.setState({
+      modules: { figures: recordSet(EMPTY_PROGRESS, 'figures', 'lesson1', AT) },
+    });
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByLabelText(/^Módulo 3: Figuras musicales/));
+    await user.press(screen.getByLabelText('Ejercicios (1 de 3 lecciones)'));
+    expect(screen.getByLabelText('Empezar: Lección 2')).toBeTruthy();
+
+    await user.press(screen.getByLabelText('Práctica mixta: Todas las figuras'));
+    expect(screen.getByText('Practicar')).toBeTruthy();
+
+    await user.press(screen.getByLabelText('Lección 1: Redonda, blanca y negra. Completada'));
+    expect(screen.getByText('Repetir')).toBeTruthy();
+    await user.press(screen.getByLabelText('Repetir: Lección 1'));
+    expect(screen.queryByText('Repetir')).toBeNull();
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/lesson/practice',
+      params: { module: 'figures', set: 'lesson1' },
+    });
+  });
+
+  it('tocar fuera del panel lo cierra sin entrar a ninguna lección', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByLabelText(/^Módulo 3: Figuras musicales/));
+    await user.press(screen.getByLabelText('Ejercicios (0 de 3 lecciones)'));
+    await user.press(screen.getByLabelText('Cerrar'));
+    expect(screen.queryByText('Empezar')).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('marca por separado la teoría leída y los ejercicios completados', async () => {

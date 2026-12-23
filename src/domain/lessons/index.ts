@@ -7,6 +7,7 @@ export * from './module2Practice';
 export * from './module3Practice';
 export * from './noteNames';
 export * from './practice';
+export * from './practiceSets';
 export * from './progress';
 export * from './random';
 export * from './stages';

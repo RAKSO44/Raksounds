@@ -3,12 +3,24 @@ import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useFocusEffect, useRouter } from 'expo-router';
 
-import { hasPractice, ModuleId, PathModule, progressOf, STAGES } from '@/domain/lessons';
+import {
+  completedLessonCount,
+  EMPTY_PROGRESS,
+  hasPractice,
+  ModuleId,
+  PathModule,
+  practiceLessons,
+  PracticeSetId,
+  practiceSets,
+  progressOf,
+  STAGES,
+} from '@/domain/lessons';
 import { ConfirmDialog, Header } from '@/shared/design-system';
 import { useHardwareBack, useSettingsAction } from '@/shared/navigation';
 import { controls, spacing, useTheme } from '@/shared/theme';
 
 import { LessonPath, ModuleRow } from '../components/ModuleRow';
+import { PracticeSetSheet } from '../components/PracticeSetSheet';
 import { StageBanner } from '../components/StageBanner';
 import { hasTheory } from '../components/theory/theoryPages';
 import { StageDivider } from '../components/StageDivider';
@@ -40,6 +52,8 @@ export function HomeScreen() {
   const [soon, setSoon] = useState<{ module: PathModule; part: 'theory' | 'practice' } | null>(
     null,
   );
+  // El módulo cuya lección se está eligiendo.
+  const [picking, setPicking] = useState<PathModule | null>(null);
   const [visible, setVisible] = useState(true);
   // El alto de la tarjeta cambia con la etapa (un título de 2 líneas, otro de
   // 1). Si el relleno de la ruta o la línea que decide la etapa actual lo
@@ -117,7 +131,19 @@ export function HomeScreen() {
         setSoon({ module, part: theory ? 'theory' : 'practice' });
         return;
       }
+      if (!theory && practiceSets(id).length > 0) {
+        setPicking(module);
+        return;
+      }
       router.push({ pathname, params: { module: id } });
+    },
+    [router],
+  );
+
+  const startSet = useCallback(
+    (id: ModuleId, set: PracticeSetId) => {
+      setPicking(null);
+      router.push({ pathname: '/lesson/practice', params: { module: id, set } });
     },
     [router],
   );
@@ -170,6 +196,14 @@ export function HomeScreen() {
                       open={openNumber === module.number}
                       theoryDone={lesson?.theoryCompleted ?? false}
                       practiceDone={lesson?.practiceCompleted ?? false}
+                      lessonsDone={
+                        module.lessonId === null || lesson === null
+                          ? 0
+                          : completedLessonCount(lesson, module.lessonId)
+                      }
+                      lessonsTotal={
+                        module.lessonId === null ? 0 : practiceLessons(module.lessonId).length
+                      }
                       visible={visible}
                       width={rowWidth}
                       onToggle={toggle}
@@ -190,6 +224,18 @@ export function HomeScreen() {
         />
       </View>
 
+      <PracticeSetSheet
+        module={picking}
+        tone={stageTone(stageOf(picking))}
+        progress={
+          picking === null || picking.lessonId === null
+            ? EMPTY_PROGRESS
+            : progressOf(progress, picking.lessonId)
+        }
+        onStart={startSet}
+        onClose={() => setPicking(null)}
+      />
+
       <ConfirmDialog
         visible={soon !== null}
         title="Próximamente"
@@ -206,6 +252,13 @@ export function HomeScreen() {
         onCancel={() => setSoon(null)}
       />
     </View>
+  );
+}
+
+/** Número de la etapa de un módulo (0 si no hay ninguno). */
+function stageOf(module: PathModule | null): number {
+  return (
+    STAGES.find((stage) => stage.modules.some((m) => m.number === module?.number))?.number ?? 0
   );
 }
 

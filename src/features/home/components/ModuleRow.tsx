@@ -60,6 +60,9 @@ interface ModuleRowProps {
   open: boolean;
   theoryDone: boolean;
   practiceDone: boolean;
+  /** Lecciones de práctica hechas y totales; 0 en total si es una sola. */
+  lessonsDone: number;
+  lessonsTotal: number;
   /** El Home está a la vista: los cambios de estado solo se animan entonces. */
   visible: boolean;
   /**
@@ -101,6 +104,8 @@ export const ModuleRow = memo(function ModuleRow({
   open,
   theoryDone,
   practiceDone,
+  lessonsDone,
+  lessonsTotal,
   visible,
   width,
   onToggle,
@@ -308,6 +313,8 @@ export const ModuleRow = memo(function ModuleRow({
                 tone={tone}
                 theoryDone={theoryDone}
                 practiceDone={practiceDone}
+                lessonsDone={lessonsDone}
+                lessonsTotal={lessonsTotal}
                 onTheory={openTheory}
                 onPractice={openPractice}
               />

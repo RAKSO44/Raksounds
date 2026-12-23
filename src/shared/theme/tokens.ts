@@ -85,6 +85,9 @@ export const controls = {
   moduleNodeSize: 76,
   /** Ancho de cada botón (Teoría, Práctica) de la tarjeta de un módulo. */
   moduleCardButtonWidth: 64,
+  /** Rayitas del botón de Ejercicios: una por lección (caben tres bajo el ícono). */
+  lessonSegmentWidth: 8,
+  lessonSegmentHeight: 5,
   /** Grosor de la línea que separa dos etapas en la ruta. */
   stageDividerStroke: 2,
   /** Ancho máximo de la columna de la ruta en pantallas anchas. */
@@ -285,6 +288,8 @@ export const motion = {
   portion: 380,
   /** Subida/bajada de la hoja inferior de corrección. */
   sheet: 220,
+  /** Un panel sube desde abajo (o baja) mientras el fondo se oscurece (o se aclara). */
+  panel: 300,
   /** Ensanchado del micrófono de cuadrado a píldora (y vuelta). */
   micResize: 180,
   /** Fundido del contenido del micrófono (ícono, puntos) antes/después de ensancharse. */

@@ -4,12 +4,17 @@ import { PathModule } from '@/domain/lessons';
 import { PushButton, PushButtonTone, resolveTone } from '@/shared/design-system';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
+import { LessonSegments } from './LessonSegments';
+
 interface ModuleCardContentProps {
   module: PathModule;
   /** Color de la etapa: etiqueta "Módulo N" y botones sin completar. */
   tone: PushButtonTone;
   theoryDone: boolean;
   practiceDone: boolean;
+  /** Lecciones hechas y totales; 0 en total si la práctica es una sola. */
+  lessonsDone: number;
+  lessonsTotal: number;
   onTheory: () => void;
   onPractice: () => void;
 }
@@ -25,11 +30,18 @@ export function ModuleCardContent({
   tone,
   theoryDone,
   practiceDone,
+  lessonsDone,
+  lessonsTotal,
   onTheory,
   onPractice,
 }: ModuleCardContentProps) {
   const { colors } = useTheme();
   const stage = resolveTone(tone, colors);
+  const practiceLabel = practiceDone
+    ? 'Ejercicios (completados)'
+    : lessonsTotal > 0
+      ? `Ejercicios (${lessonsDone} de ${lessonsTotal} lecciones)`
+      : 'Ejercicios';
 
   return (
     <View style={styles.row}>
@@ -60,8 +72,13 @@ export function ModuleCardContent({
           variant="solid"
           tone={practiceDone ? 'warning' : tone}
           icon="play"
+          glyph={
+            lessonsTotal > 0
+              ? () => <LessonSegments done={lessonsDone} total={lessonsTotal} />
+              : undefined
+          }
           fillHeight
-          accessibilityLabel={practiceDone ? 'Ejercicios (completados)' : 'Ejercicios'}
+          accessibilityLabel={practiceLabel}
           style={styles.action}
           onPress={onPractice}
         />

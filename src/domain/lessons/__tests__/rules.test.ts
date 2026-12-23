@@ -28,6 +28,10 @@ import {
   practicePassScore,
   recordPractice,
   recordRetry,
+  recordSet,
+  completedLessonCount,
+  isSetCompleted,
+  nextPracticeSet,
 } from '../progress';
 import { seededRandom, shuffleUnordered } from '../random';
 import { LESSON_MODULES, moduleById, STAGES } from '../stages';
@@ -434,5 +438,47 @@ describe('sonido de silencios, puntillo y ligadura (Módulos 5 y 6)', () => {
     if (clip.kind !== 'rhythm') throw new Error('clip de ritmo');
     expect(clip.pulseOnsetsMs).toHaveLength(4);
     expect(clipDurationMs(clip)).toBe(4 * beat);
+  });
+});
+
+describe('progreso por lecciones (Módulo 3)', () => {
+  const at = '2026-12-22T10:00:00.000Z';
+
+  it('propone la primera pendiente y, con las tres hechas, completa y pasa a la mixta', () => {
+    let progress = EMPTY_PROGRESS;
+    expect(nextPracticeSet(progress, 'figures')).toBe('lesson1');
+    progress = recordSet(progress, 'figures', 'lesson1', at);
+    expect(nextPracticeSet(progress, 'figures')).toBe('lesson2');
+    progress = recordSet(progress, 'figures', 'lesson2', at);
+    expect(progress.practiceCompleted).toBe(false);
+    progress = recordSet(progress, 'figures', 'lesson3', at);
+    expect(progress).toMatchObject({ practiceCompleted: true, practiceCompletedAt: at });
+    expect(nextPracticeSet(progress, 'figures')).toBe('mixed');
+  });
+
+  it('se pueden hacer en cualquier orden; repetir una no la cuenta dos veces', () => {
+    let progress = recordSet(EMPTY_PROGRESS, 'figures', 'lesson3', at);
+    progress = recordSet(progress, 'figures', 'lesson3', at);
+    expect(completedLessonCount(progress, 'figures')).toBe(1);
+    expect(progress.attempts).toBe(2);
+    expect(nextPracticeSet(progress, 'figures')).toBe('lesson1');
+  });
+
+  it('la práctica mixta no completa nada por sí sola', () => {
+    const progress = recordSet(EMPTY_PROGRESS, 'figures', 'mixed', at);
+    expect(progress.practiceCompleted).toBe(false);
+    expect(completedLessonCount(progress, 'figures')).toBe(0);
+    expect(isSetCompleted(progress, 'mixed')).toBe(false);
+  });
+
+  it('quien completó la práctica antes de dividirla conserva las tres hechas', () => {
+    const { completedSets: _none, ...old } = recordPractice(EMPTY_PROGRESS, 17, 17, at);
+    expect(completedLessonCount(old, 'figures')).toBe(3);
+    expect(nextPracticeSet(old, 'figures')).toBe('mixed');
+  });
+
+  it('un módulo sin dividir no tiene lecciones', () => {
+    expect(nextPracticeSet(EMPTY_PROGRESS, 'notes')).toBeNull();
+    expect(completedLessonCount(EMPTY_PROGRESS, 'notes')).toBe(0);
   });
 });

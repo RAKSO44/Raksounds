@@ -68,4 +68,17 @@ describe('PracticeResultScreen', () => {
       jest.useRealTimers();
     }
   });
+
+  it('una lección siempre queda completada: aciertos a la primera y sin reintento', async () => {
+    await renderScreen({ module: 'figures', set: 'lesson2', score: '5' });
+    expect(screen.getByText('5/12')).toBeTruthy();
+    expect(screen.getByText('aciertos a la primera')).toBeTruthy();
+    expect(screen.getByText('¡Lección 2 completada!')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reintentar fallos' })).toBeNull();
+  });
+
+  it('la lección que completa los ejercicios del módulo lo dice', async () => {
+    await renderScreen({ module: 'figures', set: 'lesson3', score: '14', completed: '1' });
+    expect(screen.getByText(/^¡Práctica completada! Te falta la teoría/)).toBeTruthy();
+  });
 });
