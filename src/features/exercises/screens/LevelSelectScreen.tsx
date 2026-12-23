@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import { parseExerciseMode } from '@/domain/ear-training';
+import { EXERCISE_KINDS, parseExerciseKind } from '@/domain/ear-training';
 import { parseSingingKind } from '@/domain/singing';
 import { BottomActionBar, Header } from '@/shared/design-system';
 import { spacing, useTheme } from '@/shared/theme';
@@ -24,10 +24,10 @@ export function LevelSelectScreen() {
   const [selected, setSelected] = useState<number | null>(null);
 
   // Un modo desconocido en la ruta (enlace viejo o escrito a mano) cae en el
-  // combinado en vez de dejar la pantalla sin título ni destino.
+  // primer tipo en vez de dejar la pantalla sin título ni destino.
   const singingKind = parseSingingKind(params.mode);
-  const exerciseMode = parseExerciseMode(params.mode) ?? 'mixed';
-  const title = singingKind === null ? MODE_LABELS[exerciseMode] : SINGING_LABELS[singingKind];
+  const exerciseKind = parseExerciseKind(params.mode) ?? EXERCISE_KINDS[0];
+  const title = singingKind === null ? MODE_LABELS[exerciseKind] : SINGING_LABELS[singingKind];
 
   const start = () => {
     if (selected === null) return;
@@ -36,7 +36,7 @@ export function LevelSelectScreen() {
       router.push({ pathname: '/exercise/sing', params: { kind: singingKind, level } });
       return;
     }
-    router.push({ pathname: '/exercise/round', params: { mode: exerciseMode, level } });
+    router.push({ pathname: '/exercise/round', params: { mode: exerciseKind, level } });
   };
 
   return (
@@ -44,7 +44,7 @@ export function LevelSelectScreen() {
       <Header title={title} onBack={() => router.back()} />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {levelRowsFor(singingKind ?? exerciseMode).map((row) => (
+        {levelRowsFor(singingKind ?? exerciseKind).map((row) => (
           <LevelOption
             key={row.number}
             number={row.number}

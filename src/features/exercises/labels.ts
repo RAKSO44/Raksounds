@@ -5,7 +5,6 @@ import {
   EXERCISE_LEVELS,
   ExerciseKind,
   ExerciseLevel,
-  ExerciseMode,
   intervalBySemitones,
   INTERVALS,
   IntervalId,
@@ -81,26 +80,17 @@ export function intervalLevelSummary(level: ExerciseLevel): string {
   return level.number === 1 ? added : `+ ${added}`;
 }
 
-export const MODE_LABELS: Record<ExerciseMode, string> = {
-  mixed: 'Mixto',
+export const MODE_LABELS: Record<ExerciseKind, string> = {
   interval: 'Identificación de intervalo',
   note: 'Identificación de nota',
 };
 
-export const MODE_DESCRIPTIONS: Record<ExerciseMode, string> = {
-  mixed: 'Los dos tipos, mezclados',
+export const MODE_DESCRIPTIONS: Record<ExerciseKind, string> = {
   interval: 'Suenan dos notas: di qué intervalo forman',
   note: 'Encuentra la nota que está al intervalo pedido',
 };
 
-/**
- * El modo mezclado se pinta como una columna a la derecha de los dos tipos
- * sueltos, así que su nombre va letra a letra en vertical.
- */
-export const MIXED_VERTICAL_LABEL = MODE_LABELS.mixed.toUpperCase().split('').join('\n');
-
-export const MODE_ICONS: Record<ExerciseMode, IconName> = {
-  mixed: 'shuffle-variant',
+export const MODE_ICONS: Record<ExerciseKind, IconName> = {
   interval: 'ruler',
   note: 'music-note',
 };
@@ -309,7 +299,7 @@ export interface LevelRow {
  * Niveles que se ofrecen para un modo: los 7 de intervalos para todo lo que
  * trabaja intervalos (identificar o cantar), los 5 de acordes para cantar notas.
  */
-export function levelRowsFor(mode: ExerciseMode | SingingKind): readonly LevelRow[] {
+export function levelRowsFor(mode: ExerciseKind | SingingKind): readonly LevelRow[] {
   if (mode === 'singNote') {
     return CHORD_LEVELS.map((level) => ({
       number: level.number,

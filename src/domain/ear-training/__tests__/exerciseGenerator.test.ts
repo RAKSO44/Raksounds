@@ -6,7 +6,7 @@ import {
   EXERCISES_PER_ROUND,
   midiAtInterval,
   OPTIONS_PER_EXERCISE,
-  parseExerciseMode,
+  parseExerciseKind,
   RandomSource,
 } from '../exerciseGenerator';
 import { semitonesOf } from '../intervals';
@@ -123,25 +123,14 @@ describe('createExercise', () => {
 
 describe('createRound', () => {
   it('genera diez ejercicios por defecto', () => {
-    const round = createRound({ mode: 'interval', level: LEVEL_7, random: seededRandom(2) });
+    const round = createRound({ kind: 'interval', level: LEVEL_7, random: seededRandom(2) });
     expect(round).toHaveLength(EXERCISES_PER_ROUND);
     expect(round.every((exercise) => exercise.kind === 'interval')).toBe(true);
   });
 
-  it('en modo mixto aparecen los dos tipos de ejercicio', () => {
-    const round = createRound({
-      mode: 'mixed',
-      level: LEVEL_7,
-      random: seededRandom(9),
-      count: 40,
-    });
-    const kinds = new Set(round.map((exercise) => exercise.kind));
-    expect(kinds).toEqual(new Set(['interval', 'note']));
-  });
-
   it('nunca repite el mismo intervalo en dos ejercicios seguidos', () => {
     const round = createRound({
-      mode: 'mixed',
+      kind: 'note',
       level: LEVEL_7,
       random: seededRandom(4),
       count: 60,
@@ -152,15 +141,16 @@ describe('createRound', () => {
   });
 });
 
-describe('parseExerciseMode', () => {
-  it('acepta los modos conocidos', () => {
-    expect(parseExerciseMode('mixed')).toBe('mixed');
-    expect(parseExerciseMode('interval')).toBe('interval');
-    expect(parseExerciseMode('note')).toBe('note');
+describe('parseExerciseKind', () => {
+  it('acepta los tipos conocidos', () => {
+    expect(parseExerciseKind('interval')).toBe('interval');
+    expect(parseExerciseKind('note')).toBe('note');
   });
 
   it('rechaza cualquier otra cosa que llegue por la ruta', () => {
-    expect(parseExerciseMode('otro')).toBeNull();
-    expect(parseExerciseMode(undefined)).toBeNull();
+    expect(parseExerciseKind('otro')).toBeNull();
+    // El modo Mixto ya no existe: un enlace viejo no debe colarse.
+    expect(parseExerciseKind('mixed')).toBeNull();
+    expect(parseExerciseKind(undefined)).toBeNull();
   });
 });

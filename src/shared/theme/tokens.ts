@@ -48,8 +48,6 @@ export const controls = {
   feedbackBadgeSize: 36,
   /** Separación entre el icono de una estadística del resumen y su cifra. */
   statIconGap: 12,
-  /** Ancho de la columna vertical del modo mixto en el menú de Ejercicios. */
-  verticalOptionWidth: 56,
   /** Lado del botón de micrófono en reposo (cuadrado, como en Duolingo). */
   micButtonSize: 88,
   /** Ancho del botón de micrófono al escuchar (se ensancha a una píldora). */

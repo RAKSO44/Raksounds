@@ -6,7 +6,7 @@ import {
   createRound,
   Exercise,
   ExerciseLevel,
-  ExerciseMode,
+  ExerciseKind,
   IntervalId,
   RoundSummary,
   summarizeRound,
@@ -51,15 +51,15 @@ export interface ExerciseRound {
 }
 
 interface RoundOptions {
-  readonly mode: ExerciseMode;
+  readonly kind: ExerciseKind;
   readonly level: ExerciseLevel;
 }
 
-export function useExerciseRound({ mode, level }: RoundOptions): ExerciseRound {
+export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
   // La ronda se genera UNA vez: el usuario no debe ver cambiar las preguntas
   // por un repintado. `Math.random` entra aquí, en la capa de composición, para
   // que el generador del dominio siga siendo puro.
-  const [exercises] = useState(() => createRound({ mode, level, random: Math.random }));
+  const [exercises] = useState(() => createRound({ kind, level, random: Math.random }));
   const playEffect = useSoundEffects();
 
   const [index, setIndex] = useState(0);

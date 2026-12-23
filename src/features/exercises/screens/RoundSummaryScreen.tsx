@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import { parseExerciseMode } from '@/domain/ear-training';
+import { EXERCISE_KINDS, parseExerciseKind } from '@/domain/ear-training';
 import { BottomActionBar, Header } from '@/shared/design-system';
 import { useHardwareBack } from '@/shared/navigation';
 import { spacing, useTheme } from '@/shared/theme';
@@ -25,7 +25,7 @@ export function RoundSummaryScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ mode?: string; summary?: string }>();
 
-  const mode = parseExerciseMode(params.mode) ?? 'mixed';
+  const kind = parseExerciseKind(params.mode) ?? EXERCISE_KINDS[0];
   const summary = decodeRoundSummary(params.summary);
 
   useRoundEndSound(summary?.accuracy ?? null);
@@ -42,7 +42,7 @@ export function RoundSummaryScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title={MODE_LABELS[mode]} />
+      <Header title={MODE_LABELS[kind]} />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {summary !== null && <RoundSummaryView summary={summary} />}

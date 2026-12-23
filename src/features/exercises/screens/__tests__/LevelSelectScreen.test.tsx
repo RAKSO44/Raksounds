@@ -76,11 +76,11 @@ describe('LevelSelectScreen', () => {
     });
   });
 
-  it('un modo desconocido en la ruta cae en el mixto', async () => {
+  it('un modo desconocido en la ruta cae en el primer tipo', async () => {
     mockParams = { mode: 'inventado' };
     await renderScreen();
 
-    expect(screen.getByText('Mixto')).toBeOnTheScreen();
+    expect(screen.getByText('Identificación de intervalo')).toBeOnTheScreen();
   });
 
   it('la flecha de la cabecera vuelve atrás', async () => {

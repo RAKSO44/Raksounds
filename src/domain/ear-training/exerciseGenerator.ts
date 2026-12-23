@@ -15,11 +15,7 @@ export type ExerciseKind =
   /** Suena la base y tres candidatas; hay que decir CUÁL está al intervalo pedido. */
   | 'note';
 
-/** Lo que el usuario elige en el menú: un tipo concreto o los dos mezclados. */
-export type ExerciseMode = ExerciseKind | 'mixed';
-
-export const EXERCISE_MODES: readonly ExerciseMode[] = ['mixed', 'interval', 'note'];
-
+/** Los tipos, en el orden en que se aprenden. */
 export const EXERCISE_KINDS: readonly ExerciseKind[] = ['interval', 'note'];
 
 /** Devuelve un número en [0, 1), como `Math.random`. */
@@ -108,7 +104,7 @@ export function createExercise({ level, kind, random, avoid }: ExerciseOptions):
 }
 
 interface RoundOptions {
-  readonly mode: ExerciseMode;
+  readonly kind: ExerciseKind;
   readonly level: ExerciseLevel;
   readonly random: RandomSource;
   readonly count?: number;
@@ -116,20 +112,19 @@ interface RoundOptions {
 
 /** Ronda completa: la lista de ejercicios se fija de una vez al empezar. */
 export function createRound({
-  mode,
+  kind,
   level,
   random,
   count = EXERCISES_PER_ROUND,
 }: RoundOptions): readonly Exercise[] {
   const exercises: Exercise[] = [];
   for (let i = 0; i < count; i += 1) {
-    const kind = mode === 'mixed' ? pick(EXERCISE_KINDS, random) : mode;
     exercises.push(createExercise({ level, kind, random, avoid: exercises[i - 1]?.answer }));
   }
   return exercises;
 }
 
-/** Valida un modo llegado de fuera (parámetro de ruta). */
-export function parseExerciseMode(value: string | undefined): ExerciseMode | null {
-  return EXERCISE_MODES.find((mode) => mode === value) ?? null;
+/** Valida un tipo llegado de fuera (parámetro de ruta). */
+export function parseExerciseKind(value: string | undefined): ExerciseKind | null {
+  return EXERCISE_KINDS.find((kind) => kind === value) ?? null;
 }
