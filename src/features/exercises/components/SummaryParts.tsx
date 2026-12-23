@@ -36,12 +36,15 @@ export function SummaryHero({
   accuracy,
   correctCount,
   closeCount = 0,
+  correctedCount = 0,
   total,
 }: {
   accuracy: number;
   correctCount: number;
   /** "Casi" de la entonación, que suman medio punto: se nombran para que el % cuadre. */
   closeCount?: number;
+  /** Afinadas en el reintento. Informativo: no suma al porcentaje. */
+  correctedCount?: number;
   total: number;
 }) {
   const { colors } = useTheme();
@@ -58,6 +61,11 @@ export function SummaryHero({
         {correctCount} de {total} correctas
         {closeCount > 0 ? ` · ${closeCount} casi (½ punto)` : ''}
       </Text>
+      {correctedCount > 0 && (
+        <Text style={[styles.heroCaption, { color: colors.textSecondary }]}>
+          Corregidas al reintentar: {correctedCount}
+        </Text>
+      )}
     </View>
   );
 }

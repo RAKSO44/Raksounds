@@ -20,6 +20,7 @@ const SUMMARY: SingingSummary = {
   total: 10,
   correctCount: 7,
   closeCount: 0,
+  correctedCount: 2,
   accuracy: 0.7,
   averageMs: 5200,
   averageReplays: 1,
@@ -57,6 +58,7 @@ describe('SingingSummaryScreen', () => {
 
     expect(screen.getByText('Entonación de notas')).toBeOnTheScreen();
     expect(screen.getByText('70%')).toBeOnTheScreen();
+    expect(screen.getByText('Corregidas al reintentar: 2')).toBeOnTheScreen();
     expect(screen.getByText('18')).toBeOnTheScreen();
     expect(screen.getByText('cents de desvío medio')).toBeOnTheScreen();
     expect(

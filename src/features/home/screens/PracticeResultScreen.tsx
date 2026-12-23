@@ -158,7 +158,7 @@ export function PracticeResultScreen() {
         onPress={finish}
         secondary={
           set === null && failed !== '' && score < total
-            ? { label: 'Reintentar fallos', onPress: retryFailed }
+            ? [{ label: 'Reintentar fallos', onPress: retryFailed }]
             : undefined
         }
       />

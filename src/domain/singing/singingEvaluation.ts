@@ -8,7 +8,8 @@ import { SingingExercise } from './singingGenerator';
  * Se califica SIN IMPORTAR LA OCTAVA (decisión de producto): el piano suena en
  * C4–C6 y una voz grave canta naturalmente una octava abajo, así que cantar el
  * Sol pedido en cualquier octava es correcto. La consecuencia conocida es que
- * en entonación de intervalos la 8ª justa se acierta repitiendo la nota base.
+ * en entonación de intervalos la 8ª justa y el unísono se aciertan igual:
+ * repitiendo la nota base.
  *
  * Las desviaciones se miden en cents (1 semitono = 100 cents).
  */
@@ -69,6 +70,14 @@ function foldToOctave(semitones: number): number {
   return folded > 6 ? folded - 12 : folded;
 }
 
+/**
+ * Cents que separan una altura cantada de la pedida, plegados a la octava más
+ * cercana: positivo = más alto, negativo = más bajo.
+ */
+export function centsBetween(sungMidi: number, targetMidi: number): number {
+  return foldToOctave(sungMidi - targetMidi) * 100;
+}
+
 export function verdictFor(centsOff: number): SingingVerdict {
   const distance = Math.abs(centsOff);
   if (distance <= PERFECT_CENTS) return 'perfect';
@@ -78,7 +87,7 @@ export function verdictFor(centsOff: number): SingingVerdict {
 }
 
 export function evaluateSinging(exercise: SingingExercise, sungMidi: number): SingingEvaluation {
-  const centsOff = Math.round(foldToOctave(sungMidi - exercise.targetMidi) * 100);
+  const centsOff = Math.round(centsBetween(sungMidi, exercise.targetMidi));
   const sungOffset = ((Math.round(sungMidi - exercise.rootMidi) % 12) + 12) % 12;
   return { verdict: verdictFor(centsOff), centsOff, sungOffset };
 }

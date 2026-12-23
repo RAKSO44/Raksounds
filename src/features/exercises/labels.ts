@@ -15,6 +15,7 @@ import { formatNoteName, Note } from '@/domain/music-theory';
 import {
   CHORD_LEVELS,
   ChordFunction,
+  LiveTuningCue,
   SingingEvaluation,
   SingingExercise,
   SingingKind,
@@ -266,6 +267,23 @@ export function singingDetailLabel(
       ? formatNoteName(sungNoteName(exercise, evaluation))
       : `la ${CHORD_FUNCTION_LABELS[fn]}`;
   return `Cantaste ${sung}; era ${target}`;
+}
+
+const LIVE_CUES: Record<LiveTuningCue, string> = {
+  sing: 'Canta y mantén la nota',
+  higher: 'Más agudo ↑',
+  lower: 'Más grave ↓',
+  hold: '¡Ahí! Mantenla…',
+};
+
+/** Segunda línea de la hoja mientras se reintenta: qué hacer con la voz ahora. */
+export function liveTuningDetailLabel(
+  status: 'starting' | 'listening' | 'done',
+  cue: LiveTuningCue,
+): string {
+  if (status === 'starting') return 'Abriendo el micrófono…';
+  if (status === 'done') return 'Mantuviste la nota afinada';
+  return LIVE_CUES[cue];
 }
 
 /** Etiqueta corta de un objetivo fallado, para el resumen ("5ªJ", "3ª"). */

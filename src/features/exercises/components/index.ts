@@ -11,3 +11,4 @@ export * from './SummaryParts';
 export * from './ChordKeyboard';
 export * from './TuningGauge';
 export * from './LevelScopeSheet';
+export * from './SingingFeedback';

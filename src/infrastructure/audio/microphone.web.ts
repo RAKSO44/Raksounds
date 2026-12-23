@@ -8,26 +8,56 @@ import {
 /**
  * Micrófono en web. El `AudioRecorder` de react-native-audio-api no tiene
  * implementación web, así que aquí se usa la API del navegador directamente:
- * `getUserMedia` → `AnalyserNode`, leyendo un bloque cada ~46 ms (el mismo
- * tamaño que entrega el nativo). Requiere HTTPS (GitHub Pages lo es) o
+ * `getUserMedia` → un `AudioWorklet` que junta bloques del mismo tamaño que
+ * entrega el nativo. Los bloques son CONTIGUOS (antes se leía un `AnalyserNode`
+ * con un temporizador, que repetía y perdía trozos): hace falta para poder
+ * volver a oír la toma sin cortes. Requiere HTTPS (GitHub Pages lo es) o
  * localhost.
  */
 
 const BLOCK_SIZE = 2048;
 
+/** Corre en el hilo de audio del navegador: se carga como módulo aparte. */
+const PROCESSOR_NAME = 'raksound-microphone-blocks';
+const PROCESSOR_SOURCE = `
+registerProcessor('${PROCESSOR_NAME}', class extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.block = new Float32Array(${BLOCK_SIZE});
+    this.filled = 0;
+  }
+  process(inputs) {
+    const input = inputs[0][0];
+    if (input === undefined) return true;
+    for (let i = 0; i < input.length; i += 1) {
+      this.block[this.filled] = input[i];
+      this.filled += 1;
+      if (this.filled === this.block.length) {
+        this.port.postMessage(this.block.slice());
+        this.filled = 0;
+      }
+    }
+    return true;
+  }
+});
+`;
+
 interface Session {
   stream: MediaStream;
   context: AudioContext;
-  timer: ReturnType<typeof setInterval>;
+  node: AudioWorkletNode;
 }
 
 let session: Session | null = null;
+/** Cambia con cada `stop`: así una apertura a medias sabe que ya no la quieren. */
+let generation = 0;
 
 async function stop(): Promise<void> {
+  generation += 1;
   if (session === null) return;
-  const { stream, context, timer } = session;
+  const { stream, context, node } = session;
   session = null;
-  clearInterval(timer);
+  node.port.onmessage = null;
   stream.getTracks().forEach((track) => track.stop());
   await context.close().catch(() => undefined);
 }
@@ -67,23 +97,43 @@ async function requestPermission(): Promise<MicrophonePermission> {
 
 async function start(onFrame: (frame: MicrophoneFrame) => void): Promise<MicrophoneStartResult> {
   await stop();
+  const opening = generation;
   const stream = await openStream();
   if (typeof stream === 'string') return stream;
 
   const context = new AudioContext();
-  const analyser = context.createAnalyser();
-  analyser.fftSize = BLOCK_SIZE;
-  context.createMediaStreamSource(stream).connect(analyser);
-
-  const intervalMs = (BLOCK_SIZE / context.sampleRate) * 1000;
-  const timer = setInterval(() => {
-    const samples = new Float32Array(BLOCK_SIZE);
-    analyser.getFloatTimeDomainData(samples);
-    onFrame({ samples, sampleRate: context.sampleRate });
-  }, intervalMs);
-
-  session = { stream, context, timer };
-  return 'started';
+  const discard = () => {
+    stream.getTracks().forEach((track) => track.stop());
+    context.close().catch(() => undefined);
+  };
+  const moduleUrl = URL.createObjectURL(
+    new Blob([PROCESSOR_SOURCE], { type: 'application/javascript' }),
+  );
+  try {
+    await context.audioWorklet.addModule(moduleUrl);
+    // Se cerró mientras se abría: no debe quedar escuchando.
+    if (opening !== generation) {
+      discard();
+      return 'started';
+    }
+    const node = new AudioWorkletNode(context, PROCESSOR_NAME, {
+      channelCount: 1,
+      channelCountMode: 'explicit',
+    });
+    node.port.onmessage = (event: MessageEvent<Float32Array>) =>
+      onFrame({ samples: event.data, sampleRate: context.sampleRate });
+    context.createMediaStreamSource(stream).connect(node);
+    // Sin salida conectada el navegador puede no procesar el nodo. Su salida es
+    // silencio: el micrófono no se oye por los altavoces.
+    node.connect(context.destination);
+    session = { stream, context, node };
+    return 'started';
+  } catch {
+    discard();
+    return 'unavailable';
+  } finally {
+    URL.revokeObjectURL(moduleUrl);
+  }
 }
 
 export const microphone: IMicrophone = { requestPermission, start, stop };

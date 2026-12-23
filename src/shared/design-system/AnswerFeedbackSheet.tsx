@@ -80,7 +80,8 @@ interface AnswerFeedbackSheetProps {
  * hoja está arriba). Por eso reserva `bottomInset` —el alto de esa barra— y no
  * redondea sus esquinas superiores.
  *
- * El contenido se "congela" mientras la hoja baja: si no, al avanzar al
+ * Arriba, el contenido puede cambiar (la afinación en vivo de un reintento). Se
+ * "congela" mientras la hoja baja: si no, al avanzar al
  * siguiente ejercicio se vería un fotograma con la corrección equivocada.
  */
 export function AnswerFeedbackSheet({
@@ -94,15 +95,15 @@ export function AnswerFeedbackSheet({
 }: AnswerFeedbackSheetProps) {
   const { colors } = useTheme();
 
-  // Instantánea del último contenido mostrado, junto al `visible` con el que se
-  // tomó. Solo se refresca en el flanco de SUBIDA, que es cuando la corrección
-  // es la del ejercicio en pantalla; al bajar se conserva tal cual.
-  const [displayed, setDisplayed] = useState({ visible, result, title, detail, accessory });
-  if (visible !== displayed.visible) {
-    setDisplayed(
-      visible ? { visible, result, title, detail, accessory } : { ...displayed, visible },
-    );
-  }
+  // Instantánea del último contenido mostrado con la hoja arriba, que es cuando
+  // la corrección es la del ejercicio en pantalla; al bajar se conserva tal cual.
+  const [displayed, setDisplayed] = useState({ result, title, detail, accessory });
+  const stale =
+    displayed.result !== result ||
+    displayed.title !== title ||
+    displayed.detail !== detail ||
+    displayed.accessory !== accessory;
+  if (visible && stale) setDisplayed({ result, title, detail, accessory });
 
   // Empieza muy abajo (aún no se conoce el alto real): así no hay un fotograma
   // con la hoja visible antes de la primera medición.

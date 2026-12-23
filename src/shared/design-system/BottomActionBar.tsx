@@ -12,13 +12,18 @@ import { PushButton } from './PushButton';
  */
 export interface SecondaryAction {
   label: string;
+  disabled?: boolean;
+  accessibilityLabel?: string;
   onPress: () => void;
 }
 
 interface BottomActionBarProps {
   label: string;
-  /** Acción adicional sobre la principal (p. ej. "Reintentar fallos"). */
-  secondary?: SecondaryAction;
+  /**
+   * Acciones adicionales sobre la principal (p. ej. "Reintentar fallos"). Si
+   * son varias comparten fila, a partes iguales: sus textos deben ser cortos.
+   */
+  secondary?: readonly SecondaryAction[];
   disabled?: boolean;
   onPress: () => void;
   /**
@@ -45,7 +50,7 @@ interface BottomActionBarProps {
  */
 export function BottomActionBar({
   label,
-  secondary,
+  secondary = [],
   disabled = false,
   transparent = false,
   onPress,
@@ -69,15 +74,22 @@ export function BottomActionBar({
           : { backgroundColor: colors.background, borderTopColor: colors.border },
       ]}
     >
-      {secondary !== undefined && (
-        <PushButton
-          variant="selectable"
-          size="compact"
-          label={secondary.label}
-          labelStyle={typography.headerTitle}
-          fullWidth
-          onPress={secondary.onPress}
-        />
+      {secondary.length > 0 && (
+        <View style={styles.secondaryRow}>
+          {secondary.map((action, index) => (
+            <PushButton
+              key={index}
+              variant="selectable"
+              size="compact"
+              label={action.label}
+              labelStyle={secondary.length > 1 ? typography.note : typography.headerTitle}
+              disabled={action.disabled}
+              accessibilityLabel={action.accessibilityLabel}
+              style={styles.secondaryAction}
+              onPress={action.onPress}
+            />
+          ))}
+        </View>
       )}
       <PushButton
         variant="solid"
@@ -101,6 +113,13 @@ const styles = StyleSheet.create({
     borderTopColor: 'transparent',
     padding: spacing.md,
     gap: spacing.sm,
+  },
+  secondaryRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  secondaryAction: {
+    flex: 1,
   },
   barTransparent: {
     backgroundColor: 'transparent',

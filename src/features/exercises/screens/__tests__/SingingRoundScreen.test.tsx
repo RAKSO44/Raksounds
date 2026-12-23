@@ -250,6 +250,82 @@ describe('SingingRoundScreen — entonación de intervalos', () => {
   );
 });
 
+describe('SingingRoundScreen — tras corregir', () => {
+  const { voicePlayback } = jest.requireMock<{
+    voicePlayback: { play: jest.Mock; stop: jest.Mock };
+  }>('@/infrastructure/audio/voicePlayback');
+
+  /** Entrega `count` bloques de `midi` (32 bloques ≈ 1,5 s). */
+  async function hold(midi: number | null, count: number) {
+    await act(async () => {
+      for (let i = 0; i < count; i += 1) mockOnFrame?.(block(midi));
+    });
+  }
+
+  async function singFirst(midi: number) {
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByRole('button', { name: 'Cantar' }));
+    await sing(midi);
+    return user;
+  }
+
+  it('se puede volver a oír la toma, también al acertar', async () => {
+    voicePlayback.play.mockClear();
+    const user = await singFirst(72);
+    expect(screen.queryByText('Reintentar')).toBeNull();
+
+    await user.press(screen.getByRole('button', { name: 'Oír mi voz' }));
+    const [recording] = voicePlayback.play.mock.calls[0];
+    expect(recording.sampleRate).toBe(SAMPLE_RATE);
+    // Los 15 bloques con voz y algo de aire, sin el silencio de los extremos.
+    expect(recording.samples.length).toBeGreaterThanOrEqual(15 * BLOCK);
+    expect(recording.samples.length).toBeLessThan(25 * BLOCK);
+    expect(screen.getByRole('button', { name: 'Detener mi voz' })).toBeOnTheScreen();
+  });
+
+  it('el reintento guía a la voz y se corrige al sostener la nota', async () => {
+    const user = await singFirst(67);
+    await user.press(screen.getByText('Reintentar'));
+    expect(screen.getByText('Afina C5')).toBeOnTheScreen();
+
+    await hold(null, 6);
+    expect(screen.getByText('Canta y mantén la nota')).toBeOnTheScreen();
+    await hold(70, 8);
+    expect(screen.getByText('Más agudo ↑')).toBeOnTheScreen();
+    await hold(73, 8);
+    expect(screen.getByText('Más grave ↓')).toBeOnTheScreen();
+    await hold(72, 20);
+    expect(screen.getByText('¡Ahí! Mantenla…')).toBeOnTheScreen();
+    await hold(72, 20);
+
+    expect(screen.getByText('¡Corregido!')).toBeOnTheScreen();
+    expect(screen.queryByText('Reintentar')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled();
+  });
+
+  it('un "casi" también se puede reintentar, y detenerlo vuelve a la corrección', async () => {
+    const user = await singFirst(71.65);
+    await user.press(screen.getByText('Reintentar'));
+    mockMicStop.mockClear();
+    await user.press(screen.getByText('Detener'));
+
+    expect(mockMicStop).toHaveBeenCalled();
+    expect(screen.getByText('¡Casi!')).toBeOnTheScreen();
+    expect(screen.getByText('Reintentar')).toBeOnTheScreen();
+  });
+
+  it('se puede continuar a mitad de un reintento: cierra el micrófono', async () => {
+    const user = await singFirst(67);
+    await user.press(screen.getByText('Reintentar'));
+    mockMicStop.mockClear();
+    await user.press(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(mockMicStop).toHaveBeenCalled();
+    expect(screen.getByText('Toca el micrófono y canta')).toBeOnTheScreen();
+  });
+});
+
 describe('SingingRoundScreen — entonación de notas', () => {
   it('una sola tecla hace sonar todas las notas del acorde a la vez', async () => {
     mockParams = { kind: 'singNote', level: '3' };

@@ -110,6 +110,7 @@ export function decodeSingingSummary(raw: string | undefined): SingingSummary | 
     total,
     correctCount,
     closeCount: numberAt(source, 'closeCount') ?? 0,
+    correctedCount: numberAt(source, 'correctedCount') ?? 0,
     accuracy,
     averageMs,
     averageReplays,

@@ -34,6 +34,7 @@ export function SingingSummaryView({ summary }: SingingSummaryViewProps) {
           accuracy={summary.accuracy}
           correctCount={summary.correctCount}
           closeCount={summary.closeCount}
+          correctedCount={summary.correctedCount}
           total={summary.total}
         />
       </SummaryRow>

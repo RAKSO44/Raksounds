@@ -41,6 +41,8 @@ export interface SingingRound {
   registerListen: (key: string) => void;
   /** Califica la altura cantada (MIDI continuo). */
   submit: (sungMidi: number) => void;
+  /** El reintento salió bien. Se anota y se celebra, pero la nota no cambia. */
+  markCorrected: () => void;
   /** Pasa al siguiente ejercicio o, si era el último, al resumen. */
   advance: () => void;
 }
@@ -89,6 +91,7 @@ export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): Sin
         centsOff: result.centsOff,
         elapsedMs: Date.now() - startedAt.current,
         replayCount: countReplays(listened.current),
+        corrected: false,
       });
 
       // Un "casi" suma medio punto: dio con la nota, así que suena a acierto.
@@ -105,6 +108,14 @@ export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): Sin
     },
     [phase, exercise, playEffect],
   );
+
+  const markCorrected = useCallback(() => {
+    const last = records.current.length - 1;
+    if (phase !== 'revealed' || last < 0) return;
+    records.current[last] = { ...records.current[last], corrected: true };
+    hapticSuccess();
+    playEffect('success');
+  }, [phase, playEffect]);
 
   const advance = useCallback(() => {
     if (phase !== 'revealed') return;
@@ -129,6 +140,7 @@ export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): Sin
     summary,
     registerListen,
     submit,
+    markCorrected,
     advance,
   };
 }

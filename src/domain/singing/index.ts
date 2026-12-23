@@ -5,3 +5,4 @@ export * from './singingEvaluation';
 export * from './singingSummary';
 export * from './chordSymbol';
 export * from './tuningGauge';
+export * from './liveTuning';

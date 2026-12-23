@@ -3,26 +3,28 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
+import { Recording } from '@/domain/audio';
 import { parseLevelScope } from '@/domain/ear-training';
-import { parseSingingKind } from '@/domain/singing';
+import { isSingingHit, parseSingingKind } from '@/domain/singing';
 import {
-  AnswerFeedbackSheet,
   BottomActionBar,
   ConfirmDialog,
   ExerciseProgressBar,
   Header,
   MicButton,
+  SecondaryAction,
 } from '@/shared/design-system';
 import { useHardwareBack } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
-import { micHintLabel, SINGING_LABELS, singingDetailLabel, singingTitleLabel } from '../labels';
+import { micHintLabel, SINGING_LABELS } from '../labels';
 import { encodeSingingSummary } from '../summaryParams';
-import { MicPermissionDialog, SingingExerciseView, TuningGauge } from '../components';
-import { useNoteFormatter } from '../hooks/useNoteFormatter';
+import { MicPermissionDialog, SingingExerciseView, SingingFeedback } from '../components';
+import { useLiveTuning } from '../hooks/useLiveTuning';
 import { useNotePlayer } from '../hooks/useNotePlayer';
 import { useSingingRound } from '../hooks/useSingingRound';
 import { useSingingTake } from '../hooks/useSingingTake';
+import { useVoicePlayback } from '../hooks/useVoicePlayback';
 
 /**
  * Una ronda de entonación: diez ejercicios en los que se escucha una referencia
@@ -31,11 +33,13 @@ import { useSingingTake } from '../hooks/useSingingTake';
  * El flujo es el de los ejercicios de hablar de Duolingo: se toca el micrófono,
  * se canta, y al callar la toma se califica sola y sube la hoja de corrección.
  * No hay "Confirmar": el botón de abajo solo se habilita para continuar.
+ *
+ * Con la corrección se puede volver a oír lo cantado y, si no se afinó,
+ * reintentarlo ahí mismo con la barra siguiendo la voz en vivo.
  */
 export function SingingRoundScreen() {
   const { colors } = useTheme();
   const router = useRouter();
-  const format = useNoteFormatter();
   const params = useLocalSearchParams<{ kind?: string; level?: string; scope?: string }>();
 
   const kind = parseSingingKind(params.kind) ?? 'singInterval';
@@ -45,19 +49,36 @@ export function SingingRoundScreen() {
     scope: parseLevelScope(params.scope),
   });
   const notePlayer = useNotePlayer();
-  const take = useSingingTake(round.submit);
+  const voice = useVoicePlayback();
+  const tuning = useLiveTuning(round.markCorrected);
+
+  // La última toma, para volver a oírla. Se descarta al pasar de ejercicio.
+  const [recording, setRecording] = useState<Recording | null>(null);
+  const submit = round.submit;
+  const take = useSingingTake(
+    useCallback(
+      (sungMidi: number, sung: Recording | null) => {
+        setRecording(sung);
+        submit(sungMidi);
+      },
+      [submit],
+    ),
+  );
 
   const [leaving, setLeaving] = useState(false);
   const [actionBarHeight, setActionBarHeight] = useState(0);
   const [sheetHeight, setSheetHeight] = useState(0);
 
   const revealed = round.phase === 'revealed';
+  // Con el micrófono abierto nada debe sonar: se colaría como si fuera la voz.
+  const retrying = tuning.status === 'starting' || tuning.status === 'listening';
 
   // Cada pulsación cuenta para "repeticiones"; solo si de verdad va a sonar.
   const registerListen = round.registerListen;
   const player = useMemo(
     () => ({
       ...notePlayer,
+      ready: notePlayer.ready && !retrying,
       press: (key: string, midi: number) => {
         if (notePlayer.ready) registerListen(key);
         notePlayer.press(key, midi);
@@ -67,7 +88,7 @@ export function SingingRoundScreen() {
         notePlayer.pressChord(key, midis);
       },
     }),
-    [notePlayer, registerListen],
+    [notePlayer, registerListen, retrying],
   );
 
   const startTake = useCallback(() => {
@@ -98,7 +119,41 @@ export function SingingRoundScreen() {
   );
 
   const exercise = round.exercise;
-  const evaluation = round.evaluation;
+
+  const retry = () => {
+    if (exercise === null) return;
+    notePlayer.silence();
+    voice.stop();
+    tuning.start(exercise.targetMidi);
+  };
+  const canRetry =
+    revealed &&
+    round.evaluation !== null &&
+    !isSingingHit(round.evaluation.verdict) &&
+    tuning.status !== 'done';
+  // Volver a oírse va en la barra y no con las teclas: la hoja las tapa.
+  const correctionActions: SecondaryAction[] = [];
+  if (revealed && recording !== null) {
+    correctionActions.push({
+      label: voice.playing ? 'Detener' : 'Oír mi voz',
+      accessibilityLabel: voice.playing ? 'Detener mi voz' : 'Oír mi voz',
+      disabled: retrying,
+      onPress: () => voice.toggle(recording),
+    });
+  }
+  if (canRetry) {
+    correctionActions.push({
+      label: retrying ? 'Detener' : 'Reintentar',
+      onPress: retrying ? tuning.reset : retry,
+    });
+  }
+
+  const advance = () => {
+    voice.stop();
+    tuning.reset();
+    setRecording(null);
+    round.advance();
+  };
 
   // Con la hoja arriba, el contenido se centra en lo que queda visible encima
   // de ella (la hoja tapa desde abajo hasta la barra de acción, que ya está
@@ -132,7 +187,7 @@ export function SingingRoundScreen() {
           </Animated.View>
         )}
 
-        {!player.ready && (
+        {!notePlayer.ready && (
           <Text style={[styles.hint, { color: colors.textSecondary }]}>Cargando sonidos…</Text>
         )}
 
@@ -158,31 +213,22 @@ export function SingingRoundScreen() {
       </ScrollView>
 
       {exercise !== null && (
-        <AnswerFeedbackSheet
-          visible={revealed}
-          result={evaluation?.verdict ?? 'wrong'}
-          title={evaluation === null ? '' : singingTitleLabel(evaluation.verdict)}
-          detail={evaluation === null ? '' : singingDetailLabel(exercise, evaluation, format)}
+        <SingingFeedback
+          exercise={exercise}
+          index={round.index}
+          evaluation={revealed ? round.evaluation : null}
+          tuning={tuning}
           bottomInset={actionBarHeight}
           onHeight={setSheetHeight}
-          accessory={
-            evaluation === null ? undefined : (
-              <TuningGauge
-                key={round.index}
-                centsOff={evaluation.centsOff}
-                verdict={evaluation.verdict}
-                targetLabel={format(exercise.target)}
-              />
-            )
-          }
         />
       )}
 
       <BottomActionBar
         label="Continuar"
+        secondary={correctionActions}
         disabled={!revealed}
         transparent={revealed}
-        onPress={round.advance}
+        onPress={advance}
         onHeight={setActionBarHeight}
       />
 

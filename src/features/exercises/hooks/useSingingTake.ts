@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { SharedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { MicrophoneFrame } from '@/domain/audio';
+import { MicrophoneFrame, Recording } from '@/domain/audio';
 import {
-  detectPitch,
-  frequencyToMidi,
+  buildRecording,
   normalizedLevel,
   PitchFrame,
+  readPitchFrame,
   rms,
-  TAKE_RULES,
   takePitch,
   takeState,
 } from '@/domain/pitch';
@@ -47,12 +46,15 @@ export interface SingingTake {
 /**
  * Una toma de voz: abre el micrófono, convierte cada bloque en un cuadro de
  * altura (`domain/pitch`) y decide con las reglas del dominio cuándo terminó.
- * Al terminar con voz suficiente entrega la altura cantada a `onSung`.
+ * Al terminar con voz suficiente entrega a `onSung` la altura cantada y la toma,
+ * para poder volver a oírla (vive en memoria: nunca se escribe a archivo).
  *
  * El hook solo orquesta: qué es "voz", cuándo se cierra la toma y qué altura se
  * cantó lo decide el dominio.
  */
-export function useSingingTake(onSung: (midi: number) => void): SingingTake {
+export function useSingingTake(
+  onSung: (midi: number, recording: Recording | null) => void,
+): SingingTake {
   const [status, setStatus] = useState<TakeStatus>('idle');
   const [problem, setProblem] = useState<TakeProblem | null>(null);
   const level = useSharedValue(0);
@@ -60,6 +62,8 @@ export function useSingingTake(onSung: (midi: number) => void): SingingTake {
   // Se guardan en refs porque llegan ~20 bloques por segundo: nada de esto
   // debe repintar React (las barras se mueven por el valor animado).
   const frames = useRef<PitchFrame[]>([]);
+  const blocks = useRef<Float32Array[]>([]);
+  const sampleRateRef = useRef(0);
   const elapsedMs = useRef(0);
   const active = useRef(false);
   const onSungRef = useRef(onSung);
@@ -77,22 +81,23 @@ export function useSingingTake(onSung: (midi: number) => void): SingingTake {
 
     const sung = takePitch(frames.current);
     if (sung === null) setProblem('silent');
-    else onSungRef.current(sung);
+    else {
+      onSungRef.current(
+        sung,
+        buildRecording(blocks.current, frames.current, sampleRateRef.current),
+      );
+    }
+    blocks.current = [];
   }, [level]);
 
   const handleFrame = useCallback(
     ({ samples, sampleRate }: MicrophoneFrame) => {
       if (!active.current) return;
-      const durationMs = (samples.length / sampleRate) * 1000;
-      elapsedMs.current += durationMs;
-
-      const estimate =
-        elapsedMs.current <= TAKE_RULES.warmupMs ? null : detectPitch(samples, sampleRate);
-      frames.current.push({
-        timeMs: elapsedMs.current,
-        durationMs,
-        midi: estimate === null ? null : frequencyToMidi(estimate.frequency),
-      });
+      elapsedMs.current += (samples.length / sampleRate) * 1000;
+      sampleRateRef.current = sampleRate;
+      // Copia: el motor nativo puede reutilizar la memoria del bloque.
+      blocks.current.push(samples.slice());
+      frames.current.push(readPitchFrame(samples, sampleRate, elapsedMs.current));
       // eslint-disable-next-line react-hooks/immutability -- ídem
       level.value = withTiming(normalizedLevel(rms(samples)), { duration: motion.micLevel });
       setStatus('listening');
@@ -107,6 +112,7 @@ export function useSingingTake(onSung: (midi: number) => void): SingingTake {
     if (active.current) return;
     active.current = true;
     frames.current = [];
+    blocks.current = [];
     elapsedMs.current = 0;
     setProblem(null);
     setStatus('starting');

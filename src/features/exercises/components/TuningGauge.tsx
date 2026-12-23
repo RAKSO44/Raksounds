@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -8,21 +7,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import {
-  GAUGE_IN_TUNE_ZONE,
-  GAUGE_RANGE_CENTS,
-  SingingVerdict,
-  tuningGaugeReading,
-} from '@/domain/singing';
-import {
-  controls,
-  motion,
-  radii,
-  spacing,
-  ThemeColors,
-  typography,
-  useTheme,
-} from '@/shared/theme';
+import { GAUGE_RANGE_CENTS, SingingVerdict, tuningGaugeReading } from '@/domain/singing';
+import { controls, motion, ThemeColors, useTheme } from '@/shared/theme';
+
+import { GaugeEdge, gaugeMarkerStyle, GaugeScale } from './GaugeScale';
 
 interface TuningGaugeProps {
   /** Desviación respecto a la nota pedida (ver `SingingEvaluation.centsOff`). */
@@ -68,8 +56,6 @@ export function TuningGauge({ centsOff, verdict, targetLabel }: TuningGaugeProps
     );
   }, [progress]);
 
-  const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
-
   const markerStyle = useAnimatedStyle(() => {
     const position = 0.5 + (reading.position - 0.5) * progress.value;
     return {
@@ -79,114 +65,28 @@ export function TuningGauge({ centsOff, verdict, targetLabel }: TuningGaugeProps
   });
 
   const marker = markerColor(verdict, colors);
-  const edgeLabel = (side: 'low' | 'high') => {
-    const overflowed = reading.overflow === side;
-    const text = overflowed
-      ? side === 'low'
-        ? '« más grave'
-        : 'más aguda »'
-      : `${side === 'low' ? '−' : '+'}${GAUGE_RANGE_CENTS} cents`;
-    return (
-      <Text
-        style={[
-          styles.edge,
-          side === 'high' && styles.edgeHigh,
-          { color: overflowed ? marker : colors.textSecondary },
-        ]}
-      >
-        {text}
-      </Text>
-    );
+  const edge = (side: 'low' | 'high'): GaugeEdge => {
+    if (reading.overflow === side) {
+      return { text: side === 'low' ? '« más grave' : 'más aguda »', color: marker };
+    }
+    return { text: `${side === 'low' ? '−' : '+'}${GAUGE_RANGE_CENTS} cents` };
   };
 
-  const [zoneStart, zoneEnd] = GAUGE_IN_TUNE_ZONE;
-
   return (
-    <View
-      style={styles.container}
-      accessible
+    <GaugeScale
+      low={edge('low')}
+      high={edge('high')}
+      targetLabel={targetLabel}
       accessibilityLabel={`Afinación: ${Math.round(centsOff)} cents respecto a ${targetLabel}`}
+      onWidth={setWidth}
     >
-      <View style={styles.meter} onLayout={onLayout}>
-        <View style={[styles.track, { backgroundColor: colors.progressTrack }]}>
-          <View
-            style={[
-              styles.zone,
-              {
-                backgroundColor: colors.success,
-                left: `${zoneStart * 100}%`,
-                width: `${(zoneEnd - zoneStart) * 100}%`,
-              },
-            ]}
-          />
-        </View>
-        <View style={[styles.centerTick, { backgroundColor: colors.successShadow }]} />
-        <Animated.View
-          style={[
-            styles.marker,
-            { backgroundColor: marker, borderColor: colors.background },
-            markerStyle,
-          ]}
-        />
-      </View>
-
-      <View style={styles.labels}>
-        {edgeLabel('low')}
-        <Text style={[styles.target, { color: colors.textPrimary }]}>{targetLabel}</Text>
-        {edgeLabel('high')}
-      </View>
-    </View>
+      <Animated.View
+        style={[
+          gaugeMarkerStyle,
+          { backgroundColor: marker, borderColor: colors.background },
+          markerStyle,
+        ]}
+      />
+    </GaugeScale>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    gap: spacing.xs,
-  },
-  meter: {
-    height: controls.gaugeMarkerHeight,
-    justifyContent: 'center',
-  },
-  track: {
-    height: controls.gaugeTrackHeight,
-    borderRadius: radii.pill,
-    overflow: 'hidden',
-  },
-  zone: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-  },
-  centerTick: {
-    position: 'absolute',
-    left: '50%',
-    width: controls.gaugeTickWidth,
-    height: controls.gaugeTrackHeight,
-    marginLeft: -controls.gaugeTickWidth / 2,
-  },
-  marker: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-    width: controls.gaugeMarkerWidth,
-    height: controls.gaugeMarkerHeight,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-  },
-  labels: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  edge: {
-    ...typography.caption,
-    flex: 1,
-  },
-  edgeHigh: {
-    textAlign: 'right',
-  },
-  target: {
-    ...typography.chip,
-    flexShrink: 0,
-    textAlign: 'center',
-  },
-});
