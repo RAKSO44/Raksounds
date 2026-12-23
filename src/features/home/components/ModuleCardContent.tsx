@@ -71,7 +71,7 @@ export function ModuleCardContent({
         <PushButton
           variant="solid"
           tone={practiceDone ? 'warning' : tone}
-          icon="play"
+          icon="dumbbell"
           glyph={
             lessonsTotal > 0
               ? () => <LessonSegments done={lessonsDone} total={lessonsTotal} />

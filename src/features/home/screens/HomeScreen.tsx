@@ -30,7 +30,7 @@ import { useStageSelectionStore } from '../stageSelection';
 import { stageTone } from '../stageTone';
 
 /**
- * El Home ("Inicio"): las etapas del roadmap, una tras otra, separadas por una
+ * El Home ("Ruta de aprendizaje"): las etapas del roadmap, una tras otra, separadas por una
  * línea con su título. Arriba, una única tarjeta fija dice en qué etapa se
  * está y, al tocarla, abre la pantalla con todas para saltar a cualquiera.
  *
@@ -163,7 +163,7 @@ export function HomeScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <Header title="Inicio" action={settings} />
+      <Header title="Ruta de aprendizaje" action={settings} />
       <View
         style={styles.body}
         onLayout={(event: LayoutChangeEvent) => {

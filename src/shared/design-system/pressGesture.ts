@@ -25,7 +25,7 @@ export interface PressGestureOptions {
    * `true`: un `Tap`, que no se gana hasta levantar el dedo. La cara se hunde
    * y la nota suena igual al apoyar (`onBegin`), pero si el dedo empieza a
    * arrastrar el ScrollView se lleva el gesto y la pantalla hace scroll. Es el
-   * arreglo de los módulos del Inicio, para pantallas que se desplazan y están
+   * arreglo de los módulos de la ruta, para pantallas que se desplazan y están
    * llenas de botones (la Librería).
    */
   yieldsToScroll?: boolean;
