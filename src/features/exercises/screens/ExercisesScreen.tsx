@@ -64,6 +64,7 @@ export function ExercisesScreen() {
               label={MODE_LABELS[kind]}
               sublabel={MODE_DESCRIPTIONS[kind]}
               fullWidth
+              yieldsToScroll
               accessibilityLabel={MODE_LABELS[kind]}
               onPress={() => openLevels(kind)}
             />
@@ -91,6 +92,7 @@ export function ExercisesScreen() {
               label={SINGING_LABELS[kind]}
               sublabel={SINGING_DESCRIPTIONS[kind]}
               fullWidth
+              yieldsToScroll
               accessibilityLabel={SINGING_LABELS[kind]}
               onPress={() => openSinging(kind)}
             />

@@ -38,6 +38,14 @@ export interface PressGestureOptions {
 }
 
 /**
+ * `touchAction` del `GestureDetector` de un botón que cede el gesto al scroll.
+ * Solo cuenta en web: por defecto gesture-handler pone `touch-action: none` en
+ * la vista y el navegador del celular ya no desplaza la página si el dedo
+ * empieza sobre el botón, aunque el gesto sea un `Tap`.
+ */
+export const SCROLL_TOUCH_ACTION = 'pan-y';
+
+/**
  * El gesto de pulsación de los botones con relieve (`PushButton`, teclas de
  * piano). Los callbacks corren en el hilo de JS, donde viven el audio y la
  * háptica.

@@ -136,6 +136,7 @@ export function AnswerOption({
           glyph={glyph}
           labelStyle={labelStyle}
           fullWidth
+          yieldsToScroll
           disabled={disabled}
           accessibilityLabel={accessibilityLabel}
           onPressIn={onPressIn}

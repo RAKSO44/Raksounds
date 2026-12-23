@@ -6,7 +6,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { hapticPressIn } from '@/shared/haptics';
 
-import { createPressGesture } from './pressGesture';
+import { createPressGesture, SCROLL_TOUCH_ACTION } from './pressGesture';
 import {
   controls,
   elevation,
@@ -247,7 +247,10 @@ export function PushButton({
         : colors.border;
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector
+      gesture={gesture}
+      touchAction={yieldsToScroll ? SCROLL_TOUCH_ACTION : undefined}
+    >
       <View
         accessible
         accessibilityRole="button"
