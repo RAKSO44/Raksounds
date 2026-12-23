@@ -2,12 +2,15 @@
 
 Este archivo es la **única** fuente de créditos del proyecto: no debe haber
 `CREDITS.md` sueltos en `assets/` ni en ninguna otra carpeta. La pantalla de
-Créditos de la app (`src/features/credits/`) muestra esta misma información.
+Créditos de la app (`src/features/credits/`) muestra esta misma información,
+salvo lo marcado como "solo aquí".
 
 ## Creación de la app
 
 Oscar Alonso Cruzalegui Castillo
 oscarcruzaleguicastillo@gmail.com
+
+(Solo aquí, en docs: no se muestra en la pantalla de Créditos de la app.)
 
 ## Colaborador clave
 

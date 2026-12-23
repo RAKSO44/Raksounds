@@ -2,8 +2,8 @@
 
 ## Auditivos
 
-Entrenamiento auditivo por rondas de 10 ejercicios. Dos tipos, que se pueden practicar
-sueltos o mezclados ("Mixto"):
+Entrenamiento auditivo por rondas de 10 ejercicios. Dos tipos, que se
+practican por separado (el modo "Mixto" se eliminó el 2026-12-23 a pedido del usuario):
 
 1. **Identificación de intervalo**: suenan la nota base (visible) y otra nota oculta; hay
    que decir qué intervalo forman eligiendo entre opciones que son INTERVALOS
@@ -37,7 +37,7 @@ Reglas de negocio clave:
 ## Entonación
 
 Se escucha una referencia y se CANTA la respuesta; el micrófono detecta la
-altura cantada. Dos tipos, sin modo Mixto:
+altura cantada. Dos tipos:
 
 1. **Entonación de intervalos**: suena la nota base y hay que cantar el
    intervalo pedido, **solo ascendente**. Usa los mismos 7 niveles de

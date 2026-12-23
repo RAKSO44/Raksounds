@@ -29,8 +29,9 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   cierra el otro; tocar el temario lo devuelve a círculo. Al entrar a una
   lección se cierra solo, pero cuando la lección ya lo tapa
   (`motion.screenCover`): antes se veía saltar la ruta detrás.
-- La pantalla se titula "Ruta de aprendizaje" y su pestaña es un camino con un
-  marcador (`map-marker-path`), no una casita (pedido del 2026-12-23).
+- La pantalla se titula "Ruta de aprendizaje" y su pestaña es un
+  mapa (`map`), no una casita (pedido del 2026-12-23; el camino con marcador,
+  `map-marker-path`, no gustó: eran trazos finos junto a dos íconos macizos).
 - Un módulo **"Próximamente"** (sin teoría ni ejercicios todavía: los que no
   tienen lección y también los Patrones rítmicos 1 y 2) sale neutro, sin el
   color de su etapa y con "Próximamente" bajo el título. Desde el 2026-12-09

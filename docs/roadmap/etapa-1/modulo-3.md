@@ -345,6 +345,16 @@ Decisiones:
   { pulse: true })`): la figura grande, las opciones, "Escucha", la
   referencia del 10, los dictados y las figuras de la barra. Excepción:
   "Ordena de la que más dura…" (6 y 17), donde las fichas ya **no suenan**.
+  Desde el 2026-12-23 (pedido del usuario) el pulso va **por compases**
+  (`EXERCISE_PULSE`, `exerciseClip` en `figureTheory.ts`):
+  - El primer pulso de cada compás, acentuado (hoy 4/4; vale cualquiera).
+  - En los de oído (botón de escuchar de "Escucha y elige", dictados y la
+    referencia de la negra), antes suena un **compás completo solo**.
+  - Al final suena **un pulso solo que cierra**: dice dónde acaba la última
+    nota, lo que más falta hace en corcheas y semicorcheas. Si el ritmo acaba
+    a mitad de un pulso, cierra en el siguiente.
+  - Tocar una figura suelta (opción, ficha grande, barra) suena al instante:
+    lleva acento y cierre, pero no el compás previo (decisión del usuario).
   Se quitó "Recuerda que la duración es referencial" bajo la ficha grande:
   la referencia ahora es el pulso.
 - **De oído siempre hay referencia**: una figura sola no dura un tiempo
@@ -378,6 +388,12 @@ Decisiones:
   "Comprobar" se habilita con la barra llena y vale cualquier forma que
   cumpla la regla (`judgeFilledBar`); si falla, debajo aparece "Una forma
   correcta:".
+- **Escuchar lo que llevas** (2026-12-23, pedido del usuario). En todo
+  ejercicio de llenar la barra, dictados incluidos, un botón de reproducir
+  bajo la barra la toca tal cual está, aunque falten figuras: compás previo
+  solo, la barra entera (lo que falta es silencio, con el pulso) y el pulso
+  de cierre. La línea roja espera durante el compás previo y luego la
+  recorre. Se habilita con la primera figura; cambiar la barra la corta.
 - **Dictados** (regla `dictation`): el parlante toca el ritmo entero las
   veces que haga falta y solo vale ese ritmo en ese orden; al fallar se
   muestra "Lo que sonó:". Se arman con trozos que suman un pulso de negra
