@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { countReplays } from '@/domain/ear-training';
+import { countReplays, LevelScope } from '@/domain/ear-training';
 import {
   createSingingRound,
   evaluateSinging,
@@ -48,12 +48,13 @@ export interface SingingRound {
 interface RoundOptions {
   readonly kind: SingingKind;
   readonly levelNumber: number;
+  readonly scope: LevelScope;
 }
 
-export function useSingingRound({ kind, levelNumber }: RoundOptions): SingingRound {
+export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): SingingRound {
   // Se genera UNA vez; `Math.random` entra aquí para que el dominio siga puro.
   const [exercises] = useState(() =>
-    createSingingRound({ kind, levelNumber, random: Math.random }),
+    createSingingRound({ kind, levelNumber, scope, random: Math.random }),
   );
 
   const playEffect = useSoundEffects();

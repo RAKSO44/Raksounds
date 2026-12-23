@@ -12,11 +12,11 @@ import { Note, NoteName, spellFromRoot } from '../music-theory';
  *   sale que E♭ + 3ª menor sea G♭ y no F♯.
  *
  * Solo se listan los intervalos ascendentes dentro de la octava que usan los
- * niveles; el unísono queda fuera a propósito (no hay nada que identificar).
+ * niveles, del unísono (la misma nota) a la 8ª justa.
  */
 
 export type IntervalId =
-  'm2' | 'M2' | 'm3' | 'M3' | 'P4' | 'TT' | 'P5' | 'm6' | 'M6' | 'm7' | 'M7' | 'P8';
+  'P1' | 'm2' | 'M2' | 'm3' | 'M3' | 'P4' | 'TT' | 'P5' | 'm6' | 'M6' | 'm7' | 'M7' | 'P8';
 
 export type IntervalQuality = 'perfect' | 'major' | 'minor' | 'augmented';
 
@@ -24,12 +24,13 @@ export interface Interval {
   readonly id: IntervalId;
   /** Distancia en semitonos desde la nota base. */
   readonly semitones: number;
-  /** Número diatónico: 2 = segunda, 5 = quinta, 8 = octava. */
+  /** Número diatónico: 1 = unísono, 2 = segunda, 5 = quinta, 8 = octava. */
   readonly number: number;
   readonly quality: IntervalQuality;
 }
 
 export const INTERVALS: Record<IntervalId, Interval> = {
+  P1: { id: 'P1', semitones: 0, number: 1, quality: 'perfect' },
   m2: { id: 'm2', semitones: 1, number: 2, quality: 'minor' },
   M2: { id: 'M2', semitones: 2, number: 2, quality: 'major' },
   m3: { id: 'm3', semitones: 3, number: 3, quality: 'minor' },
@@ -47,6 +48,7 @@ export const INTERVALS: Record<IntervalId, Interval> = {
 
 /** Ordenados de menor a mayor distancia (orden estable para listados). */
 export const ALL_INTERVAL_IDS: readonly IntervalId[] = [
+  'P1',
   'm2',
   'M2',
   'm3',
@@ -62,7 +64,7 @@ export const ALL_INTERVAL_IDS: readonly IntervalId[] = [
 ];
 
 /**
- * Intervalo ascendente que mide `semitones` (1–12), o `null` fuera de rango.
+ * Intervalo ascendente que mide `semitones` (0–12), o `null` fuera de rango.
  * Seis semitonos se nombran como el tritono del catálogo (4ª aumentada).
  */
 export function intervalBySemitones(semitones: number): IntervalId | null {

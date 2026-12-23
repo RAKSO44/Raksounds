@@ -234,8 +234,8 @@ describe('SingingRoundScreen — entonación de intervalos', () => {
 
       for (let i = 0; i < 10; i += 1) {
         await user.press(screen.getByRole('button', { name: 'Cantar' }));
-        // Con random = 0 todas las preguntas son la 8ª justa sobre C.
-        await sing(72);
+        // Con random = 0 se alternan la 8ª y la 5ª justas sobre C.
+        await sing(i % 2 === 0 ? 72 : 67);
         await user.press(screen.getByRole('button', { name: 'Continuar' }));
       }
 

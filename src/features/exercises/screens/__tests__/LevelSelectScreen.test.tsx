@@ -28,6 +28,11 @@ function Providers({ children }: { children: ReactNode }) {
   );
 }
 
+/** El panel ya está en pantalla. */
+async function openSheet() {
+  expect(await screen.findByText('Con los anteriores')).toBeOnTheScreen();
+}
+
 const renderScreen = () => render(<LevelSelectScreen />, { wrapper: Providers });
 
 beforeEach(() => {
@@ -37,15 +42,16 @@ beforeEach(() => {
 });
 
 describe('LevelSelectScreen', () => {
-  it('muestra los siete niveles con lo que añade cada uno', async () => {
+  it('muestra los seis niveles con lo que añade cada uno', async () => {
     await renderScreen();
 
     expect(screen.getByText('NIVEL 1')).toBeOnTheScreen();
-    expect(screen.getByText('NIVEL 7')).toBeOnTheScreen();
+    expect(screen.getByText('NIVEL 6')).toBeOnTheScreen();
+    expect(screen.queryByText('NIVEL 7')).toBeNull();
     // El primero enumera sus intervalos; los siguientes son incrementales.
-    expect(screen.getByText('8ªJ y 5ªJ')).toBeOnTheScreen();
-    expect(screen.getByText('+ 4ªJ')).toBeOnTheScreen();
-    expect(screen.getByText('+ 3ªM y 3ªm')).toBeOnTheScreen();
+    expect(screen.getByText('8ªJ, 5ªJ y unísono')).toBeOnTheScreen();
+    expect(screen.getByText('+ 3ªM')).toBeOnTheScreen();
+    expect(screen.getByText('+ 2ªM y 6ªM')).toBeOnTheScreen();
   });
 
   it('el título es el del modo elegido', async () => {
@@ -68,6 +74,8 @@ describe('LevelSelectScreen', () => {
     await renderScreen();
 
     await user.press(screen.getByText('NIVEL 4'));
+    // Los auditivos son siempre acumulados: no se pregunta con qué practicar.
+    expect(screen.queryByText('Solo este nivel')).toBeNull();
     await user.press(screen.getByText('Confirmar'));
 
     expect(mockPush).toHaveBeenCalledWith({
@@ -92,20 +100,45 @@ describe('LevelSelectScreen', () => {
     expect(mockBack).toHaveBeenCalled();
   });
 
-  it('entonación de intervalos usa los mismos siete niveles y lleva a la ronda cantada', async () => {
+  it('al cantar intervalos, un nivel se practica con los anteriores (ya elegido) o solo', async () => {
     mockParams = { mode: 'singInterval' };
     const user = userEvent.setup();
     await renderScreen();
 
     expect(screen.getByText('Entonación de intervalos')).toBeOnTheScreen();
-    expect(screen.getByText('NIVEL 7')).toBeOnTheScreen();
 
-    await user.press(screen.getByText('NIVEL 2'));
+    await user.press(screen.getByText('NIVEL 3'));
+    await openSheet();
+    await user.press(screen.getByText('Empezar'));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/exercise/sing',
+      params: { kind: 'singInterval', level: '3', scope: 'all' },
+    });
+
+    // "Confirmar" con el nivel ya elegido vuelve a abrir el panel.
+    await user.press(screen.getByText('Confirmar'));
+    await openSheet();
+    await user.press(screen.getByText('Solo este nivel'));
+    await user.press(screen.getByText('Empezar'));
+    expect(mockPush).toHaveBeenLastCalledWith({
+      pathname: '/exercise/sing',
+      params: { kind: 'singInterval', level: '3', scope: 'own' },
+    });
+    expect(screen.queryByText('Solo este nivel')).toBeNull();
+  });
+
+  it('el nivel 1 no tiene anteriores: entra directo', async () => {
+    mockParams = { mode: 'singInterval' };
+    const user = userEvent.setup();
+    await renderScreen();
+
+    await user.press(screen.getByText('NIVEL 1'));
+    expect(screen.queryByText('Solo este nivel')).toBeNull();
     await user.press(screen.getByText('Confirmar'));
 
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/exercise/sing',
-      params: { kind: 'singInterval', level: '2' },
+      params: { kind: 'singInterval', level: '1', scope: 'all' },
     });
   });
 

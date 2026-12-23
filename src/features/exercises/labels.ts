@@ -43,11 +43,13 @@ export function intervalNumberLabel(id: IntervalId): string {
 
 /** Calidad del intervalo: "justa", "menor". */
 export function intervalQualityLabel(id: IntervalId): string {
+  if (id === 'P1') return 'unísono';
   return QUALITY_LABELS[INTERVALS[id].quality];
 }
 
-/** Nombre completo: "5ª justa", "3ª menor". */
+/** Nombre completo: "5ª justa", "3ª menor", "unísono". */
 export function intervalLabel(id: IntervalId): string {
+  if (id === 'P1') return 'unísono';
   return `${intervalNumberLabel(id)} ${intervalQualityLabel(id)}`;
 }
 
@@ -56,6 +58,7 @@ export function intervalLabel(id: IntervalId): string {
  * El tritono se nombra con sus dos lecturas porque así se estudia.
  */
 export const INTERVAL_COMPACT_LABELS: Record<IntervalId, string> = {
+  P1: 'unísono',
   m2: '2ªm',
   M2: '2ªM',
   m3: '3ªm',
@@ -70,13 +73,25 @@ export const INTERVAL_COMPACT_LABELS: Record<IntervalId, string> = {
   P8: '8ªJ',
 };
 
+/** "a, b y c". */
+function joinList(items: readonly string[]): string {
+  return items.length < 2
+    ? items.join('')
+    : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+}
+
+/** Lo que añade un nivel de intervalos: "2ªM y 6ªM". */
+export function addedIntervalsLabel(level: ExerciseLevel): string {
+  return joinList(level.added.map((interval) => INTERVAL_COMPACT_LABELS[interval]));
+}
+
 /**
  * Resumen de un nivel de intervalos. A partir del segundo es incremental
- * ("+ 3ªM y 3ªm"): lo que importa al elegir es qué se suma, no repetir toda la
+ * ("+ 4ªJ y 7ªM"): lo que importa al elegir es qué se suma, no repetir toda la
  * lista acumulada.
  */
 export function intervalLevelSummary(level: ExerciseLevel): string {
-  const added = level.added.map((interval) => INTERVAL_COMPACT_LABELS[interval]).join(' y ');
+  const added = addedIntervalsLabel(level);
   return level.number === 1 ? added : `+ ${added}`;
 }
 
@@ -98,8 +113,7 @@ export const MODE_ICONS: Record<ExerciseKind, IconName> = {
 /**
  * Color de cada franja de dificultad, expresado como tono del design system.
  * Es el color con el que se ve un nivel SELECCIONADO (en reposo todos son
- * neutros): verde los tres primeros, amarillo los dos intermedios y rojo los
- * dos últimos.
+ * neutros): verde los fáciles, amarillo los intermedios y rojo los difíciles.
  */
 export const TIER_TONES: Record<LevelTier, PushButtonTone> = {
   easy: 'success',
@@ -130,7 +144,7 @@ export function feedbackDetailLabel({
   answer,
   chosen,
 }: FeedbackDetailInput): string {
-  if (correct) return intervalLabel(answer);
+  if (correct) return answer === 'P1' ? 'Unísono' : intervalLabel(answer);
   if (kind === 'note') return `Marcaste ${intervalLabel(chosen)}`;
   return `Era ${intervalLabel(answer)}`;
 }
@@ -188,6 +202,8 @@ export const CHORD_FUNCTION_LABELS: Record<ChordFunction, string> = {
 
 /** Enunciado de un ejercicio de entonación. */
 export function singingQuestionLabel(exercise: SingingExercise): string {
+  if (exercise.kind === 'singInterval' && exercise.interval === 'P1')
+    return 'Canta el unísono: la misma nota';
   if (exercise.kind === 'singInterval')
     return `Canta una ${intervalLabel(exercise.interval)} ascendente`;
   if (exercise.tones.length === 1) return 'Canta la misma nota';
@@ -237,7 +253,10 @@ export function singingDetailLabel(
 
   if (exercise.kind === 'singInterval') {
     const sungInterval = intervalBySemitones(evaluation.sungOffset);
-    const sung = sungInterval === null ? 'la nota base' : `una ${intervalLabel(sungInterval)}`;
+    const sung =
+      sungInterval === null || sungInterval === 'P1'
+        ? 'la nota base'
+        : `una ${intervalLabel(sungInterval)}`;
     return `Cantaste ${sung}; era ${target}`;
   }
 
@@ -296,7 +315,7 @@ export interface LevelRow {
 }
 
 /**
- * Niveles que se ofrecen para un modo: los 7 de intervalos para todo lo que
+ * Niveles que se ofrecen para un modo: los de intervalos para todo lo que
  * trabaja intervalos (identificar o cantar), los 5 de acordes para cantar notas.
  */
 export function levelRowsFor(mode: ExerciseKind | SingingKind): readonly LevelRow[] {

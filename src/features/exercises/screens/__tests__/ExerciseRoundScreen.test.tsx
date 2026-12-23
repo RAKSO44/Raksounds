@@ -52,11 +52,11 @@ const renderScreen = () => render(<ExerciseRoundScreen />, { wrapper: Providers 
 
 /**
  * Con `Math.random` fijo en 0 la ronda es determinista: nota base C4, y en el
- * nivel 3 la respuesta del primer ejercicio es la 8ª justa, con la 4ª justa y
+ * nivel 3 la respuesta del primer ejercicio es la 8ª justa, con el unísono y
  * la 3ª mayor como distractores.
  */
 const ANSWER = '8ª';
-const WRONG = '4ª';
+const WRONG = '1ª';
 
 /** Los tests que recorren los diez ejercicios necesitan más margen. */
 const LONG_ROUND_TIMEOUT_MS = 30000;
@@ -157,8 +157,8 @@ describe('ExerciseRoundScreen — identificación de intervalo', () => {
   it(
     'tras diez ejercicios salta a la pantalla de resultados con el resumen',
     async () => {
-      // En el nivel 1 solo hay dos intervalos, así que con `Math.random` fijo los
-      // diez ejercicios son iguales y la ronda se puede recorrer entera.
+      // Con `Math.random` fijo se alternan la 8ª y la 5ª (no se repite dos
+      // veces seguidas) y la ronda se puede recorrer entera.
       mockParams = { mode: 'interval', level: '1' };
       const user = userEvent.setup();
       await renderScreen();
@@ -171,7 +171,7 @@ describe('ExerciseRoundScreen — identificación de intervalo', () => {
           await user.press(screen.getByLabelText('Nota a adivinar'));
           await user.press(screen.getByLabelText('Nota base C4'));
         }
-        await user.press(screen.getByText(ANSWER));
+        await user.press(screen.getByText(i % 2 === 0 ? ANSWER : '5ª'));
         await user.press(screen.getByText('Confirmar'));
         await user.press(screen.getByText('Continuar'));
       }
@@ -203,7 +203,7 @@ describe('ExerciseRoundScreen — identificación de intervalo', () => {
       for (let i = 0; i < 10; i += 1) {
         // El primer ejercicio se falla a propósito: la 5ª justa es el otro
         // intervalo del nivel 1.
-        await user.press(screen.getByText(i === 0 ? '5ª' : ANSWER));
+        await user.press(screen.getByText(i === 0 || i % 2 === 1 ? '5ª' : ANSWER));
         await user.press(screen.getByText('Confirmar'));
         await user.press(screen.getByText('Continuar'));
       }
@@ -251,8 +251,8 @@ describe('ExerciseRoundScreen — identificación de nota', () => {
     expect(screen.queryByText('A')).not.toBeOnTheScreen();
 
     await user.press(screen.getByLabelText('Opción A'));
-    // La primera opción es la 4ª justa sobre C4: F4 (65).
-    expect(mockNoteOn).toHaveBeenCalledWith(65);
+    // La primera opción es el unísono de C4 (60).
+    expect(mockNoteOn).toHaveBeenCalledWith(60);
   });
 
   it('volver a pulsar la opción ya elegida la vuelve a hacer sonar', async () => {
@@ -262,18 +262,18 @@ describe('ExerciseRoundScreen — identificación de nota', () => {
     await user.press(screen.getByLabelText('Opción A'));
     await user.press(screen.getByLabelText('Opción A'));
 
-    expect(mockNoteOn.mock.calls).toEqual([[65], [65]]);
+    expect(mockNoteOn.mock.calls).toEqual([[60], [60]]);
   });
 
   it('al fallar dice QUÉ marcaste, no cuál era: el intervalo pedido ya estaba en el enunciado', async () => {
     const user = userEvent.setup();
     await renderScreen();
 
-    // La opción A es la 4ª justa y el ejercicio pide la 8ª justa.
+    // La opción A es el unísono y el ejercicio pide la 8ª justa.
     await user.press(screen.getByLabelText('Opción A'));
     await user.press(screen.getByText('Confirmar'));
 
-    expect(screen.getByText('Marcaste 4ª justa')).toBeOnTheScreen();
+    expect(screen.getByText('Marcaste unísono')).toBeOnTheScreen();
     expect(screen.queryByText('Era 8ª justa')).not.toBeOnTheScreen();
   });
 
@@ -284,8 +284,10 @@ describe('ExerciseRoundScreen — identificación de nota', () => {
     await user.press(screen.getByLabelText('Opción A'));
     await user.press(screen.getByText('Confirmar'));
 
-    // C4 + 4ª justa = F4, + 3ª mayor = E4, + 8ª justa = C5.
-    for (const note of ['F4', 'E4', 'C5']) {
+    // C4 aparece dos veces: la nota base y su unísono.
+    expect(screen.getAllByText('C4')).toHaveLength(2);
+    // C4 + 3ª mayor = E4, + 8ª justa = C5.
+    for (const note of ['E4', 'C5']) {
       expect(screen.getByText(note)).toBeOnTheScreen();
     }
   });

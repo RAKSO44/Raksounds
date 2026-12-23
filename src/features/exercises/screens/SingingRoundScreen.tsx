@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
+import { parseLevelScope } from '@/domain/ear-training';
 import { parseSingingKind } from '@/domain/singing';
 import {
   AnswerFeedbackSheet,
@@ -35,10 +36,14 @@ export function SingingRoundScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const format = useNoteFormatter();
-  const params = useLocalSearchParams<{ kind?: string; level?: string }>();
+  const params = useLocalSearchParams<{ kind?: string; level?: string; scope?: string }>();
 
   const kind = parseSingingKind(params.kind) ?? 'singInterval';
-  const round = useSingingRound({ kind, levelNumber: Number(params.level) });
+  const round = useSingingRound({
+    kind,
+    levelNumber: Number(params.level),
+    scope: parseLevelScope(params.scope),
+  });
   const notePlayer = useNotePlayer();
   const take = useSingingTake(round.submit);
 

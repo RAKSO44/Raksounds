@@ -13,7 +13,7 @@ import { semitonesOf } from '../intervals';
 import { EXERCISE_LEVELS, levelByNumber } from '../levels';
 
 const LEVEL_1 = EXERCISE_LEVELS[0];
-const LEVEL_7 = EXERCISE_LEVELS[6];
+const LAST_LEVEL = EXERCISE_LEVELS[EXERCISE_LEVELS.length - 1];
 
 /** Fuente determinista: recorre en ciclo los valores dados. */
 function cyclicRandom(values: readonly number[]): RandomSource {
@@ -38,7 +38,7 @@ describe('createExercise', () => {
   it('la respuesta correcta siempre está entre las opciones', () => {
     const random = seededRandom(7);
     for (let i = 0; i < 200; i += 1) {
-      const exercise = createExercise({ level: LEVEL_7, kind: 'interval', random });
+      const exercise = createExercise({ level: LAST_LEVEL, kind: 'interval', random });
       expect(exercise.options).toContain(exercise.answer);
     }
   });
@@ -46,7 +46,7 @@ describe('createExercise', () => {
   it('ofrece tres opciones distintas cuando el nivel tiene suficientes', () => {
     const random = seededRandom(11);
     for (let i = 0; i < 100; i += 1) {
-      const exercise = createExercise({ level: LEVEL_7, kind: 'note', random });
+      const exercise = createExercise({ level: LAST_LEVEL, kind: 'note', random });
       expect(exercise.options).toHaveLength(OPTIONS_PER_EXERCISE);
       expect(new Set(exercise.options).size).toBe(OPTIONS_PER_EXERCISE);
     }
@@ -54,7 +54,7 @@ describe('createExercise', () => {
 
   it('en un nivel con solo dos intervalos ofrece dos opciones, no inventa una tercera', () => {
     const exercise = createExercise({
-      level: LEVEL_1,
+      level: { ...LEVEL_1, intervals: ['P8', 'P5'] },
       kind: 'interval',
       random: seededRandom(3),
     });
@@ -77,7 +77,7 @@ describe('createExercise', () => {
     const random = seededRandom(5);
     for (let i = 0; i < 100; i += 1) {
       const exercise = createExercise({
-        level: LEVEL_7,
+        level: LAST_LEVEL,
         kind: 'interval',
         random,
         avoid: 'P5',
@@ -100,7 +100,7 @@ describe('createExercise', () => {
   it('la nota base y todas sus opciones caben en el banco de muestras C4–C6', () => {
     const random = seededRandom(13);
     for (let i = 0; i < 300; i += 1) {
-      const exercise = createExercise({ level: LEVEL_7, kind: 'note', random });
+      const exercise = createExercise({ level: LAST_LEVEL, kind: 'note', random });
       expect(exercise.rootMidi).toBe(noteToMidi({ name: exercise.root, octave: 4 }));
       expect(midiOctave(exercise.rootMidi)).toBe(4);
       for (const option of exercise.options) {
@@ -113,7 +113,7 @@ describe('createExercise', () => {
 
   it('midiAtInterval sube exactamente los semitonos del intervalo', () => {
     const exercise = createExercise({
-      level: LEVEL_7,
+      level: LAST_LEVEL,
       kind: 'note',
       random: cyclicRandom([0]),
     });
@@ -123,7 +123,7 @@ describe('createExercise', () => {
 
 describe('createRound', () => {
   it('genera diez ejercicios por defecto', () => {
-    const round = createRound({ kind: 'interval', level: LEVEL_7, random: seededRandom(2) });
+    const round = createRound({ kind: 'interval', level: LAST_LEVEL, random: seededRandom(2) });
     expect(round).toHaveLength(EXERCISES_PER_ROUND);
     expect(round.every((exercise) => exercise.kind === 'interval')).toBe(true);
   });
@@ -131,7 +131,7 @@ describe('createRound', () => {
   it('nunca repite el mismo intervalo en dos ejercicios seguidos', () => {
     const round = createRound({
       kind: 'note',
-      level: LEVEL_7,
+      level: LAST_LEVEL,
       random: seededRandom(4),
       count: 60,
     });
