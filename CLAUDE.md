@@ -26,8 +26,8 @@ NO implementes todavía:
 - Persistencia del progreso de los Ejercicios (rachas, historial de rondas):
   hoy el resultado de una ronda se muestra y se descarta. El progreso de los
   módulos del Home SÍ se guarda, en el dispositivo (MMKV)
-- Grabación de la voz a archivo (la entonación solo ESCUCHA en vivo: los
-  bloques del micrófono se analizan y se descartan)
+- Grabación de la voz a archivo (la última toma se guarda solo en MEMORIA,
+  para volver a oírla al corregir, y se descarta al continuar)
 
 Perfil existe como **placeholder** ("Próximamente"), solo para que la
 arquitectura ya lo contemple. Desde el 2026-12-09 su pestaña está **oculta**
@@ -45,7 +45,7 @@ tocarla y actualízalo cuando se tome una decisión nueva:
 - **Librería** (`docs/features/library.md`): escalas y arpegios desde
   cualquiera de las 12 notas; cada nota es un botón que suena con piano real.
 - **Ejercicios** (`docs/features/exercises.md`): rondas auditivas (intervalo y
-  nota, 7 niveles) y de entonación (se canta y el micrófono califica sin
+  nota, 6 niveles) y de entonación (se canta y el micrófono califica sin
   importar la octava).
 
 ## Arquitectura — REGLA DE ORO

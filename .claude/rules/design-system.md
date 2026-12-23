@@ -29,6 +29,9 @@ suelto en un feature).
 - **`SectionCard`** — tarjeta de sección (ícono + título, control opcional a la
   altura del título y contenido debajo). Es el contenedor de Configuración y
   Créditos; vive en `shared/` porque lo usan 2+ features.
+- **`BottomSheet`** — panel que sube desde abajo para elegir algo antes de
+  empezar (las lecciones de un módulo, el alcance de un nivel): título, lista
+  de `PushButton` y una acción fija abajo, que corre cuando el panel ya bajó.
 - **`ConfirmDialog`** — diálogo modal para una acción que se pierde si se hace
   sin querer (abandonar una ronda). Dos `PushButton`: el destructivo en rojo
   (`solid`) y el de quedarse como `selectable` neutro. Sin `cancelLabel` es un
@@ -95,6 +98,9 @@ No uses dos primarios compitiendo; baja de nivel con la lista agrupada.
   sistema de responders de React Native concede el toque a un solo componente a
   la vez, así que con `Pressable` era imposible mantener dos botones pulsados
   (las notas no se podían tocar simultáneamente). No lo reviertas.
+  En pantallas que se desplazan, los botones llevan `yieldsToScroll`; un gesto
+  propio usa `createPressGesture` y `touchAction={SCROLL_TOUCH_ACTION}` en su
+  `GestureDetector` (sin eso, el navegador del celular no hace scroll).
   **Excepción:** `Pressable` sigue siendo válido donde nunca hace falta pulsar
   dos cosas a la vez y no hay relieve 3D que hundir: los íconos de
   `DuolingoTabBar`, las filas de `GroupedOptionList` y los términos y globos de

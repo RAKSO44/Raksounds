@@ -14,8 +14,11 @@ practican por separado (el modo "Mixto" se eliminó el 2026-12-23 a pedido del u
 
 Reglas de negocio clave:
 
-- La dificultad se elige antes de empezar: **7 niveles acumulativos** (cada uno añade
-  intervalos a los del anterior), del 8ª/5ª justas al tritono. Viven en
+- La dificultad se elige antes de empezar: **6 niveles acumulativos** (cada uno añade
+  intervalos a los del anterior), con el orden que fijó el usuario el
+  2026-12-23: 1) 8ª, 5ª y unísono · 2) 3ª mayor · 3) 2ª y 6ª mayores · 4) 4ª
+  justa y 7ª mayor · 5) 3ª menor · 6) tritono. La 2ª, la 6ª y la 7ª menores no
+  están en ningún nivel (el usuario no las pidió). Aquí el unísono y la 8ª SÍ se distinguen. Viven en
   `domain/ear-training/levels.ts`; el color de cada franja lo decide `tier`, no la UI.
 - La nota base sale de las 12 tónicas y siempre en la octava 4, para que la nota más
   aguda posible (base + 8ª) caiga dentro del banco de muestras C4–C6.
@@ -40,7 +43,7 @@ Se escucha una referencia y se CANTA la respuesta; el micrófono detecta la
 altura cantada. Dos tipos:
 
 1. **Entonación de intervalos**: suena la nota base y hay que cantar el
-   intervalo pedido, **solo ascendente**. Usa los mismos 7 niveles de
+   intervalo pedido, **solo ascendente**. Usa los mismos 6 niveles de
    `levels.ts`.
 2. **Entonación de notas**: una SOLA tecla hace sonar a la vez 1, 2, 3 o 4
    notas y hay que cantar la de la función pedida (fundamental, 3ª, 5ª, 7ª).
@@ -52,8 +55,24 @@ altura cantada. Dos tipos:
 Reglas de negocio clave:
 
 - Se califica **sin importar la octava** (una voz grave canta una octava abajo
-  del piano C4–C6). Consecuencia aceptada: la 8ª justa se acierta repitiendo la
-  base.
+  del piano C4–C6). Consecuencia aceptada: la 8ª justa y el unísono se aciertan
+  igual, repitiendo la base.
+- **Solo este nivel** (2026-12-23): en la entonación de INTERVALOS, y solo ahí,
+  un nivel se practica con los anteriores (elegido por defecto) o solo con lo
+  que añade. Al tocar el nivel sube un panel (`LevelScopeSheet`); el nivel 1 no
+  lo tiene. Los auditivos son siempre acumulados, a pedido del usuario.
+- **Volver a oírse** (2026-12-23): al corregir, aciertes o no, "Oír mi voz" (en la
+  barra de abajo, junto a "Reintentar") reproduce la toma; encima se puede
+  tocar la nota pedida para comparar. Vive en memoria
+  (`domain/pitch/recording.ts`), nunca se escribe a archivo y se descarta al
+  continuar.
+- **Reintento guiado** (2026-12-23): tras un fallo o un "casi", "Reintentar"
+  convierte la barra en un afinador en vivo. Se corrige al mantener la nota
+  1,5 s seguidos dentro de ±25 cents; la aguja lee la mediana de 250 ms (para
+  no castigar el vibrato), un corte de hasta 200 ms solo pausa la cuenta y a
+  los 8 s sin voz se cierra (`domain/singing/liveTuning.ts`). **No cambia la
+  nota**: el resumen lo cuenta aparte ("Corregidas al reintentar"). Mientras
+  escucha, las teclas se deshabilitan para no colarse en el micrófono.
 - ±10 cents = perfecto (hoja morada); ±25 = afinado (verde); ±50 = "casi"
   (hoja ámbar, suena a acierto y vale MEDIO punto: 2 "casi" en 10 dejan la
   ronda en 90 %, `singingScore`); más = otra nota (roja), y la corrección dice
@@ -74,6 +93,14 @@ Reglas de negocio clave:
   en el menú (`useMicrophoneGate`): si se niega, `MicPermissionDialog` avisa y
   no deja entrar; volver a pulsar vuelve a pedirlo. El micrófono del ejercicio
   lo sigue pidiendo por si acaso.
+
+## Scroll
+
+Los botones de las pantallas de Ejercicios (menú, niveles, teclas y opciones)
+usan `yieldsToScroll`, como en la Librería: un arrastre que empieza sobre ellos
+hace scroll (2026-12-23). En el navegador del celular eso exige además
+`touch-action: pan-y` (`SCROLL_TOUCH_ACTION` en `pressGesture.ts`): por defecto
+gesture-handler lo pone en `none` y la página no se desplaza.
 
 ## Pendiente (más adelante)
 

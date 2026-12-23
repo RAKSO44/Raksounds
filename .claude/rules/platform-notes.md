@@ -67,6 +67,9 @@
 - Antes de abrir el micrófono se silencia el piano y los primeros 250 ms se
   tratan como silencio (`TAKE_RULES.warmupMs`): si no, la cola de la muestra
   se califica como si fuera la voz.
+- En web los bloques salen de un `AudioWorklet`, contiguos. Con un
+  `AnalyserNode` leído por temporizador se repetían y perdían trozos: servía
+  para detectar la altura, no para volver a oír la toma.
 - En web se desactivan `echoCancellation`, `noiseSuppression` y
   `autoGainControl`: el procesado de llamada deforma la voz cantada.
 
