@@ -1,6 +1,6 @@
 import { ReactNode, useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
 import { completeTheory, EMPTY_PROGRESS, recordPractice, recordSet } from '@/domain/lessons';
 import { ThemeProvider } from '@/shared/theme';
@@ -195,6 +195,16 @@ describe('HomeScreen', () => {
     await renderScreen();
     await user.press(screen.getByLabelText(/^Módulo 3: Figuras musicales/));
     await user.press(screen.getByLabelText('Ejercicios (0 de 3 lecciones)'));
+    // Mientras sube no se cierra: en el navegador del celular, el clic que
+    // sigue al toque que lo abrió cae sobre el fondo.
+    await user.press(screen.getByLabelText('Cerrar'));
+    expect(screen.getByText('Empezar')).toBeOnTheScreen();
+
+    // En Jest no hay ventana ni layout: se avisa a mano de que ya se ve.
+    await fireEvent(screen.getByText('Empezar'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 400 } },
+    });
+    await fireEvent(screen.getByText('Empezar'), 'show');
     await user.press(screen.getByLabelText('Cerrar'));
     expect(screen.queryByText('Empezar')).toBeNull();
     expect(mockPush).not.toHaveBeenCalled();
