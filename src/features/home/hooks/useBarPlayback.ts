@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 
-import { Clip, clipDurationMs, itemsClip, meterPulseClip } from '@/domain/lessons';
+import { Clip, clipDurationMs, countInMs, itemsClip, meterPulseClip } from '@/domain/lessons';
 import { Meter, RhythmItem } from '@/domain/rhythm';
 
-import { useClipPlayer } from './useClipPlayer';
+import { ClipPlayer, useClipPlayer } from './useClipPlayer';
 
 /** Una pasada de la línea roja: arranca dentro de `delayMs` y cruza en `durationMs`. */
 export interface Playhead {
@@ -27,6 +27,10 @@ export interface PlayOptions {
   beatsPerBar?: number;
   /** Lo que vale un golpe del pulso, en semicorcheas (ver `itemsClip`). */
   pulseUnits?: number;
+  /** Antes suena un compás solo; la línea roja espera al principio (ver `itemsClip`). */
+  countIn?: boolean;
+  /** Al final suena un pulso solo, con la línea roja ya al final. */
+  closingBeat?: boolean;
 }
 
 export interface BarPlayback {
@@ -37,7 +41,7 @@ export interface BarPlayback {
   play: (items: readonly RhythmItem[], options?: PlayOptions) => void;
   /** Hace sonar solo los pulsos de `bars` compases, con la negra a `bpm` (ver `meterPulseClip`). */
   playPulses: (meter: Meter, bars: number, bpm: number, tag?: string) => void;
-  /** La corta y la deja en cero. */
+  /** La corta y la deja en cero. Si no está sonando, no hace nada. */
   stop: () => void;
 }
 
@@ -46,26 +50,39 @@ export interface BarPlayback {
  * ligaduras) con el pulso de fondo (una negra = un pulso) y, a la vez, una
  * línea roja que la recorre. Al terminar, simplemente deja de sonar. Suena
  * una a la vez: reproducir otra corta la anterior.
+ *
+ * Con `shared` suena por ese reproductor en vez de uno propio: lo demás que
+ * suene por él (una figura tocada, un dictado) y la barra se cortan entre sí.
  */
-export function useBarPlayback(): BarPlayback {
-  const { ready, play: playClip, stop: stopClip } = useClipPlayer();
+export function useBarPlayback(shared?: ClipPlayer): BarPlayback {
+  const own = useClipPlayer();
+  const { ready, play: playClip, stop: stopClip } = shared ?? own;
   const [playhead, setPlayhead] = useState<Playhead | null>(null);
   const take = useRef(0);
+  const active = useRef(false);
 
   const stop = useCallback(() => {
+    if (!active.current) return;
+    active.current = false;
     stopClip();
     setPlayhead(null);
   }, [stopClip]);
 
   const start = useCallback(
-    (clip: Clip, tag: string | null) => {
-      const startMs = playClip(clip, { onEnd: () => setPlayhead(null) });
+    (clip: Clip, tag: string | null, leadMs = 0, durationMs = clipDurationMs(clip)) => {
+      const startMs = playClip(clip, {
+        onEnd: () => {
+          active.current = false;
+          setPlayhead(null);
+        },
+      });
       if (startMs === null) return;
+      active.current = true;
       take.current += 1;
       setPlayhead({
         take: take.current,
-        delayMs: Math.max(0, startMs - performance.now()),
-        durationMs: clipDurationMs(clip),
+        delayMs: Math.max(0, startMs - performance.now()) + leadMs,
+        durationMs,
         tag,
       });
     },
@@ -75,9 +92,24 @@ export function useBarPlayback(): BarPlayback {
   const play = useCallback(
     (
       items: readonly RhythmItem[],
-      { lengthUnits, tag, beatsPerBar, pulseUnits }: PlayOptions = {},
-    ) =>
-      start(itemsClip(items, { pulse: true, lengthUnits, beatsPerBar, pulseUnits }), tag ?? null),
+      {
+        lengthUnits,
+        tag,
+        beatsPerBar,
+        pulseUnits,
+        countIn = false,
+        closingBeat = false,
+      }: PlayOptions = {},
+    ) => {
+      const written = { pulse: true, lengthUnits, beatsPerBar, pulseUnits };
+      start(
+        itemsClip(items, { ...written, countIn, closingBeat }),
+        tag ?? null,
+        countIn ? countInMs(beatsPerBar ?? 0) : 0,
+        // La línea roja recorre lo escrito, sin el compás previo ni el cierre.
+        clipDurationMs(itemsClip(items, written)),
+      );
+    },
     [start],
   );
 

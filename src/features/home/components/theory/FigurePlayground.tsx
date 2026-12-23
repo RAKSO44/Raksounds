@@ -7,7 +7,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { PLAYGROUND_BAR_UNITS } from '@/domain/lessons';
+import { EXERCISE_PULSE, ItemsClipOptions, PLAYGROUND_BAR_UNITS } from '@/domain/lessons';
 import {
   FigureGlyph as Glyph,
   figureById,
@@ -26,6 +26,7 @@ import { controls, motion, spacing } from '@/shared/theme';
 
 import { Playhead } from '../../hooks/useBarPlayback';
 import { DraggedLook, DragSource, useBarPlayground } from '../../hooks/useBarPlayground';
+import { ClipPlayer } from '../../hooks/useClipPlayer';
 import { useFigureSound } from '../../hooks/useFigureSound';
 import { FigureDrag, FingerPoint } from '../../hooks/useFigureGesture';
 import { BAR_HEIGHT, BAR_LINE_Y, FigureBox } from '../notation/FigureBox';
@@ -48,6 +49,7 @@ const widthOf = (look: DraggedLook, barWidth: number) =>
 
 const ALL_FIGURES: readonly FigureId[] = FIGURES.map((figure) => figure.id);
 const NONE: readonly FigureId[] = [];
+const PULSE: ItemsClipOptions = { pulse: true };
 
 /** Lo que ocupa el indicador de compás a la izquierda de la barra (el mismo que en las líneas). */
 const SIGNATURE_WIDTH = controls.scoreLineMeterWidth * controls.scoreLineSpace;
@@ -78,8 +80,10 @@ interface FigurePlaygroundProps {
   disabled?: boolean;
   /** Cada vez que la barra cambia. */
   onChange?: (bar: RhythmBar) => void;
-  /** Las figuras suenan sobre el pulso (la práctica). */
+  /** Las figuras suenan sobre el pulso. */
   pulse?: boolean;
+  /** El de la práctica: las figuras suenan por él y con el pulso de los ejercicios. */
+  player?: ClipPlayer;
   /** Justo antes de que suene una figura tocada (corta otra reproducción). */
   onSound?: () => void;
   /** Mientras la barra entera se reproduce, una línea roja la recorre. */
@@ -121,6 +125,7 @@ export function FigurePlayground({
   disabled = false,
   onChange,
   pulse = false,
+  player,
   onSound,
   playhead = null,
   rests = false,
@@ -140,7 +145,10 @@ export function FigurePlayground({
   useEffect(() => {
     onChange?.(bar);
   }, [bar, onChange]);
-  const { playItem } = useFigureSound(pulse);
+  const { playItem } = useFigureSound(
+    player !== undefined ? EXERCISE_PULSE : pulse ? PULSE : undefined,
+    player,
+  );
   const playSound = useCallback(
     (item: RhythmItem) => {
       onSound?.();

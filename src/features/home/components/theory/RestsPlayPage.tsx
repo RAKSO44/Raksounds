@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { barItems, FOUR_FOUR, isFull, RhythmBar } from '@/domain/rhythm';
-import { PushButton } from '@/shared/design-system';
-import { spacing, typography, useTheme } from '@/shared/theme';
+import { spacing } from '@/shared/theme';
 
 import { useBarPlayback } from '../../hooks/useBarPlayback';
+import { BarPlayer } from '../BarPlayer';
 import { DashedDivider } from './DashedDivider';
 import { FigurePlayground, PlaygroundTool } from './FigurePlayground';
 import { RichText, TheoryHeading } from './RichText';
@@ -33,7 +33,6 @@ function hintOf(tool: PlaygroundTool | null, full: boolean): string {
  * se escucha sin perder de vista la barra que suena.
  */
 export function RestsPlayPage() {
-  const { colors } = useTheme();
   const playback = useBarPlayback();
   const [bar, setBar] = useState<RhythmBar | null>(null);
   const [tool, setTool] = useState<PlaygroundTool | null>(null);
@@ -55,20 +54,15 @@ export function RestsPlayPage() {
       <TheoryHeading>¡Experimenta un poco!</TheoryHeading>
       <RichText segments={['Ahora el compás también acepta silencios, puntillos y ligaduras.']} />
 
-      <View style={styles.player}>
-        <PushButton
-          variant="solid"
-          size="compact"
-          icon={playing ? 'pause' : 'play'}
-          accessibilityLabel={playing ? 'Detener' : 'Escuchar la barra'}
-          disabled={!full || !playback.ready}
-          onPress={() => {
-            if (playing) stop();
-            else if (bar !== null) playback.play(barItems(bar), { beatsPerBar: FOUR_FOUR.beats });
-          }}
-        />
-        <Text style={[styles.hint, { color: colors.textSecondary }]}>{hintOf(tool, full)}</Text>
-      </View>
+      <BarPlayer
+        playing={playing}
+        disabled={!full || !playback.ready}
+        hint={hintOf(tool, full)}
+        onPlay={() => {
+          if (bar !== null) playback.play(barItems(bar), { beatsPerBar: FOUR_FOUR.beats });
+        }}
+        onStop={stop}
+      />
 
       <FigurePlayground
         rests
@@ -92,15 +86,5 @@ export function RestsPlayPage() {
 const styles = StyleSheet.create({
   page: {
     gap: spacing.lg,
-  },
-  player: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  hint: {
-    ...typography.chip,
-    flex: 1,
-    flexShrink: 0,
   },
 });

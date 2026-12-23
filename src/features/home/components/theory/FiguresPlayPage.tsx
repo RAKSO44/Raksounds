@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { barItems, isFull, RhythmBar } from '@/domain/rhythm';
-import { PushButton } from '@/shared/design-system';
-import { spacing, typography, useTheme } from '@/shared/theme';
+import { spacing } from '@/shared/theme';
 
 import { useBarPlayback } from '../../hooks/useBarPlayback';
+import { BarPlayer } from '../BarPlayer';
 import { DashedBox } from './DashedBox';
 import { DashedDivider } from './DashedDivider';
 import { REFERENCE_TIP } from './definitions';
@@ -46,7 +46,6 @@ const TO_REMEMBER: readonly ChecklistItem[] = [
  * entera sobre el pulso.
  */
 export function FiguresPlayPage() {
-  const { colors } = useTheme();
   const playback = useBarPlayback();
   const [bar, setBar] = useState<RhythmBar | null>(null);
   const full = bar !== null && isFull(bar);
@@ -65,11 +64,7 @@ export function FiguresPlayPage() {
   return (
     <View style={styles.page}>
       <TheoryHeading>¡Experimenta un poco!</TheoryHeading>
-      <RichText
-        segments={[
-          'Esta barrita puede contener el tamaño de una redonda.',
-        ]}
-      />
+      <RichText segments={['Esta barrita puede contener el tamaño de una redonda.']} />
 
       <FigurePlayground onChange={handleChange} onSound={stop} playhead={playback.playhead} />
 
@@ -77,24 +72,19 @@ export function FiguresPlayPage() {
         <TheoryBullets items={INSTRUCTIONS} />
       </DashedBox>
 
-      <View style={styles.player}>
-        <PushButton
-          variant="solid"
-          size="compact"
-          icon={playing ? 'pause' : 'play'}
-          accessibilityLabel={playing ? 'Detener' : 'Escuchar la barra'}
-          disabled={!full || !playback.ready}
-          onPress={() => {
-            if (playing) stop();
-            else if (bar !== null) playback.play(barItems(bar), { beatsPerBar: 4 });
-          }}
-        />
-        <Text style={[styles.playerText, { color: colors.textSecondary }]}>
-          {full
+      <BarPlayer
+        playing={playing}
+        disabled={!full || !playback.ready}
+        hint={
+          full
             ? '¡Escucha cómo suena! Recuerda que asumimos que un pulso es una negra.'
-            : 'Llena por completo la barra para escuchar cómo suena.'}
-        </Text>
-      </View>
+            : 'Llena por completo la barra para escuchar cómo suena.'
+        }
+        onPlay={() => {
+          if (bar !== null) playback.play(barItems(bar), { beatsPerBar: 4 });
+        }}
+        onStop={stop}
+      />
 
       <DashedDivider />
 
@@ -107,15 +97,5 @@ export function FiguresPlayPage() {
 const styles = StyleSheet.create({
   page: {
     gap: spacing.lg,
-  },
-  player: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-  },
-  playerText: {
-    ...typography.chip,
-    flex: 1,
-    flexShrink: 0,
   },
 });

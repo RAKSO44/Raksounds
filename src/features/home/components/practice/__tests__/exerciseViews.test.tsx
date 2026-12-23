@@ -377,6 +377,34 @@ describe('ejercicios del Módulo 3', () => {
     expect(onAnswer).toHaveBeenLastCalledWith({ kind: 'bar', figures });
   });
 
+  it('la barra a medias se puede escuchar: un compás solo, lo puesto y el resto en silencio', async () => {
+    const user = userEvent.setup();
+    const exercise = figuresAt(11);
+    if (exercise.mechanic !== 'fill-bar') throw new Error();
+    await show(exercise);
+    expect(screen.getByLabelText('Escuchar la barra')).toBeDisabled();
+
+    await user.press(screen.getByLabelText('Negra. Toca para ponerla en la barra'));
+    await user.press(screen.getByLabelText('Escuchar la barra'));
+
+    const clip = player.play.mock.calls.at(-1)?.[0];
+    expect(clip.notes).toEqual([{ midi: 60, atMs: 16 * sixteenth, durationMs: 4 * sixteenth }]);
+    // Compás previo (4), la barra entera aunque falten figuras (4) y el cierre.
+    expect(clip.pulseOnsetsMs).toHaveLength(9);
+    expect(clip.beatsPerBar).toBe(4);
+  });
+
+  it('poner otra figura mientras suena la barra la corta', async () => {
+    const user = userEvent.setup();
+    await show(figuresAt(11));
+    await user.press(screen.getByLabelText('Negra. Toca para ponerla en la barra'));
+    await user.press(screen.getByLabelText('Escuchar la barra'));
+    expect(screen.getByLabelText('Detener')).toBeTruthy();
+    await user.press(screen.getByLabelText('Negra. Toca para ponerla en la barra'));
+    expect(screen.queryByLabelText('Detener')).toBeNull();
+    expect(screen.getByLabelText('Escuchar la barra')).toBeEnabled();
+  });
+
   it('dictado: al fallar muestra lo que sonó', async () => {
     await show(figuresAt(10), true);
     expect(screen.getByText('Lo que sonó:')).toBeTruthy();
