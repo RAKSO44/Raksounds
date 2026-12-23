@@ -5,7 +5,7 @@ El documento fuente es `docs/roadmap/roadmap.md`: visión, metodología
 trabajo. **Léelo entero antes de tocar cualquier cosa del roadmap.**
 
 Estado: implementados **Módulo 1 y Módulo 2** (Etapa 0, Introducción) y el
-**Módulo 3** (Figuras musicales, teoría y práctica de 17 ejercicios,
+**Módulo 3** (Figuras musicales, teoría y práctica en 3 lecciones más una mixta,
 `docs/roadmap/etapa-1/modulo-3.md`) y la **teoría de los Módulos 4, 5 y 6** (Compases y
 métrica, 3 hojas; Silencios, 2 hojas, y Prolongaciones, 3 hojas; sin práctica
 todavía: `docs/roadmap/etapa-1/modulo-4.md`, `modulo-5.md` y `modulo-6.md`. Hasta el 2026-11-25 eran un solo Módulo 4; ese número es

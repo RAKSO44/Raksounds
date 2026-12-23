@@ -41,4 +41,4 @@ Piano y scroll (2026-12-09):
 - Al elegir otro subtipo (o familia), la pantalla baja sola lo justo para
   ver todos los botones de las notas (`useRevealOnChange` + `useRevealScroll`).
 - Los botones y teclas usan `yieldsToScroll` (`Tap` en vez de `LongPress`):
-  un arrastre que empieza sobre ellos hace scroll, como en la ruta del Inicio.
+  un arrastre que empieza sobre ellos hace scroll, como en la ruta de aprendizaje.

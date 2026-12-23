@@ -250,7 +250,63 @@ y ✓ son "las letras" que usaremos para aprender a leer y escribir música.
 - La Etapa 0 (antes 1) se llama **Introducción** (antes "Primeros pasos").
 - El Home no muestra la barra de desplazamiento (el scroll sigue igual).
 
-## Práctica (2026-11-21, revisada con el usuario)
+## Práctica por lecciones (2026-12-22)
+
+**Prevalece sobre la sección siguiente**, que describe la práctica única de
+17 ejercicios y conserva el porqué de cada mecánica.
+
+Motivo (usuario): un solo set metía las cinco figuras de golpe. Ahora entran
+de a pocas, en tres lecciones que se pueden repetir siempre, más una práctica
+mixta sin límite a la dificultad máxima. La **teoría no cambia**: ahí las cinco
+juntas explican que cada una es la mitad de la anterior.
+
+| Lección 1 (12): redonda, blanca y negra | Lección 2 (12): + corchea | Lección 3 (14): + semicorchea | Práctica mixta (14) |
+|---|---|---|---|
+| 1. Nombre: redonda o blanca | 1. ¿Cuál es la corchea? | 1. ¿Cuál es la semicorchea? | 1. Nombre |
+| 2. ¿Cuál es?: la que no salió en el 1 | 2. Nombre: negra o corchea | 2. Nombre: corchea o semicorchea | 2. Unidas |
+| 3. ¿Cuál dura más / menos? | 3. Unidas: corcheas | 3. Unidas: semicorcheas | 3. ¿Cuál dura más / menos? |
+| 4. Completa la barra (falta una blanca) | 4. La mitad de la negra | 4. La mitad de la corchea | 4. Valor relativo |
+| 5. **¿Cuál es la negra?** | 5. Ordena las cuatro | 5. Negra = 4 semicorcheas | 5. Equivalencia de 8 |
+| 6. Nombre: blanca o negra | 6. Valor relativo | 6. Negra de referencia | 6. Ordena las cinco |
+| 7. La mitad de redonda o blanca | 7. Blanca = 4 corcheas | 7. Ordena las cinco | 7. Negra de referencia |
+| 8. Ordena las tres | 8. Negra de referencia | 8. Unidas: cualquiera | 8. Completa la barra |
+| 9. Redonda = 4 negras | 9. Completa la barra | 9. Valor relativo | 9. Elige cómo se escribe |
+| 10. Negra de referencia | 10. Elige cómo se escribe | 10. Completa la barra | 10. Dictado con corcheas |
+| 11. Elige cómo se escribe | 11. Llena con regla | 11. Elige (corcheas y semicorcheas) | 11. Llena con N figuras |
+| 12. Dictado (primera puesta) | 12. Dictado (primera puesta) | 12. Llena con regla | 12. Elige cómo se escribe |
+| | | 13. Elige (negras y semicorcheas) | 13. Llena combinando dos |
+| | | 14. Dictado (barra vacía) | 14. Dictado (barra vacía) |
+
+Decisiones:
+
+- **La negra entra a mitad de la lección 1.** Con solo redonda y blanca casi
+  todo sería un 50/50, y la negra es el pulso que suena de fondo.
+- **Corchea y semicorchea van en lecciones distintas**: son las que más se
+  confunden.
+- Dentro de cada lección, primero lo nuevo por separado y luego mezclado.
+- **Nunca se muestra una figura que aún no entró**, ni como opción ni en la
+  paleta de la barra (lo comprueba un test con 200 semillas).
+- **Los fallos vuelven al final**, tras el aviso "Repasemos lo que falló", en
+  otra variante y hasta acertarlos (`generateVariant`). En este módulo
+  reemplaza al mínimo del 80 % y a "Reintentar fallos": terminar es completar.
+  La barra de progreso avanza con cada acierto y nunca retrocede; el
+  resultado cuenta los aciertos a la primera.
+- **Se llaman "lecciones"**, porque "etapa" ya nombra las de la ruta.
+- **Panel** (`PracticeSetSheet`): Ejercicios no entra directo; sube un panel
+  con las lecciones y la que toca ya elegida. Nada se bloquea. La elegida
+  siempre va en el color de la etapa, también si ya está hecha: lo hecho solo
+  se nota en el ícono dorado. El botón de abajo dice solo "Empezar",
+  "Repetir" o "Practicar". El panel baja igual que subió, y recién entonces
+  se abre la lección (2026-12-23); el fondo se oscurece y se aclara a ritmo
+  constante. El botón de Ejercicios lleva
+  una rayita por lección (`LessonSegments`), dorada al hacerla.
+- El módulo se completa con las tres lecciones; la mixta no cuenta. Quien ya
+  había completado la práctica única las conserva como hechas.
+- **Experiencia (XP): pendiente**, en una segunda entrega. Propuesta: lección
+  nueva 15, mixta 10 (las dos, +5 sin fallos o +3 con 80 % a la primera) y
+  repetir una hecha 5. Fallar nunca resta.
+
+## Práctica original (2026-11-21, revisada con el usuario)
 
 Diecisiete ejercicios (`domain/lessons/module3Practice.ts`); se completa con
 14/17. Van de reconocer a aplicar:

@@ -11,7 +11,7 @@ llegar a lo complejo.
 
 ## Alcance ACTUAL (MVP) — léelo con atención
 
-Hay cuatro secciones construidas: **Home** ("Inicio": ruta de aprendizaje,
+Hay cuatro secciones construidas: **Home** ("Ruta de aprendizaje",
 con lección en los Módulos 1, 2 y 3, y teoría del 4, el 5 y el 6), **Librería**, **Ejercicios**
 (auditivos y de entonación) y **Configuración** (ya no es pestaña: se abre
 desde el engranaje de la cabecera del Home, ruta `/settings`).

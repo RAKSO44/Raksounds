@@ -25,8 +25,12 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   dorado) ni el rojo (se lee como error).
 - Cada módulo es un círculo con su título al lado (`ModuleRow`); al tocarlo, el
   mismo círculo se estira (ancho y alto, nunca escala) hasta una tarjeta con su
-  temario y DOS botones: **Teoría** (libro) y **Ejercicios** (play). Abrir uno
-  cierra el otro; tocar el temario lo devuelve a círculo.
+  temario y DOS botones: **Teoría** (libro) y **Ejercicios** (pesa). Abrir uno
+  cierra el otro; tocar el temario lo devuelve a círculo. Al entrar a una
+  lección se cierra solo, pero cuando la lección ya lo tapa
+  (`motion.screenCover`): antes se veía saltar la ruta detrás.
+- La pantalla se titula "Ruta de aprendizaje" y su pestaña es un camino con un
+  marcador (`map-marker-path`), no una casita (pedido del 2026-12-23).
 - Un módulo **"Próximamente"** (sin teoría ni ejercicios todavía: los que no
   tienen lección y también los Patrones rítmicos 1 y 2) sale neutro, sin el
   color de su etapa y con "Próximamente" bajo el título. Desde el 2026-12-09
@@ -35,7 +39,7 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   de las dos partes (4, 5 y 6), solo la que falta avisa.
 - **NADA SE BLOQUEA**: se entra a cualquier módulo, teoría o práctica en
   cualquier orden. El progreso solo se indica: teoría leída → labio dorado;
-  práctica completada (≥ 80 %: 12/15, 9/11, 14/17) → cara dorada; en la tarjeta, cada botón se
+  práctica completada (≥ 80 %: 12/15, 9/11; en el Módulo 3, sus tres lecciones) → cara dorada; en la tarjeta, cada botón se
   vuelve dorado. El cambio se anima al volver al Home (color + un destello
   que cruza el nodo, `useStatusTransition`), nunca a escondidas.
 - Teoría: una o más hojas (el Módulo 3 tiene 4, el 4 tiene 3, el 5 tiene 2 y el 6 tiene 3) que se pasan con ← n/total → (el ✓ final la marca como
@@ -50,13 +54,19 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   preguntar. Lo hace `useBackGesture` (`shared/navigation/`, con variante
   `.web.ts` que apila una entrada "guardia" en el historial).
 - Práctica: ejercicios generados de una semilla, plantilla fija por módulo
-  (Módulo 1: 15; Módulo 2: 11; Módulo 3: 17 — no hace falta llegar a 15 ni repetir un
+  (Módulo 1: 15; Módulo 2: 11 — no hace falta llegar a 15 ni repetir un
   tipo de ejercicio que ya salió; `practiceLength`).
   Reglas en `domain/lessons/progress.ts`; guardado en
   `features/home/progressStore.ts`. En el resultado, si hubo fallos,
   "Reintentar fallos" (botón neutro) repite SOLO esas posiciones, regeneradas; lo
   recuperado se suma al intento ("+3", 12 → 15) y cuenta para completarlo
   (`recordRetry`: no suma un intento nuevo).
+- **Práctica por lecciones** (Módulo 3, desde el 2026-12-22): un módulo puede
+  dividir su práctica en lecciones más una mixta (`domain/lessons/practiceSets.ts`).
+  Ejercicios abre entonces un panel (`PracticeSetSheet`) con la que toca ya
+  elegida; todas se pueden abrir y repetir. Los fallos vuelven al final hasta
+  acertarlos, sin nota mínima ni "Reintentar fallos". La práctica del módulo
+  se completa con todas sus lecciones. Un módulo sin dividir entra directo.
 - Los ejercicios son DATOS (`domain/lessons/exercise.ts`): mecánicas `choice`,
   `clip-choice` (cada opción es un sonido), `tempo-choice` (cada opción es
   un pulso sin fin), `sequence` (ordenar tocando o arrastrando,
