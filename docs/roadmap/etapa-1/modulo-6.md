@@ -48,7 +48,8 @@ vacía. Lo que prolonga va en rojo, pero distinto según qué es:
   pastilla se volvía roja entera, y el usuario lo rechazó: "estoy ligando,
   no prolongando y reemplazando lo que viene"). Las dos pastillas azules
   siguen y el rojo llena todo el hueco entre ellas, a su mismo alto y ceñido a
-  sus puntas redondas (2026-12-24, dibujo del usuario; antes era un eslabón más
+  sus puntas redondas, con el brillo claro corriendo seguido de una a otra,
+  también sobre el rojo: se lee como UNA sola barra (2026-12-24, dibujo del usuario; antes era un eslabón más
   fino montado encima, que no parecía unirlas).
 
 Todo con una animación corta de salida (`motion.progress`): la pastilla

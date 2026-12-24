@@ -32,8 +32,9 @@ interface DurationBarProps {
  * - El puntillo alarga la pastilla de su figura (es la misma nota, más larga).
  * - La ligadura NO reemplaza a la nota ligada: las dos pastillas azules
  *   siguen ahí, ceden un poco de su extremo y el rojo llena todo el hueco, a
- *   su mismo alto y ceñido a sus puntas redondas. Queda una sola barra, pero
- *   se ve qué dos figuras la forman.
+ *   su mismo alto y ceñido a sus puntas redondas. El brillo corre seguido de
+ *   una a otra, también sobre el rojo: es una sola barra, pero se ve qué dos
+ *   figuras la forman.
  *
  * Todo entra y sale con una animación corta: la pastilla crece o se acorta y
  * la unión se abre desde el centro del hueco.
@@ -73,6 +74,8 @@ export function DurationBar({ items, width, edgeOf }: DurationBarProps) {
             key={index}
             left={left(index)}
             width={Math.max(0, right(index) - left(index))}
+            joinsBefore={index > 0 && isTied(items, index - 1)}
+            joinsAfter={isTied(items, index)}
             plain={item.dotted ? Math.max(0, plainEnd - left(index)) : Number.MAX_SAFE_INTEGER}
           />
         );
@@ -103,33 +106,51 @@ function TieJoint({ from, to }: { from: number; to: number }) {
     <Animated.View
       exiting={FadeOut.duration(motion.exit)}
       style={[styles.joint, { backgroundColor: colors.prolongation }, style]}
-    />
+    >
+      <View style={[styles.shine, styles.jointShine, { backgroundColor: colors.progressShine }]} />
+    </Animated.View>
   );
 }
+
+/**
+ * Hasta dónde llega el brillo de una pastilla. Suelta, para antes de su punta;
+ * ligada, se pasa de ella (la pastilla lo recorta) y sigue en el de la unión.
+ */
+const shineInset = (joined: boolean) => (joined ? -HEIGHT / 2 : spacing.sm);
 
 interface SoundPillProps {
   left: number;
   width: number;
+  /** Ligada a la nota anterior o a la siguiente: por ese lado el brillo no se corta. */
+  joinsBefore: boolean;
+  joinsAfter: boolean;
   /** Lo que es la figura misma (azul); lo que sigue es prolongación (rojo). */
   plain: number;
 }
 
 /** Un sonido: azul lo que vale la figura y rojo lo que la prolonga. Cambia de largo animado. */
-function SoundPill({ left, width, plain }: SoundPillProps) {
+function SoundPill({ left, width, joinsBefore, joinsAfter, plain }: SoundPillProps) {
   const { colors } = useTheme();
   const shown = Math.min(plain, width);
   const x = useSharedValue(left);
   const length = useSharedValue(width);
   const figure = useSharedValue(shown);
+  const shineLeft = useSharedValue(shineInset(joinsBefore));
+  const shineRight = useSharedValue(shineInset(joinsAfter));
 
   useEffect(() => {
     x.value = withTiming(left, SLIDE);
     length.value = withTiming(width, SLIDE);
     figure.value = withTiming(shown, SLIDE);
   }, [left, width, shown, x, length, figure]);
+  useEffect(() => {
+    shineLeft.value = withTiming(shineInset(joinsBefore), SLIDE);
+    shineRight.value = withTiming(shineInset(joinsAfter), SLIDE);
+  }, [joinsBefore, joinsAfter, shineLeft, shineRight]);
 
   const pillStyle = useAnimatedStyle(() => ({ left: x.value, width: length.value }));
   const figureStyle = useAnimatedStyle(() => ({ width: figure.value }));
+  const shineStyle = useAnimatedStyle(() => ({ left: shineLeft.value, right: shineRight.value }));
 
   return (
     <Animated.View
@@ -138,7 +159,9 @@ function SoundPill({ left, width, plain }: SoundPillProps) {
       style={[styles.pill, { backgroundColor: colors.prolongation }, pillStyle]}
     >
       <Animated.View style={[styles.figure, { backgroundColor: colors.secondary }, figureStyle]} />
-      <View style={[styles.shine, { backgroundColor: colors.progressShine }]} />
+      <Animated.View
+        style={[styles.shine, { backgroundColor: colors.progressShine }, shineStyle]}
+      />
     </Animated.View>
   );
 }
@@ -170,9 +193,13 @@ const styles = StyleSheet.create({
   shine: {
     position: 'absolute',
     top: controls.progressShineInset,
-    left: spacing.sm,
-    right: spacing.sm,
     height: controls.progressShineHeight,
     borderRadius: radii.pill,
+  },
+  // De lado a lado y sin puntas: continúa el de las dos pastillas.
+  jointShine: {
+    left: 0,
+    right: 0,
+    borderRadius: 0,
   },
 });
