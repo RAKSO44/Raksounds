@@ -46,8 +46,6 @@ export const controls = {
   compactButtonPaddingY: 10,
   /** Diámetro del disco con el icono de la hoja de corrección. */
   feedbackBadgeSize: 36,
-  /** Separación entre el icono de una estadística del resumen y su cifra. */
-  statIconGap: 12,
   /** Lado del botón de micrófono en reposo (cuadrado, como en Duolingo). */
   micButtonSize: 88,
   /** Ancho del botón de micrófono al escuchar (se ensancha a una píldora). */

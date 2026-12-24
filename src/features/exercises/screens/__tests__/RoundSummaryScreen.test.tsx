@@ -61,9 +61,9 @@ describe('RoundSummaryScreen', () => {
     expect(screen.getByText('80%')).toBeOnTheScreen();
     expect(screen.getByText('8 de 10 correctas')).toBeOnTheScreen();
     expect(screen.getByText('2.4 s')).toBeOnTheScreen();
-    expect(screen.getByText('por pregunta')).toBeOnTheScreen();
+    expect(screen.getByText('Por pregunta')).toBeOnTheScreen();
     expect(screen.getByText('2.6')).toBeOnTheScreen();
-    expect(screen.getByText('repeticiones por pregunta')).toBeOnTheScreen();
+    expect(screen.getByText('Repeticiones')).toBeOnTheScreen();
   });
 
   it('nombra el acierto más rápido y los intervalos por repasar', async () => {
@@ -116,6 +116,6 @@ describe('RoundSummaryScreen', () => {
     expect(mockSoundEffects.play).not.toHaveBeenCalled();
 
     expect(screen.getByText('Continuar')).toBeOnTheScreen();
-    expect(screen.queryByText('por pregunta')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Por pregunta')).not.toBeOnTheScreen();
   });
 });

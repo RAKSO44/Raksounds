@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import {
   isPracticePassed,
@@ -13,10 +11,17 @@ import {
   practiceSetOf,
   progressOf,
 } from '@/domain/lessons';
-import { BottomActionBar, Header, XpCard } from '@/shared/design-system';
+import {
+  BottomActionBar,
+  Header,
+  ResultHero,
+  ResultRow,
+  ResultStat,
+  ResultStats,
+} from '@/shared/design-system';
 import { useActivityXp } from '@/shared/experience';
 import { useHardwareBack } from '@/shared/navigation';
-import { motion, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { useLessonSounds } from '../hooks/useLessonSounds';
 import { useLessonProgressStore } from '../progressStore';
@@ -107,15 +112,21 @@ export function PracticeResultScreen() {
       params: { module: module.id, retry: failed, base: String(score) },
     });
 
-  const color = passed ? colors.successText : colors.dangerText;
-  const moduleMessage = progress?.theoryCompleted
-    ? '¡Módulo completado!'
-    : '¡Práctica completada! Te falta la teoría para completar el módulo.';
-  const message = passed
-    ? set !== null && params.completed !== '1'
+  const completesModule = passed && (set === null || params.completed === '1');
+  const title = !passed
+    ? 'Sigue practicando'
+    : !completesModule
       ? setMessage(set)
-      : moduleMessage
-    : `Necesitas ${practicePassScore(total)} aciertos para completar la práctica. ¡Inténtalo otra vez!`;
+      : progress?.theoryCompleted
+        ? '¡Módulo completado!'
+        : '¡Práctica completada!';
+  const caption = !passed
+    ? `Necesitas ${practicePassScore(total)} aciertos para completar la práctica.`
+    : completesModule && !progress?.theoryCompleted
+      ? 'Te falta la teoría para completar el módulo.'
+      : undefined;
+  // Un récord de cuando la práctica tenía más ejercicios no pasa del total.
+  const best = progress?.bestScore == null ? null : Math.min(progress.bestScore, total);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -124,39 +135,24 @@ export function PracticeResultScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Animated.View entering={FadeInDown.duration(motion.enter)} style={styles.hero}>
-          <MaterialCommunityIcons
-            name={passed ? 'trophy' : 'refresh-circle'}
-            size={64}
-            color={color}
-          />
-          <Text style={[styles.score, { color }]}>
-            {shown}/{total}
-          </Text>
-          {set !== null && (
-            <Text style={[styles.caption, { color: colors.textSecondary }]}>
-              aciertos a la primera
-            </Text>
-          )}
-          {gained > 0 && (
-            <Animated.Text
-              entering={FadeInDown.duration(motion.enter).delay(motion.stagger)}
-              style={[styles.gain, { color: colors.successText }]}
-            >
-              +{gained}
-            </Animated.Text>
-          )}
-          <Text style={[styles.message, { color: colors.textPrimary }]}>{message}</Text>
-          {set === null && progress !== null && progress.bestScore !== null && (
-            <Text style={[styles.caption, { color: colors.textSecondary }]}>
-              {/* Un récord de cuando la práctica tenía más ejercicios no pasa del total. */}
-              Tu mejor resultado: {Math.min(progress.bestScore, total)}/{total}
-            </Text>
-          )}
-        </Animated.View>
-        <Animated.View entering={FadeInDown.duration(motion.enter).delay(motion.stagger)}>
-          <XpCard awards={awards} />
-        </Animated.View>
+        <ResultHero awards={awards} title={title} caption={caption} />
+
+        <ResultRow index={0}>
+          <ResultStats>
+            <ResultStat
+              tone={passed ? 'success' : 'danger'}
+              label={set === null ? 'Aciertos' : 'A la primera'}
+              value={`${shown}/${total}`}
+            />
+            {set !== null && score < total && (
+              <ResultStat tone="secondary" label="Corregidos" value={String(total - score)} />
+            )}
+            {gained > 0 && <ResultStat tone="secondary" label="Recuperados" value={`+${gained}`} />}
+            {set === null && best !== null && (
+              <ResultStat tone="brand" label="Tu mejor" value={`${best}/${total}`} />
+            )}
+          </ResultStats>
+        </ResultRow>
       </ScrollView>
 
       <BottomActionBar
@@ -172,8 +168,8 @@ export function PracticeResultScreen() {
   );
 }
 
-function setMessage(set: PracticeSet): string {
-  return set.id === 'mixed' ? '¡Práctica terminada!' : `¡${set.name} completada!`;
+function setMessage(set: PracticeSet | null): string {
+  return set === null || set.id === 'mixed' ? '¡Práctica terminada!' : `¡${set.name} completada!`;
 }
 
 const styles = StyleSheet.create({
@@ -183,25 +179,10 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: 'center',
+    width: '100%',
+    maxWidth: controls.pathMaxWidth,
+    alignSelf: 'center',
     padding: spacing.md,
-    gap: spacing.xl,
-  },
-  hero: {
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  score: {
-    ...typography.heroValue,
-  },
-  gain: {
-    ...typography.headerTitle,
-  },
-  message: {
-    ...typography.question,
-    textAlign: 'center',
-  },
-  caption: {
-    ...typography.caption,
-    textAlign: 'center',
+    gap: spacing.lg,
   },
 });
