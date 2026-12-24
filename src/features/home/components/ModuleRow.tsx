@@ -13,7 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { PathModule } from '@/domain/lessons';
+import { ModuleProgress, PathModule } from '@/domain/lessons';
 import { PRESS_SLOP, PushButtonTone, resolveTone } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, elevation, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
@@ -58,11 +58,11 @@ interface ModuleRowProps {
   /** Color de la etapa del módulo (círculo, etiqueta y botones). */
   tone: PushButtonTone;
   open: boolean;
-  theoryDone: boolean;
-  practiceDone: boolean;
-  /** Lecciones de práctica hechas y totales; 0 en total si es una sola. */
-  lessonsDone: number;
-  lessonsTotal: number;
+  /**
+   * El objeto del store tal cual (o `EMPTY_PROGRESS`), no una copia: la fila
+   * está memoizada y solo debe repintarse cuando cambia SU progreso.
+   */
+  lessonProgress: ModuleProgress;
   /** El Home está a la vista: los cambios de estado solo se animan entonces. */
   visible: boolean;
   /**
@@ -102,10 +102,7 @@ export const ModuleRow = memo(function ModuleRow({
   stageIndex,
   tone,
   open,
-  theoryDone,
-  practiceDone,
-  lessonsDone,
-  lessonsTotal,
+  lessonProgress,
   visible,
   width,
   onToggle,
@@ -113,6 +110,7 @@ export const ModuleRow = memo(function ModuleRow({
 }: ModuleRowProps) {
   const { colors } = useTheme();
   const stage = resolveTone(tone, colors);
+  const { theoryCompleted: theoryDone, practiceCompleted: practiceDone } = lessonProgress;
   const status = useStatusTransition({ theory: theoryDone, practice: practiceDone }, visible);
 
   const morph = useSharedValue(0);
@@ -311,10 +309,7 @@ export const ModuleRow = memo(function ModuleRow({
               <ModuleCardContent
                 module={module}
                 tone={tone}
-                theoryDone={theoryDone}
-                practiceDone={practiceDone}
-                lessonsDone={lessonsDone}
-                lessonsTotal={lessonsTotal}
+                progress={lessonProgress}
                 onTheory={openTheory}
                 onPractice={openPractice}
               />

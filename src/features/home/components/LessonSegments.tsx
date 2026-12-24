@@ -3,28 +3,25 @@ import { StyleSheet, View } from 'react-native';
 import { controls, radii, spacing, useTheme } from '@/shared/theme';
 
 interface LessonSegmentsProps {
-  done: number;
-  total: number;
+  /** Si cada lección está hecha, en su orden. */
+  lessons: readonly boolean[];
 }
 
 /**
  * Las rayitas bajo el ícono de Ejercicios: una por lección, para que se vea
- * que son varias y cuántas van. Doradas las hechas (el color del progreso) y
- * tenues las pendientes. Con todas hechas el botón entero ya es dorado, y ahí
+ * que son varias y cuáles van: si solo se hizo la segunda, la dorada es la del
+ * medio. Doradas las hechas (el color del progreso) y tenues las pendientes. Con todas hechas el botón entero ya es dorado, y ahí
  * se pintan del color de su ícono.
  */
-export function LessonSegments({ done, total }: LessonSegmentsProps) {
+export function LessonSegments({ lessons }: LessonSegmentsProps) {
   const { colors } = useTheme();
-  const doneColor = done === total ? colors.textOnWarning : colors.warning;
+  const doneColor = lessons.every(Boolean) ? colors.textOnWarning : colors.warning;
   return (
     <View style={styles.row}>
-      {Array.from({ length: total }, (_, index) => (
+      {lessons.map((done, index) => (
         <View
           key={index}
-          style={[
-            styles.segment,
-            { backgroundColor: index < done ? doneColor : colors.progressShine },
-          ]}
+          style={[styles.segment, { backgroundColor: done ? doneColor : colors.progressShine }]}
         />
       ))}
     </View>

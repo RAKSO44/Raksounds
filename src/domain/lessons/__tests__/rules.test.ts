@@ -39,7 +39,7 @@ import {
   recordPractice,
   recordRetry,
   recordSet,
-  completedLessonCount,
+  lessonCompletion,
   isSetCompleted,
   nextPracticeSet,
 } from '../progress';
@@ -512,10 +512,10 @@ describe('progreso por lecciones (Módulo 3)', () => {
     expect(nextPracticeSet(progress, 'figures')).toBe('mixed');
   });
 
-  it('se pueden hacer en cualquier orden; repetir una no la cuenta dos veces', () => {
-    let progress = recordSet(EMPTY_PROGRESS, 'figures', 'lesson3', at);
-    progress = recordSet(progress, 'figures', 'lesson3', at);
-    expect(completedLessonCount(progress, 'figures')).toBe(1);
+  it('se pueden hacer en cualquier orden: consta CUÁL se hizo, y repetirla no marca otra', () => {
+    let progress = recordSet(EMPTY_PROGRESS, 'figures', 'lesson2', at);
+    progress = recordSet(progress, 'figures', 'lesson2', at);
+    expect(lessonCompletion(progress, 'figures')).toEqual([false, true, false]);
     expect(progress.attempts).toBe(2);
     expect(nextPracticeSet(progress, 'figures')).toBe('lesson1');
   });
@@ -523,18 +523,18 @@ describe('progreso por lecciones (Módulo 3)', () => {
   it('la práctica mixta no completa nada por sí sola', () => {
     const progress = recordSet(EMPTY_PROGRESS, 'figures', 'mixed', at);
     expect(progress.practiceCompleted).toBe(false);
-    expect(completedLessonCount(progress, 'figures')).toBe(0);
+    expect(lessonCompletion(progress, 'figures')).toEqual([false, false, false]);
     expect(isSetCompleted(progress, 'mixed')).toBe(false);
   });
 
   it('quien completó la práctica antes de dividirla conserva las tres hechas', () => {
     const { completedSets: _none, ...old } = recordPractice(EMPTY_PROGRESS, 17, 17, at);
-    expect(completedLessonCount(old, 'figures')).toBe(3);
+    expect(lessonCompletion(old, 'figures')).toEqual([true, true, true]);
     expect(nextPracticeSet(old, 'figures')).toBe('mixed');
   });
 
   it('un módulo sin dividir no tiene lecciones', () => {
     expect(nextPracticeSet(EMPTY_PROGRESS, 'notes')).toBeNull();
-    expect(completedLessonCount(EMPTY_PROGRESS, 'notes')).toBe(0);
+    expect(lessonCompletion(EMPTY_PROGRESS, 'notes')).toEqual([]);
   });
 });

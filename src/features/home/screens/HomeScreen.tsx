@@ -4,12 +4,10 @@ import Animated from 'react-native-reanimated';
 import { useFocusEffect, useRouter } from 'expo-router';
 
 import {
-  completedLessonCount,
   EMPTY_PROGRESS,
   hasPractice,
   ModuleId,
   PathModule,
-  practiceLessons,
   PracticeSetId,
   practiceSets,
   progressOf,
@@ -188,8 +186,6 @@ export function HomeScreen() {
               {index > 0 && <StageDivider stage={stage} />}
               <View style={styles.modules}>
                 {stage.modules.map((module) => {
-                  const lesson =
-                    module.lessonId === null ? null : progressOf(progress, module.lessonId);
                   return (
                     <ModuleRow
                       key={module.number}
@@ -198,15 +194,10 @@ export function HomeScreen() {
                       stageIndex={index}
                       tone={stageTone(stage.number)}
                       open={openNumber === module.number}
-                      theoryDone={lesson?.theoryCompleted ?? false}
-                      practiceDone={lesson?.practiceCompleted ?? false}
-                      lessonsDone={
-                        module.lessonId === null || lesson === null
-                          ? 0
-                          : completedLessonCount(lesson, module.lessonId)
-                      }
-                      lessonsTotal={
-                        module.lessonId === null ? 0 : practiceLessons(module.lessonId).length
+                      lessonProgress={
+                        module.lessonId === null
+                          ? EMPTY_PROGRESS
+                          : progressOf(progress, module.lessonId)
                       }
                       visible={visible}
                       width={rowWidth}

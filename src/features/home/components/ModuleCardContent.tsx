@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { PathModule } from '@/domain/lessons';
+import { lessonCompletion, ModuleProgress, PathModule } from '@/domain/lessons';
 import { PushButton, PushButtonTone, resolveTone } from '@/shared/design-system';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -10,11 +10,7 @@ interface ModuleCardContentProps {
   module: PathModule;
   /** Color de la etapa: etiqueta "Módulo N" y botones sin completar. */
   tone: PushButtonTone;
-  theoryDone: boolean;
-  practiceDone: boolean;
-  /** Lecciones hechas y totales; 0 en total si la práctica es una sola. */
-  lessonsDone: number;
-  lessonsTotal: number;
+  progress: ModuleProgress;
   onTheory: () => void;
   onPractice: () => void;
 }
@@ -28,19 +24,19 @@ interface ModuleCardContentProps {
 export function ModuleCardContent({
   module,
   tone,
-  theoryDone,
-  practiceDone,
-  lessonsDone,
-  lessonsTotal,
+  progress,
   onTheory,
   onPractice,
 }: ModuleCardContentProps) {
   const { colors } = useTheme();
   const stage = resolveTone(tone, colors);
+  const { theoryCompleted: theoryDone, practiceCompleted: practiceDone } = progress;
+  // Vacío si la práctica es una sola: sin rayitas.
+  const lessons = module.lessonId === null ? [] : lessonCompletion(progress, module.lessonId);
   const practiceLabel = practiceDone
     ? 'Ejercicios (completados)'
-    : lessonsTotal > 0
-      ? `Ejercicios (${lessonsDone} de ${lessonsTotal} lecciones)`
+    : lessons.length > 0
+      ? `Ejercicios (${lessons.filter(Boolean).length} de ${lessons.length} lecciones)`
       : 'Ejercicios';
 
   return (
@@ -72,11 +68,7 @@ export function ModuleCardContent({
           variant="solid"
           tone={practiceDone ? 'warning' : tone}
           icon="dumbbell"
-          glyph={
-            lessonsTotal > 0
-              ? () => <LessonSegments done={lessonsDone} total={lessonsTotal} />
-              : undefined
-          }
+          glyph={lessons.length > 0 ? () => <LessonSegments lessons={lessons} /> : undefined}
           fillHeight
           accessibilityLabel={practiceLabel}
           style={styles.action}

@@ -112,9 +112,12 @@ export function isSetCompleted(progress: ModuleProgress, set: PracticeSetId): bo
   return progress.practiceCompleted || (progress.completedSets ?? []).includes(set);
 }
 
-/** Lecciones terminadas de un módulo (0 si su práctica no se divide). */
-export function completedLessonCount(progress: ModuleProgress, id: ModuleId): number {
-  return practiceLessons(id).filter((set) => isSetCompleted(progress, set.id)).length;
+/**
+ * Cuáles de las lecciones de un módulo están terminadas, en su orden (vacío si
+ * su práctica no se divide). Se pueden hacer salteadas: con cuántas van no basta.
+ */
+export function lessonCompletion(progress: ModuleProgress, id: ModuleId): boolean[] {
+  return practiceLessons(id).map((set) => isSetCompleted(progress, set.id));
 }
 
 /** Lo que toca ahora: la primera lección pendiente o, con todas hechas, la mixta. */
