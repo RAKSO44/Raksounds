@@ -31,7 +31,10 @@ suelto en un feature).
   Créditos; vive en `shared/` porque lo usan 2+ features.
 - **`BottomSheet`** — panel que sube desde abajo para elegir algo antes de
   empezar (las lecciones de un módulo, el alcance de un nivel): título, lista
-  de `PushButton` y una acción fija abajo, que corre cuando el panel ya bajó.
+  de `PushButton` y una acción fija abajo. Al aceptar NO baja: la acción abre la
+  otra pantalla en el acto y esta entra tapando el panel. Por eso no es un
+  `Modal` (otra ventana, siempre delante): se pinta en el `SheetHost` de su
+  pantalla, montado una vez en `app/_layout.tsx`.
 - **`ConfirmDialog`** — diálogo modal para una acción que se pierde si se hace
   sin querer (abandonar una ronda). Dos `PushButton`: el destructivo en rojo
   (`solid`) y el de quedarse como `selectable` neutro. Sin `cancelLabel` es un
@@ -39,24 +42,23 @@ suelto en un feature).
 aún no existen).
 - **`Header`** — cabecera morada que pinta el área de la status bar. Con
   `onBack` muestra una flecha de volver a la izquierda del título; con `action`,
-  un ícono a la derecha (el engranaje de Configuración en el Home).
+  un ícono a la derecha (el engranaje de Configuración en Librería).
 - **`AppIcons`** (`MapIcon`, `BookIcon`, `HeadphonesIcon`, `GearIcon`) y
   **`XpMedal`** — íconos PROPIOS en SVG para pestañas, cabeceras, Configuración
   y experiencia. Formas llenas y redondas, dos tonos del mismo color y un solo
   detalle; minimalistas con carácter, ni infantiles ni recargados. Los símbolos
   de identidad nunca salen de una librería de íconos; el resto (flechas, íconos
   dentro de botones) sigue con `MaterialCommunityIcons`.
-- **Cabecera de una pestaña** — ícono de la sección + título, y a la derecha lo
-  propio de esa pantalla: la escala elegida en Librería, la experiencia en
-  Ejercicios. El Home cambia el título por la experiencia y lleva el engranaje
-  hasta que exista Perfil, que será su único sitio. Un dato en la cabecera es
+- **Cabecera de una pestaña** — ícono de la sección + título, y a la derecha la
+  experiencia en Ruta y Ejercicios. Librería lleva ahí el engranaje, y nada
+  más (pedido del usuario, 2026-12-24). Un dato en la cabecera es
   ícono + número, sin píldora ni sombra detrás.
 - **`ResultHero`** / **`ResultStat`** / **`ResultRow`** — las piezas de toda
   pantalla de resultado: lo ganado y el titular, y debajo una tarjeta de color
   por cifra.
 - **`DuolingoTabBar`** — barra inferior solo con íconos (sin texto), siempre a
   color; la elegida lleva un recuadro suave. Vibra al TOCAR, no al soltar, igual
-  que el engranaje. Home, Librería, Ejercicios y Perfil (oculta).
+  que el engranaje. Orden: Home, Ejercicios, Librería y Perfil (oculta).
   Configuración NO es pestaña.
 - **`MicButton`** — el micrófono de los ejercicios de hablar de Duolingo, en el
   azul secundario: cuadrado con ícono en reposo → se ENSANCHA (cambio de
@@ -117,7 +119,9 @@ No uses dos primarios compitiendo; baja de nivel con la lista agrupada.
   (las notas no se podían tocar simultáneamente). No lo reviertas.
   En pantallas que se desplazan, los botones llevan `yieldsToScroll`; un gesto
   propio usa `createPressGesture` y `touchAction={SCROLL_TOUCH_ACTION}` en su
-  `GestureDetector` (sin eso, el navegador del celular no hace scroll).
+  `GestureDetector` (sin eso, el navegador del celular no hace scroll). Solo se
+  omite `touchAction` en lo que se arrastra en vertical (fichas, figuras,
+  `NumberWheel`).
   **Excepción:** `Pressable` sigue siendo válido donde nunca hace falta pulsar
   dos cosas a la vez y no hay relieve 3D que hundir: los íconos de
   `DuolingoTabBar`, las filas de `GroupedOptionList` y los términos y globos de

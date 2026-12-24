@@ -20,7 +20,7 @@ puede usar silencios en la barra.
    (radio 0,3 espacios): con 0,2 casi no se notaba. Dos ✓: se puede poner a cualquier figura (también
    silencios) y siempre suma la mitad.
 2. **La ligadura** — Mismo esquema con un interruptor de ligadura entre la 2.ª
-   y la 3.ª de cuatro negras: un eslabón rojo une sus dos pastillas azules
+   y la 3.ª de cuatro negras: una unión roja junta sus dos pastillas azules
    (se tocan como un solo sonido, pero las dos figuras siguen a la vista). Tras la línea punteada: "¿Y para qué la
    ligadura, si ya existe el puntillo?": blanca ligada a corchea (duración que
    ninguna figura escribe sola) y la equivalencia blanca con puntillo =
@@ -47,10 +47,12 @@ vacía. Lo que prolonga va en rojo, pero distinto según qué es:
 - La **ligadura** NO reemplaza a la nota ligada (primera versión: la segunda
   pastilla se volvía roja entera, y el usuario lo rechazó: "estoy ligando,
   no prolongando y reemplazando lo que viene"). Las dos pastillas azules
-  siguen y un eslabón rojo, más fino, las une montado sobre sus extremos.
+  siguen y el rojo llena todo el hueco entre ellas, a su mismo alto y ceñido a
+  sus puntas redondas (2026-12-24, dibujo del usuario; antes era un eslabón más
+  fino montado encima, que no parecía unirlas).
 
 Todo con una animación corta de salida (`motion.progress`): la pastilla
-crece o se acorta y el eslabón se tiende desde el hueco. Sigue el espaciado de la línea
+crece o se acorta y la unión se abre desde el centro del hueco. Sigue el espaciado de la línea
 (`LineLayout.edgeOf`), con o sin compás.
 
 ## Regla: nada fijo

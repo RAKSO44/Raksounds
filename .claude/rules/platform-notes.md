@@ -83,6 +83,22 @@
   que dispara los mismos callbacks: el reconocimiento real es nativo y nunca
   se activaría en Node.
 
+## Navegador (web)
+
+- **El "atrás" no se puede cancelar**: `popstate` avisa cuando ya se
+  retrocedió. `browserBack.ts` vuelve a la entrada de la que se salió y ahí
+  corre el manejador. No apilar entradas "guardia" al montar una pantalla:
+  Expo Router escribe la suya después y la guardia queda debajo, sin efecto.
+- Ese oyente se registra al CARGAR el módulo, antes que el de Expo Router: en
+  `window` la fase de captura no adelanta a nadie, manda el orden de registro.
+- **Clic fantasma**: tras levantar el dedo el navegador manda un `click` a lo
+  que haya debajo en ese momento. Como los botones actúan al soltar, caía en
+  la pantalla recién descubierta ("Continuar" abría la Librería).
+- **Hidratación (#418)**: al recargar una pantalla interna, React avisa y
+  vuelve a pintar en el navegador, porque el HTML exportado no conoce los
+  parámetros de la dirección ni lleva las pestañas debajo (`anchor`). No se
+  ve ni rompe nada.
+
 ## Háptica en Android
 
 - `Haptics.impactAsync()` en Android NO llega al motor afinado del fabricante:

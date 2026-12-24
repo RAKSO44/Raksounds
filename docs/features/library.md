@@ -9,6 +9,9 @@ Una pantalla de exploración libre. El tipo se elige en dos niveles: familia
 - Menor: Escala natural menor · Arpegio menor · Escala armónica menor ·
   Escala melódica menor
 
+La cabecera lleva ícono, "Librería" y el engranaje de Configuración; la escala
+elegida ya no se indica ahí (pedido del usuario, 2026-12-24).
+
 Reglas de negocio clave:
 
 - **Ninguna escala/arpegio está atada a una nota fija.** El usuario elige la nota base

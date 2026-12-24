@@ -14,7 +14,7 @@ llegar a lo complejo.
 Hay cuatro secciones construidas: **Home** ("Ruta de aprendizaje",
 con lección en los Módulos 1, 2 y 3, y teoría del 4, el 5 y el 6), **Librería**, **Ejercicios**
 (auditivos y de entonación) y **Configuración** (ya no es pestaña: se abre
-desde el engranaje de la cabecera del Home, ruta `/settings`).
+desde el engranaje de la cabecera de Librería, ruta `/settings`).
 NO implementes todavía:
 
 - Autenticación ni base de datos (llegará después, probablemente con Supabase)

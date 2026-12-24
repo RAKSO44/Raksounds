@@ -33,7 +33,7 @@ dinámicos que las usen.
 - Toda figura dentro de un texto de la teoría, al tocarla, abre un globo
   con su nombre ("blanca"). En la práctica (sin `TooltipHost`) no: no debe
   delatar la respuesta.
-- Hoja 2, detalle: la redonda es "la *"unidad entera"*. Imagínalo como una
+- Hoja 2, detalle: la redonda es "la _"unidad entera"_. Imagínalo como una
   pizza:" y cada figura dice solo "Dura la mitad de [anterior]". Debajo de
   cada una, una pizza SVG (`Pizza`) cortada en 1, 2, 4, 8 o 16 porciones con
   solo la que le toca entera (desde las 12 hacia la izquierda) y el resto
@@ -43,9 +43,9 @@ dinámicos que las usen.
   segunda de semicorcheas; se tomó como 4).
 - Hoja 3: título "¿Cómo se usan las figuras musicales?". Se quitaron la
   pregunta "¿respecto a qué cuentan?", las manzanas, las viñetas y el
-  corazón con la respuesta. Ahora: "…usaremos el *pulso*" (en rojo) →
+  corazón con la respuesta. Ahora: "…usaremos el _pulso_" (en rojo) →
   "Aprenderemos esto a detalle en el módulo de "Compases y métrica". Por
-  ahora, contaremos así:" → recuadro "Un *pulso* = una negra ♩" → el
+  ahora, contaremos así:" → recuadro "Un _pulso_ = una negra ♩" → el
   reproductor de la negra → separador → "Si la negra vale un pulso…" → el
   reproductor con las cinco figuras.
 - Hoja 4: los dos puntos de "Para recordar" empiezan por "Las figuras
@@ -68,13 +68,13 @@ dinámicos que las usen.
 hoja propia, la 3, y "¡Experimenta un poco!" pasó a ser la 4.)
 
 1. **¿Qué son?** (rehecha con un boceto del 2026-11-21) "Son símbolos que
-   *representan la duración* de las notas." Separadores discontinuos entre
+   _representan la duración_ de las notas." Separadores discontinuos entre
    las tres partes:
    - "Así como los números nos ayudan a representar cantidades:" 4 manzanas
      y 1 manzana (dibujadas en SVG, con el labio de los botones), en
      columnas: los dos puntos y la primera manzana de cada fila alineados.
-     "En música, las figuras nos ayudan a representar la *duración de los
-     sonidos*" (solo resaltada, sin óvalo; abre "Tiempo que permanece
+     "En música, las figuras nos ayudan a representar la _duración de los
+     sonidos_" (solo resaltada, sin óvalo; abre "Tiempo que permanece
      sonando una nota"). Blanca y negra, cada una con una línea de
      duración con topes (la de la blanca, el doble de larga). Al tocar la
      figura suena y un cursor rojo recorre su línea como el oxímetro del
@@ -242,7 +242,7 @@ suena el ícono es "pausa" (no se deshabilita): tocarlo la corta y vuelve a
 "reproducir". Cambiar la barra o tocar una figura también la corta.
 
 Al final, separador y "Para recordar:" ✓ las figuras necesitan una
-*referencia* (abre "¡Esa referencia es el pulso! ♥") sobre la cual contar,
+_referencia_ (abre "¡Esa referencia es el pulso! ♥") sobre la cual contar,
 y ✓ son "las letras" que usaremos para aprender a leer y escribir música.
 
 ## Otros cambios del mismo pedido
@@ -260,22 +260,22 @@ de a pocas, en tres lecciones que se pueden repetir siempre, más una práctica
 mixta sin límite a la dificultad máxima. La **teoría no cambia**: ahí las cinco
 juntas explican que cada una es la mitad de la anterior.
 
-| Lección 1 (12): redonda, blanca y negra | Lección 2 (12): + corchea | Lección 3 (14): + semicorchea | Práctica mixta (14) |
-|---|---|---|---|
-| 1. Nombre: redonda o blanca | 1. ¿Cuál es la corchea? | 1. ¿Cuál es la semicorchea? | 1. Nombre |
-| 2. ¿Cuál es?: la que no salió en el 1 | 2. Nombre: negra o corchea | 2. Nombre: corchea o semicorchea | 2. Unidas |
-| 3. ¿Cuál dura más / menos? | 3. Unidas: corcheas | 3. Unidas: semicorcheas | 3. ¿Cuál dura más / menos? |
-| 4. Completa la barra (falta una blanca) | 4. La mitad de la negra | 4. La mitad de la corchea | 4. Valor relativo |
-| 5. **¿Cuál es la negra?** | 5. Ordena las cuatro | 5. Negra = 4 semicorcheas | 5. Equivalencia de 8 |
-| 6. Nombre: blanca o negra | 6. Valor relativo | 6. Negra de referencia | 6. Ordena las cinco |
-| 7. La mitad de redonda o blanca | 7. Blanca = 4 corcheas | 7. Ordena las cinco | 7. Negra de referencia |
-| 8. Ordena las tres | 8. Negra de referencia | 8. Unidas: cualquiera | 8. Completa la barra |
-| 9. Redonda = 4 negras | 9. Completa la barra | 9. Valor relativo | 9. Elige cómo se escribe |
-| 10. Negra de referencia | 10. Elige cómo se escribe | 10. Completa la barra | 10. Dictado con corcheas |
-| 11. Elige cómo se escribe | 11. Llena con regla | 11. Elige (corcheas y semicorcheas) | 11. Llena con N figuras |
-| 12. Dictado (primera puesta) | 12. Dictado (primera puesta) | 12. Llena con regla | 12. Elige cómo se escribe |
-| | | 13. Elige (negras y semicorcheas) | 13. Llena combinando dos |
-| | | 14. Dictado (barra vacía) | 14. Dictado (barra vacía) |
+| Lección 1 (12): redonda, blanca y negra | Lección 2 (12): + corchea    | Lección 3 (14): + semicorchea       | Práctica mixta (14)        |
+| --------------------------------------- | ---------------------------- | ----------------------------------- | -------------------------- |
+| 1. Nombre: redonda o blanca             | 1. ¿Cuál es la corchea?      | 1. ¿Cuál es la semicorchea?         | 1. Nombre                  |
+| 2. ¿Cuál es?: la que no salió en el 1   | 2. Nombre: negra o corchea   | 2. Nombre: corchea o semicorchea    | 2. Unidas                  |
+| 3. ¿Cuál dura más / menos?              | 3. Unidas: corcheas          | 3. Unidas: semicorcheas             | 3. ¿Cuál dura más / menos? |
+| 4. Completa la barra (falta una blanca) | 4. La mitad de la negra      | 4. La mitad de la corchea           | 4. Valor relativo          |
+| 5. **¿Cuál es la negra?**               | 5. Ordena las cuatro         | 5. Negra = 4 semicorcheas           | 5. Equivalencia de 8       |
+| 6. Nombre: blanca o negra               | 6. Valor relativo            | 6. Negra de referencia              | 6. Ordena las cinco        |
+| 7. La mitad de redonda o blanca         | 7. Blanca = 4 corcheas       | 7. Ordena las cinco                 | 7. Negra de referencia     |
+| 8. Ordena las tres                      | 8. Negra de referencia       | 8. Unidas: cualquiera               | 8. Completa la barra       |
+| 9. Redonda = 4 negras                   | 9. Completa la barra         | 9. Valor relativo                   | 9. Elige cómo se escribe   |
+| 10. Negra de referencia                 | 10. Elige cómo se escribe    | 10. Completa la barra               | 10. Dictado con corcheas   |
+| 11. Elige cómo se escribe               | 11. Llena con regla          | 11. Elige (corcheas y semicorcheas) | 11. Llena con N figuras    |
+| 12. Dictado (primera puesta)            | 12. Dictado (primera puesta) | 12. Llena con regla                 | 12. Elige cómo se escribe  |
+|                                         |                              | 13. Elige (negras y semicorcheas)   | 13. Llena combinando dos   |
+|                                         |                              | 14. Dictado (barra vacía)           | 14. Dictado (barra vacía)  |
 
 Decisiones:
 
@@ -296,8 +296,9 @@ Decisiones:
   con las lecciones y la que toca ya elegida. Nada se bloquea. La elegida
   siempre va en el color de la etapa, también si ya está hecha: lo hecho solo
   se nota en el ícono dorado. El botón de abajo dice solo "Empezar",
-  "Repetir" o "Practicar". El panel baja igual que subió, y recién entonces
-  se abre la lección (2026-12-23); el fondo se oscurece y se aclara a ritmo
+  "Repetir" o "Practicar". Al aceptar, la lección entra directo
+  por encima del panel (2026-12-24; antes el panel bajaba primero). Al
+  cerrarlo baja igual que subió; el fondo se oscurece y se aclara a ritmo
   constante. El botón de Ejercicios lleva
   una rayita por lección (`LessonSegments`), dorada al hacerla: la de ESA
   lección, aunque se hagan salteadas.
@@ -321,25 +322,25 @@ Decisiones:
 Diecisiete ejercicios (`domain/lessons/module3Practice.ts`); se completa con
 14/17. Van de reconocer a aplicar:
 
-| # | Ejercicio | Mecánica |
-|---|---|---|
-| 1 | ¿Cómo se llama esta figura? (redonda, blanca o negra en grande) | choice |
-| 2 | ¿Cuál de estas es la X? (tres figuras dibujadas) | choice con figuras |
-| 3 | ¿Cómo se llama esta figura? (corchea o semicorchea: la pareja que más se confunde) | choice |
-| 4 | ¿Cuál dura más / menos? (vecinas o a dos pasos) | choice con figuras |
-| 5 | ¿Qué figura dura la mitad de 𝅗𝅥? | choice con figuras |
-| 6 | Ordena de la que más dura a la que menos (4 figuras) | sequence |
-| 7 | Si 𝅝 vale 1 unidad, ¿cuánto vale ♪? (tres valores seguidos: 1/2, 1/4, 1/8…) | choice |
-| 8 | ¿Qué opción tiene la misma duración que esta figura? (filas de una figura más corta) | choice con figuras |
-| 9 | Completa la barra (trae figuras fijas; lo que falta no cabe en UNA figura) | fill-bar |
-| 10 | La primera nota es una negra. ¿Qué figura es la segunda? | choice, de oído |
-| 11 | ¿Qué figuras son estas? (corcheas o semicorcheas unidas por barras) | choice |
-| 12 | Escucha y elige cómo se escribe (una figura y dos de otra, reordenadas) | choice, de oído |
-| 13 | Escucha y escribe el ritmo en la barra (trae puesta la primera figura) | fill-bar, dictado |
-| 14 | Llena la barra con exactamente N figuras, o combinando dos figuras (al azar) | fill-bar |
-| 15 | Escucha y elige cómo se escribe (dos y dos de figuras cortas, reordenadas) | choice, de oído |
-| 16 | Escucha y escribe el ritmo en la barra (vacía, con semicorcheas) | fill-bar, dictado |
-| 17 | Ordena de la que menos dura a la que más (las 5) | sequence |
+| #   | Ejercicio                                                                            | Mecánica           |
+| --- | ------------------------------------------------------------------------------------ | ------------------ |
+| 1   | ¿Cómo se llama esta figura? (redonda, blanca o negra en grande)                      | choice             |
+| 2   | ¿Cuál de estas es la X? (tres figuras dibujadas)                                     | choice con figuras |
+| 3   | ¿Cómo se llama esta figura? (corchea o semicorchea: la pareja que más se confunde)   | choice             |
+| 4   | ¿Cuál dura más / menos? (vecinas o a dos pasos)                                      | choice con figuras |
+| 5   | ¿Qué figura dura la mitad de 𝅗𝅥?                                                     | choice con figuras |
+| 6   | Ordena de la que más dura a la que menos (4 figuras)                                 | sequence           |
+| 7   | Si 𝅝 vale 1 unidad, ¿cuánto vale ♪? (tres valores seguidos: 1/2, 1/4, 1/8…)          | choice             |
+| 8   | ¿Qué opción tiene la misma duración que esta figura? (filas de una figura más corta) | choice con figuras |
+| 9   | Completa la barra (trae figuras fijas; lo que falta no cabe en UNA figura)           | fill-bar           |
+| 10  | La primera nota es una negra. ¿Qué figura es la segunda?                             | choice, de oído    |
+| 11  | ¿Qué figuras son estas? (corcheas o semicorcheas unidas por barras)                  | choice             |
+| 12  | Escucha y elige cómo se escribe (una figura y dos de otra, reordenadas)              | choice, de oído    |
+| 13  | Escucha y escribe el ritmo en la barra (trae puesta la primera figura)               | fill-bar, dictado  |
+| 14  | Llena la barra con exactamente N figuras, o combinando dos figuras (al azar)         | fill-bar           |
+| 15  | Escucha y elige cómo se escribe (dos y dos de figuras cortas, reordenadas)           | choice, de oído    |
+| 16  | Escucha y escribe el ritmo en la barra (vacía, con semicorcheas)                     | fill-bar, dictado  |
+| 17  | Ordena de la que menos dura a la que más (las 5)                                     | sequence           |
 
 Decisiones:
 
@@ -352,7 +353,7 @@ Decisiones:
   negra ♩ siempre vale un pulso." con "Continuar" (`practiceIntro`; también
   en "Reintentar fallos"). Todo sonido de figuras de la práctica suena sobre
   el pulso, un golpe por negra desde la primera nota (`rhythmClip(…,
-  { pulse: true })`): la figura grande, las opciones, "Escucha", la
+{ pulse: true })`): la figura grande, las opciones, "Escucha", la
   referencia del 10, los dictados y las figuras de la barra. Excepción:
   "Ordena de la que más dura…" (6 y 17), donde las fichas ya **no suenan**.
   Desde el 2026-12-23 (pedido del usuario) el pulso va **por compases**
@@ -365,8 +366,8 @@ Decisiones:
     a mitad de un pulso, cierra en el siguiente.
   - Tocar una figura suelta (opción, ficha grande, barra) suena al instante:
     lleva acento y cierre, pero no el compás previo (decisión del usuario).
-  Se quitó "Recuerda que la duración es referencial" bajo la ficha grande:
-  la referencia ahora es el pulso.
+    Se quitó "Recuerda que la duración es referencial" bajo la ficha grande:
+    la referencia ahora es el pulso.
 - **De oído siempre hay referencia**: una figura sola no dura un tiempo
   fijo. El 10 da la negra; el 12 y el 15 comparan las figuras del mismo
   ritmo entre sí; en los dictados la referencia es la barra (dura una
