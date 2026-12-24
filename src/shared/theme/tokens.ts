@@ -77,6 +77,20 @@ export const controls = {
   gaugeMarkerHeight: 32,
   /** Raya fina que marca el centro exacto (0 cents). */
   gaugeTickWidth: 2,
+  /** Íconos propios en la barra de pestañas y en las cabeceras. */
+  appIconSize: 34,
+  /** Recuadro de la pestaña elegida. */
+  tabBoxWidth: 56,
+  tabBoxHeight: 48,
+  /** Cuánto baja un ícono de pestaña o de cabecera mientras se pulsa. */
+  iconPressDrop: 2,
+  /** Medalla de un resultado: tamaño, caída y las notas que salen al posarse. */
+  rewardMedalSize: 104,
+  rewardDropHeight: 120,
+  rewardNoteSize: 24,
+  rewardNoteReach: 120,
+  /** Borde de color de la tarjeta de una cifra del resultado. */
+  resultStatBorder: 3,
   /** Alto de la barra de la cabecera (sin contar la status bar). */
   headerHeight: 64,
   /** Ruta del Home: diámetro de un nodo de módulo. */
@@ -328,6 +342,15 @@ export const motion = {
   stageColor: 220,
   /** Las figuras de la barra se corren a su nuevo sitio (insertar, quitar, mover). */
   figureShift: 200,
+  /** El total de experiencia sube en la cabecera, y cuánto se queda el "+N" al lado. */
+  xpRoll: 900,
+  xpGainHold: 2600,
+  /** Resultado: caída de la medalla, vuelo de las notas y subida de los puntos. */
+  rewardDrop: 340,
+  rewardBurst: 900,
+  rewardRoll: 700,
+  /** Retardo entre las tarjetas de un resultado: se leen una a una. */
+  resultStagger: 110,
 } as const;
 
 /**

@@ -10,6 +10,7 @@ import { ExercisesScreen } from '../ExercisesScreen';
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, back: jest.fn(), dismissAll: jest.fn() }),
+  useFocusEffect: jest.fn(),
 }));
 
 let mockPermission: MicrophonePermission = 'granted';

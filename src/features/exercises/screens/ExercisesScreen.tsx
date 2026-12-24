@@ -5,8 +5,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { EXERCISE_KINDS, ExerciseKind } from '@/domain/ear-training';
 import { SINGING_KINDS, SingingKind } from '@/domain/singing';
-import { Header, PushButton } from '@/shared/design-system';
-import { useSettingsAction } from '@/shared/navigation';
+import { Header, HeadphonesIcon, PushButton } from '@/shared/design-system';
+import { XpTotal } from '@/shared/experience';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import {
@@ -27,7 +27,6 @@ import { useMicrophoneGate } from '../hooks/useMicrophoneGate';
  */
 export function ExercisesScreen() {
   const { colors } = useTheme();
-  const settings = useSettingsAction();
   const router = useRouter();
 
   const micGate = useMicrophoneGate();
@@ -42,7 +41,9 @@ export function ExercisesScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title="Ejercicios" action={settings} />
+      <Header icon={<HeadphonesIcon />} title="Ejercicios">
+        <XpTotal />
+      </Header>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.sectionHeader}>

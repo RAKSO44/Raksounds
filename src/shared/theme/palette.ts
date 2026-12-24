@@ -137,6 +137,20 @@ export const palette = {
   brass: '#E8BE60',
   steelDark: '#9CA8B0',
 
+  // Medalla de la experiencia: borde, cara, labio y reflejo dorados.
+  goldRim: '#FFD84D',
+  goldFace: '#FFB020',
+  goldLip: '#C97A00',
+  /** El dorado como texto sobre blanco: más hondo para leerse, sin llegar a marrón. */
+  goldText: '#E59400',
+  goldShine: 'rgba(255, 255, 255, 0.28)',
+
+  // Íconos propios: el libro naranja (Fox) y el engranaje de acero.
+  orange: '#FF9600',
+  orangeShadow: '#D97A00',
+  steelLight: '#D3DEE6',
+  steelLightShadow: '#8FA3B0',
+
   // Neutros del modo oscuro de Duolingo
   midnight: '#131F24',
   slate: '#202F36',
