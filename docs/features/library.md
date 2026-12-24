@@ -26,6 +26,8 @@ Reglas de negocio clave:
   - Menor melódica (solo ascendente, confirmado por el usuario): `[0,2,3,5,7,9,11]`
   - Arpegio mayor: `[0,4,7,12]`
   - Arpegio menor: `[0,3,7,12]`
+- Cada botón lleva debajo el número de su **grado**, no su posición: las escalas
+  van de 1 a 8 y los arpegios son 1, 3, 5, 8.
 
 Piano y scroll (2026-12-09):
 

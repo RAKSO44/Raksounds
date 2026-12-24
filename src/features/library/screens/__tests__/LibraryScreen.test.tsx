@@ -136,6 +136,16 @@ describe('LibraryScreen', () => {
     expect(mockNoteOn).toHaveBeenCalledWith(72);
   });
 
+  it('los botones llevan el número del grado: el arpegio es 1, 3, 5, 8', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    const numbers = () => screen.getAllByText(/^[1-8]$/).map((node) => node.props.children);
+
+    expect(numbers()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
+    await user.press(screen.getByText('Arpegio mayor'));
+    expect(numbers()).toEqual(['1', '3', '5', '8']);
+  });
+
   it('combinación completa: A + Mayor + Arpegio = arpegio mayor de A', async () => {
     const user = userEvent.setup();
     await renderScreen();
