@@ -21,6 +21,8 @@ export interface PulseLoopOptions {
   bpm: number;
   /** Decide qué golpes son fuertes (la regla vive en `domain/lessons`). */
   isAccent: (index: number) => boolean;
+  /** La fuerza de cada golpe, si el pulso va por compases. Manda sobre `isAccent`. */
+  strengthOf?: (index: number) => BeatStrength;
   /**
    * El golpe acaba de PROGRAMARSE (suena en `beat.atMs`, unas décimas de
    * segundo después). Es el momento de programar lo que deba sonar con él:

@@ -52,8 +52,9 @@ export interface IAudioPlayer {
   /**
    * Una nota de duración EXACTA, programada en el reloj de audio (sin el
    * temblor de un temporizador): su sonido arranca justo en `atMs` (el ataque
-   * de la muestra cae ahí, no su silencio inicial) y se apaga a los
-   * `durationMs` con un apagado breve, como el apagador de un piano. Es lo que
+   * de la muestra cae ahí, no su silencio inicial) y a los `durationMs` ya
+   * calló: el apagado, breve como el apagador de un piano, va dentro de su
+   * duración para no tapar el ataque de la nota que siga. Es lo que
    * hace que una figura suene lo que vale: con la duración mínima de
    * `noteOff`, una corchea y una semicorchea sonaban igual de largas.
    *

@@ -71,6 +71,18 @@ function nowMs(): number {
   return performance.now();
 }
 
+interface ClickBuffers {
+  click: AudioBuffer;
+  accent: AudioBuffer;
+  semiStrong: AudioBuffer;
+  weak: AudioBuffer;
+}
+
+/** El golpe que suena según su fuerza en el compás. */
+function voiceOf(voices: ClickBuffers, strength: BeatStrength): AudioBuffer {
+  return strength === 'strong' ? voices.accent : voices[strength];
+}
+
 type Source = ReturnType<AudioContext['createBufferSource']>;
 
 /**
@@ -81,9 +93,7 @@ type Source = ReturnType<AudioContext['createBufferSource']>;
 export function createMetronomePlayer(getContext: () => AudioContext): IMetronome {
   let context: AudioContext | undefined;
   let output: GainNode | undefined;
-  let buffers:
-    | { click: AudioBuffer; accent: AudioBuffer; semiStrong: AudioBuffer; weak: AudioBuffer }
-    | undefined;
+  let buffers: ClickBuffers | undefined;
   let loading: Promise<void> | undefined;
   let scheduled = new Set<Source>();
   /** Detiene el pulso continuo en marcha (sus temporizadores de JS). */
@@ -160,21 +170,16 @@ export function createMetronomePlayer(getContext: () => AudioContext): IMetronom
       const voices = buffers;
       if (!ctx || !gain || !voices) return null;
 
-      const voiceOf: Record<BeatStrength, AudioBuffer> = {
-        strong: voices.accent,
-        semiStrong: voices.semiStrong,
-        weak: voices.weak,
-      };
       const startAt = ctx.currentTime + LEAD_S;
       onsetsMs.forEach((onset, index) => {
         const strength = strengths?.[index];
-        const voice = strength === undefined ? voices.click : voiceOf[strength];
+        const voice = strength === undefined ? voices.click : voiceOf(voices, strength);
         hit(ctx, gain, voice, startAt + onset / 1000);
       });
       return { startMs: nowMs() + LEAD_S * 1000, atMs: startAt * 1000 };
     },
 
-    loop({ bpm, isAccent, onSchedule, onBeat }: PulseLoopOptions): PulseLoop | null {
+    loop({ bpm, isAccent, strengthOf, onSchedule, onBeat }: PulseLoopOptions): PulseLoop | null {
       stop();
       const ctx = context;
       const gain = output;
@@ -189,8 +194,9 @@ export function createMetronomePlayer(getContext: () => AudioContext): IMetronom
 
       const schedule = () => {
         while (next < ctx.currentTime + LOOP_LOOKAHEAD_S) {
-          const beat = { index, accent: isAccent(index), atMs: next * 1000 };
-          hit(ctx, gain, beat.accent ? voices.accent : voices.weak, next);
+          const strength = strengthOf?.(index) ?? (isAccent(index) ? 'strong' : 'weak');
+          const beat = { index, accent: strength === 'strong', atMs: next * 1000 };
+          hit(ctx, gain, voiceOf(voices, strength), next);
           // Lo que suene con este golpe se programa YA, en su mismo instante.
           onSchedule?.(beat);
           // La UI se entera cuando el golpe SUENA, no cuando se programa.

@@ -119,8 +119,9 @@ const PANIC_RELEASE_S = 0.08;
 
 /**
  * Apagado de una nota de duración exacta (`playTimed`): el apagador de un
- * piano, no el pedal. Corto para que la duración se oiga tal cual (una
- * semicorchea a 80 BPM dura 190 ms) y lo justo para que no haga click.
+ * piano, no el pedal. Va DENTRO de lo que dura la nota: cuando empieza la
+ * siguiente, esta ya calló. Si el apagado se monta sobre el ataque que sigue,
+ * varias semicorcheas de la misma altura se funden en un solo sonido.
  */
 const DAMPER_S = 0.06;
 
@@ -234,7 +235,8 @@ export function createPianoSamplerPlayer(getContext: () => AudioContext): IAudio
 
     const handle = nextHandle;
     nextHandle += 1;
-    const endsAt = durationSeconds === undefined ? Infinity : at + Math.max(0, durationSeconds);
+    const endsAt =
+      durationSeconds === undefined ? Infinity : at + Math.max(0, durationSeconds - DAMPER_S);
     const voice: Voice = {
       source,
       envelope,
@@ -261,8 +263,8 @@ export function createPianoSamplerPlayer(getContext: () => AudioContext): IAudio
     // como esto corre dentro de un gesto, la app se cerraba.
     source.start(at);
     if (endsAt !== Infinity) {
-      // Todo queda programado de una vez: el apagador baja justo al acabar la
-      // duración y el nodo se detiene cuando ya no suena.
+      // Todo queda programado de una vez: el apagador baja al final de la
+      // nota y el nodo se detiene cuando ya no suena.
       envelope.gain.setValueAtTime(1, endsAt);
       envelope.gain.exponentialRampToValueAtTime(SILENCE, endsAt + DAMPER_S);
       source.stop(endsAt + DAMPER_S);
