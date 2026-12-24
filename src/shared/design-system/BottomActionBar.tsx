@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing, typography, useTheme } from '@/shared/theme';
 
-import { PushButton } from './PushButton';
+import { PushButton, PushButtonTone } from './PushButton';
 
 /**
  * Una segunda acción, encima de la principal y con su misma forma, pero
@@ -12,6 +12,12 @@ import { PushButton } from './PushButton';
  */
 export interface SecondaryAction {
   label: string;
+  /**
+   * A color entero con este tono, en vez de neutra. Para cuando flota sobre
+   * la hoja de corrección: ahí una cara neutra se pierde (blanca) o parece
+   * apagada (en oscuro).
+   */
+  tone?: PushButtonTone;
   disabled?: boolean;
   accessibilityLabel?: string;
   onPress: () => void;
@@ -79,7 +85,8 @@ export function BottomActionBar({
           {secondary.map((action, index) => (
             <PushButton
               key={index}
-              variant="selectable"
+              variant={action.tone === undefined ? 'selectable' : 'solid'}
+              tone={action.tone}
               size="compact"
               label={action.label}
               labelStyle={secondary.length > 1 ? typography.note : typography.headerTitle}

@@ -131,11 +131,14 @@ export function SingingRoundScreen() {
     round.evaluation !== null &&
     !isSingingHit(round.evaluation.verdict) &&
     tuning.status !== 'done';
-  // Volver a oírse va en la barra y no con las teclas: la hoja las tapa.
+  // Volver a oírse va en la barra y no con las teclas: la hoja las tapa. Van en
+  // morado: resalta sobre los cuatro colores de la hoja sin parecer un resultado
+  // (verde, rojo, ámbar) ni competir con el azul de "Continuar".
   const correctionActions: SecondaryAction[] = [];
   if (revealed && recording !== null) {
     correctionActions.push({
       label: voice.playing ? 'Detener' : 'Oír mi voz',
+      tone: 'brand',
       accessibilityLabel: voice.playing ? 'Detener mi voz' : 'Oír mi voz',
       disabled: retrying,
       onPress: () => voice.toggle(recording),
@@ -144,6 +147,7 @@ export function SingingRoundScreen() {
   if (canRetry) {
     correctionActions.push({
       label: retrying ? 'Detener' : 'Reintentar',
+      tone: 'brand',
       onPress: retrying ? tuning.reset : retry,
     });
   }
