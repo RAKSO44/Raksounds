@@ -40,9 +40,24 @@ aún no existen).
 - **`Header`** — cabecera morada que pinta el área de la status bar. Con
   `onBack` muestra una flecha de volver a la izquierda del título; con `action`,
   un ícono a la derecha (el engranaje de Configuración en el Home).
-- **`DuolingoTabBar`** — barra inferior solo con íconos (sin texto), íconos
-  redondeados y juguetones (`MaterialCommunityIcons`): Home, Librería,
-  Ejercicios y Perfil. Configuración NO es pestaña.
+- **`AppIcons`** (`MapIcon`, `BookIcon`, `HeadphonesIcon`, `GearIcon`) y
+  **`XpMedal`** — íconos PROPIOS en SVG para pestañas, cabeceras, Configuración
+  y experiencia. Formas llenas y redondas, dos tonos del mismo color y un solo
+  detalle; minimalistas con carácter, ni infantiles ni recargados. Los símbolos
+  de identidad nunca salen de una librería de íconos; el resto (flechas, íconos
+  dentro de botones) sigue con `MaterialCommunityIcons`.
+- **Cabecera de una pestaña** — ícono de la sección + título, y a la derecha lo
+  propio de esa pantalla: la escala elegida en Librería, la experiencia en
+  Ejercicios. El Home cambia el título por la experiencia y lleva el engranaje
+  hasta que exista Perfil, que será su único sitio. Un dato en la cabecera es
+  ícono + número, sin píldora ni sombra detrás.
+- **`ResultHero`** / **`ResultStat`** / **`ResultRow`** — las piezas de toda
+  pantalla de resultado: lo ganado y el titular, y debajo una tarjeta de color
+  por cifra.
+- **`DuolingoTabBar`** — barra inferior solo con íconos (sin texto), siempre a
+  color; la elegida lleva un recuadro suave. Vibra al TOCAR, no al soltar, igual
+  que el engranaje. Home, Librería, Ejercicios y Perfil (oculta).
+  Configuración NO es pestaña.
 - **`MicButton`** — el micrófono de los ejercicios de hablar de Duolingo, en el
   azul secundario: cuadrado con ícono en reposo → se ENSANCHA (cambio de
   ancho con `Easing.out`, nunca escala) a una píldora con 9 puntos mientras se

@@ -32,8 +32,22 @@ y poco lo repetido). Reglas en `src/domain/experience/rules.ts`; tablas en
   un día hay ligas, habrá que ponerles un tope diario.
 - El historial empezó vacío: lo completado antes vuelve a pagar como nuevo.
 
-**Dónde se ve:** tarjeta "+N XP" con su desglose (`XpCard`) en los resultados y
-el total en la cabecera del Home. La teoría no tiene pantalla de resultado: sus
-puntos solo se notan en ese total.
+## Cómo se muestra (2026-12-24, decidido con el usuario)
+
+Se descartaron dos versiones: una tarjeta más entre las estadísticas (genérica)
+y una pantalla aparte solo para el premio (no se quiere un paso extra).
+
+- **Símbolo:** la medalla `XpMedal`, dibujo propio. No es un diamante: esos se
+  reservan para Perfil.
+- **Resultados** (lección, práctica y rondas): todo en la MISMA pantalla. Arriba
+  lo ganado (`ResultHero`: cae la medalla, salen unas notas, sube la cifra) con
+  el titular; debajo las estadísticas, una por tarjeta de color (`ResultStat`).
+  Ocurre una vez, en menos de dos segundos, y "Continuar" nunca espera.
+- El desglose por concepto no se muestra: recargaba la pantalla. Se sigue
+  guardando (`T_Experiencia`).
+- **Cabecera** de Home y Ejercicios (`XpTotal`): medalla y número al lado, sin
+  fondo. Al volver con puntos nuevos, la cifra sube a la vista, una sola vez
+  aunque se cambie de pestaña. Es donde se nota la XP de una teoría, que no
+  tiene pantalla de resultado; por eso en el Home aparece además el "+N".
 
 Fuera por ahora: rachas, logros, ligas, diamantes y potenciadores.
