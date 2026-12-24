@@ -144,7 +144,6 @@ export function HomeScreen() {
 
   const startSet = useCallback(
     (id: ModuleId, set: PracticeSetId) => {
-      setPicking(null);
       router.push({ pathname: '/lesson/practice', params: { module: id, set } });
     },
     [router],

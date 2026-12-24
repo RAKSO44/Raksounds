@@ -12,6 +12,7 @@ export * from './BottomActionBar';
 export * from './ExerciseProgressBar';
 export { createPressGesture, SCROLL_TOUCH_ACTION } from './pressGesture';
 export * from './BottomSheet';
+export { SheetHost } from './SheetHost';
 export * from './XpCounter';
 export * from './XpMedal';
 export * from './ResultHero';

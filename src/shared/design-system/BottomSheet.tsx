@@ -1,14 +1,14 @@
-import { ReactNode, useCallback, useRef } from 'react';
+import { ReactNode, useCallback, useEffect, useRef } from 'react';
 import {
   LayoutChangeEvent,
-  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
+  View,
 } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useFocusEffect } from 'expo-router';
 import Animated, {
   Easing,
   runOnJS,
@@ -23,6 +23,7 @@ import { useHardwareBack } from '@/shared/navigation/useHardwareBack';
 import { controls, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { PushButton, PushButtonTone } from './PushButton';
+import { useSheetHost } from './SheetHost';
 
 const SLIDE = { duration: motion.panel, easing: Easing.out(Easing.cubic) };
 /** El fondo cambia a ritmo constante: con la curva del panel, casi todo el cambio iba en el arranque. */
@@ -32,7 +33,7 @@ interface BottomSheetAction {
   label: string;
   tone: PushButtonTone;
   accessibilityLabel?: string;
-  /** Corre cuando el panel ya terminó de bajar. */
+  /** Corre al tocar. Tiene que abrir otra pantalla, que entra tapando el panel. */
   onPress: () => void;
 }
 
@@ -42,7 +43,10 @@ interface BottomSheetProps {
   children: ReactNode;
   /** La acción fija de abajo ("Empezar"). */
   action: BottomSheetAction;
-  /** Se cerró sin elegir (fondo o "atrás"). Llega cuando ya terminó de bajar. */
+  /**
+   * El panel ya no se ve y hay que desmontarlo: terminó de bajar (fondo o
+   * "atrás") o la pantalla que abrió su acción ya lo tapa.
+   */
   onClose: () => void;
 }
 
@@ -50,10 +54,8 @@ interface BottomSheetProps {
  * Panel que sube desde abajo para elegir algo antes de empezar. Se monta al
  * abrirlo y se desmonta al cerrarlo: siempre parte de abajo.
  *
- * El panel y el fondo oscuro duran lo mismo, de ida y de vuelta. No se usa
- * `entering` de reanimated: en Android la ventana del Modal se mide primero
- * sin las barras del sistema y crece después, y esa animación dejaba el panel
- * fijo en la medida vieja, con un hueco debajo.
+ * El panel y el fondo oscuro duran lo mismo, de ida y de vuelta. Al aceptar no
+ * baja: se queda quieto y la pantalla nueva entra por encima (`SheetHost`).
  */
 export function BottomSheet({ title, children, action, onClose }: BottomSheetProps) {
   const { colors } = useTheme();
@@ -64,9 +66,7 @@ export function BottomSheet({ title, children, action, onClose }: BottomSheetPro
   // Hasta medirlo, el alto de la ventana: fuera de la pantalla seguro.
   const height = useSharedValue(window.height);
   const dim = useSharedValue(0);
-  // Sube cuando el panel está medido Y su ventana ya se ve: si empezara antes,
-  // los primeros fotogramas se perderían y aparecería a medio camino.
-  const ready = useRef({ measured: false, visible: false, opened: false });
+  const opened = useRef(false);
   // El fondo no cierra hasta que el panel terminó de subir: en el navegador del
   // celular, el clic que sigue al toque que lo abrió cae sobre el fondo recién
   // puesto y lo cerraba en el acto.
@@ -74,37 +74,61 @@ export function BottomSheet({ title, children, action, onClose }: BottomSheetPro
   const settle = useCallback(() => {
     settled.current = true;
   }, []);
-  const openWhenReady = (part: 'measured' | 'visible') => {
-    ready.current[part] = true;
-    const { measured, visible, opened } = ready.current;
-    if (!measured || !visible || opened) return;
-    ready.current.opened = true;
+  // Sube cuando ya se sabe cuánto mide.
+  const onLayout = (event: LayoutChangeEvent) => {
+    height.value = event.nativeEvent.layout.height;
+    if (opened.current) return;
+    opened.current = true;
     shown.value = withTiming(1, SLIDE);
     dim.value = withTiming(1, DIM, () => {
       runOnJS(settle)();
     });
   };
-  const onLayout = (event: LayoutChangeEvent) => {
-    height.value = event.nativeEvent.layout.height;
-    openWhenReady('measured');
-  };
 
-  // Baja y, ya abajo, hace lo pedido (cerrar o empezar). Solo cuenta la
-  // primera petición: tocar otra vez mientras baja no hace nada.
-  const afterClose = useRef<(() => void) | null>(null);
-  const finish = useCallback(() => afterClose.current?.(), []);
-  const closeThen = (next: () => void) => {
-    if (afterClose.current !== null) return;
-    afterClose.current = next;
+  // Solo cuenta lo primero que se pida, cerrar o aceptar: lo que se toque
+  // después, mientras baja o mientras entra la otra pantalla, no hace nada.
+  const state = useRef<'open' | 'closing' | 'accepted'>('open');
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  const finish = useCallback(() => {
+    state.current = 'closing';
+    onCloseRef.current();
+  }, []);
+
+  const close = () => {
+    if (state.current !== 'open') return;
+    state.current = 'closing';
     shown.value = withTiming(0, SLIDE);
     dim.value = withTiming(0, DIM, () => {
       runOnJS(finish)();
     });
   };
+  const accept = () => {
+    if (state.current !== 'open') return;
+    state.current = 'accepted';
+    action.onPress();
+  };
 
-  // En Android el "atrás" ya llega por `onRequestClose`; en web, por aquí.
+  // Tras aceptar se desmonta cuando la pantalla nueva ya lo tapa, o al volver
+  // si se retrocedió antes de eso.
+  const covering = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(covering.current), []);
+  useFocusEffect(
+    useCallback(() => {
+      clearTimeout(covering.current);
+      if (state.current === 'accepted') finish();
+      return () => {
+        if (state.current === 'accepted') {
+          covering.current = setTimeout(finish, motion.screenCover);
+        }
+      };
+    }, [finish]),
+  );
+
   useHardwareBack(() => {
-    closeThen(onClose);
+    close();
     return true;
   });
 
@@ -113,60 +137,50 @@ export function BottomSheet({ title, children, action, onClose }: BottomSheetPro
     transform: [{ translateY: (1 - shown.value) * height.value }],
   }));
 
-  return (
-    <Modal
-      visible
-      transparent
-      statusBarTranslucent
-      animationType="none"
-      onShow={() => openWhenReady('visible')}
-      onRequestClose={() => closeThen(onClose)}
-    >
-      {/* El Modal es otra ventana nativa: los gestos necesitan su propia raíz. */}
-      <GestureHandlerRootView style={styles.backdrop}>
-        <Animated.View
-          style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrimStyle]}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Cerrar"
-            style={StyleSheet.absoluteFill}
-            onPress={() => {
-              if (settled.current) closeThen(onClose);
-            }}
-          />
-        </Animated.View>
-        <Animated.View
-          onLayout={onLayout}
-          style={[
-            styles.sheet,
-            { backgroundColor: colors.background, paddingBottom: insets.bottom + spacing.md },
-            sheetStyle,
-          ]}
-        >
-          <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.list}>
-            {children}
-          </ScrollView>
-          <PushButton
-            variant="solid"
-            tone={action.tone}
-            size="compact"
-            fullWidth
-            label={action.label}
-            accessibilityLabel={action.accessibilityLabel}
-            labelStyle={typography.headerTitle}
-            onPress={() => closeThen(action.onPress)}
-          />
-        </Animated.View>
-      </GestureHandlerRootView>
-    </Modal>
+  return useSheetHost(
+    <View style={styles.backdrop} accessibilityViewIsModal>
+      <Animated.View
+        style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrimStyle]}
+      >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cerrar"
+          style={StyleSheet.absoluteFill}
+          onPress={() => {
+            if (settled.current) close();
+          }}
+        />
+      </Animated.View>
+      <Animated.View
+        onLayout={onLayout}
+        style={[
+          styles.sheet,
+          { backgroundColor: colors.background, paddingBottom: insets.bottom + spacing.md },
+          sheetStyle,
+        ]}
+      >
+        <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.list}>
+          {children}
+        </ScrollView>
+        <PushButton
+          variant="solid"
+          tone={action.tone}
+          size="compact"
+          fullWidth
+          label={action.label}
+          accessibilityLabel={action.accessibilityLabel}
+          labelStyle={typography.headerTitle}
+          onPress={accept}
+        />
+      </Animated.View>
+    </View>,
   );
 }
 
 const styles = StyleSheet.create({
   backdrop: {
-    flex: 1,
+    ...StyleSheet.absoluteFill,
     justifyContent: 'flex-end',
   },
   // En pantallas anchas, una columna centrada como la ruta.

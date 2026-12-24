@@ -20,8 +20,9 @@ interface PracticeSetSheetProps {
   /** Color de la etapa del módulo. */
   tone: PushButtonTone;
   progress: ModuleProgress;
-  /** Los dos llegan cuando el panel ya terminó de bajar. */
+  /** Abre la práctica, que entra tapando el panel. */
   onStart: (id: ModuleId, set: PracticeSetId) => void;
+  /** El panel ya no se ve. */
   onClose: () => void;
 }
 

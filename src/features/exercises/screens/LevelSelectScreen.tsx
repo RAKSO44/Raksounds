@@ -55,7 +55,6 @@ export function LevelSelectScreen() {
   const scopeLevel = choosingScope ? scopedLevel(selected) : null;
 
   const start = (scope: LevelScope) => {
-    setChoosingScope(false);
     if (selected === null) return;
     const level = String(selected);
     if (singingKind !== null) {

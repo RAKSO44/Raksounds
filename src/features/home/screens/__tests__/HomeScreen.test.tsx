@@ -183,7 +183,6 @@ describe('HomeScreen', () => {
     await user.press(screen.getByLabelText('Lección 1: Redonda, blanca y negra. Completada'));
     expect(screen.getByText('Repetir')).toBeTruthy();
     await user.press(screen.getByLabelText('Repetir: Lección 1'));
-    expect(screen.queryByText('Repetir')).toBeNull();
     expect(mockPush).toHaveBeenLastCalledWith({
       pathname: '/lesson/practice',
       params: { module: 'figures', set: 'lesson1' },
@@ -200,11 +199,10 @@ describe('HomeScreen', () => {
     await user.press(screen.getByLabelText('Cerrar'));
     expect(screen.getByText('Empezar')).toBeOnTheScreen();
 
-    // En Jest no hay ventana ni layout: se avisa a mano de que ya se ve.
+    // En Jest no hay layout: se avisa a mano de que ya está medido.
     await fireEvent(screen.getByText('Empezar'), 'layout', {
       nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 400 } },
     });
-    await fireEvent(screen.getByText('Empezar'), 'show');
     await user.press(screen.getByLabelText('Cerrar'));
     expect(screen.queryByText('Empezar')).toBeNull();
     expect(mockPush).not.toHaveBeenCalled();

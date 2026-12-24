@@ -7,7 +7,7 @@ import * as SystemUI from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useGhostClickGuard } from '@/shared/design-system';
+import { SheetHost, useGhostClickGuard } from '@/shared/design-system';
 import { ThemeProvider, useTheme } from '@/shared/theme';
 
 /**
@@ -30,6 +30,8 @@ function ThemedApp() {
   return (
     <>
       <Stack
+        // Los paneles se pintan dentro de su pantalla: la siguiente los tapa.
+        screenLayout={({ children }) => <SheetHost>{children}</SheetHost>}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },

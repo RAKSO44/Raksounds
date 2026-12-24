@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ThemeProvider } from '@/shared/theme';
@@ -8,11 +8,16 @@ import { LevelSelectScreen } from '../LevelSelectScreen';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
+/** Volver a la pantalla: el panel aceptado se cierra. */
+let mockRefocus: () => void;
 let mockParams: { mode?: string } = { mode: 'interval' };
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, back: mockBack, dismissAll: jest.fn() }),
   useLocalSearchParams: () => mockParams,
+  useFocusEffect: (effect: () => void) => {
+    mockRefocus = effect;
+  },
 }));
 
 function Providers({ children }: { children: ReactNode }) {
@@ -119,6 +124,8 @@ describe('LevelSelectScreen', () => {
     });
 
     // Al volver, el nivel sigue elegido y "Confirmar" abre el panel de nuevo.
+    await act(async () => mockRefocus());
+    expect(screen.queryByText('Con los anteriores')).toBeNull();
     await user.press(screen.getByText('Confirmar'));
     await openSheet();
     await user.press(screen.getByText('Solo este nivel'));
@@ -127,7 +134,6 @@ describe('LevelSelectScreen', () => {
       pathname: '/exercise/sing',
       params: { kind: 'singInterval', level: '3', scope: 'own' },
     });
-    expect(screen.queryByText('Solo este nivel')).toBeNull();
   });
 
   it('el nivel 1 no tiene anteriores: entra directo', async () => {
