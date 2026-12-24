@@ -299,9 +299,21 @@ Decisiones:
   "Repetir" o "Practicar". El panel baja igual que subió, y recién entonces
   se abre la lección (2026-12-23); el fondo se oscurece y se aclara a ritmo
   constante. El botón de Ejercicios lleva
-  una rayita por lección (`LessonSegments`), dorada al hacerla.
+  una rayita por lección (`LessonSegments`), dorada al hacerla: la de ESA
+  lección, aunque se hagan salteadas.
 - El módulo se completa con las tres lecciones; la mixta no cuenta. Quien ya
   había completado la práctica única las conserva como hechas.
+- **Ritmos que se pueden seguir** (2026-12-23, el usuario notó que varios
+  parecían al azar). "Escucha y elige" barajaba figuras sueltas y salían
+  ritmos a contratiempo (semicorchea, negra, semicorchea, negra). Ahora todo
+  ritmo se arma con trozos que llenan su pulso (blanca, negra, 2 corcheas, 4
+  semicorcheas) y lo que se baraja son los trozos:
+  - La blanca cae en el pulso 1 o el 3. Única excepción: negra-blanca-negra
+    como opción en la lección 1, solo para reconocerla, nunca para escribirla.
+  - Los dictados no terminan en semicorcheas: llegan a una nota más larga.
+  - "Escucha y elige": negras y corcheas (2+2 pulsos), blanca + negra + 2
+    corcheas, 3 negras + 2 corcheas, 2 negras + 4 semicorcheas y 4 corcheas +
+    4 semicorcheas. Reemplaza a las "dos y dos figuras" de la práctica original.
 - **Experiencia (XP): pendiente**, en una segunda entrega. Propuesta: lección
   nueva 15, mixta 10 (las dos, +5 sin fallos o +3 con 80 % a la primera) y
   repetir una hecha 5. Fallar nunca resta.

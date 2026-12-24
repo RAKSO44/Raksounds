@@ -58,7 +58,9 @@ aún no existen).
   sobre el tipo de opción.
 - **`BottomActionBar`** acepta una acción `secondary` encima de la principal,
   con su misma forma pero neutra, como el "Revisar lección" de Duolingo
-  ("Reintentar fallos").
+  ("Reintentar fallos"). Con `tone` va a color entero: solo cuando flota sobre
+  la hoja de corrección, donde el neutro se pierde ("Oír mi voz" y
+  "Reintentar", en morado).
 - **`PianoKeyBody`** — cuerpo de una tecla de piano (cara + labio). Al pulsar
   la cara se ESTIRA hacia abajo tapando el labio, nunca se desplaza (si bajara
   entera asomaría una franja blanca arriba). Lo usan el teclado de la

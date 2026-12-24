@@ -59,13 +59,15 @@ Reglas de negocio clave:
   igual, repitiendo la base.
 - **Solo este nivel** (2026-12-23): en la entonación de INTERVALOS, y solo ahí,
   un nivel se practica con los anteriores (elegido por defecto) o solo con lo
-  que añade. Al tocar el nivel sube un panel (`LevelScopeSheet`); el nivel 1 no
-  lo tiene. Los auditivos son siempre acumulados, a pedido del usuario.
+  que añade. Tocar el nivel solo lo marca; el panel (`LevelScopeSheet`) sube al
+  pulsar "Confirmar". El nivel 1 no lo tiene. Los auditivos son siempre acumulados, a pedido del usuario.
 - **Volver a oírse** (2026-12-23): al corregir, aciertes o no, "Oír mi voz" (en la
   barra de abajo, junto a "Reintentar") reproduce la toma; encima se puede
   tocar la nota pedida para comparar. Vive en memoria
   (`domain/pitch/recording.ts`), nunca se escribe a archivo y se descarta al
-  continuar.
+  continuar. Los dos botones van en morado entero: resalta sobre los cuatro
+  colores de la hoja (el neutro se perdía) sin confundirse con un resultado ni
+  con el azul de "Continuar".
 - **Reintento guiado** (2026-12-23): tras un fallo o un "casi", "Reintentar"
   convierte la barra en un afinador en vivo. Se corrige al mantener la nota
   1,5 s seguidos dentro de ±25 cents; la aguja lee la mediana de 250 ms (para
