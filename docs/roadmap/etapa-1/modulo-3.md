@@ -314,9 +314,7 @@ Decisiones:
   - "Escucha y elige": negras y corcheas (2+2 pulsos), blanca + negra + 2
     corcheas, 3 negras + 2 corcheas, 2 negras + 4 semicorcheas y 4 corcheas +
     4 semicorcheas. Reemplaza a las "dos y dos figuras" de la práctica original.
-- **Experiencia (XP): pendiente**, en una segunda entrega. Propuesta: lección
-  nueva 15, mixta 10 (las dos, +5 sin fallos o +3 con 80 % a la primera) y
-  repetir una hecha 5. Fallar nunca resta.
+- **Experiencia (XP)**: hecha el 2026-12-23, ver `docs/features/experience.md`.
 
 ## Práctica original (2026-11-21, revisada con el usuario)
 
