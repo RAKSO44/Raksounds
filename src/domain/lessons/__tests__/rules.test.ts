@@ -8,7 +8,7 @@ import {
   pulseStrengths,
   restItem,
 } from '../../rhythm';
-import { clipDurationMs, PULSE_TAIL_MS } from '../clip';
+import { clipDurationMs } from '../clip';
 import {
   EXERCISE_PULSE,
   exerciseClip,
@@ -284,14 +284,17 @@ describe('progreso', () => {
 });
 
 describe('etapas de la ruta', () => {
-  it('las etapas 0–4 tienen los módulos 1–26, numerados seguidos', () => {
-    expect(STAGES.map((stage) => stage.number)).toEqual([0, 1, 2, 3, 4]);
+  it('las etapas 0–7 tienen los módulos 1–40, numerados seguidos', () => {
+    expect(STAGES.map((stage) => stage.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(STAGES.map((stage) => stage.modules.map((module) => module.number))).toEqual([
       [1, 2],
-      [3, 4, 5, 6, 7, 8],
-      [9, 10, 11, 12, 13, 14, 15, 16],
-      [17, 18, 19],
-      [20, 21, 22, 23, 24, 25, 26],
+      [3, 4, 5, 6],
+      [7, 8, 9, 10],
+      [11, 12, 13, 14, 15],
+      [16, 17, 18, 19],
+      [20, 21, 22, 23, 24],
+      [25, 26, 27, 28, 29, 30, 31],
+      [32, 33, 34, 35, 36, 37, 38, 39, 40],
     ]);
   });
 
@@ -461,29 +464,28 @@ describe('pulso de los ejercicios con figuras', () => {
   const beatsOf = (clip: ReturnType<typeof exerciseClip>) =>
     (rhythm(clip).pulseOnsetsMs ?? []).map((ms) => Math.round((ms / beat) * 1000) / 1000);
 
-  it('de oído: un compás completo solo, el ritmo en el primer pulso del siguiente y un cierre', () => {
+  it('de oído: un compás completo solo y el ritmo en el primer pulso del siguiente', () => {
     const clip = rhythm(exerciseClip(['half', 'quarter', 'quarter'], { countIn: true }));
-    expect(beatsOf(clip)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(beatsOf(clip)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(clip.notes[0].atMs).toBeCloseTo(4 * beat);
-    // El cierre cae cuando la última nota ya terminó: suena solo.
+    // Se acaba con la última nota: nada suena después.
     const last = clip.notes[clip.notes.length - 1];
     expect(last.atMs + last.durationMs).toBeCloseTo(8 * beat);
-    expect(clipDurationMs(clip)).toBeCloseTo(8 * beat + PULSE_TAIL_MS);
-    // Cada compás empieza fuerte, el cierre incluido.
-    const strengths = pulseStrengths(9, clip.beatsPerBar ?? 0);
-    expect([0, 4, 8].map((index) => strengths[index])).toEqual(['strong', 'strong', 'strong']);
+    expect(clipDurationMs(clip)).toBeCloseTo(8 * beat);
+    const strengths = pulseStrengths(8, clip.beatsPerBar ?? 0);
+    expect([0, 4].map((index) => strengths[index])).toEqual(['strong', 'strong']);
   });
 
-  it('un ritmo que acaba a mitad de un pulso cierra en el pulso siguiente', () => {
+  it('un ritmo que acaba a mitad de un pulso no añade otro', () => {
     const clip = exerciseClip(['eighth', 'eighth', 'sixteenth', 'sixteenth'], { countIn: true });
-    expect(beatsOf(clip)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(beatsOf(clip)).toEqual([0, 1, 2, 3, 4, 5]);
   });
 
-  it('una figura tocada suena al instante, sin compás previo, y también cierra', () => {
+  it('una figura tocada suena al instante, sin compás previo', () => {
     const eighth = rhythm(exerciseClip(['eighth']));
     expect(eighth.notes[0].atMs).toBe(0);
-    expect(beatsOf(eighth)).toEqual([0, 1]);
-    expect(beatsOf(exerciseClip(['whole']))).toEqual([0, 1, 2, 3, 4]);
+    expect(beatsOf(eighth)).toEqual([0]);
+    expect(beatsOf(exerciseClip(['whole']))).toEqual([0, 1, 2, 3]);
   });
 
   it('el compás previo dura lo que diga el compás: en 3/4, tres pulsos', () => {
@@ -492,7 +494,7 @@ describe('pulso de los ejercicios con figuras', () => {
       beatsPerBar: 3,
       countIn: true,
     });
-    expect(beatsOf(clip)).toEqual([0, 1, 2, 3, 4]);
+    expect(beatsOf(clip)).toEqual([0, 1, 2, 3]);
     expect(rhythm(clip).notes[0].atMs).toBeCloseTo(3 * beat);
   });
 });

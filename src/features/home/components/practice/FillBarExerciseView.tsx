@@ -2,7 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { EXERCISE_PULSE, exerciseClip, FillBarExercise, judgeFilledBar } from '@/domain/lessons';
+import {
+  EXERCISE_PULSE,
+  exerciseClip,
+  FillBarExercise,
+  judgeFilledBar,
+  meterClip,
+  meterPulse,
+} from '@/domain/lessons';
 import {
   barItems,
   figureById,
@@ -15,7 +22,6 @@ import {
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import { useBarPlayback } from '../../hooks/useBarPlayback';
-import { ClipPlayer } from '../../hooks/useClipPlayer';
 import { BarPlayer } from '../BarPlayer';
 import { ListenButton } from '../ListenButton';
 import { RhythmBarView } from '../notation/RhythmBarView';
@@ -33,11 +39,13 @@ import { ExerciseViewProps } from './types';
  *
  * Lo puesto se puede escuchar en cualquier momento, aunque falten figuras:
  * suena un compás solo, luego la barra entera (lo que falta, en silencio y
- * con el pulso) y el cierre, mientras una línea roja la recorre.
+ * con el pulso), mientras una línea roja la recorre.
  *
  * En un dictado, el ritmo se escucha con el parlante (las veces que haga
  * falta) y al fallar se muestra lo que sonó. Siempre se recuerda cuánto dura
  * la barra: sin eso no hay con qué medir lo que se pone (ni lo que se oye).
+ *
+ * Con un compás (Módulo 4), eso lo dice su indicador, escrito a la izquierda.
  */
 export function FillBarExerciseView({
   exercise,
@@ -69,9 +77,11 @@ export function FillBarExerciseView({
   );
 
   const correct = judgeFilledBar(exercise, figures);
-  const { rule } = exercise;
+  const { rule, meter } = exercise;
   const dictation = rule.kind === 'dictation' ? rule.figures : null;
-  const lasts = exercise.capacity === figureById('whole').units;
+  const lasts = meter === undefined && exercise.capacity === figureById('whole').units;
+  const clipOf = (ids: readonly FigureId[], countIn = false) =>
+    meter === undefined ? exerciseClip(ids, { countIn }) : meterClip(meter, ids, { countIn });
 
   return (
     <View style={styles.container}>
@@ -93,7 +103,7 @@ export function FillBarExerciseView({
             disabled={!player.ready}
             onPress={() => {
               stop();
-              player.play(exerciseClip(dictation, { countIn: true }));
+              player.play(clipOf(dictation, true));
             }}
           />
         </View>
@@ -101,6 +111,8 @@ export function FillBarExerciseView({
 
       <FigurePlayground
         palette={exercise.palette}
+        capacity={exercise.capacity}
+        meter={meter}
         given={exercise.given}
         disabled={revealed}
         onChange={handleChange}
@@ -119,7 +131,7 @@ export function FillBarExerciseView({
         }
         onPlay={() =>
           playback.play(barItems(bar), {
-            ...EXERCISE_PULSE,
+            ...(meter === undefined ? EXERCISE_PULSE : meterPulse(meter)),
             countIn: true,
             lengthUnits: exercise.capacity,
           })
@@ -141,8 +153,10 @@ export function FillBarExerciseView({
           <ExampleBar
             capacity={exercise.capacity}
             figures={exercise.example}
-            player={player}
-            onSound={stop}
+            onPlay={(figure) => {
+              stop();
+              player.play(clipOf([figure]));
+            }}
           />
         </Animated.View>
       )}
@@ -153,25 +167,17 @@ export function FillBarExerciseView({
 interface ExampleBarProps {
   capacity: number;
   figures: readonly FigureId[];
-  player: ClipPlayer;
-  /** Justo antes de que suene una figura (corta la reproducción de la barra). */
-  onSound: () => void;
+  /** Tocar una figura: suena sola, cortando lo demás. */
+  onPlay: (figure: FigureId) => void;
 }
 
 /** Una barra ya llena que solo se mira y se escucha (cada figura suena al tocarla). */
-function ExampleBar({ capacity, figures, player, onSound }: ExampleBarProps) {
+function ExampleBar({ capacity, figures, onPlay }: ExampleBarProps) {
   const [width, setWidth] = useState(0);
   const [bar] = useState(() => lockedBar(capacity, figures));
-  const play = useCallback(
-    (span: FigureSpan) => {
-      onSound();
-      player.play(exerciseClip([span.figure]));
-    },
-    [player, onSound],
-  );
   return (
     <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-      <RhythmBarView bar={bar} width={width} onPress={play} />
+      <RhythmBarView bar={bar} width={width} onPress={(span: FigureSpan) => onPlay(span.figure)} />
     </View>
   );
 }

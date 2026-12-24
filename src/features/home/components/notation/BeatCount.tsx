@@ -14,6 +14,10 @@ interface BeatCountProps {
   width: number;
   /** Dónde va lo que empieza en `units` (ver `lineLayout`): cada número, bajo su pulso. */
   xOf: (units: number) => number;
+  /** El pulso (desde 0) cuyo número falta: va un "?" en su lugar. */
+  hiddenBeat?: number;
+  /** Todos los números del mismo color: no se dice cuál es el fuerte. */
+  flat?: boolean;
 }
 
 /**
@@ -21,7 +25,14 @@ interface BeatCountProps {
  * cada compás. El color dice cuánto pesa cada pulso: el fuerte en el rojo del
  * pulso, el semifuerte oscuro y los débiles tenues.
  */
-export function BeatCount({ meter, capacity, width, xOf }: BeatCountProps) {
+export function BeatCount({
+  meter,
+  capacity,
+  width,
+  xOf,
+  hiddenBeat,
+  flat = false,
+}: BeatCountProps) {
   const { colors } = useTheme();
   const beatUnits = beatUnitsOf(meter);
   const beats = Math.floor(capacity / beatUnits);
@@ -34,10 +45,12 @@ export function BeatCount({ meter, capacity, width, xOf }: BeatCountProps) {
           style={[
             styles.number,
             { left: xOf(beat * beatUnits) - NUMBER_WIDTH / 2 },
-            strengthStyle(beatStrength(meter, beat), colors),
+            beat === hiddenBeat
+              ? { color: colors.secondaryText }
+              : strengthStyle(flat ? 'weak' : beatStrength(meter, beat), colors),
           ]}
         >
-          {beatCount(meter, beat)}
+          {beat === hiddenBeat ? '?' : beatCount(meter, beat)}
         </Text>
       ))}
     </View>

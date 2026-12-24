@@ -6,6 +6,7 @@ import {
   judgeFilledBar,
   LessonExercise,
   notationFigures,
+  placeBarsStarts,
   stimulusClips,
 } from '../exercise';
 import { FIGURE_DEMO_BPM } from '../figureTheory';
@@ -86,6 +87,14 @@ function expectValid(exercise: LessonExercise) {
       expect(isAnswerCorrect(exercise, { kind: 'bar', figures: exercise.example })).toBe(true);
       expect(judgeFilledBar(exercise, exercise.given)).toBe(false);
       break;
+    case 'place-bars': {
+      expect(exercise.answer.length).toBeGreaterThan(0);
+      // Toda barra cae justo donde empieza algo: siempre hay un sitio donde ponerla.
+      const starts = placeBarsStarts(exercise);
+      expect(exercise.answer.every((at) => starts.includes(at))).toBe(true);
+      expect(isAnswerCorrect(exercise, { kind: 'bar-lines', at: exercise.answer })).toBe(true);
+      break;
+    }
   }
   expect(exercise.explanation.length).toBeGreaterThan(0);
   for (const midi of midisOf(exercise)) {
@@ -111,6 +120,11 @@ describe.each([
   ['figures', 'lesson2', 12],
   ['figures', 'lesson3', 14],
   ['figures', 'mixed', 14],
+  ['meter', 'lesson1', 12],
+  ['meter', 'lesson2', 12],
+  ['meter', 'mixed', 12],
+  ['sixEight', 'lesson1', 12],
+  ['sixEight', 'mixed', 14],
 ] as const)('práctica del módulo %s (%s)', (id, set, length) => {
   it(`genera ${length} ejercicios en las posiciones 1–${length}`, () => {
     const exercises = generatePractice(id, 42, set);
@@ -326,7 +340,7 @@ const sum = (ids: readonly FigureId[]) => ids.reduce((total, id) => total + unit
 const SIXTEENTH_MS = figureDurationMs(figureById('sixteenth'), FIGURE_DEMO_BPM);
 
 describe('introducción de la práctica', () => {
-  it('solo el Módulo 3 la lleva: la negra vale un pulso', () => {
+  it('la lleva el Módulo 3: la negra vale un pulso', () => {
     expect(practiceIntro('notes')).toBeNull();
     expect(practiceIntro('pulse')).toBeNull();
     expect(practiceIntro('figures')).toEqual([
@@ -334,6 +348,13 @@ describe('introducción de la práctica', () => {
       { figure: 'quarter' },
       ' siempre vale un pulso.',
     ]);
+  });
+
+  it('en los compases, solo la lección del 6/8: ahí el pulso es la corchea', () => {
+    expect(practiceIntro('meter', 'lesson1')).toBeNull();
+    expect(practiceIntro('meter', 'lesson2')).toBeNull();
+    expect(practiceIntro('meter', 'mixed')).toBeNull();
+    expect(practiceIntro('sixEight', 'lesson1')).toContainEqual({ figure: 'eighth' });
   });
 });
 
@@ -499,18 +520,25 @@ describe('práctica del Módulo 3 (figuras)', () => {
     expect(pairs.size).toBe(5);
   });
 
-  it('completar la barra: salvo en la lección 1, no se llena con una sola figura', () => {
-    for (const exercise of [...at('lesson2', 9), ...at('lesson3', 10), ...at('mixed', 8)]) {
-      if (exercise.mechanic !== 'fill-bar') throw new Error();
-      const missing = exercise.capacity - sum(exercise.given);
-      expect(missing).toBeGreaterThan(0);
-      expect(FIGURES.map((figure) => figure.units)).not.toContain(missing);
+  it('llenar la barra como se quiera: empieza vacía y la redonda no la resuelve sola', () => {
+    for (const exercise of fills('complete')) {
+      expect(exercise.given).toEqual([]);
+      expect(exercise.palette).not.toContain('whole');
+      expect(sum(exercise.example)).toBe(exercise.capacity);
     }
-    expect(at('lesson1', 4)[0]).toMatchObject({
-      given: ['half'],
-      example: ['half', 'half'],
-      explanation: 'Las figuras deben sumar una redonda, sin pasarse: faltaba una blanca.',
-    });
+    expect(at('lesson1', 4)[0]).toMatchObject({ palette: ['half'], example: ['half', 'half'] });
+  });
+
+  it('desde la lección 2, los ritmos para elegir son las mismas figuras en otro orden', () => {
+    for (const set of ['lesson2', 'lesson3', 'mixed'] as const) {
+      for (const exercise of all(set)) {
+        if (exercise.mechanic !== 'choice' || !exercise.prompt.startsWith('Escucha y elige')) {
+          continue;
+        }
+        const sorted = exercise.options.map((option) => option.id.split('-').sort().join());
+        expect(new Set(sorted).size).toBe(1);
+      }
+    }
   });
 
   it('llenar con regla: "exactamente N" y "combinando", con la barra vacía', () => {
@@ -532,16 +560,14 @@ describe('práctica del Módulo 3 (figuras)', () => {
       expect(pattern.mutedOptions).toBe(true);
       if (pattern.stimulus?.kind !== 'clips') throw new Error();
       expect(pattern.options).toHaveLength(3);
-      const sorted = pattern.options.map((option) => option.id.split('-').sort().join());
-      expect(new Set(sorted).size).toBe(1);
       const [{ clip }] = pattern.stimulus.clips;
       if (clip.kind !== 'rhythm') throw new Error();
       expect(
         clip.notes.map((note) => Math.round((note.durationMs / SIXTEENTH_MS) * 1000) / 1000),
       ).toEqual(pattern.answer.split('-').map(unitsOf));
-      // Un compás solo (4), un golpe por negra mientras suena y uno que cierra.
+      // Un compás solo (4) y un golpe por negra mientras suena, ni uno más.
       expect(clip.pulseOnsetsMs?.length).toBe(
-        4 + Math.ceil(sum(pattern.answer.split('-') as FigureId[]) / 4) + 1,
+        4 + Math.ceil(sum(pattern.answer.split('-') as FigureId[]) / 4),
       );
       expect(clip.beatsPerBar).toBe(4);
       expect(Math.round(clip.notes[0].atMs / SIXTEENTH_MS)).toBe(16);
@@ -552,7 +578,7 @@ describe('práctica del Módulo 3 (figuras)', () => {
     for (const [set, position, featured, withFirst] of [
       ['lesson1', 12, 'quarter', true],
       ['lesson2', 12, 'eighth', true],
-      ['lesson3', 14, 'sixteenth', false],
+      ['lesson3', 14, 'sixteenth', true],
       ['mixed', 10, 'eighth', true],
       ['mixed', 14, 'sixteenth', false],
     ] as const) {
@@ -570,14 +596,11 @@ describe('práctica del Módulo 3 (figuras)', () => {
   });
 
   it('todo ritmo que suena se puede seguir: cada pulso trae su ataque y la blanca cae en el 1 o el 3', () => {
-    const middle = 'quarter-half-quarter';
     const written = fills('dictation').map((exercise) => exercise.example);
     const offered = choices((prompt) => prompt.startsWith('Escucha y elige')).flatMap((exercise) =>
       exercise.options.map((option) => option.id.split('-') as FigureId[]),
     );
-    expect(written.map((figures) => figures.join('-'))).not.toContain(middle);
-    // La única excepción: reconocer (no escribir) la blanca en medio, en la lección 1.
-    for (const figures of [...written, ...offered.filter((f) => f.join('-') !== middle)]) {
+    for (const figures of [...written, ...offered]) {
       const starts = figures.map((_, i) => sum(figures.slice(0, i)));
       figures.forEach((figure, i) => {
         if (unitsOf(figure) >= 4) expect(starts[i] % unitsOf(figure)).toBe(0);

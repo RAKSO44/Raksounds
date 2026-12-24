@@ -16,6 +16,7 @@ import { PulseWhatPage } from './PulseWhatPage';
 import { RestsListPage } from './RestsListPage';
 import { RestsPlayPage } from './RestsPlayPage';
 import { RestsWhatPage } from './RestsWhatPage';
+import { SixEightPage } from './SixEightPage';
 import { TempoWhatPage } from './TempoWhatPage';
 import { TimeSignaturePage } from './TimeSignaturePage';
 import { TiePage } from './TiePage';
@@ -32,6 +33,7 @@ export const THEORY_PAGES: Record<ModuleId, readonly ComponentType[]> = {
   meter: [MeterWhatPage, TimeSignaturePage, MetersPage],
   rests: [RestsWhatPage, RestsListPage],
   prolongations: [DotPage, TiePage, RestsPlayPage],
+  sixEight: [SixEightPage],
   rhythmPatterns1: [],
   rhythmPatterns2: [],
 };

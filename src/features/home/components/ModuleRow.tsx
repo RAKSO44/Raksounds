@@ -292,14 +292,14 @@ export const ModuleRow = memo(function ModuleRow({
           />
           <Animated.View pointerEvents="none" style={[styles.icon, iconFromStyle]}>
             <MaterialCommunityIcons
-              name={moduleIcon(module.number)}
+              name={moduleIcon(module.id)}
               size={34}
               color={iconColorOf(status.from)}
             />
           </Animated.View>
           <Animated.View pointerEvents="none" style={[styles.icon, iconToStyle]}>
             <MaterialCommunityIcons
-              name={moduleIcon(module.number)}
+              name={moduleIcon(module.id)}
               size={34}
               color={iconColorOf(status.to)}
             />

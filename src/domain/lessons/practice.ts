@@ -2,6 +2,7 @@ import { LessonExercise, PromptPart } from './exercise';
 import { generateModule1Practice } from './module1Practice';
 import { generateModule2Practice } from './module2Practice';
 import { generateModule3Practice } from './module3Practice';
+import { generateMeterPractice, generateSixEightPractice } from './module4Practice';
 import { PracticeSetId } from './practiceSets';
 import { seededRandom } from './random';
 import { ModuleId } from './stages';
@@ -25,11 +26,14 @@ export function generatePractice(
     case 'figures':
       return generateModule3Practice(set ?? 'lesson1', random);
     case 'meter':
+      return generateMeterPractice(set ?? 'lesson1', random);
+    case 'sixEight':
+      return generateSixEightPractice(set ?? 'lesson1', random);
     case 'rests':
     case 'prolongations':
     case 'rhythmPatterns1':
     case 'rhythmPatterns2':
-      // La teoría va primero; los ejercicios de los Módulos 4 a 8 se diseñan después.
+      // La teoría va primero; los ejercicios de estos módulos se diseñan después.
       return [];
   }
 }
@@ -58,7 +62,9 @@ function exerciseKey(exercise: LessonExercise): string {
     exercise.prompt,
     'answer' in exercise ? exercise.answer : null,
     'stimulus' in exercise ? exercise.stimulus : null,
-    exercise.mechanic === 'fill-bar' ? [exercise.given, exercise.rule] : null,
+    exercise.mechanic === 'fill-bar' ? [exercise.given, exercise.rule, exercise.palette] : null,
+    exercise.mechanic === 'place-bars' ? exercise.figures : null,
+    exercise.mechanic === 'tap' ? exercise.bpm : null,
   ]);
 }
 
@@ -95,9 +101,13 @@ export function practiceLength(id: ModuleId, set: PracticeSetId | null = null): 
 /**
  * Lo que se lee antes del primer ejercicio, con "Continuar" debajo, o `null`
  * si el módulo empieza directo. En el Módulo 3 fija la referencia con la que
- * suena todo: el pulso de fondo marca negras.
+ * suena todo: el pulso de fondo marca negras. En el del 6/8, que ahí el
+ * pulso ya no es la negra.
  */
-export function practiceIntro(id: ModuleId): readonly PromptPart[] | null {
+export function practiceIntro(
+  id: ModuleId,
+  set: PracticeSetId | null = null,
+): readonly PromptPart[] | null {
   switch (id) {
     case 'figures':
       return [
@@ -105,6 +115,14 @@ export function practiceIntro(id: ModuleId): readonly PromptPart[] | null {
         { figure: 'quarter' },
         ' siempre vale un pulso.',
       ];
+    case 'sixEight':
+      return set === 'mixed'
+        ? null
+        : [
+            'Hasta ahora, un pulso era una negra. En 6/8, un pulso es una corchea ',
+            { figure: 'eighth' },
+            '.',
+          ];
     case 'notes':
     case 'pulse':
     case 'meter':

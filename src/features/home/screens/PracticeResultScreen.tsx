@@ -24,7 +24,7 @@ import { useHardwareBack } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { useLessonSounds } from '../hooks/useLessonSounds';
-import { useLessonProgressStore } from '../progressStore';
+import { useLessonProgressStore } from '@/shared/lesson-progress';
 
 /**
  * Cuenta de `from` a `to` de uno en uno tras una pausa: el "+3" que sube el

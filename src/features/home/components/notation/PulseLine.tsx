@@ -6,6 +6,7 @@ import { controls, useTheme } from '@/shared/theme';
 
 import { Playhead } from '../../hooks/useBarPlayback';
 import { BarBraces } from './BarBraces';
+import { BeatCount } from './BeatCount';
 import { lineLayout, playheadStops } from './lineLayout';
 import { PlayheadLine } from './PlayheadLine';
 
@@ -15,6 +16,18 @@ interface PulseLineProps {
   bars: number;
   /** Mientras suenan los pulsos, la línea roja pasa por cada marca en su golpe. */
   playhead?: Playhead | null;
+  /** Una llave "un compás" bajo cada compás. Sin ellas, su sitio queda libre. */
+  braces?: boolean;
+  /** Las llaves numeran los compases en vez de decir "un compás". */
+  numbered?: boolean;
+  /** La cuenta bajo los pulsos. */
+  count?: boolean;
+  /** El pulso cuyo número falta en la cuenta (ver `BeatCount`). */
+  hiddenBeat?: number;
+  /** Todas las marcas iguales: cuál es el fuerte solo se oye. */
+  flat?: boolean;
+  /** Para el lector de pantalla, si lo de siempre delataría una respuesta. */
+  label?: string;
 }
 
 const HEIGHT: Record<BeatStrength, number> = {
@@ -31,7 +44,17 @@ const LINE_HEIGHT = 2 * LINE_Y;
  * una llave "un compás" bajo cada uno. Sin figuras a propósito: dentro de un
  * 4/4 no van solo cuatro negras, van cuatro PULSOS de negra.
  */
-export function PulseLine({ meter, bars, playhead = null }: PulseLineProps) {
+export function PulseLine({
+  meter,
+  bars,
+  playhead = null,
+  braces = true,
+  numbered = false,
+  count = false,
+  hiddenBeat,
+  flat = false,
+  label,
+}: PulseLineProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const capacity = bars * barUnitsOf(meter);
@@ -41,10 +64,12 @@ export function PulseLine({ meter, bars, playhead = null }: PulseLineProps) {
 
   return (
     <View
-      style={styles.root}
+      style={[styles.root, count && styles.withCount]}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       accessible
-      accessibilityLabel={`${bars} compases de ${meter.beats} ${meter.beats === 1 ? 'pulso' : 'pulsos'}`}
+      accessibilityLabel={
+        label ?? `${bars} compases de ${meter.beats} ${meter.beats === 1 ? 'pulso' : 'pulsos'}`
+      }
     >
       {width > 0 && (
         <>
@@ -56,7 +81,7 @@ export function PulseLine({ meter, bars, playhead = null }: PulseLineProps) {
             ))}
             <View style={[styles.bar, styles.end, ink]} />
             {Array.from({ length: bars * meter.beats }, (_, beat) => {
-              const height = HEIGHT[beatStrength(meter, beat)];
+              const height = HEIGHT[flat ? 'weak' : beatStrength(meter, beat)];
               return (
                 <View
                   key={beat}
@@ -73,7 +98,17 @@ export function PulseLine({ meter, bars, playhead = null }: PulseLineProps) {
               );
             })}
           </View>
-          <BarBraces bars={layout.bars} width={width} />
+          {count && (
+            <BeatCount
+              meter={meter}
+              capacity={capacity}
+              width={width}
+              xOf={layout.xOf}
+              hiddenBeat={hiddenBeat}
+              flat={flat}
+            />
+          )}
+          {braces && <BarBraces bars={layout.bars} width={width} numbered={numbered} />}
           {playhead !== null && (
             <PlayheadLine
               playhead={playhead}
@@ -96,6 +131,9 @@ export function PulseLine({ meter, bars, playhead = null }: PulseLineProps) {
 const styles = StyleSheet.create({
   root: {
     minHeight: LINE_HEIGHT + controls.barBracesHeight,
+  },
+  withCount: {
+    minHeight: LINE_HEIGHT + controls.beatCountHeight + controls.barBracesHeight,
   },
   lineArea: {
     height: LINE_HEIGHT,

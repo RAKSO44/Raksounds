@@ -13,7 +13,7 @@ import { TheoryPager } from '../components/theory/TheoryPager';
 import { THEORY_PAGES } from '../components/theory/theoryPages';
 import { TooltipHost } from '../components/theory/TooltipHost';
 import { useRevealScroll } from '@/shared/scroll';
-import { useLessonProgressStore } from '../progressStore';
+import { useLessonProgressStore } from '@/shared/lesson-progress';
 
 /**
  * La teoría de un módulo: unas pocas hojas que se pasan con ← y →. Nada obliga

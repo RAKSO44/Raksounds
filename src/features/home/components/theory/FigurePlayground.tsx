@@ -7,7 +7,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { EXERCISE_PULSE, ItemsClipOptions, PLAYGROUND_BAR_UNITS } from '@/domain/lessons';
+import {
+  EXERCISE_PULSE,
+  ItemsClipOptions,
+  meterPulse,
+  PLAYGROUND_BAR_UNITS,
+} from '@/domain/lessons';
 import {
   FigureGlyph as Glyph,
   figureById,
@@ -44,8 +49,8 @@ interface Rect {
 }
 
 /** Ancho que ocupa algo escrito en una barra de `barWidth` píxeles. */
-const widthOf = (look: DraggedLook, barWidth: number) =>
-  (itemUnits(look) / PLAYGROUND_BAR_UNITS) * barWidth;
+const widthOf = (look: DraggedLook, barWidth: number, capacity: number) =>
+  (itemUnits(look) / capacity) * barWidth;
 
 const ALL_FIGURES: readonly FigureId[] = FIGURES.map((figure) => figure.id);
 const NONE: readonly FigureId[] = [];
@@ -74,6 +79,8 @@ const TOOL_LABELS: Record<Tool, string> = {
 interface FigurePlaygroundProps {
   /** Las figuras de abajo (todas, por defecto). No se acaban. */
   palette?: readonly FigureId[];
+  /** Lo que dura la barra, en semicorcheas (una redonda, por defecto). */
+  capacity?: number;
   /** Las que la barra ya trae y no se pueden quitar (un ejercicio a completar). */
   given?: readonly FigureId[];
   /** Ya se corrigió: la barra solo se escucha y la paleta desaparece. */
@@ -100,27 +107,35 @@ interface FigurePlaygroundProps {
 
 /**
  * Borde izquierdo de la copia respecto al principio de la barra (`originX`):
- * centrada en el dedo, pero sin salirse por los lados.
+ * sigue al dedo desde donde la agarró (`grabX`), sin salirse por los lados.
  */
-function ghostLeft(fingerX: number, originX: number, ghostWidth: number, barWidth: number) {
+function ghostLeft(
+  fingerX: number,
+  originX: number,
+  grabX: number,
+  ghostWidth: number,
+  barWidth: number,
+) {
   'worklet';
-  const centered = fingerX - originX - ghostWidth / 2;
-  return Math.min(Math.max(centered, 0), Math.max(0, barWidth - ghostWidth));
+  return Math.min(Math.max(fingerX - originX - grabX, 0), Math.max(0, barWidth - ghostWidth));
 }
 
 /**
- * "¡Experimenta un poco!": una barra que admite una redonda y, debajo, las
+ * "¡Experimenta un poco!": una barra que admite una redonda (o un compás, en un
+ * ejercicio: `capacity`) y, debajo, las
  * cinco figuras (y, en los Módulos 5 y 6, sus silencios). Se arrastran (o se tocan)
  * para llenarla; las de la paleta no se acaban. La copia que viaja ya mide lo
  * que la figura ocupará; al acercarla a la barra, la figura se muestra en el
  * sitio donde caería y las demás se corren, y al alejarla todo vuelve a como
- * estaba. Soltar aplica lo que se ve. Dentro de la barra se reordenan igual y
- * se quitan manteniéndolas pulsadas. Con el puntillo o la ligadura
+ * estaba. Soltar aplica lo que se ve. Dentro de la barra se reordenan: la
+ * figura se levanta y va pegada al dedo desde donde se agarró, con su sitio
+ * marcado debajo. Se quitan manteniéndolas pulsadas. Con el puntillo o la ligadura
  * encendidos, tocar una figura de la barra se lo pone o se lo quita. Si algo
  * no cabe (o no se puede), la barra tiembla.
  */
 export function FigurePlayground({
   palette = ALL_FIGURES,
+  capacity = PLAYGROUND_BAR_UNITS,
   given = NONE,
   disabled = false,
   onChange,
@@ -133,8 +148,9 @@ export function FigurePlayground({
   onToolChange,
   meter,
 }: FigurePlaygroundProps) {
-  const playground = useBarPlayground(PLAYGROUND_BAR_UNITS, given);
-  const { bar, shown, previewing, hover, drop, add, remove, dot, tie, lookOf } = playground;
+  const playground = useBarPlayground(capacity, given);
+  const { bar, shown, previewing, hover, drop, add, remove, dot, tie, lookOf, startOf } =
+    playground;
   const [tool, setTool] = useState<Tool | null>(null);
   useEffect(() => {
     onToolChange?.(tool);
@@ -145,8 +161,13 @@ export function FigurePlayground({
   useEffect(() => {
     onChange?.(bar);
   }, [bar, onChange]);
+  // En un ejercicio con compás, las figuras suenan sobre el pulso de ese compás.
+  const exercisePulse = useMemo(
+    () => (meter === undefined ? EXERCISE_PULSE : meterPulse(meter)),
+    [meter],
+  );
   const { playItem } = useFigureSound(
-    player !== undefined ? EXERCISE_PULSE : pulse ? PULSE : undefined,
+    player !== undefined ? exercisePulse : pulse ? PULSE : undefined,
     player,
   );
   const playSound = useCallback(
@@ -168,48 +189,74 @@ export function FigurePlayground({
   const near = useRef(false);
   const finger = useSharedValue<FingerPoint>({ x: 0, y: 0 });
   const origin = useSharedValue<FingerPoint>({ x: 0, y: 0 });
+  // Del borde superior izquierdo de la copia al dedo.
+  const grab = useSharedValue<FingerPoint>({ x: 0, y: 0 });
+
+  // El arrastre en curso, del lado de JS (leer aquí un shared value llega tarde).
+  const grabbed = useRef({ x: 0, active: false, last: { x: 0, y: 0 } });
 
   // Se mide al empezar cada arrastre (la página pudo desplazarse) y la copia
   // aparece recién entonces, para no pintarla un fotograma fuera de sitio.
   const dragFrom = useCallback(
-    (source: DragSource): FigureDrag => ({
-      finger,
-      onStart: () => {
-        near.current = false;
-        barRect.current = null;
-        barView.current?.measureInWindow((x, y, w, h) => {
-          barRect.current = { x, y, width: w, height: h };
-        });
-        container.current?.measureInWindow((x, y) => {
-          origin.value = { x, y };
-          setDragging(source);
-        });
-      },
-      onMove: (x, y) => {
+    (source: DragSource): FigureDrag => {
+      const placed = source.kind === 'bar';
+
+      const onMove = (x: number, y: number) => {
+        grabbed.current.last = { x, y };
         const rect = barRect.current;
         const look = lookOf(source);
         const barWidth = widthRef.current;
-        if (rect === null || look === null || barWidth === 0) return;
-        // Cuenta el centro de la copia, que flota por encima del dedo.
-        const ghostWidth = widthOf(look, barWidth);
-        const barX = origin.value.x + inset;
-        const centerX = barX + ghostLeft(x, barX, ghostWidth, barWidth) + ghostWidth / 2;
-        const centerY = y - controls.dragGhostLift - BAR_HEIGHT / 2;
+        if (!grabbed.current.active || rect === null || look === null || barWidth === 0) return;
+        const ghostWidth = widthOf(look, barWidth, capacity);
+        const left = ghostLeft(x, rect.x, grabbed.current.x, ghostWidth, barWidth);
+        // De la paleta cuenta el centro de la copia, que flota por encima del
+        // dedo; una colocada ya está en la barra: cuenta el dedo.
+        const centerY = placed ? y : y - controls.dragGhostLift - BAR_HEIGHT / 2;
         const slop = near.current ? controls.dropExitSlop : controls.dropEnterSlop;
         near.current = centerY >= rect.y - slop && centerY <= rect.y + rect.height + slop;
-        hover(
-          source,
-          near.current ? ((centerX - rect.x) / rect.width) * PLAYGROUND_BAR_UNITS : null,
-        );
-      },
-      onEnd: (completed) => {
-        setDragging(null);
-        near.current = false;
-        if (!completed) hover(source, null);
-        drop(source);
-      },
-    }),
-    [drop, lookOf, finger, hover, origin, inset],
+        hover(source, near.current ? (left / barWidth) * capacity : null);
+      };
+
+      return {
+        finger,
+        onStart: (x, y) => {
+          near.current = placed;
+          barRect.current = null;
+          grabbed.current.active = true;
+          grabbed.current.last = { x, y };
+          barView.current?.measureInWindow((barX, barY, w, h) => {
+            const look = lookOf(source);
+            if (!grabbed.current.active || look === null) return;
+            const barWidth = widthRef.current;
+            barRect.current = { x: barX, y: barY, width: w, height: h };
+            grabbed.current.x = placed
+              ? x - barX - (startOf(source.key) / capacity) * barWidth
+              : widthOf(look, barWidth, capacity) / 2;
+            grab.value = {
+              x: grabbed.current.x,
+              y: controls.dragGhostLift + (placed ? y - barY : BAR_HEIGHT),
+            };
+            container.current?.measureInWindow((originX, originY) => {
+              // Pudo soltarse mientras se medía.
+              if (!grabbed.current.active) return;
+              origin.value = { x: originX, y: originY };
+              setDragging(source);
+              // El dedo siguió moviéndose mientras se medía.
+              onMove(grabbed.current.last.x, grabbed.current.last.y);
+            });
+          });
+        },
+        onMove,
+        onEnd: (completed) => {
+          grabbed.current.active = false;
+          setDragging(null);
+          near.current = false;
+          if (!completed) hover(source, null);
+          drop(source);
+        },
+      };
+    },
+    [drop, lookOf, startOf, finger, grab, hover, origin, capacity],
   );
 
   const paletteDrags = useMemo(
@@ -261,9 +308,9 @@ export function FigurePlayground({
           <RhythmBarView
             bar={shown}
             width={width}
-            // Lejos de la barra, una colocada se atenúa en su sitio; cerca, ya
-            // se ve entera donde va a caer.
-            draggingKey={dragging?.kind === 'bar' && !previewing ? dragging.key : null}
+            // La que viaja va bajo el dedo; en la barra queda, tenue, el sitio
+            // donde va a caer.
+            draggingKey={dragging?.kind === 'bar' ? dragging.key : null}
             onPress={pressPlaced}
             onRemove={disabled ? undefined : remove}
             dragFor={disabled ? undefined : barDragFor}
@@ -327,12 +374,14 @@ export function FigurePlayground({
       {ghostLook !== null && (
         <Ghost
           look={ghostLook}
-          width={widthOf(ghostLook, width)}
+          width={widthOf(ghostLook, width, capacity)}
           barWidth={width}
           inset={inset}
           finger={finger}
           origin={origin}
-          hidden={previewing}
+          grab={grab}
+          // Una de la paleta ya se ve entera en su sitio dentro de la barra.
+          hidden={previewing && dragging?.kind === 'palette'}
         />
       )}
     </View>
@@ -348,12 +397,14 @@ interface GhostProps {
   inset: number;
   finger: SharedValue<FingerPoint>;
   origin: SharedValue<FingerPoint>;
+  /** Del borde superior izquierdo de la copia al dedo. */
+  grab: SharedValue<FingerPoint>;
   /** Ya se muestra en su sitio dentro de la barra: la copia se aparta. */
   hidden: boolean;
 }
 
-/** La figura que viaja, con su recuadro a tamaño real, justo encima del dedo. */
-function Ghost({ look, width, barWidth, inset, finger, origin, hidden }: GhostProps) {
+/** La figura que viaja, con su recuadro a tamaño real, algo por encima del dedo. */
+function Ghost({ look, width, barWidth, inset, finger, origin, grab, hidden }: GhostProps) {
   const opacity = useSharedValue(1);
 
   useEffect(() => {
@@ -363,8 +414,11 @@ function Ghost({ look, width, barWidth, inset, finger, origin, hidden }: GhostPr
   const style = useAnimatedStyle(() => ({
     opacity: opacity.value,
     transform: [
-      { translateX: inset + ghostLeft(finger.value.x, origin.value.x + inset, width, barWidth) },
-      { translateY: finger.value.y - origin.value.y - controls.dragGhostLift - BAR_HEIGHT },
+      {
+        translateX:
+          inset + ghostLeft(finger.value.x, origin.value.x + inset, grab.value.x, width, barWidth),
+      },
+      { translateY: finger.value.y - origin.value.y - grab.value.y },
     ],
   }));
 

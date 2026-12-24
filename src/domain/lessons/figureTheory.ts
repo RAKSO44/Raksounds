@@ -10,7 +10,7 @@ import {
   sounds,
   totalUnits,
 } from '../rhythm';
-import { Clip, ClipNote, PULSE_TAIL_MS } from './clip';
+import { Clip, ClipNote } from './clip';
 import { beatIntervalMs } from './tempo';
 
 /**
@@ -23,8 +23,13 @@ import { beatIntervalMs } from './tempo';
  */
 export const FIGURE_DEMO_BPM = 72;
 
-/** DO central: la misma altura para todas, porque lo que cambia es la duración. */
-export const FIGURE_DEMO_MIDI = 60;
+/**
+ * FA5: la misma altura para todas, porque lo que cambia es la duración. Agudo
+ * a propósito: el DO central tapaba el golpe del pulso (sus armónicos caen
+ * justo en la zona del "toc") y sonaba opaco. De las notas del banco, esta es
+ * la que lo deja más despejado (ver `docs/roadmap/etapa-1/modulo-3.md`).
+ */
+export const FIGURE_DEMO_MIDI = 77;
 
 export function figureClip(figure: RhythmFigure, bpm: number = FIGURE_DEMO_BPM): Clip {
   return rhythmClip([figure.id], { bpm });
@@ -58,12 +63,6 @@ export interface ItemsClipOptions extends RhythmClipOptions {
    * `pulse` y `beatsPerBar`): da el tempo y dónde cae el primer pulso.
    */
   countIn?: boolean;
-  /**
-   * Al terminar lo escrito suena un pulso más, solo: marca dónde ACABA la
-   * última nota (con `pulse`). Sin él, una corchea al final no se distingue
-   * de una más larga: no hay nada después con qué medirla.
-   */
-  closingBeat?: boolean;
 }
 
 /**
@@ -93,7 +92,6 @@ export function itemsClip(
     beatsPerBar,
     pulseUnits = QUARTER_UNITS,
     countIn = false,
-    closingBeat = false,
   }: ItemsClipOptions = {},
 ): Clip {
   const beatMs = beatIntervalMs(bpm);
@@ -107,13 +105,11 @@ export function itemsClip(
   const lengthMs = leadMs + Math.max(totalUnits(items), lengthUnits) * unitMs;
   if (!pulse) return { kind: 'rhythm', notes, lengthMs };
 
-  const onsets = pulseOnsetsWithin(lengthMs, bpm);
-  const closingMs = onsets.length * beatMs;
   return {
     kind: 'rhythm',
     notes,
-    pulseOnsetsMs: closingBeat ? [...onsets, closingMs] : onsets,
-    lengthMs: closingBeat ? closingMs + PULSE_TAIL_MS : lengthMs,
+    pulseOnsetsMs: pulseOnsetsWithin(lengthMs, bpm),
+    lengthMs,
     ...(beatsPerBar !== undefined && { beatsPerBar }),
   };
 }
@@ -125,12 +121,12 @@ export function countInMs(beatsPerBar: number, bpm: number = FIGURE_DEMO_BPM): n
 
 /**
  * Cómo suena el pulso en TODO ejercicio con figuras: por compases (4/4), con
- * el primero acentuado, y con un pulso solo al final que cierra.
+ * el primero acentuado. Suenan los pulsos que hay escritos y ni uno más: un
+ * golpe de cierre se oía como un quinto pulso (o como otro compás).
  */
 export const EXERCISE_PULSE = {
   pulse: true,
   beatsPerBar: FOUR_FOUR.beats,
-  closingBeat: true,
 } as const satisfies ItemsClipOptions;
 
 /**

@@ -3,6 +3,7 @@ import { render, screen, userEvent, waitFor } from '@testing-library/react-nativ
 
 import {
   exerciseClip,
+  FIGURE_DEMO_MIDI,
   generatePractice,
   LessonExercise,
   PickExercise,
@@ -262,11 +263,11 @@ describe('ejercicios del Módulo 3', () => {
   /** Lo que se oye de una figura: una nota que dura justo lo que vale, sobre el pulso. */
   const soundOf = (id: FigureId) => exerciseClip([id]);
 
-  it('tocar una figura suena al instante sobre el pulso, con un golpe final que cierra', () => {
+  it('tocar una figura suena al instante sobre el pulso, sin golpes de más', () => {
     const whole = soundOf('whole');
     if (whole.kind !== 'rhythm') throw new Error();
-    expect(whole.notes).toEqual([{ midi: 60, atMs: 0, durationMs: 16 * sixteenth }]);
-    expect(whole.pulseOnsetsMs).toHaveLength(5);
+    expect(whole.notes).toEqual([{ midi: FIGURE_DEMO_MIDI, atMs: 0, durationMs: 16 * sixteenth }]);
+    expect(whole.pulseOnsetsMs).toHaveLength(4);
     expect(whole.beatsPerBar).toBe(4);
   });
 
@@ -318,8 +319,8 @@ describe('ejercicios del Módulo 3', () => {
       expect.objectContaining({
         kind: 'rhythm',
         notes: [
-          { midi: 60, atMs: 16 * sixteenth, durationMs: 4 * sixteenth },
-          { midi: 60, atMs: 20 * sixteenth, durationMs: hidden },
+          { midi: FIGURE_DEMO_MIDI, atMs: 16 * sixteenth, durationMs: 4 * sixteenth },
+          { midi: FIGURE_DEMO_MIDI, atMs: 20 * sixteenth, durationMs: hidden },
         ],
       }),
     );
@@ -388,9 +389,11 @@ describe('ejercicios del Módulo 3', () => {
     await user.press(screen.getByLabelText('Escuchar la barra'));
 
     const clip = player.play.mock.calls.at(-1)?.[0];
-    expect(clip.notes).toEqual([{ midi: 60, atMs: 16 * sixteenth, durationMs: 4 * sixteenth }]);
-    // Compás previo (4), la barra entera aunque falten figuras (4) y el cierre.
-    expect(clip.pulseOnsetsMs).toHaveLength(9);
+    expect(clip.notes).toEqual([
+      { midi: FIGURE_DEMO_MIDI, atMs: 16 * sixteenth, durationMs: 4 * sixteenth },
+    ]);
+    // Compás previo (4), la barra entera aunque falten figuras (4).
+    expect(clip.pulseOnsetsMs).toHaveLength(8);
     expect(clip.beatsPerBar).toBe(4);
   });
 

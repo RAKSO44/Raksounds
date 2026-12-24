@@ -13,7 +13,7 @@ interface BeatMarksProps {
 }
 
 /**
- * Una marca por toque. Cada toque pinta la suya, de una en una; al corregir,
+ * Una rayita por toque. Cada toque pinta la suya, de una en una; al corregir,
  * toman el color de cómo cayó cada toque respecto a su golpe.
  */
 export function BeatMarks({ count, filled, grades }: BeatMarksProps) {
@@ -45,11 +45,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   mark: {
-    width: controls.beatMarkSize,
-    height: controls.beatMarkSize,
+    width: controls.beatMarkWidth,
+    height: controls.beatMarkHeight,
     borderRadius: radii.pill,
   },
 });

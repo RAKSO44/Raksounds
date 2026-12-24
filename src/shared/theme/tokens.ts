@@ -117,8 +117,18 @@ export const controls = {
   noteCellSize: 60,
   /** Ancho mínimo de un botón de escuchar que es solo el parlante. */
   listenButtonMinWidth: 96,
-  /** Marcas de los toques bajo el metrónomo (una por toque). */
-  beatMarkSize: 14,
+  /** Rayitas de los toques bajo el metrónomo (una por toque). */
+  beatMarkWidth: 36,
+  beatMarkHeight: 8,
+  /**
+   * El compás que suena mientras se toca TAP: alto de la marca de cada pulso
+   * según su fuerza, su grosor y el sitio de cada una (seis caben a lo ancho).
+   */
+  tapMarkStrong: 44,
+  tapMarkSemiStrong: 32,
+  tapMarkWeak: 20,
+  tapMarkStroke: 8,
+  tapMarkStep: 48,
   /** Ancho mínimo del botón TAP: un botón cómodo, no una franja de lado a lado. */
   tapButtonMinWidth: 200,
   /**
@@ -259,6 +269,12 @@ export const controls = {
   pulseMarkSemiStrong: 22,
   pulseMarkWeak: 16,
   pulseMarkStroke: 3,
+  /**
+   * Poner barras de compás: grosor de la barra puesta, y el punto
+   * que señala cada sitio donde se puede poner una.
+   */
+  placedBarStroke: 4,
+  barSlotSize: 6,
   /**
    * Selector del indicador de compás, escrito como uno de verdad: ancho y
    * alto de cada número (lo que hay que arrastrar para pasar al siguiente)

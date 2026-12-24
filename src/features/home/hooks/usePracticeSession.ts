@@ -29,6 +29,10 @@ export interface PracticeSession {
   isCorrect: boolean | null;
   /** Ejercicios resueltos, contando los recuperados al repetirlos. */
   score: number;
+  /** Fallos recuperados al repetirlos (solo en las lecciones). */
+  recovered: number;
+  /** Ejercicios que ya no van a volver: los resueltos y los TAP que agotaron su repetición. */
+  settled: number;
   /** Ejercicios del intento, sin contar las repeticiones. */
   total: number;
   /** Ya se está repitiendo lo que falló (solo en las lecciones). */
@@ -50,7 +54,9 @@ export interface PracticeSession {
  *
  * En una lección (`set`), cada fallo añade al final otra versión de ese
  * ejercicio, y vuelve a añadirse hasta acertarla: la lección termina cuando no
- * queda nada por resolver.
+ * queda nada por resolver. Tocar con el pulso es la excepción: vuelve UNA vez,
+ * porque con audífonos inalámbricos puede fallar por el retraso del equipo y no
+ * por quien toca, y nadie debe quedarse atascado ahí.
  */
 export function usePracticeSession(
   moduleId: ModuleId,
@@ -79,6 +85,10 @@ export function usePracticeSession(
   const exercise = exercises[index] ?? null;
   const isCorrect = phase === 'revealed' ? (results[index] ?? null) : null;
   const score = results.filter(Boolean).length;
+  const recovered = results.slice(total).filter(Boolean).length;
+  const settled = results.filter(
+    (correct, i) => correct || (i >= total && exercises[i].mechanic === 'tap'),
+  ).length;
   const failed = useMemo(
     () => exercises.filter((_, i) => results[i] === false).map((e) => e.position),
     [exercises, results],
@@ -107,7 +117,8 @@ export function usePracticeSession(
       next[index] = correct;
       return next;
     });
-    if (!correct && set !== null) {
+    const lastChance = exercise.mechanic === 'tap' && index >= total;
+    if (!correct && set !== null && !lastChance) {
       // Cada repetición parte de otra semilla: `index` nunca se repite.
       const variantSeed = seed + (index + 1) * REPEAT_SEED_STEP;
       setRepeats((previous) => [
@@ -117,7 +128,7 @@ export function usePracticeSession(
     }
     setPhase('revealed');
     playEffect(correct ? 'success' : 'error');
-  }, [exercise, answer, phase, index, playEffect, moduleId, set, seed]);
+  }, [exercise, answer, phase, index, total, playEffect, moduleId, set, seed]);
 
   const advance = useCallback(() => {
     if (phase !== 'revealed') return;
@@ -138,6 +149,8 @@ export function usePracticeSession(
     answer,
     isCorrect,
     score,
+    recovered,
+    settled,
     total,
     reviewing: index >= total,
     finalScore,

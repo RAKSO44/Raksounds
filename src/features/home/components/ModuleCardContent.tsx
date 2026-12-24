@@ -36,7 +36,7 @@ export function ModuleCardContent({
   const practiceLabel = practiceDone
     ? 'Ejercicios (completados)'
     : lessons.length > 0
-      ? `Ejercicios (${lessons.filter(Boolean).length} de ${lessons.length} lecciones)`
+      ? `Ejercicios (${lessons.filter(Boolean).length} de ${lessons.length} ${lessons.length === 1 ? 'lección' : 'lecciones'})`
       : 'Ejercicios';
 
   return (

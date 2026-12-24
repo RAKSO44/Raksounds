@@ -9,6 +9,7 @@ import { ListenButton } from '../ListenButton';
 import { NoteRow } from '../NoteRow';
 import { NoteSteps } from '../NoteSteps';
 import { NotationSlot, NotationTile } from '../notation/NotationTile';
+import { MeterStimulus } from './MeterStimulus';
 import { MetronomePair } from './MetronomePair';
 
 interface StimulusViewProps {
@@ -111,6 +112,9 @@ export function StimulusView({ stimulus, player, solution, revealed }: StimulusV
       );
     case 'metronomes':
       return <MetronomePair bpms={stimulus.bpms} revealed={revealed} />;
+    case 'pulses':
+    case 'score':
+      return <MeterStimulus stimulus={stimulus} player={player} revealed={revealed} />;
     case 'notation': {
       const silent = stimulus.muted && !revealed;
       return (

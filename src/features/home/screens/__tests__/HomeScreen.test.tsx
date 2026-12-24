@@ -1,11 +1,11 @@
 import { ReactNode, useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
 import { completeTheory, EMPTY_PROGRESS, recordPractice, recordSet } from '@/domain/lessons';
 import { ThemeProvider } from '@/shared/theme';
 
-import { useLessonProgressStore } from '../../progressStore';
+import { useLessonProgressStore, usePracticeGuideStore } from '@/shared/lesson-progress';
 import { useStageSelectionStore } from '../../stageSelection';
 import { HomeScreen } from '../HomeScreen';
 
@@ -23,9 +23,15 @@ function Providers({ children }: { children: ReactNode }) {
 }
 
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 const mockUseEffect = useEffect;
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, back: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({
+    push: mockPush,
+    navigate: mockNavigate,
+    back: jest.fn(),
+    replace: jest.fn(),
+  }),
   // Enfocada desde el primer render, como la pestaña visible.
   useFocusEffect: (effect: () => void) => mockUseEffect(effect, [effect]),
 }));
@@ -35,28 +41,34 @@ const DONE = recordPractice(completeTheory(EMPTY_PROGRESS, AT), 14, 15, AT);
 
 beforeEach(() => {
   mockPush.mockClear();
+  mockNavigate.mockClear();
+  usePracticeGuideStore.setState({ announced: [], advised: [] });
   useLessonProgressStore.setState({ modules: {} });
   useStageSelectionStore.setState({ pending: null, last: 0 });
 });
 
 const renderScreen = () => render(<HomeScreen />, { wrapper: Providers });
+/** El aviso espera a que el módulo termine de volverse dorado. */
+const WAIT = { timeout: 4000 };
 const MODULE_1 = /^Módulo 1: Las notas musicales/;
 
 describe('HomeScreen', () => {
-  it('muestra las etapas 0 a 4 con todos sus módulos, sin bloqueos', async () => {
+  it('muestra las etapas 0 a 7 con todos sus módulos, sin bloqueos', async () => {
     await renderScreen();
     expect(screen.getByLabelText(/^Etapa 0: Introducción/)).toBeTruthy();
     expect(screen.getByLabelText('Etapa 1: Ritmo')).toBeTruthy();
-    expect(screen.getByLabelText('Etapa 2: Lectura de charts')).toBeTruthy();
-    expect(screen.getByLabelText('Etapa 3: Notas y distancias')).toBeTruthy();
-    expect(screen.getByLabelText('Etapa 4: Escalas, intervalos y tonalidades')).toBeTruthy();
+    expect(screen.getByLabelText('Etapa 2: La escala mayor')).toBeTruthy();
+    expect(screen.getByLabelText('Etapa 6: Armonía')).toBeTruthy();
+    expect(screen.getByLabelText('Etapa 7: Lectura de partituras')).toBeTruthy();
     expect(screen.getByLabelText('Módulo 1: Las notas musicales. Sin empezar')).toBeTruthy();
     expect(screen.getByLabelText('Módulo 2: Pulso y tempo. Sin empezar')).toBeTruthy();
     expect(screen.getByLabelText('Módulo 3: Figuras musicales. Sin empezar')).toBeTruthy();
-    expect(screen.getByLabelText('Módulo 9: Anatomía de un chart. Próximamente')).toBeTruthy();
-    expect(screen.getByLabelText('Módulo 16: Lectura completa. Próximamente')).toBeTruthy();
-    expect(screen.getByLabelText('Módulo 22: Intervalos. Próximamente')).toBeTruthy();
-    expect(screen.getByLabelText('Módulo 26: Círculo de quintas. Próximamente')).toBeTruthy();
+    expect(screen.getByLabelText('Módulo 7: Tonos y semitonos. Próximamente')).toBeTruthy();
+    expect(screen.getByLabelText('Módulo 16: El compás de 6/8. Sin empezar')).toBeTruthy();
+    expect(
+      screen.getByLabelText('Módulo 26: Armonización de la escala mayor. Próximamente'),
+    ).toBeTruthy();
+    expect(screen.getByLabelText('Módulo 40: Lectura completa. Próximamente')).toBeTruthy();
   });
 
   it('la tarjeta de etapa abre la pantalla de etapas con la actual', async () => {
@@ -115,7 +127,7 @@ describe('HomeScreen', () => {
   it('un módulo sin lección se abre y avisa al pulsar su teoría o sus ejercicios', async () => {
     const user = userEvent.setup();
     await renderScreen();
-    await user.press(screen.getByLabelText('Módulo 9: Anatomía de un chart. Próximamente'));
+    await user.press(screen.getByLabelText('Módulo 9: Escalas mayores. Próximamente'));
     expect(screen.queryByText('Entendido')).toBeNull();
     expect(screen.getByLabelText('Cerrar módulo 9')).toBeTruthy();
 
@@ -133,16 +145,16 @@ describe('HomeScreen', () => {
   it('los Patrones rítmicos salen como próximamente y avisan al abrir sus partes', async () => {
     const user = userEvent.setup();
     await renderScreen();
-    expect(screen.getByLabelText('Módulo 8: Patrones rítmicos 2. Próximamente')).toBeTruthy();
-    await user.press(screen.getByLabelText('Módulo 7: Patrones rítmicos 1. Próximamente'));
+    expect(screen.getByLabelText('Módulo 18: Patrones rítmicos 2. Próximamente')).toBeTruthy();
+    await user.press(screen.getByLabelText('Módulo 17: Patrones rítmicos 1. Próximamente'));
 
     await user.press(screen.getByLabelText('Teoría'));
-    expect(screen.getByText(/^La teoría del módulo 7/)).toBeTruthy();
+    expect(screen.getByText(/^La teoría del módulo 17/)).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
     await user.press(screen.getByText('Entendido'));
 
     await user.press(screen.getByLabelText('Ejercicios'));
-    expect(screen.getByText(/^Los ejercicios del módulo 7/)).toBeTruthy();
+    expect(screen.getByText(/^Los ejercicios del módulo 17/)).toBeTruthy();
     expect(mockPush).not.toHaveBeenCalled();
     await user.press(screen.getByText('Entendido'));
   });
@@ -234,7 +246,22 @@ describe('HomeScreen', () => {
     const user = userEvent.setup();
     await renderScreen();
 
-    await user.press(screen.getByLabelText('Módulo 22: Intervalos. Próximamente'));
-    expect(useStageSelectionStore.getState().last).toBe(4);
+    await user.press(screen.getByLabelText('Módulo 11: Intervalos 1. Próximamente'));
+    expect(useStageSelectionStore.getState().last).toBe(3);
+  });
+
+  it('completar el módulo que faltaba avisa, una sola vez, de qué ya se puede practicar', async () => {
+    const user = userEvent.setup();
+    const first = await renderScreen();
+    await act(async () => useLessonProgressStore.setState({ modules: { notes: DONE } }));
+    expect(await screen.findByText(/Entonación de notas \(nivel 1\)/, {}, WAIT)).toBeTruthy();
+    await user.press(screen.getByText('Practicar'));
+    expect(mockNavigate).toHaveBeenCalledWith('/exercises');
+    expect(screen.queryByText('¡Ya puedes practicarlo!')).toBeNull();
+    await first.unmount();
+
+    await renderScreen();
+    await act(() => new Promise((resolve) => setTimeout(resolve, WAIT.timeout / 2)));
+    expect(screen.queryByText('¡Ya puedes practicarlo!')).toBeNull();
   });
 });

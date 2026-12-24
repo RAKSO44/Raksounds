@@ -30,7 +30,7 @@ import { RichText } from '../components/theory/RichText';
 import { useClipPlayer } from '../hooks/useClipPlayer';
 import { usePracticeSession } from '../hooks/usePracticeSession';
 import { feedbackTitle } from '../labels';
-import { useLessonProgressStore } from '../progressStore';
+import { useLessonProgressStore } from '@/shared/lesson-progress';
 
 /** Lo que se lee antes de repetir los fallos de una lección. */
 const REVIEW_NOTICE = ['Repasemos lo que falló. ¡Esta vez saldrá!'];
@@ -102,7 +102,7 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
   const recordSet = useLessonProgressStore((state) => state.recordSet);
 
   // Lo que se lee antes del primer ejercicio (si el módulo lo trae).
-  const intro = practiceIntro(moduleId);
+  const intro = practiceIntro(moduleId, set?.id);
   const [introRead, setIntroRead] = useState(intro === null);
 
   // El aviso que separa la lección de la repetición de lo que falló.
@@ -124,7 +124,7 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
   useEffect(() => stop, [session.index, stop]);
 
   const elapsed = useStopwatch();
-  const { finalScore, failed, total: planned } = session;
+  const { finalScore, failed, recovered, total: planned } = session;
   useEffect(() => {
     if (finalScore === null) return;
     if (set !== null) {
@@ -137,8 +137,7 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
           total: planned,
           correct: finalScore,
           close: 0,
-          // Una lección no termina hasta acertar todo lo que se falló.
-          corrected: planned - finalScore,
+          corrected: recovered,
           durationMs: elapsed(),
         },
       );
@@ -194,6 +193,7 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
     moduleId,
     router,
     planned,
+    recovered,
     elapsed,
   ]);
 
@@ -213,7 +213,7 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
         <ExerciseProgressBar
           // En una lección avanza con cada acierto: un fallo no la mueve, y se
           // termina de llenar al recuperarlo.
-          completed={set === null ? session.index : session.score}
+          completed={set === null ? session.index : session.settled}
           total={set === null ? Math.max(1, session.exercises.length - 1) : session.total}
         />
       </View>

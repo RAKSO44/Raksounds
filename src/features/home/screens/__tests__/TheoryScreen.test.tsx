@@ -3,9 +3,10 @@ import { BackHandler } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
+import { FIGURE_DEMO_MIDI } from '@/domain/lessons';
 import { ThemeProvider } from '@/shared/theme';
 
-import { useLessonProgressStore } from '../../progressStore';
+import { useLessonProgressStore } from '@/shared/lesson-progress';
 import { TheoryScreen } from '../TheoryScreen';
 
 function Providers({ children }: { children: ReactNode }) {
@@ -183,6 +184,7 @@ describe('TheoryScreen (Módulo 1)', () => {
       ['meter', 3],
       ['rests', 2],
       ['prolongations', 3],
+      ['sixEight', 1],
     ] as const) {
       mockParams = { module };
       const { unmount } = await renderScreen();
@@ -280,7 +282,7 @@ describe('TheoryScreen (Módulo 3)', () => {
     await user.press(screen.getByLabelText('Escuchar blanca'));
     await act(() => jest.advanceTimersByTimeAsync(10));
     // La blanca suena justo lo que vale: dos pulsos a 72 BPM, ni un ms más.
-    expect(mockPlayTimed).toHaveBeenCalledWith(60, 0, (2 * 60000) / 72);
+    expect(mockPlayTimed).toHaveBeenCalledWith(FIGURE_DEMO_MIDI, 0, (2 * 60000) / 72);
 
     // "duración de los sonidos" ya no abre definición: solo va resaltada.
     // Una marca de varias palabras va palabra por palabra (envuelve como el texto).
@@ -824,7 +826,7 @@ describe('TheoryScreen (Módulo 4)', () => {
     expect(eighths[1] - eighths[0]).toBeCloseTo((quarters[1] - quarters[0]) / 2);
   });
 
-  it('la hoja 3 nombra la métrica y hace oír 3/4, 4/4 y 6/8', async () => {
+  it('la hoja 3 nombra la métrica y hace oír 3/4 y 4/4, sin el 6/8', async () => {
     const user = setupUser();
     await renderScreen();
     await act(() => jest.advanceTimersByTimeAsync(0));
@@ -836,15 +838,22 @@ describe('TheoryScreen (Módulo 4)', () => {
     await user.press(screen.getByLabelText('Compás de tres cuartos'));
     expect(screen.getByText('Fuerte – débil – débil')).toBeTruthy();
 
-    await user.press(screen.getByLabelText('Compás de seis octavos'));
+    expect(screen.queryByLabelText('Compás de seis octavos')).toBeNull();
+
+    await user.press(screen.getByLabelText('Terminar teoría'));
+    expect(useLessonProgressStore.getState().modules.meter?.theoryCompleted).toBe(true);
+  });
+
+  it('el 6/8 tiene su propio módulo, con la corchea como pulso', async () => {
+    mockParams = { module: 'sixEight' };
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
     expect(screen.getByText('Fuerte – débil – débil – semifuerte – débil – débil')).toBeTruthy();
     await layout('meter-6/8');
     await user.press(screen.getByLabelText('Escuchar dos compases de seis octavos'));
     // Un golpe por corchea: seis por compás.
     expect(metronome.play.mock.calls[0][0]).toHaveLength(12);
     expect(metronome.play.mock.calls[0][1]).toEqual({ strengths: SIX_EIGHT_STRENGTHS });
-
-    await user.press(screen.getByLabelText('Terminar teoría'));
-    expect(useLessonProgressStore.getState().modules.meter?.theoryCompleted).toBe(true);
   });
 });

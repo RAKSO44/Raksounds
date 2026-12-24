@@ -62,16 +62,44 @@ describe('usePracticeSession', () => {
     expect(result.current.score).toBe(result.current.total);
     expect(result.current.finalScore).toBe(11);
   });
+
+  it('tocar con el pulso vuelve una sola vez: fallarlo otra vez no atasca la lección', async () => {
+    const { result } = await renderHook(() => usePracticeSession('meter', 11, null, 'lesson1'));
+    const answer = async (value: LessonAnswer) => {
+      await act(() => result.current.setAnswer(value));
+      await act(() => result.current.confirm());
+      await act(() => result.current.advance());
+    };
+    const miss: LessonAnswer = { kind: 'tap', passed: false };
+    while (!result.current.reviewing) {
+      const exercise = result.current.exercise;
+      if (exercise === null) throw new Error();
+      await answer(exercise.mechanic === 'tap' ? miss : rightAnswer(exercise));
+    }
+    expect(result.current.exercises).toHaveLength(14);
+
+    await answer(miss);
+    await answer({ kind: 'tap', passed: true });
+
+    expect(result.current.exercises).toHaveLength(14);
+    expect(result.current.finalScore).toBe(10);
+    expect(result.current.recovered).toBe(1);
+    // La barra de progreso termina llena igual.
+    expect(result.current.settled).toBe(result.current.total);
+  });
 });
 
 function rightAnswer(exercise: LessonExercise): LessonAnswer {
   switch (exercise.mechanic) {
     case 'choice':
+    case 'clip-choice':
       return { kind: 'option', id: exercise.answer };
     case 'sequence':
       return { kind: 'sequence', ids: exercise.answer };
     case 'fill-bar':
       return { kind: 'bar', figures: exercise.example };
+    case 'place-bars':
+      return { kind: 'bar-lines', at: exercise.answer };
     default:
       throw new Error(exercise.mechanic);
   }

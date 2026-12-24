@@ -7,6 +7,8 @@ interface BarBracesProps {
   /** Cada compás, de barra a barra, en píxeles. */
   bars: readonly { from: number; to: number }[];
   width: number;
+  /** Numera los compases ("1", "2"…) en vez de decir "un compás" en cada uno. */
+  numbered?: boolean;
 }
 
 const DEPTH = controls.barBraceDepth;
@@ -16,7 +18,7 @@ const INSET = controls.barBraceInset;
  * Bajo la línea, una llave por compás con "un compás" debajo: señala qué
  * pulsos van juntos en cada uno. En el morado de lo que se está enseñando.
  */
-export function BarBraces({ bars, width }: BarBracesProps) {
+export function BarBraces({ bars, width, numbered = false }: BarBracesProps) {
   const { colors } = useTheme();
 
   return (
@@ -34,12 +36,12 @@ export function BarBraces({ bars, width }: BarBracesProps) {
           />
         ))}
       </Svg>
-      {bars.map(({ from, to }) => (
+      {bars.map(({ from, to }, index) => (
         <Text
           key={from}
           style={[styles.label, { left: from, width: to - from, color: colors.brandText }]}
         >
-          un compás
+          {numbered ? index + 1 : 'un compás'}
         </Text>
       ))}
     </View>

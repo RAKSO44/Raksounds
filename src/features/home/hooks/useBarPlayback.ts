@@ -27,10 +27,10 @@ export interface PlayOptions {
   beatsPerBar?: number;
   /** Lo que vale un golpe del pulso, en semicorcheas (ver `itemsClip`). */
   pulseUnits?: number;
+  /** Pulsos por minuto (los del Módulo 3 si no se dice). */
+  bpm?: number;
   /** Antes suena un compás solo; la línea roja espera al principio (ver `itemsClip`). */
   countIn?: boolean;
-  /** Al final suena un pulso solo, con la línea roja ya al final. */
-  closingBeat?: boolean;
 }
 
 export interface BarPlayback {
@@ -92,21 +92,14 @@ export function useBarPlayback(shared?: ClipPlayer): BarPlayback {
   const play = useCallback(
     (
       items: readonly RhythmItem[],
-      {
-        lengthUnits,
-        tag,
-        beatsPerBar,
-        pulseUnits,
-        countIn = false,
-        closingBeat = false,
-      }: PlayOptions = {},
+      { lengthUnits, tag, beatsPerBar, pulseUnits, bpm, countIn = false }: PlayOptions = {},
     ) => {
-      const written = { pulse: true, lengthUnits, beatsPerBar, pulseUnits };
+      const written = { pulse: true, lengthUnits, beatsPerBar, pulseUnits, bpm };
       start(
-        itemsClip(items, { ...written, countIn, closingBeat }),
+        itemsClip(items, { ...written, countIn }),
         tag ?? null,
-        countIn ? countInMs(beatsPerBar ?? 0) : 0,
-        // La línea roja recorre lo escrito, sin el compás previo ni el cierre.
+        countIn ? countInMs(beatsPerBar ?? 0, bpm) : 0,
+        // La línea roja recorre lo escrito, sin el compás previo.
         clipDurationMs(itemsClip(items, written)),
       );
     },

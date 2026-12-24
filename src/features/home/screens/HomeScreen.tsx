@@ -19,12 +19,14 @@ import { useHardwareBack } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { LessonPath, ModuleRow } from '../components/ModuleRow';
+import { PracticeMilestoneDialog } from '../components/PracticeMilestoneDialog';
 import { PracticeSetSheet } from '../components/PracticeSetSheet';
 import { StageBanner } from '../components/StageBanner';
 import { hasTheory } from '../components/theory/theoryPages';
 import { StageDivider } from '../components/StageDivider';
+import { usePracticeMilestone } from '../hooks/usePracticeMilestone';
 import { useStageScroll } from '../hooks/useStageScroll';
-import { useLessonProgressStore } from '../progressStore';
+import { useLessonProgressStore } from '@/shared/lesson-progress';
 import { useStageSelectionStore } from '../stageSelection';
 import { stageTone } from '../stageTone';
 
@@ -53,6 +55,7 @@ export function HomeScreen() {
   // El módulo cuya lección se está eligiendo.
   const [picking, setPicking] = useState<PathModule | null>(null);
   const [visible, setVisible] = useState(true);
+  const milestone = usePracticeMilestone(visible);
   // El alto de la tarjeta cambia con la etapa (un título de 2 líneas, otro de
   // 1). Si el relleno de la ruta o la línea que decide la etapa actual lo
   // siguieran, cambiar de etapa movería esa línea, devolvería la etapa anterior
@@ -246,6 +249,15 @@ export function HomeScreen() {
         confirmTone="brand"
         onConfirm={() => setSoon(null)}
         onCancel={() => setSoon(null)}
+      />
+
+      <PracticeMilestoneDialog
+        levels={milestone.levels}
+        onPractice={() => {
+          milestone.dismiss();
+          router.navigate('/exercises');
+        }}
+        onClose={milestone.dismiss}
       />
     </View>
   );

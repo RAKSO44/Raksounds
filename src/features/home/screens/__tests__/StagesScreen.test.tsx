@@ -36,16 +36,16 @@ describe('StagesScreen', () => {
     await render(<StagesScreen />, { wrapper: Providers });
     expect(screen.getByLabelText(/^Ir a la etapa 0: /)).toBeTruthy();
     expect(screen.getByLabelText(/^Ir a la etapa 1: .* \(etapa actual\)$/)).toBeTruthy();
-    expect(screen.getByLabelText('Ir a la etapa 2: Lectura de charts')).toBeTruthy();
-    expect(screen.getByLabelText('Ir a la etapa 3: Notas y distancias')).toBeTruthy();
-    expect(screen.getByLabelText('Ir a la etapa 4: Escalas, intervalos y tonalidades')).toBeTruthy();
+    expect(screen.getByLabelText('Ir a la etapa 2: La escala mayor')).toBeTruthy();
+    expect(screen.getByLabelText('Ir a la etapa 3: Intervalos y escalas')).toBeTruthy();
+    expect(screen.getByLabelText('Ir a la etapa 4: Más ritmo')).toBeTruthy();
   });
 
   it('elegir una etapa la deja pendiente para el Home, la guarda como última y vuelve atrás', async () => {
     const user = userEvent.setup();
     await render(<StagesScreen />, { wrapper: Providers });
 
-    await user.press(screen.getByLabelText('Ir a la etapa 4: Escalas, intervalos y tonalidades'));
+    await user.press(screen.getByLabelText('Ir a la etapa 4: Más ritmo'));
     expect(useStageSelectionStore.getState().pending).toBe(4);
     expect(useStageSelectionStore.getState().last).toBe(4);
     expect(mockBack).toHaveBeenCalled();

@@ -18,12 +18,32 @@ const FIGURE_SETS: readonly PracticeSet[] = [
   { id: 'mixed', name: 'Práctica mixta', topic: 'Todas las figuras' },
 ];
 
+const METER_SETS: readonly PracticeSet[] = [
+  { id: 'lesson1', name: 'Lección 1', topic: 'El compás y el pulso fuerte' },
+  { id: 'lesson2', name: 'Lección 2', topic: 'El indicador: 3/4 y 4/4' },
+  { id: 'mixed', name: 'Práctica mixta', topic: 'Compases de 3/4 y 4/4' },
+];
+
+const SIX_EIGHT_SETS: readonly PracticeSet[] = [
+  { id: 'lesson1', name: 'Lección 1', topic: 'El 6/8' },
+  { id: 'mixed', name: 'Práctica mixta', topic: '3/4, 4/4 y 6/8' },
+];
+
 /**
  * Cómo se divide la práctica de un módulo, en su orden. Vacío: es una sola y
  * se entra directo (los de la Etapa 0).
  */
 export function practiceSets(id: ModuleId): readonly PracticeSet[] {
-  return id === 'figures' ? FIGURE_SETS : [];
+  switch (id) {
+    case 'figures':
+      return FIGURE_SETS;
+    case 'meter':
+      return METER_SETS;
+    case 'sixEight':
+      return SIX_EIGHT_SETS;
+    default:
+      return [];
+  }
 }
 
 /** Solo las lecciones: las que hay que terminar para completar la práctica. */

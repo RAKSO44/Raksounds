@@ -8,7 +8,7 @@ import { EMPTY_DATABASE, totalXp } from '@/domain/experience';
 import { useExperienceStore } from '@/shared/experience';
 import { ThemeProvider } from '@/shared/theme';
 
-import { useLessonProgressStore } from '../../progressStore';
+import { useLessonProgressStore } from '@/shared/lesson-progress';
 import { PracticeScreen } from '../PracticeScreen';
 
 function Providers({ children }: { children: ReactNode }) {

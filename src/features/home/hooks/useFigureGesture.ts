@@ -23,7 +23,8 @@ export interface FingerPoint {
 export interface FigureDrag {
   /** El dedo, actualizado en el hilo de UI (la copia lo sigue sin pasar por React). */
   finger: SharedValue<FingerPoint>;
-  onStart: () => void;
+  /** Dónde se había apoyado el dedo (en la ventana), antes de empezar a moverse. */
+  onStart: (x: number, y: number) => void;
   /** Cada paso del dedo, en el hilo de JS (para mostrar dónde caería). */
   onMove: (x: number, y: number) => void;
   /** Al soltar; `completed` es falso si el sistema canceló el gesto. */
@@ -47,6 +48,7 @@ export interface FigureGestureOptions {
  */
 export function useFigureGesture({ onPressIn, onPress, onLongPress, drag }: FigureGestureOptions) {
   const pressed = useSharedValue(0);
+  const touchedAt = useSharedValue<FingerPoint>({ x: 0, y: 0 });
 
   /* eslint-disable react-hooks/immutability -- mutar .value es la API de shared values de reanimated */
   const gesture = useMemo(() => {
@@ -71,10 +73,15 @@ export function useFigureGesture({ onPressIn, onPress, onLongPress, drag }: Figu
       rivals.push(
         Gesture.Pan()
           .minDistance(DRAG_START)
+          // El desplazamiento del gesto se cuenta desde que se activa, no desde
+          // el toque: sin esto, la figura saltaba lo ya recorrido.
+          .onBegin((event) => {
+            touchedAt.value = { x: event.absoluteX, y: event.absoluteY };
+          })
           .onStart((event) => {
             pressed.value = 0;
             finger.value = { x: event.absoluteX, y: event.absoluteY };
-            runOnJS(onStart)();
+            runOnJS(onStart)(touchedAt.value.x, touchedAt.value.y);
           })
           .onUpdate((event) => {
             finger.value = { x: event.absoluteX, y: event.absoluteY };
@@ -98,7 +105,7 @@ export function useFigureGesture({ onPressIn, onPress, onLongPress, drag }: Figu
       );
     }
     return rivals.length === 0 ? tap : Gesture.Race(...rivals, tap);
-  }, [drag, onLongPress, onPress, onPressIn, pressed]);
+  }, [drag, onLongPress, onPress, onPressIn, pressed, touchedAt]);
   /* eslint-enable react-hooks/immutability */
 
   // Solo una figura que se arrastra le quita el dedo al scroll (web).

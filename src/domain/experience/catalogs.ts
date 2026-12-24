@@ -49,6 +49,7 @@ const MODULE_CODES: Record<ModuleId, string> = {
   meter: 'CompasesMetrica',
   rests: 'Silencios',
   prolongations: 'Prolongaciones',
+  sixEight: 'CompasSeisOctavos',
   rhythmPatterns1: 'PatronesRitmicos1',
   rhythmPatterns2: 'PatronesRitmicos2',
 };
