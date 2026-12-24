@@ -107,7 +107,10 @@ describe('LevelSelectScreen', () => {
 
     expect(screen.getByText('Entonación de intervalos')).toBeOnTheScreen();
 
+    // Elegir el nivel solo lo marca: el panel espera a "Confirmar".
     await user.press(screen.getByText('NIVEL 3'));
+    expect(screen.queryByText('Con los anteriores')).toBeNull();
+    await user.press(screen.getByText('Confirmar'));
     await openSheet();
     await user.press(screen.getByText('Empezar'));
     expect(mockPush).toHaveBeenLastCalledWith({
@@ -115,7 +118,7 @@ describe('LevelSelectScreen', () => {
       params: { kind: 'singInterval', level: '3', scope: 'all' },
     });
 
-    // "Confirmar" con el nivel ya elegido vuelve a abrir el panel.
+    // Al volver, el nivel sigue elegido y "Confirmar" abre el panel de nuevo.
     await user.press(screen.getByText('Confirmar'));
     await openSheet();
     await user.press(screen.getByText('Solo este nivel'));

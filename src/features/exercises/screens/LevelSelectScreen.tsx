@@ -29,8 +29,9 @@ import { LevelOption, LevelScopeSheet } from '../components';
  * El botón de empezar sigue deshabilitado (gris, sin gesto) hasta que hay un
  * nivel elegido: es el mismo contrato del "Continuar" de una lección.
  *
- * Al cantar intervalos, elegir un nivel abre además un panel para practicarlo
- * con los anteriores o solo. En los demás ejercicios esa elección no existe.
+ * Al cantar intervalos, "Confirmar" abre además un panel para practicar el
+ * nivel con los anteriores o solo. Elegir un nivel solo lo marca. En los demás
+ * ejercicios esa elección no existe.
  */
 export function LevelSelectScreen() {
   const { colors } = useTheme();
@@ -52,11 +53,6 @@ export function LevelSelectScreen() {
     return level !== null && hasScopeChoice(level) ? level : null;
   };
   const scopeLevel = choosingScope ? scopedLevel(selected) : null;
-
-  const select = (number: number) => {
-    setSelected(number);
-    setChoosingScope(scopedLevel(number) !== null);
-  };
 
   const start = (scope: LevelScope) => {
     setChoosingScope(false);
@@ -86,7 +82,7 @@ export function LevelSelectScreen() {
             tier={row.tier}
             summary={row.summary}
             selected={selected === row.number}
-            onSelect={() => select(row.number)}
+            onSelect={() => setSelected(row.number)}
           />
         ))}
       </ScrollView>
