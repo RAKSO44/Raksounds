@@ -59,6 +59,17 @@ describe('LevelSelectScreen', () => {
     expect(screen.getByText('+ 2ªM y 6ªM')).toBeOnTheScreen();
   });
 
+  it('el botón de la cabecera dice en qué módulo se aprende cada nivel', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    expect(screen.queryByText(/Módulo/)).toBeNull();
+
+    await user.press(screen.getByLabelText('En qué módulo se ve cada nivel'));
+    expect(screen.getByText(/Niveles 3 y 4: Módulo 12, Intervalos 2/)).toBeOnTheScreen();
+    await user.press(screen.getByText('Entendido'));
+    expect(screen.queryByText(/Módulo/)).toBeNull();
+  });
+
   it('el título es el del modo elegido', async () => {
     await renderScreen();
 

@@ -3,13 +3,21 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { MicrophonePermission } from '@/domain/audio';
+import { EMPTY_PROGRESS, PRACTICE_KINDS } from '@/domain/lessons';
+import { useLessonProgressStore, usePracticeGuideStore } from '@/shared/lesson-progress';
 import { ThemeProvider } from '@/shared/theme';
 
 import { ExercisesScreen } from '../ExercisesScreen';
 
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, back: jest.fn(), dismissAll: jest.fn() }),
+  useRouter: () => ({
+    push: mockPush,
+    navigate: mockNavigate,
+    back: jest.fn(),
+    dismissAll: jest.fn(),
+  }),
   useFocusEffect: jest.fn(),
 }));
 
@@ -40,6 +48,10 @@ beforeEach(() => {
   mockPush.mockClear();
   mockRequestPermission.mockClear();
   mockPermission = 'granted';
+  mockNavigate.mockClear();
+  useLessonProgressStore.setState({ modules: {} });
+  // Con el consejo ya visto: sus casos van aparte.
+  usePracticeGuideStore.setState({ advised: [...PRACTICE_KINDS], announced: [] });
 });
 
 describe('ExercisesScreen', () => {
@@ -105,5 +117,56 @@ describe('ExercisesScreen', () => {
       pathname: '/exercise/levels',
       params: { mode: 'singInterval' },
     });
+  });
+});
+
+describe('consejo de ver antes la ruta', () => {
+  const LEARNED = { ...EMPTY_PROGRESS, theoryCompleted: true, practiceCompleted: true };
+  beforeEach(() => usePracticeGuideStore.setState({ advised: [] }));
+
+  it('la primera vez recomienda los módulos que faltan y deja practicar igual', async () => {
+    const user = userEvent.setup();
+    await render(<ExercisesScreen />, { wrapper: Providers });
+
+    await user.press(screen.getByText('Identificación de intervalo'));
+    expect(screen.getByText(/los Módulos 1 y 7 al 11 de la ruta/)).toBeOnTheScreen();
+    expect(mockPush).not.toHaveBeenCalled();
+
+    await user.press(screen.getByText('Practicar'));
+    expect(mockPush).toHaveBeenCalledTimes(1);
+
+    await user.press(screen.getByText('Identificación de intervalo'));
+    expect(mockPush).toHaveBeenCalledTimes(2);
+  });
+
+  it('puede llevar a la ruta, y entonces el consejo vuelve a salir', async () => {
+    const user = userEvent.setup();
+    await render(<ExercisesScreen />, { wrapper: Providers });
+
+    await user.press(screen.getByText('Entonación de notas'));
+    expect(screen.getByText(/ver primero el Módulo 1 de la ruta/)).toBeOnTheScreen();
+    await user.press(screen.getByText('Ver la ruta'));
+    expect(mockNavigate).toHaveBeenCalledWith('/');
+    expect(mockRequestPermission).not.toHaveBeenCalled();
+    expect(usePracticeGuideStore.getState().advised).toEqual([]);
+  });
+
+  it('si lo que falta aún no existe, no ofrece ir a la ruta', async () => {
+    useLessonProgressStore.setState({ modules: { notes: LEARNED } });
+    const user = userEvent.setup();
+    await render(<ExercisesScreen />, { wrapper: Providers });
+
+    await user.press(screen.getByText('Identificación de nota'));
+    expect(screen.getByText(/los Módulos 7 al 11 de la ruta/)).toBeOnTheScreen();
+    expect(screen.queryByText('Ver la ruta')).toBeNull();
+  });
+
+  it('con lo necesario visto, entra directo', async () => {
+    useLessonProgressStore.setState({ modules: { notes: LEARNED } });
+    const user = userEvent.setup();
+    await render(<ExercisesScreen />, { wrapper: Providers });
+
+    await user.press(screen.getByText('Entonación de notas'));
+    expect(mockPush).toHaveBeenCalledTimes(1);
   });
 });

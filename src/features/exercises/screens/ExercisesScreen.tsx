@@ -17,8 +17,9 @@ import {
   SINGING_ICONS,
   SINGING_LABELS,
 } from '../labels';
-import { MicPermissionDialog } from '../components';
+import { MicPermissionDialog, PracticeAdviceDialog } from '../components';
 import { useMicrophoneGate } from '../hooks/useMicrophoneGate';
+import { usePracticeAdvice } from '../hooks/usePracticeAdvice';
 
 /**
  * Menú de la sección Ejercicios, en dos bloques: los ejercicios auditivos
@@ -30,11 +31,14 @@ export function ExercisesScreen() {
   const router = useRouter();
 
   const micGate = useMicrophoneGate();
+  const advice = usePracticeAdvice();
 
   const openLevels = (mode: ExerciseKind | SingingKind) =>
     router.push({ pathname: '/exercise/levels', params: { mode } });
+  const openListening = (kind: ExerciseKind) => advice.adviseThen(kind, () => openLevels(kind));
   // Sin micrófono no se puede cantar: el permiso se pide antes de entrar.
-  const openSinging = (kind: SingingKind) => micGate.requestThen(() => openLevels(kind));
+  const openSinging = (kind: SingingKind) =>
+    advice.adviseThen(kind, () => micGate.requestThen(() => openLevels(kind)));
 
   // Los de entonación entran después de los auditivos, siguiendo la cascada.
   const singingDelay = EXERCISE_KINDS.length * motion.stagger;
@@ -67,7 +71,7 @@ export function ExercisesScreen() {
               fullWidth
               yieldsToScroll
               accessibilityLabel={MODE_LABELS[kind]}
-              onPress={() => openLevels(kind)}
+              onPress={() => openListening(kind)}
             />
           </Animated.View>
         ))}
@@ -101,6 +105,15 @@ export function ExercisesScreen() {
         ))}
       </ScrollView>
 
+      <PracticeAdviceDialog
+        pending={advice.pending}
+        onPractice={advice.proceed}
+        onOpenPath={() => {
+          advice.dismiss();
+          router.navigate('/');
+        }}
+        onClose={advice.dismiss}
+      />
       <MicPermissionDialog visible={micGate.denied} onClose={micGate.dismiss} />
     </View>
   );

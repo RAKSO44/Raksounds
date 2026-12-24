@@ -11,6 +11,7 @@ import {
   IntervalQuality,
   LevelTier,
 } from '@/domain/ear-training';
+import { moduleOfLevel, PathModule } from '@/domain/lessons';
 import { formatNoteName, Note } from '@/domain/music-theory';
 import {
   CHORD_LEVELS,
@@ -25,6 +26,7 @@ import {
   sungNoteName,
 } from '@/domain/singing';
 import { PushButtonTone } from '@/shared/design-system';
+import { PRACTICE_NAMES } from '@/shared/lesson-progress';
 
 /** Etiquetas de UI en español. Las claves de dominio permanecen en inglés. */
 
@@ -81,6 +83,20 @@ function joinList(items: readonly string[]): string {
     : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
 }
 
+/** Módulos por su número, con los seguidos agrupados: "los Módulos 1 y 7 al 11". */
+export function moduleNumbersLabel(modules: readonly PathModule[]): string {
+  const runs: [number, number][] = [];
+  for (const { number } of modules) {
+    const run = runs[runs.length - 1];
+    if (run !== undefined && number === run[1] + 1) run[1] = number;
+    else runs.push([number, number]);
+  }
+  const parts = runs.flatMap(([from, to]) =>
+    to - from > 1 ? [`${from} al ${to}`] : from === to ? [`${from}`] : [`${from}`, `${to}`],
+  );
+  return `${modules.length === 1 ? 'el Módulo' : 'los Módulos'} ${joinList(parts)}`;
+}
+
 /** Lo que añade un nivel de intervalos: "2ªM y 6ªM". */
 export function addedIntervalsLabel(level: ExerciseLevel): string {
   return joinList(level.added.map((interval) => INTERVAL_COMPACT_LABELS[interval]));
@@ -97,8 +113,8 @@ export function intervalLevelSummary(level: ExerciseLevel): string {
 }
 
 export const MODE_LABELS: Record<ExerciseKind, string> = {
-  interval: 'Identificación de intervalo',
-  note: 'Identificación de nota',
+  interval: PRACTICE_NAMES.interval,
+  note: PRACTICE_NAMES.note,
 };
 
 export const MODE_DESCRIPTIONS: Record<ExerciseKind, string> = {
@@ -168,8 +184,8 @@ export function optionLetter(index: number): string {
 // ── Entonación ──────────────────────────────────────────────────────────────
 
 export const SINGING_LABELS: Record<SingingKind, string> = {
-  singInterval: 'Entonación de intervalos',
-  singNote: 'Entonación de notas',
+  singInterval: PRACTICE_NAMES.singInterval,
+  singNote: PRACTICE_NAMES.singNote,
 };
 
 export const SINGING_DESCRIPTIONS: Record<SingingKind, string> = {
@@ -349,4 +365,19 @@ export function levelRowsFor(mode: ExerciseKind | SingingKind): readonly LevelRo
     tier: level.tier,
     summary: intervalLevelSummary(level),
   }));
+}
+
+/** Qué módulo de la ruta enseña cada nivel: "Niveles 1 y 2: Módulo 11, Intervalos 1". */
+export function levelModuleLines(mode: ExerciseKind | SingingKind): string[] {
+  const groups: { module: PathModule; levels: number[] }[] = [];
+  for (const { number } of levelRowsFor(mode)) {
+    const module = moduleOfLevel({ kind: mode, level: number });
+    const group = groups.find((item) => item.module.id === module.id);
+    if (group === undefined) groups.push({ module, levels: [number] });
+    else group.levels.push(number);
+  }
+  return groups.map(
+    ({ module, levels }) =>
+      `${levels.length === 1 ? 'Nivel' : 'Niveles'} ${joinList(levels.map(String))}: Módulo ${module.number}, ${module.title}`,
+  );
 }

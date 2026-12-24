@@ -4,6 +4,7 @@ export * from './LevelOption';
 export * from './MicPermissionDialog';
 export * from './NoteExercise';
 export * from './NoteKey';
+export * from './PracticeAdviceDialog';
 export * from './RoundSummaryView';
 export * from './SingingExerciseView';
 export * from './SingingSummaryView';

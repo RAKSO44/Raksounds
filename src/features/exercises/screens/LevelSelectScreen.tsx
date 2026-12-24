@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import {
   EXERCISE_KINDS,
@@ -10,11 +11,12 @@ import {
   parseExerciseKind,
 } from '@/domain/ear-training';
 import { parseSingingKind } from '@/domain/singing';
-import { BottomActionBar, Header } from '@/shared/design-system';
+import { BottomActionBar, ConfirmDialog, Header } from '@/shared/design-system';
 import { spacing, useTheme } from '@/shared/theme';
 
 import {
   addedIntervalsLabel,
+  levelModuleLines,
   levelRowsFor,
   MODE_LABELS,
   SINGING_LABELS,
@@ -25,6 +27,8 @@ import { LevelOption, LevelScopeSheet } from '../components';
 /**
  * Elección de dificultad, común a los ejercicios auditivos y a los de
  * entonación: cada modo trae su propia escala de niveles (`levelRowsFor`).
+ *
+ * El "?" de la cabecera dice en qué módulo de la ruta se aprende cada nivel.
  *
  * El botón de empezar sigue deshabilitado (gris, sin gesto) hasta que hay un
  * nivel elegido: es el mismo contrato del "Continuar" de una lección.
@@ -38,6 +42,7 @@ export function LevelSelectScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ mode?: string }>();
   const [selected, setSelected] = useState<number | null>(null);
+  const [showingModules, setShowingModules] = useState(false);
   const [choosingScope, setChoosingScope] = useState(false);
 
   // Un modo desconocido en la ruta (enlace viejo o escrito a mano) cae en el
@@ -71,7 +76,15 @@ export function LevelSelectScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title={title} onBack={() => router.back()} />
+      <Header
+        title={title}
+        onBack={() => router.back()}
+        action={{
+          icon: <MaterialCommunityIcons name="help-circle" size={26} color={colors.textOnBrand} />,
+          accessibilityLabel: 'En qué módulo se ve cada nivel',
+          onPress: () => setShowingModules(true),
+        }}
+      />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {levelRowsFor(singingKind ?? exerciseKind).map((row) => (
@@ -87,6 +100,16 @@ export function LevelSelectScreen() {
       </ScrollView>
 
       <BottomActionBar label="Confirmar" disabled={selected === null} onPress={confirm} />
+
+      <ConfirmDialog
+        visible={showingModules}
+        title="Dónde se aprende"
+        message={levelModuleLines(singingKind ?? exerciseKind).join('\n')}
+        confirmLabel="Entendido"
+        confirmTone="secondary"
+        onConfirm={() => setShowingModules(false)}
+        onCancel={() => setShowingModules(false)}
+      />
 
       {scopeLevel !== null && (
         <LevelScopeSheet
