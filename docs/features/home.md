@@ -1,12 +1,13 @@
 # Home — ruta de aprendizaje
 
 **Módulo 1 (Las notas musicales)** y **Módulo 2 (Pulso y tempo)** de la
-Etapa 0, y **Módulo 3 (Figuras musicales)** y la teoría de los **Módulos 4
-(Compases y métrica)**, **5 (Silencios)** y **6 (Prolongaciones)** de la
-Etapa 1. Documento de partida y decisiones en `docs/roadmap/etapa-0/` (las
+Etapa 0, y **Módulo 3 (Figuras musicales)**, **Módulo 4 (Compases y
+métrica)** y la teoría de los **Módulos 5 (Silencios)** y **6
+(Prolongaciones)** de la Etapa 1, y **Módulo 16 (El compás de 6/8)** de la
+Etapa 4. La ruta tiene 40 módulos en 8 etapas (0 a 7). Documento de partida y decisiones en `docs/roadmap/etapa-0/` (las
 decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
-`docs/roadmap/etapa-1/modulo-3.md`, `modulo-4.md`, `modulo-5.md` y
-`modulo-6.md`.
+`docs/roadmap/etapa-1/modulo-3.md`, `modulo-4.md`, `modulo-5.md`,
+`modulo-6.md` y `docs/roadmap/etapa-4/modulo-16.md`.
 
 - Las etapas y módulos de la ruta viven en `domain/lessons/stages.ts`. Arriba
   hay UNA sola tarjeta fija (`StageBanner`) con la etapa en curso; entre etapas,
@@ -18,7 +19,7 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   (`stageSelection.ts` hace de puente). Sin animación de expansión. La última
   etapa con la que se interactuó (elegirla en la lista o tocar uno de sus
   módulos; desplazarse no cuenta) se guarda en MMKV y la app abre en ella. Cada
-  etapa tiene su color (`stageTone`: turquesa, azul, rosa y verde) en su
+  etapa tiene su color (`stageTone`: turquesa, azul, verde, cacao, índigo, rosa, frambuesa y cian; las de un mismo tema, en la misma familia) en su
   tarjeta, nodos y botones. **Ningún color se repite entre etapas** (pedido
   del usuario): una etapa nueva necesita un tono nuevo. Nunca el morado de la
   cabecera ni el dorado del progreso; tampoco el naranja (se confunde con el
@@ -42,9 +43,12 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   de las dos partes (4, 5 y 6), solo la que falta avisa.
 - **NADA SE BLOQUEA**: se entra a cualquier módulo, teoría o práctica en
   cualquier orden. El progreso solo se indica: teoría leída → labio dorado;
-  práctica completada (≥ 80 %: 12/15, 9/11; en el Módulo 3, sus tres lecciones) → cara dorada; en la tarjeta, cada botón se
+  práctica completada (≥ 80 %: 12/15, 9/11; en los que se dividen, todas sus lecciones) → cara dorada; en la tarjeta, cada botón se
   vuelve dorado. El cambio se anima al volver al Home (color + un destello
   que cruza el nodo, `useStatusTransition`), nunca a escondidas.
+- Al completar el módulo que faltaba para un ejercicio de la otra sección, sale
+  "¡Ya puedes practicarlo!" una sola vez (`usePracticeMilestone`), cuando el
+  módulo ya terminó de volverse dorado. Ver `docs/features/exercises.md`.
 - Teoría: una o más hojas (el Módulo 3 tiene 4, el 4 tiene 3, el 5 tiene 2 y el 6 tiene 3) que se pasan con ← n/total → (el ✓ final la marca como
   leída); nada obliga a interactuar para avanzar. Los términos destacados
   (`RichText`) y los títulos de tabla abren una definición (`TooltipHost`):
@@ -60,23 +64,25 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   (Módulo 1: 15; Módulo 2: 11 — no hace falta llegar a 15 ni repetir un
   tipo de ejercicio que ya salió; `practiceLength`).
   Reglas en `domain/lessons/progress.ts`; guardado en
-  `features/home/progressStore.ts`. En el resultado, si hubo fallos,
+  `shared/lesson-progress/progressStore.ts`. En el resultado, si hubo fallos,
   "Reintentar fallos" (botón neutro) repite SOLO esas posiciones, regeneradas; lo
   recuperado se suma al intento ("+3", 12 → 15) y cuenta para completarlo
   (`recordRetry`: no suma un intento nuevo).
-- **Práctica por lecciones** (Módulo 3, desde el 2026-12-22): un módulo puede
+- **Práctica por lecciones** (Módulos 3, 4 y 16, desde el 2026-12-22): un módulo puede
   dividir su práctica en lecciones más una mixta (`domain/lessons/practiceSets.ts`).
   Ejercicios abre entonces un panel (`PracticeSetSheet`) con la que toca ya
   elegida; todas se pueden abrir y repetir. Los fallos vuelven al final hasta
-  acertarlos, sin nota mínima ni "Reintentar fallos". La práctica del módulo
+  acertarlos (el `tap`, una sola vez: la latencia de unos audífonos no puede
+  dejar a nadie atascado), sin nota mínima ni "Reintentar fallos". La práctica del módulo
   se completa con todas sus lecciones. Un módulo sin dividir entra directo.
 - Los ejercicios son DATOS (`domain/lessons/exercise.ts`): mecánicas `choice`,
   `clip-choice` (cada opción es un sonido), `tempo-choice` (cada opción es
   un pulso sin fin), `sequence` (ordenar tocando o arrastrando,
   `domain/lessons/sequenceBoard.ts`), `pick` (marcar los sonidos que van
   juntos), `tap` (4 toques libres sobre un pulso continuo, en golpes
-  seguidos, `judgeTapsOnPulse` en `domain/lessons/tapSync.ts`) y
-  `fill-bar` (llenar la barra rítmica, `judgeFilledBar`). Una opción o
+  seguidos, `judgeTapsOnPulse` en `domain/lessons/tapSync.ts`; con `accents`,
+  solo en los pulsos fuertes), `fill-bar` (llenar la barra rítmica o un compás,
+  `judgeFilledBar`) y `place-bars` (poner las barras de compás). Una opción o
   ficha puede ser una figura escrita (`notation`) en vez de texto. Los
   estímulos son `Clip`s; los hace sonar `useClipPlayer` (piano para notas,
   metrónomo para golpes, y notas de duración EXACTA para las figuras:

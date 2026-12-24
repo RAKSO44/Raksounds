@@ -1,8 +1,9 @@
 # Módulo 4 — Compases y métrica (decisiones)
 
-Estado: **teoría implementada (3 hojas)**. La práctica todavía no existe: la
-entrada de Ejercicios del módulo muestra "Próximamente" (`generatePractice`
-devuelve `[]`).
+Estado: **teoría (3 hojas) y práctica (2 lecciones más una mixta)
+implementadas**. El 6/8 se separó el 2026-12-24 y es el
+[Módulo 16](../etapa-4/modulo-16.md). La práctica es de 2026-12-24 y está pendiente de la prueba
+del usuario en el teléfono: qué ejercicios se quedan puede cambiar.
 
 El usuario pidió el 2026-12-09 que esta vez el módulo lo diseñara Claude,
 siguiendo la forma de los anteriores e investigando la teoría (sin
@@ -45,12 +46,65 @@ Rehecha el 2026-12-09 con el feedback del usuario (la primera versión tenía
    formas sencillas (cuatro negras; dos blancas). Dos ✓: se escribe una sola vez, y lo de dentro suma justo sus
    pulsos.
 3. **La métrica**: "Dentro del compás hay pulsos fuertes y débiles. Cómo se
-   reparten se llama métrica". Los más comunes son 3/4, 4/4 y 6/8 (selector
+   reparten se llama métrica". Los más comunes son 3/4 y 4/4 (selector
    tipo segmento), con dos compases de una figura por pulso, su cuenta, el
    patrón de acentos (sale de `beatStrength`) y dónde se oye: vals, pop/rock
-   (con la C) y, en 6/8, que el pulso es la corchea y se cuenta "1, 2, 3, 4,
-   5, 6" (baladas, canciones de cuna). Dos ✓: el primero siempre es el
-   fuerte, y en 4/4 y 6/8 el de la mitad es semifuerte.
+   (con la C). Dos ✓: el primero siempre es el fuerte, y en 4/4 el tercero es
+   semifuerte.
+
+## Práctica (`domain/lessons/module4Practice.ts`)
+
+Dividida como el Módulo 3, para no meter mucha información nueva de golpe:
+
+| Conjunto | Tema | Ejercicios |
+|---|---|---|
+| Lección 1 | El compás y el pulso fuerte, solo con pulsos: sin figuras ni indicador | 12 |
+| Lección 2 | El indicador, con 3/4 y 4/4 | 12 |
+| Mixta | 3/4 y 4/4, con menos ayudas | 12 |
+
+**Orden actual** (2026-12-24, suavizado tras la primera prueba del usuario):
+
+| # | Lección 1 | Lección 2 | Mixta |
+|---|---|---|---|
+| 1 | Pulsos por compás | Pulsos según el indicador | Leer el indicador |
+| 2 | Pulsos por compás (el otro) | Lo mismo, el otro | ¿Cuál está bien lleno? |
+| 3 | ¿Cuántos compases hay? | Figura del pulso | De oído: 3/4 o 4/4 |
+| 4 | Número que falta | Leer el indicador | TAP sin cuenta |
+| 5 | Número que falta (el otro) | ¿Qué compás es? (pulsos) | ¿Qué compás es? |
+| 6 | Pon la barra, con cuenta | Llena un 4/4 | Pon la barra |
+| 7 | Pon las barras, sin cuenta | Llena un 3/4 | Llena como quieras |
+| 8 | TAP en el fuerte, 4 | ¿Cuál está bien lleno? | ¿Cuál suena en 3/4? |
+| 9 | TAP en el fuerte, 3 | Pon la barra (3/4) | TAP sin cuenta (el otro) |
+| 10 | De oído: ¿de 3 o de 4? | ¿Qué compás es? (figuras) | Pon las barras de oído |
+| 11 | ¿Cuál suena de 4? | De oído: 3/4 o 4/4 | Llena con regla |
+| 12 | De oído: ¿de 3 o de 4? | Llena con regla (3/4) | Dictado |
+
+- **De oído, solo pulsos.** Se quitó el ejercicio que tocaba un ritmo sobre el
+  compás: sus notas competían con los acentos, que son lo único que dice qué
+  compás es, y parecían al azar (usuario).
+- **Qué se suavizó**: el dictado y "Pon las barras" de oído quedan solo en la
+  mixta; en las lecciones 1 y 2 lo de oído va despacio (hasta 108); con
+  figuras se pone UNA barra, entre dos compases.
+- **Llenar el compás empieza vacío**; solo el dictado trae su primera figura.
+- **El TAP dibuja su compás** (`BarCounter`): línea entre barras, una marca por
+  pulso más alta cuanto más fuerte, y la cuenta debajo, como en la teoría. Se
+  enciende la que suena, en rojo si toca pulsar. Reemplaza a la fila de
+  círculos numerados, y los toques son rayitas (también en el Módulo 2).
+- **Una sola mecánica nueva, "Pon las barras"** (`place-bars`): se toca un
+  punto entre dos pulsos o figuras para poner una barra, y otra vez para
+  quitarla. Es la única en la que se CONSTRUYEN compases, y sirve después para
+  leer charts. Va de menos a más: con la cuenta, sin ella, de oído y con
+  figuras (ahí, una sola barra). Pocas figuras, para que los sitios se puedan tocar.
+  Mientras se responde todos los pulsos se ven iguales: el fuerte más alto
+  delataría la respuesta.
+- **TAP solo en el pulso fuerte**: el del Módulo 2 con acentos.
+- **Llenar el compás, elegir y dictado** son los del Módulo 3, con la
+  capacidad y el pulso del indicador.
+- **Sin 2/4, y el 2 nunca es opción falsa** al contar pulsos de oído: el
+  semifuerte del 4 lo haría defendible. Se usa el 5.
+- **Los fallos vuelven al final** hasta acertarlos, como en el Módulo 3, salvo
+  el TAP, que vuelve UNA vez: con la latencia de unos audífonos Bluetooth
+  alguien podría no salir nunca de la lección.
 
 ## Decisiones
 
@@ -114,7 +168,7 @@ Rehecha el 2026-12-09 con el feedback del usuario (la primera versión tenía
 
 ## Pendiente
 
-- Práctica del Módulo 4 (el roadmap propone contar pulsos, identificar
-  cuántos tiene un compás, reconocer compases y diferenciar por métrica).
+- Probar la práctica en el teléfono: el TAP en 6/8, si los puntos de "Pon las
+  barras" se tocan con comodidad y si se distinguen de oído 3/4 y 6/8.
 - Probar en el teléfono el arrastre de las ruedas dentro de la hoja (que no
   pelee con el scroll) y el cruce de la línea roja entre compases.

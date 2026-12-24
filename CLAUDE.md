@@ -12,7 +12,7 @@ llegar a lo complejo.
 ## Alcance ACTUAL (MVP) — léelo con atención
 
 Hay cuatro secciones construidas: **Home** ("Ruta de aprendizaje",
-con lección en los Módulos 1, 2 y 3, y teoría del 4, el 5 y el 6), **Librería**, **Ejercicios**
+con lección en los Módulos 1, 2, 3, 4 y 16 (6/8), y teoría del 5 y el 6), **Librería**, **Ejercicios**
 (auditivos y de entonación) y **Configuración** (ya no es pestaña: se abre
 desde el engranaje de la cabecera de Librería, ruta `/settings`).
 NO implementes todavía:
@@ -20,7 +20,7 @@ NO implementes todavía:
 - Autenticación ni base de datos (llegará después, probablemente con Supabase)
 - Contenido de los módulos del Home más allá de lo ya construido: se trabajan de uno en uno y
   solo cuando el usuario lo pida (`.claude/rules/roadmap.md`). En la ruta ya
-  aparecen los demás Módulos hasta el 26 (Etapas 1 a 4; la Introducción es la Etapa 0) como "Próximamente" (neutros; su tarjeta se abre y el aviso sale al pulsar Teoría o Ejercicios), solo con su
+  aparecen los demás Módulos hasta el 40 (Etapas 0 a 7) como "Próximamente" (neutros; su tarjeta se abre y el aviso sale al pulsar Teoría o Ejercicios), solo con su
   título y temario
 - La sección "Perfil" (logros, diamantes, desbloqueables)
 - Rachas, logros, ligas y pantallas de historial. La experiencia (XP) y cada

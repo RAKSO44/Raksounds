@@ -250,6 +250,46 @@ y ✓ son "las letras" que usaremos para aprender a leer y escribir música.
 - La Etapa 0 (antes 1) se llama **Introducción** (antes "Primeros pasos").
 - El Home no muestra la barra de desplazamiento (el scroll sigue igual).
 
+## Ajustes tras probar la práctica (2026-12-24)
+
+**Prevalecen sobre todo lo que sigue.** Pedidos del usuario tras usarla:
+
+- **Sonido: el piano, más agudo.** Sonaba opaco y no dejaba oír el pulso. Se
+  propusieron timbres sintéticos y el usuario prefirió el piano, así que se
+  midieron sus notas (DO4 a SOL5): los armónicos del DO central caen en la
+  zona del golpe del metrónomo (1 a 4,5 kHz) y quedaban 2,7 dB POR ENCIMA de
+  él; los de **FA5** quedan 12 dB por debajo. Todas las figuras suenan en FA5
+  (`FIGURE_DEMO_MIDI`). La alternativa más cálida es LA4 (3,6 dB por debajo).
+- **Cada nota calla antes de la siguiente.** El apagado (60 ms) empezaba al
+  acabar la nota y se montaba sobre el ataque que seguía: entre semicorcheas
+  casi no había hueco. Ahora va DENTRO de su duración (`playTimed`).
+- **Sin pulso de cierre.** Un 4/4 tiene 4 pulsos y se oían 5, el último
+  fuerte, como si empezara otro compás. Servía para saber dónde acaba la
+  última nota; eso ahora lo dice el apagado. Queda: compás previo, ritmo y
+  silencio.
+- **Llenar la barra empieza vacía.** Ninguna figura viene puesta, salvo la
+  primera de los dictados. "Completa la barra" pasa a "Llena la barra como
+  quieras", con dos o tres figuras para combinar; la redonda nunca está,
+  porque la llenaría sola.
+- **Arrastrar.** Una figura no podía ponerse delante de la primera si era
+  igual o más larga: contaba su centro, que nunca llegaba a pasar el de la
+  otra. Ahora cuenta su borde izquierdo y entra en el sitio cuyo comienzo
+  queda más cerca (`dropIndex`): cuesta lo mismo hacia los dos lados, la
+  mitad de la figura vecina. Una ya colocada responde desde el primer
+  movimiento y viaja pegada al dedo desde donde se agarró, con su sitio
+  marcado, tenue, en la barra.
+- **Más suave**, porque los patrones (galopa, síncopa…) tienen sus módulos:
+  - Fuera negra-blanca-negra: es una síncopa. En su lugar, la lección 1
+    ofrece también los ritmos de una sola figura, que se distinguen contando
+    sonidos.
+  - Lección 2: "Unidas" en vez de un segundo valor relativo, y el dictado es
+    de los mismos ritmos que se reconocen.
+  - Lección 3: un solo grupo de semicorcheas por ritmo, entre figuras largas,
+    y el dictado trae la primera figura. Corcheas contra semicorcheas de oído
+    queda para la mixta.
+  - "Llena con N figuras": 3 o 5 en las lecciones; el 6 solo en la mixta, y el
+    7 desaparece.
+
 ## Práctica por lecciones (2026-12-22)
 
 **Prevalece sobre la sección siguiente**, que describe la práctica única de
@@ -265,17 +305,17 @@ juntas explican que cada una es la mitad de la anterior.
 | 1. Nombre: redonda o blanca             | 1. ¿Cuál es la corchea?      | 1. ¿Cuál es la semicorchea?         | 1. Nombre                  |
 | 2. ¿Cuál es?: la que no salió en el 1   | 2. Nombre: negra o corchea   | 2. Nombre: corchea o semicorchea    | 2. Unidas                  |
 | 3. ¿Cuál dura más / menos?              | 3. Unidas: corcheas          | 3. Unidas: semicorcheas             | 3. ¿Cuál dura más / menos? |
-| 4. Completa la barra (falta una blanca) | 4. La mitad de la negra      | 4. La mitad de la corchea           | 4. Valor relativo          |
+| 4. Llena la barra (solo blancas)        | 4. La mitad de la negra      | 4. La mitad de la corchea           | 4. Valor relativo          |
 | 5. **¿Cuál es la negra?**               | 5. Ordena las cuatro         | 5. Negra = 4 semicorcheas           | 5. Equivalencia de 8       |
-| 6. Nombre: blanca o negra               | 6. Valor relativo            | 6. Negra de referencia              | 6. Ordena las cinco        |
+| 6. Nombre: blanca o negra               | 6. Unidas: corcheas          | 6. Negra de referencia              | 6. Ordena las cinco        |
 | 7. La mitad de redonda o blanca         | 7. Blanca = 4 corcheas       | 7. Ordena las cinco                 | 7. Negra de referencia     |
-| 8. Ordena las tres                      | 8. Negra de referencia       | 8. Unidas: cualquiera               | 8. Completa la barra       |
-| 9. Redonda = 4 negras                   | 9. Completa la barra         | 9. Valor relativo                   | 9. Elige cómo se escribe   |
-| 10. Negra de referencia                 | 10. Elige cómo se escribe    | 10. Completa la barra               | 10. Dictado con corcheas   |
-| 11. Elige cómo se escribe               | 11. Llena con regla          | 11. Elige (corcheas y semicorcheas) | 11. Llena con N figuras    |
+| 8. Ordena las tres                      | 8. Negra de referencia       | 8. Unidas: cualquiera               | 8. Llena la barra          |
+| 9. Redonda = 4 negras                   | 9. Llena la barra            | 9. Valor relativo                   | 9. Elige cómo se escribe   |
+| 10. Negra de referencia                 | 10. Elige cómo se escribe    | 10. Llena la barra                  | 10. Dictado con corcheas   |
+| 11. Elige cómo se escribe               | 11. Llena con regla          | 11. Elige (con semicorcheas)        | 11. Llena con N figuras    |
 | 12. Dictado (primera puesta)            | 12. Dictado (primera puesta) | 12. Llena con regla                 | 12. Elige cómo se escribe  |
 |                                         |                              | 13. Elige (negras y semicorcheas)   | 13. Llena combinando dos   |
-|                                         |                              | 14. Dictado (barra vacía)           | 14. Dictado (barra vacía)  |
+|                                         |                              | 14. Dictado (primera puesta)        | 14. Dictado (barra vacía)  |
 
 Decisiones:
 
@@ -309,8 +349,7 @@ Decisiones:
   ritmos a contratiempo (semicorchea, negra, semicorchea, negra). Ahora todo
   ritmo se arma con trozos que llenan su pulso (blanca, negra, 2 corcheas, 4
   semicorcheas) y lo que se baraja son los trozos:
-  - La blanca cae en el pulso 1 o el 3. Única excepción: negra-blanca-negra
-    como opción en la lección 1, solo para reconocerla, nunca para escribirla.
+  - La blanca cae en el pulso 1 o el 3, sin excepciones.
   - Los dictados no terminan en semicorcheas: llegan a una nota más larga.
   - "Escucha y elige": negras y corcheas (2+2 pulsos), blanca + negra + 2
     corcheas, 3 negras + 2 corcheas, 2 negras + 4 semicorcheas y 4 corcheas +
@@ -361,11 +400,8 @@ Decisiones:
   - El primer pulso de cada compás, acentuado (hoy 4/4; vale cualquiera).
   - En los de oído (botón de escuchar de "Escucha y elige", dictados y la
     referencia de la negra), antes suena un **compás completo solo**.
-  - Al final suena **un pulso solo que cierra**: dice dónde acaba la última
-    nota, lo que más falta hace en corcheas y semicorcheas. Si el ritmo acaba
-    a mitad de un pulso, cierra en el siguiente.
   - Tocar una figura suelta (opción, ficha grande, barra) suena al instante:
-    lleva acento y cierre, pero no el compás previo (decisión del usuario).
+    lleva acento, pero no el compás previo (decisión del usuario).
     Se quitó "Recuerda que la duración es referencial" bajo la ficha grande:
     la referencia ahora es el pulso.
 - **De oído siempre hay referencia**: una figura sola no dura un tiempo
@@ -402,8 +438,7 @@ Decisiones:
 - **Escuchar lo que llevas** (2026-12-23, pedido del usuario). En todo
   ejercicio de llenar la barra, dictados incluidos, un botón de reproducir
   bajo la barra la toca tal cual está, aunque falten figuras: compás previo
-  solo, la barra entera (lo que falta es silencio, con el pulso) y el pulso
-  de cierre. La línea roja espera durante el compás previo y luego la
+  solo y la barra entera (lo que falta es silencio, con el pulso). La línea roja espera durante el compás previo y luego la
   recorre. Se habilita con la primera figura; cambiar la barra la corta.
 - **Dictados** (regla `dictation`): el parlante toca el ritmo entero las
   veces que haga falta y solo vale ese ritmo en ese orden; al fallar se

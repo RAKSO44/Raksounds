@@ -54,7 +54,8 @@
   `noteOff` garantiza 1,5 s por nota (una tecla tocada no debe sonar a
   chasquido) más 0,7 s de release: con él la negra, la corchea y la
   semicorchea sonaban igual. Un clip `rhythm` programa cada nota en el reloj
-  de audio con su duración exacta y un apagador de 60 ms.
+  de audio con su duración exacta y un apagador de 60 ms que va DENTRO de
+  ella: si empieza al acabar, pisa el ataque de la nota siguiente.
 
 ## Micrófono (entonación)
 

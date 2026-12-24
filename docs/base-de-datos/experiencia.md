@@ -47,4 +47,4 @@ T_Seccion ──< T_ActividadGrupo ──< T_Actividad ──< T_ActividadRealiz
 - MMKV reescribe todo el historial en cada actividad: sirve como etapa previa,
   no para años de uso.
 - `DuracionMs` cuenta el tiempo con la pantalla abierta, pausas incluidas.
-- La teoría de los Módulos 7 y 8 ya está en el catálogo aunque aún no exista.
+- La teoría de Patrones rítmicos 1 y 2 (Módulos 17 y 18) ya está en el catálogo aunque aún no exista.

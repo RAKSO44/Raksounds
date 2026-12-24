@@ -17,7 +17,7 @@ decisiones prevalecen.
 ## Progreso (sin desbloqueos)
 
 - Se guarda en el dispositivo (MMKV, como los ajustes), no en Supabase:
-  `features/home/progressStore.ts`. Las reglas viven en
+  `shared/lesson-progress/progressStore.ts`. Las reglas viven en
   `domain/lessons/progress.ts`.
 - **Nada se bloquea** (decisión del 2026-11-17, reemplaza a la anterior): se
   entra a cualquier módulo, a su teoría o a su práctica, en cualquier orden.

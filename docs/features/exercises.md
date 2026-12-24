@@ -104,10 +104,23 @@ hace scroll (2026-12-23). En el navegador del celular eso exige además
 `touch-action: pan-y` (`SCROLL_TOUCH_ACTION` en `pressGesture.ts`): por defecto
 gesture-handler lo pone en `none` y la página no se desplaza.
 
-## Pendiente (más adelante)
+## Unión con la ruta (2026-12-24)
 
-- Cuando la mayoría de los módulos del Home estén construidos, cada tipo de
-  ejercicio indicará qué módulos conviene haber revisado antes (p. ej. la
-  entonación de intervalos → Módulos 11 y 15). Es una recomendación, no un
-  bloqueo: nada se bloquea, igual que en la ruta. Las dependencias salen de
-  `docs/roadmap/roadmap.md` (ruta recomendada para canto).
+Los ejercicios dan por sabidos temas que se enseñan en el Home. **Nada se
+bloquea**, pero la app lo dice en tres sitios:
+
+- **Al entrar por primera vez** a un tipo de ejercicio sin haber visto lo que
+  usa su nivel 1, un diálogo recomienda qué módulos ver antes
+  (`PracticeAdviceDialog`). "Practicar" entra y no vuelve a salir; "Ver la ruta"
+  solo aparece si alguno de esos módulos ya existe. Va antes del permiso del
+  micrófono.
+- **En la pantalla de niveles**, el "?" de la cabecera dice en qué módulo se
+  aprende cada nivel. Las filas no lo muestran (pedido del usuario).
+- **En la ruta**, al completar el módulo que faltaba: "¡Ya puedes practicarlo!",
+  con los ejercicios y niveles que se alcanzaron (`PracticeMilestoneDialog`).
+  Una sola vez por nivel.
+
+Qué módulo enseña cada nivel está en `domain/lessons/exerciseGuide.ts`; lo que
+hace falta antes sale de `requires` en `stages.ts`. Un módulo cuenta como visto
+con su práctica completada, aunque se haya saltado la teoría. Lo ya avisado se
+guarda en `shared/lesson-progress/practiceGuideStore.ts`.
