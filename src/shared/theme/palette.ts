@@ -91,6 +91,34 @@ export const palette = {
   tealTintDark: '#183A33',
   tealTextDark: '#5EE6C5',
 
+  // Más colores de etapa: ninguna repite el de otra, ni se acerca al morado de
+  // marca, al dorado del progreso, al naranja; el frambuesa tira a rosa para no
+  // leerse como el rojo de error.
+  stageIndigo: '#5C6BE8',
+  stageIndigoShadow: '#4552BF',
+  stageIndigoTintLight: '#F0F2FE',
+  stageIndigoTextLight: '#4552BF',
+  stageIndigoTintDark: '#262C52',
+  stageIndigoTextDark: '#A9B3F7',
+  stageCocoa: '#B0764F',
+  stageCocoaShadow: '#8C5A39',
+  stageCocoaTintLight: '#FBF4EF',
+  stageCocoaTextLight: '#8C5A39',
+  stageCocoaTintDark: '#3A2B22',
+  stageCocoaTextDark: '#DDB195',
+  stageRaspberry: '#F2497D',
+  stageRaspberryShadow: '#C42F5F',
+  stageRaspberryTintLight: '#FEF0F4',
+  stageRaspberryTextLight: '#C42F5F',
+  stageRaspberryTintDark: '#40222E',
+  stageRaspberryTextDark: '#FBA3BE',
+  stageCyan: '#12B9CC',
+  stageCyanShadow: '#0B93A3',
+  stageCyanTintLight: '#E8F9FB',
+  stageCyanTextLight: '#0A7F8D',
+  stageCyanTintDark: '#15363D',
+  stageCyanTextDark: '#6FDDE9',
+
   /** Fondo del panel de "perfecto": velo del morado de marca. */
   purplePanel: '#F0E2FD',
 

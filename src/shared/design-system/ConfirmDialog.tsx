@@ -27,6 +27,11 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   /** Cancelar o pedir cerrar el diálogo (backdrop, botón atrás del sistema). */
   onCancel: () => void;
+  /**
+   * "Atrás" del sistema, cuando el botón neutro hace algo más que cerrar (p.
+   * ej. ir a otra pantalla). Por defecto, lo mismo que `onCancel`.
+   */
+  onDismiss?: () => void;
 }
 
 /**
@@ -47,14 +52,15 @@ export function ConfirmDialog({
   cancelLabel,
   onConfirm,
   onCancel,
+  onDismiss = onCancel,
 }: ConfirmDialogProps) {
   const { colors } = useTheme();
   // En Android el "atrás" ya llega por `onRequestClose`; en web, por aquí.
   useHardwareBack(
     useCallback(() => {
-      onCancel();
+      onDismiss();
       return true;
-    }, [onCancel]),
+    }, [onDismiss]),
     visible,
   );
 
@@ -64,7 +70,7 @@ export function ConfirmDialog({
       transparent
       statusBarTranslucent
       animationType="fade"
-      onRequestClose={onCancel}
+      onRequestClose={onDismiss}
     >
       {/* El Modal se dibuja en su propia ventana nativa, fuera del árbol de la
           app: los gestos de `PushButton` necesitan aquí su propia raíz. */}

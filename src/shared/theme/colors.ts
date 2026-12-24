@@ -104,6 +104,24 @@ export interface ThemeColors {
   accentAltTint: string;
   accentAltText: string;
 
+  /** Más acentos, uno por etapa de la ruta: índigo, cacao, frambuesa y cian. */
+  accentIndigo: string;
+  accentIndigoShadow: string;
+  accentIndigoTint: string;
+  accentIndigoText: string;
+  accentCocoa: string;
+  accentCocoaShadow: string;
+  accentCocoaTint: string;
+  accentCocoaText: string;
+  accentRaspberry: string;
+  accentRaspberryShadow: string;
+  accentRaspberryTint: string;
+  accentRaspberryText: string;
+  accentCyan: string;
+  accentCyanShadow: string;
+  accentCyanTint: string;
+  accentCyanText: string;
+
   /** Aviso (amarillo). Dificultad intermedia. */
   warning: string;
   warningShadow: string;
@@ -272,6 +290,26 @@ export const lightColors: ThemeColors = {
   accentAltTint: palette.tealTintLight,
   accentAltText: palette.tealTextLight,
 
+  accentIndigo: palette.stageIndigo,
+  accentIndigoShadow: palette.stageIndigoShadow,
+  accentIndigoTint: palette.stageIndigoTintLight,
+  accentIndigoText: palette.stageIndigoTextLight,
+
+  accentCocoa: palette.stageCocoa,
+  accentCocoaShadow: palette.stageCocoaShadow,
+  accentCocoaTint: palette.stageCocoaTintLight,
+  accentCocoaText: palette.stageCocoaTextLight,
+
+  accentRaspberry: palette.stageRaspberry,
+  accentRaspberryShadow: palette.stageRaspberryShadow,
+  accentRaspberryTint: palette.stageRaspberryTintLight,
+  accentRaspberryText: palette.stageRaspberryTextLight,
+
+  accentCyan: palette.stageCyan,
+  accentCyanShadow: palette.stageCyanShadow,
+  accentCyanTint: palette.stageCyanTintLight,
+  accentCyanText: palette.stageCyanTextLight,
+
   warning: palette.yellow,
   warningShadow: palette.yellowShadow,
   warningTint: palette.yellowTintLight,
@@ -403,6 +441,26 @@ export const darkColors: ThemeColors = {
   accentAltShadow: palette.tealShadow,
   accentAltTint: palette.tealTintDark,
   accentAltText: palette.tealTextDark,
+
+  accentIndigo: palette.stageIndigo,
+  accentIndigoShadow: palette.stageIndigoShadow,
+  accentIndigoTint: palette.stageIndigoTintDark,
+  accentIndigoText: palette.stageIndigoTextDark,
+
+  accentCocoa: palette.stageCocoa,
+  accentCocoaShadow: palette.stageCocoaShadow,
+  accentCocoaTint: palette.stageCocoaTintDark,
+  accentCocoaText: palette.stageCocoaTextDark,
+
+  accentRaspberry: palette.stageRaspberry,
+  accentRaspberryShadow: palette.stageRaspberryShadow,
+  accentRaspberryTint: palette.stageRaspberryTintDark,
+  accentRaspberryText: palette.stageRaspberryTextDark,
+
+  accentCyan: palette.stageCyan,
+  accentCyanShadow: palette.stageCyanShadow,
+  accentCyanTint: palette.stageCyanTintDark,
+  accentCyanText: palette.stageCyanTextDark,
 
   warning: palette.yellow,
   warningShadow: palette.yellowShadow,

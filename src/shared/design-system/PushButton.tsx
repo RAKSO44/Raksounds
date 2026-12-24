@@ -25,7 +25,17 @@ export type PushButtonVariant = 'solid' | 'selectable';
  * el celeste secundario. El tono NO cambia la forma del botón, solo su color.
  */
 export type PushButtonTone =
-  'brand' | 'secondary' | 'success' | 'danger' | 'warning' | 'accent' | 'accentAlt';
+  | 'brand'
+  | 'secondary'
+  | 'success'
+  | 'danger'
+  | 'warning'
+  | 'accent'
+  | 'accentAlt'
+  | 'accentIndigo'
+  | 'accentCocoa'
+  | 'accentRaspberry'
+  | 'accentCyan';
 
 /** Colores que aporta cada tono, resueltos desde el tema activo. */
 export interface ToneColors {
@@ -368,6 +378,34 @@ const TONES: Record<PushButtonTone, (colors: ThemeColors) => ToneColors> = {
     lip: colors.accentShadow,
     tint: colors.accentTint,
     text: colors.accentText,
+    onFace: colors.textOnBrand,
+  }),
+  accentIndigo: (colors) => ({
+    face: colors.accentIndigo,
+    lip: colors.accentIndigoShadow,
+    tint: colors.accentIndigoTint,
+    text: colors.accentIndigoText,
+    onFace: colors.textOnBrand,
+  }),
+  accentCocoa: (colors) => ({
+    face: colors.accentCocoa,
+    lip: colors.accentCocoaShadow,
+    tint: colors.accentCocoaTint,
+    text: colors.accentCocoaText,
+    onFace: colors.textOnBrand,
+  }),
+  accentRaspberry: (colors) => ({
+    face: colors.accentRaspberry,
+    lip: colors.accentRaspberryShadow,
+    tint: colors.accentRaspberryTint,
+    text: colors.accentRaspberryText,
+    onFace: colors.textOnBrand,
+  }),
+  accentCyan: (colors) => ({
+    face: colors.accentCyan,
+    lip: colors.accentCyanShadow,
+    tint: colors.accentCyanTint,
+    text: colors.accentCyanText,
     onFace: colors.textOnBrand,
   }),
   accentAlt: (colors) => ({
