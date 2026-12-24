@@ -7,8 +7,9 @@ import { ThemeProvider } from '@/shared/theme';
 
 import { LibraryScreen } from '../LibraryScreen';
 
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
+  useRouter: () => ({ push: mockPush, back: jest.fn() }),
 }));
 
 // Se mockea solo la frontera nativa: el flujo UI → dominio → IAudioPlayer es real.
@@ -57,6 +58,13 @@ beforeEach(() => {
 });
 
 describe('LibraryScreen', () => {
+  it('el engranaje abre la configuración', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByLabelText('Configuración'));
+    expect(mockPush).toHaveBeenCalledWith('/settings');
+  });
+
   it('muestra por defecto la escala de C mayor', async () => {
     // Desde RNTL v14, render es asíncrono
     await renderScreen();

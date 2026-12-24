@@ -18,12 +18,12 @@ export interface HeaderAction {
 interface HeaderProps {
   /** Ícono propio de la sección, junto al título. Solo en las pestañas. */
   icon?: ReactNode;
-  title?: string;
+  title: string;
   /** Si se pasa, la cabecera muestra una flecha de volver a su izquierda. */
   onBack?: () => void;
   /** Acción opcional pegada a la derecha. */
   action?: HeaderAction;
-  /** Lo propio de la pantalla (la experiencia, la escala elegida): tras el título. */
+  /** Lo propio de la pantalla (la experiencia): tras el título. */
   children?: ReactNode;
 }
 
@@ -82,11 +82,8 @@ export function Header({ icon, title, onBack, action, children }: HeaderProps) {
           </GestureDetector>
         )}
         {icon}
-        {title != null && (
-          <Text style={[styles.title, { color: colors.textOnBrand }]}>{title}</Text>
-        )}
+        <Text style={[styles.title, { color: colors.textOnBrand }]}>{title}</Text>
         {children}
-        {title == null && <View style={styles.spacer} />}
         {action != null && (
           <GestureDetector gesture={actionGesture}>
             <Animated.View
@@ -117,9 +114,6 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.headerTitle,
-    flex: 1,
-  },
-  spacer: {
     flex: 1,
   },
   action: {

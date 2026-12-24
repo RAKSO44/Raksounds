@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { formatNoteName } from '@/domain/music-theory';
 import { BookIcon, Header } from '@/shared/design-system';
+import { useSettingsAction } from '@/shared/navigation';
 import { useRevealScroll } from '@/shared/scroll';
 import { useSettingsStore } from '@/shared/settings';
 import { spacing, typography, useTheme } from '@/shared/theme';
@@ -13,12 +13,12 @@ import {
   ScaleKeyboard,
   ScaleSubtypeSelector,
 } from '../components';
-import { FAMILY_LABELS } from '../labels';
 import { useRevealOnChange } from '../hooks/useRevealOnChange';
 import { useScalePlayer } from '../hooks/useScalePlayer';
 
 export function LibraryScreen() {
   const { colors } = useTheme();
+  const settings = useSettingsAction();
   const {
     root,
     setRoot,
@@ -41,12 +41,7 @@ export function LibraryScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header icon={<BookIcon />} title="Librería">
-        {/* La escala elegida: al bajar hasta el teclado, los selectores ya no se ven. */}
-        <Text style={[styles.current, { color: colors.textOnBrand }]}>
-          {formatNoteName(root)} {FAMILY_LABELS[family].toLowerCase()}
-        </Text>
-      </Header>
+      <Header icon={<BookIcon />} title="Librería" action={settings} />
 
       <ScrollView
         ref={scrollRef}
@@ -102,10 +97,6 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     paddingBottom: spacing.xl,
     gap: spacing.md,
-  },
-  current: {
-    ...typography.note,
-    flexShrink: 0,
   },
   sectionLabel: {
     ...typography.sectionLabel,

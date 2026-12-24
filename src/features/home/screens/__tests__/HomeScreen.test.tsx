@@ -226,11 +226,10 @@ describe('HomeScreen', () => {
     expect(screen.getByLabelText('Ejercicios')).toBeTruthy();
   });
 
-  it('el engranaje abre la configuración', async () => {
-    const user = userEvent.setup();
+  it('la cabecera lleva su nombre y no el engranaje, que vive en Librería', async () => {
     await renderScreen();
-    await user.press(screen.getByLabelText('Configuración'));
-    expect(mockPush).toHaveBeenCalledWith('/settings');
+    expect(screen.getByText('Ruta')).toBeTruthy();
+    expect(screen.queryByLabelText('Configuración')).toBeNull();
   });
 
   it('tocar un módulo guarda su etapa como la última usada', async () => {

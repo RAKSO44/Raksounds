@@ -37,7 +37,7 @@ function ThemedApp() {
       >
         <Stack.Screen name="(tabs)" />
         {/* Configuración y Créditos viven fuera de las tabs: se abren desde el
-            engranaje del Home (y Créditos desde Configuración) y se cierran
+            engranaje de Librería (y Créditos desde Configuración) y se cierran
             con la flecha de la cabecera. */}
         <Stack.Screen name="settings" />
         <Stack.Screen name="credits" />

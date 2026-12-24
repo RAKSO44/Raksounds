@@ -4,8 +4,8 @@ import { useRouter } from 'expo-router';
 import { GearIcon, HeaderAction } from '@/shared/design-system';
 
 /**
- * El engranaje de Configuración, a la derecha de la cabecera del Home y de
- * Perfil. Las demás pestañas llevan ahí lo suyo.
+ * El engranaje de Configuración, a la derecha de la cabecera de Librería y
+ * de Perfil. Las demás pestañas llevan ahí la experiencia.
  */
 export function useSettingsAction(): HeaderAction {
   const router = useRouter();
