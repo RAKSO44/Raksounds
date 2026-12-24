@@ -569,6 +569,28 @@ describe('práctica del Módulo 3 (figuras)', () => {
     }
   });
 
+  it('todo ritmo que suena se puede seguir: cada pulso trae su ataque y la blanca cae en el 1 o el 3', () => {
+    const middle = 'quarter-half-quarter';
+    const written = fills('dictation').map((exercise) => exercise.example);
+    const offered = choices((prompt) => prompt.startsWith('Escucha y elige')).flatMap((exercise) =>
+      exercise.options.map((option) => option.id.split('-') as FigureId[]),
+    );
+    expect(written.map((figures) => figures.join('-'))).not.toContain(middle);
+    // La única excepción: reconocer (no escribir) la blanca en medio, en la lección 1.
+    for (const figures of [...written, ...offered.filter((f) => f.join('-') !== middle)]) {
+      const starts = figures.map((_, i) => sum(figures.slice(0, i)));
+      figures.forEach((figure, i) => {
+        if (unitsOf(figure) >= 4) expect(starts[i] % unitsOf(figure)).toBe(0);
+      });
+      // Dentro de un pulso no se mezclan figuras: 2 corcheas o 4 semicorcheas.
+      for (let beat = 0; beat < sum(figures); beat += 4) {
+        const inside = figures.filter((_, i) => starts[i] >= beat && starts[i] < beat + 4);
+        expect(new Set(inside).size).toBeLessThanOrEqual(1);
+      }
+    }
+    for (const figures of written) expect(figures.at(-1)).not.toBe('sixteenth');
+  });
+
   it('la variante de un fallo conserva posición y mecánica, y cambia la pregunta si puede', () => {
     for (const seed of SEEDS.slice(0, 40)) {
       for (const failed of generatePractice('figures', seed, 'mixed')) {

@@ -480,37 +480,76 @@ function againstReference(
   };
 }
 
-/** Parejas de figuras cortas que se distinguen de oído en un mismo ritmo. */
-const SHORT_PAIRS: readonly FigurePair[] = [
-  ['quarter', 'eighth'],
-  ['quarter', 'sixteenth'],
-  ['eighth', 'sixteenth'],
-];
+/**
+ * Todo ritmo que suena se arma con trozos, nunca con figuras sueltas al azar:
+ * una figura larga o un grupo de cortas que llena un pulso de negra. Así cada
+ * pulso trae su ataque y el ritmo se sigue contando. Barajando figuras
+ * sueltas salían ritmos como semicorchea-negra-semicorchea-negra, con todo a
+ * contratiempo del pulso: imposibles de seguir para quien recién empieza.
+ */
+type Cell = readonly FigureId[];
+const HALF: Cell = ['half'];
+const QUARTER: Cell = ['quarter'];
+const EIGHTHS: Cell = ['eighth', 'eighth'];
+const SIXTEENTHS: Cell = ['sixteenth', 'sixteenth', 'sixteenth', 'sixteenth'];
 
-/** Todas las formas distintas de ordenar unas figuras. */
-function arrangements(figures: readonly FigureId[]): FigureId[][] {
-  if (figures.length <= 1) return [[...figures]];
-  const seen = new Set<string>();
-  const result: FigureId[][] = [];
-  figures.forEach((first, index) => {
+/**
+ * ¿Un trozo puede empezar tras `units`? Solo en un múltiplo de lo que dura: la
+ * blanca en el pulso 1 o el 3, los de un pulso en cualquiera.
+ */
+const fitsAt = (cell: Cell, units: number) => units % totalUnits(cell) === 0;
+
+/** Todas las formas distintas de ordenar unos trozos. */
+function arrangements(cells: readonly Cell[]): Cell[][] {
+  if (cells.length <= 1) return [[...cells]];
+  const seen = new Set<Cell>();
+  const result: Cell[][] = [];
+  cells.forEach((first, index) => {
     if (seen.has(first)) return;
     seen.add(first);
-    const rest = [...figures.slice(0, index), ...figures.slice(index + 1)];
+    const rest = [...cells.slice(0, index), ...cells.slice(index + 1)];
     arrangements(rest).forEach((tail) => result.push([first, ...tail]));
   });
   return result;
 }
 
+/** Los órdenes en que cada trozo cae en su sitio, ya como figuras. */
+function steadyRhythms(cells: readonly Cell[]): FigureId[][] {
+  return arrangements(cells)
+    .filter((order) => order.every((cell, i) => fitsAt(cell, totalUnits(order.slice(0, i).flat()))))
+    .map((order) => order.flat());
+}
+
+/** Los ritmos de "Escucha y elige", por las dos figuras cortas que contrastan. */
+const QUARTERS_AND_EIGHTHS = steadyRhythms([QUARTER, QUARTER, EIGHTHS, EIGHTHS]);
+const QUARTERS_AND_SIXTEENTHS = steadyRhythms([QUARTER, QUARTER, SIXTEENTHS]);
+const EIGHTHS_AND_SIXTEENTHS = steadyRhythms([EIGHTHS, EIGHTHS, SIXTEENTHS]);
+const SHORT_CONTRASTS = [QUARTERS_AND_EIGHTHS, QUARTERS_AND_SIXTEENTHS, EIGHTHS_AND_SIXTEENTHS];
+
+/** Con corcheas: contra negras solas, o con una blanca que llena medio compás. */
+const EIGHTH_RHYTHMS = [
+  steadyRhythms([QUARTER, QUARTER, QUARTER, EIGHTHS]),
+  steadyRhythms([HALF, QUARTER, EIGHTHS]),
+];
+
 /**
- * Escuchar un ritmo y elegir cómo se escribe. Las tres opciones tienen LAS
- * MISMAS figuras en distinto orden: solo el oído las distingue.
+ * Los de la lección 1. La blanca en medio (negra, blanca, negra) solo se usa
+ * para reconocerla entre opciones: hacen falta tres órdenes, y ahí todo sigue
+ * cayendo en un pulso. No se pide escribirla.
+ */
+const HALF_AND_QUARTERS = steadyRhythms([HALF, QUARTER, QUARTER]);
+const HALF_IN_THE_MIDDLE: readonly FigureId[] = ['quarter', 'half', 'quarter'];
+
+/**
+ * Escuchar un ritmo y elegir cómo se escribe, entre tres de `rhythms`. Todos
+ * tienen LAS MISMAS figuras en distinto orden: solo el oído los distingue.
  */
 function patternByEar(
   position: number,
-  figures: readonly FigureId[],
+  rhythms: readonly (readonly FigureId[])[],
   random: RandomSource,
 ): ChoiceExercise {
-  const patterns = shuffle(arrangements(figures), random).slice(0, 3);
+  const patterns = shuffle(rhythms, random).slice(0, 3);
   const answer = pickOne(patterns, random);
   return {
     position,
@@ -527,20 +566,19 @@ function patternByEar(
   };
 }
 
-/**
- * Trozos con los que se arman los dictados: figuras sueltas o grupos que
- * suman un pulso de negra, para que el ritmo suene natural.
- */
-type DictationCells = readonly (readonly FigureId[])[];
+/** Trozos con los que se arman los dictados. */
 const DICTATION_CELLS = {
-  long: [['half'], ['quarter']],
-  basic: [['half'], ['quarter'], ['eighth', 'eighth']],
-  short: [['quarter'], ['eighth', 'eighth'], ['sixteenth', 'sixteenth', 'sixteenth', 'sixteenth']],
-} as const satisfies Record<string, DictationCells>;
+  basic: [HALF, QUARTER, EIGHTHS],
+  short: [QUARTER, EIGHTHS, SIXTEENTHS],
+} as const satisfies Record<string, readonly Cell[]>;
 
-/** Un ritmo que llena la barra justa, con al menos dos figuras distintas y `featured` entre ellas. */
+/**
+ * Un ritmo que llena la barra justa, con al menos dos figuras distintas y
+ * `featured` entre ellas. No termina en semicorcheas: el oído espera que las
+ * notas rápidas lleguen a una más larga, y cortadas ahí no se sabe cuántas eran.
+ */
 function dictationRhythm(
-  cells: DictationCells,
+  cells: readonly Cell[],
   featured: FigureId,
   random: RandomSource,
 ): FigureId[] {
@@ -548,12 +586,15 @@ function dictationRhythm(
     const figures: FigureId[] = [];
     while (totalUnits(figures) < PLAYGROUND_BAR_UNITS) {
       const fitting = cells.filter(
-        (cell) => totalUnits(figures) + totalUnits(cell) <= PLAYGROUND_BAR_UNITS,
+        (cell) =>
+          fitsAt(cell, totalUnits(figures)) &&
+          totalUnits(figures) + totalUnits(cell) <= PLAYGROUND_BAR_UNITS,
       );
       figures.push(...pickOne(fitting, random));
     }
     const varied = new Set(figures).size >= 2 && figures.includes(featured);
-    if (varied && figures.length >= 3 && figures.length <= 8) return figures;
+    const resolved = figures.at(-1) !== 'sixteenth';
+    if (varied && resolved && figures.length >= 3 && figures.length <= 8) return figures;
   }
 }
 
@@ -588,10 +629,10 @@ function dictation(
 /** Lección 1: redonda y blanca; desde el ejercicio 5, también la negra. */
 function wholeHalfQuarter(random: RandomSource): LessonExercise[] {
   const [named, found] = shuffle(UP_TO_HALF, random);
-  const byEar = patternByEar(11, ['half', 'quarter', 'quarter'], random);
+  const byEar = patternByEar(11, [...HALF_AND_QUARTERS, HALF_IN_THE_MIDDLE], random);
   // El dictado no repite el ritmo que se acaba de oír en el 11.
   const written = pickOne(
-    arrangements(['half', 'quarter', 'quarter']).filter((r) => r.join('-') !== byEar.answer),
+    HALF_AND_QUARTERS.filter((rhythm) => rhythm.join('-') !== byEar.answer),
     random,
   );
   return [
@@ -613,7 +654,6 @@ function wholeHalfQuarter(random: RandomSource): LessonExercise[] {
 /** Lección 2: entra la corchea, suelta y unida. */
 function withEighth(random: RandomSource): LessonExercise[] {
   const pool = UP_TO_EIGHTH;
-  const partner = pickOne<FigureId>(['half', 'quarter'], random);
   return [
     findTheFigure(1, 'eighth', pool, random),
     nameTheFigure(2, pickOne(['quarter', 'eighth'], random), pool, random),
@@ -624,7 +664,7 @@ function withEighth(random: RandomSource): LessonExercise[] {
     equivalence(7, ['half', 'eighth']),
     againstReference(8, barFigures(pool), random),
     completeBar(9, partialBar(pool, random), pool),
-    patternByEar(10, [partner, 'eighth', 'eighth'], random),
+    patternByEar(10, pickOne(EIGHTH_RHYTHMS, random), random),
     fillWithRule(11, pickOne(['count', 'mix'], random), pool, random),
     dictation(12, dictationRhythm(DICTATION_CELLS.basic, 'eighth', random), pool, true),
   ];
@@ -643,16 +683,16 @@ function withSixteenth(random: RandomSource): LessonExercise[] {
     beamedFigures(8, pickOne(['eighth', 'sixteenth'], random), ORDER, random),
     relativeValue(9, ORDER, random),
     completeBar(10, partialBar(ORDER, random), ORDER),
-    patternByEar(11, ['eighth', 'eighth', 'sixteenth', 'sixteenth'], random),
+    patternByEar(11, EIGHTHS_AND_SIXTEENTHS, random),
     fillWithRule(12, pickOne(['count', 'mix'], random), ORDER, random),
-    patternByEar(13, ['quarter', 'quarter', 'sixteenth', 'sixteenth'], random),
+    patternByEar(13, QUARTERS_AND_SIXTEENTHS, random),
     dictation(14, dictationRhythm(DICTATION_CELLS.short, 'sixteenth', random), ORDER, false),
   ];
 }
 
 /** Práctica mixta: las cinco desde el principio, siempre a la dificultad más alta. */
 function allMixed(random: RandomSource): LessonExercise[] {
-  const [pairA, pairB] = shuffle(SHORT_PAIRS, random);
+  const [contrastA, contrastB] = shuffle(SHORT_CONTRASTS, random);
   return [
     nameTheFigure(1, pickOne(ORDER, random), ORDER, random),
     beamedFigures(2, pickOne(['eighth', 'sixteenth'], random), ORDER, random),
@@ -662,10 +702,10 @@ function allMixed(random: RandomSource): LessonExercise[] {
     orderByDuration(6, ORDER, random() < 0.5, random),
     againstReference(7, barFigures(ORDER), random),
     completeBar(8, partialBar(ORDER, random), ORDER),
-    patternByEar(9, [...pairA, ...pairA], random),
+    patternByEar(9, contrastA, random),
     dictation(10, dictationRhythm(DICTATION_CELLS.basic, 'eighth', random), ORDER, true),
     fillWithRule(11, 'count', ORDER, random),
-    patternByEar(12, [...pairB, ...pairB], random),
+    patternByEar(12, contrastB, random),
     fillWithRule(13, 'mix', ORDER, random),
     dictation(14, dictationRhythm(DICTATION_CELLS.short, 'sixteenth', random), ORDER, false),
   ];
