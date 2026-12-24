@@ -2,6 +2,8 @@ import { AudioContext } from 'react-native-audio-api';
 
 import { IAudioClock } from '@/domain/audio';
 
+import { resumeOnTouch } from './resumeOnTouch';
+
 /**
  * El contexto de audio que comparten el piano y el metrónomo.
  *
@@ -20,7 +22,10 @@ let context: AudioContext | undefined;
 
 /** El contexto compartido; se crea la primera vez que alguien lo pide. */
 export function sharedAudioContext(): AudioContext {
-  context ??= new AudioContext();
+  if (context === undefined) {
+    context = new AudioContext();
+    resumeOnTouch(context);
+  }
   return context;
 }
 

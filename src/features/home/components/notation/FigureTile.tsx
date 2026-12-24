@@ -48,14 +48,14 @@ export function FigureTile({
   style,
 }: FigureTileProps) {
   const { colors } = useTheme();
-  const { gesture, pressed } = useFigureGesture({ onPressIn, onPress, drag });
+  const { gesture, touchAction, pressed } = useFigureGesture({ onPressIn, onPress, drag });
   const glyphColor = active ? colors.brandText : colors.textPrimary;
   const faceStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: pressed.value * elevation.buttonLip }],
   }));
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={touchAction}>
       <View
         accessible
         accessibilityRole="button"

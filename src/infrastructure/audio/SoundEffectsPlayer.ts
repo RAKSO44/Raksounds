@@ -3,6 +3,7 @@ import { AudioBuffer, AudioContext, GainNode } from 'react-native-audio-api';
 import { ISoundEffects, SoundEffect } from '@/domain/audio';
 
 import { MASTER_GAIN } from './PianoSamplerPlayer';
+import { resumeOnTouch } from './resumeOnTouch';
 
 /**
  * Efectos de los ejercicios (acierto, error, ronda superada / no superada)
@@ -40,6 +41,7 @@ export function createSoundEffectsPlayer(): ISoundEffects {
     load() {
       loading ??= (async () => {
         const ctx = new AudioContext();
+        resumeOnTouch(ctx);
         const gain = ctx.createGain();
         gain.gain.value = EFFECTS_GAIN;
         gain.connect(ctx.destination);

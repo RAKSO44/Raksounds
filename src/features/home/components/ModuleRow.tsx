@@ -14,7 +14,12 @@ import Animated, {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { ModuleProgress, PathModule } from '@/domain/lessons';
-import { PRESS_SLOP, PushButtonTone, resolveTone } from '@/shared/design-system';
+import {
+  PRESS_SLOP,
+  PushButtonTone,
+  resolveTone,
+  SCROLL_TOUCH_ACTION,
+} from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, elevation, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -264,7 +269,7 @@ export const ModuleRow = memo(function ModuleRow({
     <View style={styles.row}>
       {/* Toda la franja a la derecha del círculo (de arriba abajo, no solo el
           texto) abre el módulo: es un blanco cómodo para el dedo. */}
-      <GestureDetector gesture={titleGesture}>
+      <GestureDetector gesture={titleGesture} touchAction={SCROLL_TOUCH_ACTION}>
         <Animated.View
           pointerEvents={open ? 'none' : 'auto'}
           importantForAccessibility="no-hide-descendants"
@@ -318,7 +323,7 @@ export const ModuleRow = memo(function ModuleRow({
 
           {/* Zona que abre y cierra: todo el círculo, o el temario si está
               abierto (los botones de la derecha quedan fuera). */}
-          <GestureDetector gesture={faceGesture}>
+          <GestureDetector gesture={faceGesture} touchAction={SCROLL_TOUCH_ACTION}>
             <View
               accessible
               accessibilityRole="button"

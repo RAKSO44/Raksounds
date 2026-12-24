@@ -17,3 +17,4 @@ export * from './XpMedal';
 export * from './ResultHero';
 export * from './ResultStat';
 export * from './icons/AppIcons';
+export { useGhostClickGuard } from './useGhostClickGuard';

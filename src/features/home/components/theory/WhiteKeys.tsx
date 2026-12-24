@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { PianoKeyBody, PRESS_SLOP } from '@/shared/design-system';
+import { PianoKeyBody, PRESS_SLOP, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -75,7 +75,7 @@ function Key({ spec, onPlay }: { spec: WhiteKey; onPlay: (midi: number) => void 
   const soft = highlight ? colors.textOnBrand : colors.pianoKeyTextMuted;
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
       <View
         accessible
         accessibilityRole={midi === null ? undefined : 'button'}

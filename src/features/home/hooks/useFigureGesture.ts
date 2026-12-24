@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Gesture, GestureType } from 'react-native-gesture-handler';
 import { runOnJS, SharedValue, useSharedValue } from 'react-native-reanimated';
 
-import { PRESS_SLOP } from '@/shared/design-system';
+import { PRESS_SLOP, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls } from '@/shared/theme';
 
@@ -101,5 +101,7 @@ export function useFigureGesture({ onPressIn, onPress, onLongPress, drag }: Figu
   }, [drag, onLongPress, onPress, onPressIn, pressed]);
   /* eslint-enable react-hooks/immutability */
 
-  return { gesture, pressed };
+  // Solo una figura que se arrastra le quita el dedo al scroll (web).
+  const touchAction = drag === undefined ? SCROLL_TOUCH_ACTION : undefined;
+  return { gesture, touchAction, pressed };
 }

@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Stage } from '@/domain/lessons';
-import { PRESS_SLOP, resolveTone } from '@/shared/design-system';
+import { PRESS_SLOP, resolveTone, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, elevation, radii, spacing, useTheme } from '@/shared/theme';
 
@@ -85,7 +85,7 @@ export function StageBanner({ stages, current, onOpen, onHeight }: StageBannerPr
 
   return (
     <View style={[styles.strip, { backgroundColor: colors.background }]}>
-      <GestureDetector gesture={gesture}>
+      <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
         <View
           accessible
           accessibilityRole="button"

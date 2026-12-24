@@ -18,6 +18,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+// Por archivo y no por el barrel: `shared/navigation` usa este módulo.
+import { useHardwareBack } from '@/shared/navigation/useHardwareBack';
 import { controls, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { PushButton, PushButtonTone } from './PushButton';
@@ -99,6 +101,12 @@ export function BottomSheet({ title, children, action, onClose }: BottomSheetPro
       runOnJS(finish)();
     });
   };
+
+  // En Android el "atrás" ya llega por `onRequestClose`; en web, por aquí.
+  useHardwareBack(() => {
+    closeThen(onClose);
+    return true;
+  });
 
   const scrimStyle = useAnimatedStyle(() => ({ opacity: dim.value }));
   const sheetStyle = useAnimatedStyle(() => ({

@@ -4,7 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { NOTE_NAMES } from '@/domain/lessons';
-import { PRESS_SLOP, resolveTone } from '@/shared/design-system';
+import { PRESS_SLOP, resolveTone, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -95,7 +95,7 @@ function StepBar({ label, height, lit, accessibilityLabel, onPressIn }: StepBarP
   }));
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
       <View
         accessible
         accessibilityRole="button"

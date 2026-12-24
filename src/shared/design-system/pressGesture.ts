@@ -38,12 +38,13 @@ export interface PressGestureOptions {
 }
 
 /**
- * `touchAction` del `GestureDetector` de un botón que cede el gesto al scroll.
- * Solo cuenta en web: por defecto gesture-handler pone `touch-action: none` en
- * la vista y el navegador del celular ya no desplaza la página si el dedo
- * empieza sobre el botón, aunque el gesto sea un `Tap`.
+ * `touchAction` del `GestureDetector` de todo lo que se toca dentro de una
+ * pantalla que se desplaza (también los deslizadores horizontales). Solo cuenta
+ * en web: por defecto gesture-handler pone `touch-action: none` en la vista y
+ * el navegador del celular ya no desplaza la página si el dedo empieza encima,
+ * aunque el gesto sea un `Tap`. Lo que se arrastra en vertical no lo lleva.
  */
-export const SCROLL_TOUCH_ACTION = 'pan-y';
+export const SCROLL_TOUCH_ACTION = 'pan-y' as const;
 
 /**
  * El gesto de pulsación de los botones con relieve (`PushButton`, teclas de

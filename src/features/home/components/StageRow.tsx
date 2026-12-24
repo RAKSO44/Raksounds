@@ -4,7 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { Stage } from '@/domain/lessons';
-import { PRESS_SLOP, resolveTone } from '@/shared/design-system';
+import { PRESS_SLOP, resolveTone, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -56,7 +56,7 @@ export function StageRow({ stage, current, onPress }: StageRowProps) {
   }));
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
       <View
         accessible
         accessibilityRole="button"

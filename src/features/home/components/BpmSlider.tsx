@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { BPM_RANGE, bpmAtFraction, bpmFraction, clampBpm } from '@/domain/lessons';
+import { SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, radii, useTheme } from '@/shared/theme';
 
@@ -50,7 +51,7 @@ export function BpmSlider({ bpm, onChange }: BpmSliderProps) {
   }, [onChange, handle, travel]);
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
       <View
         accessible
         accessibilityRole="adjustable"

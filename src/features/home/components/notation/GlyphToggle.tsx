@@ -36,13 +36,13 @@ export function GlyphToggle({
   label,
 }: GlyphToggleProps) {
   const { colors } = useTheme();
-  const { gesture, pressed } = useFigureGesture({ onPress: onToggle });
+  const { gesture, touchAction, pressed } = useFigureGesture({ onPress: onToggle });
   const faceStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: pressed.value * elevation.buttonLip }],
   }));
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={touchAction}>
       <View
         accessible
         accessibilityRole="switch"

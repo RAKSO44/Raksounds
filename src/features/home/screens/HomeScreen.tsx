@@ -113,10 +113,10 @@ export function HomeScreen() {
 
   useHardwareBack(
     useCallback(() => {
-      if (openNumber === null) return false;
       setOpenNumber(null);
       return true;
-    }, [openNumber]),
+    }, []),
+    openNumber !== null,
   );
 
   // Estables: cada ModuleRow está memoizado y, al abrir o cerrar uno, solo

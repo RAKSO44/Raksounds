@@ -121,7 +121,7 @@ const PlacedFigure = memo(function PlacedFigure({
     [dragFor, key, locked],
   );
   // Sin labio no hay cara que hundir: tocarla solo da la háptica.
-  const { gesture } = useFigureGesture({
+  const { gesture, touchAction } = useFigureGesture({
     onPress: () => onPress(span),
     onLongPress: onRemove === undefined ? undefined : () => onRemove(key),
     drag,
@@ -137,7 +137,7 @@ const PlacedFigure = memo(function PlacedFigure({
       exiting={FadeOutDown.duration(motion.exit)}
       style={dimmed && styles.dimmed}
     >
-      <GestureDetector gesture={gesture}>
+      <GestureDetector gesture={gesture} touchAction={touchAction}>
         <View
           accessible
           accessibilityRole="button"

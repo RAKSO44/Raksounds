@@ -4,7 +4,12 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { FigureId } from '@/domain/rhythm';
-import { PRESS_SLOP, PushButtonTone, resolveTone } from '@/shared/design-system';
+import {
+  PRESS_SLOP,
+  PushButtonTone,
+  resolveTone,
+  SCROLL_TOUCH_ACTION,
+} from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -127,7 +132,10 @@ export function NoteTile({
   const text = disabled ? colors.disabledText : selected ? toneColors.text : colors.textPrimary;
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector
+      gesture={gesture}
+      touchAction={drag === undefined ? SCROLL_TOUCH_ACTION : undefined}
+    >
       <Animated.View
         accessible
         accessibilityRole="button"

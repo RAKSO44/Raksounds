@@ -14,6 +14,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, elevation, motion, radii, spacing, useTheme } from '@/shared/theme';
 
+import { SCROLL_TOUCH_ACTION } from './pressGesture';
+
 /**
  * - `idle`: cuadrado azul con el ícono del micrófono. Tocarlo empieza a escuchar.
  * - `starting`: ya se ensanchó; puntos mientras el micrófono se abre.
@@ -161,7 +163,7 @@ export function MicButton({ state, level, onPress, accessibilityLabel }: MicButt
   const contentColor = disabled ? colors.disabledText : colors.textOnBrand;
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
       <Animated.View
         accessible
         accessibilityRole="button"

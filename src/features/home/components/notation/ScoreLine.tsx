@@ -262,9 +262,9 @@ const ItemTouch = memo(function ItemTouch({
   label,
   onPress,
 }: ItemTouchProps) {
-  const { gesture } = useFigureGesture({ onPress: () => onPress(index) });
+  const { gesture, touchAction } = useFigureGesture({ onPress: () => onPress(index) });
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={touchAction}>
       <View
         accessible
         accessibilityRole="button"

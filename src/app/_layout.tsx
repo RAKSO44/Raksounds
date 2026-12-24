@@ -7,10 +7,19 @@ import * as SystemUI from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useGhostClickGuard } from '@/shared/design-system';
 import { ThemeProvider, useTheme } from '@/shared/theme';
+
+/**
+ * Al entrar directo a una pantalla interna (recargar la página, un enlace) las
+ * pestañas quedan debajo. Sin esto era la única pantalla y "Volver" no hacía
+ * nada.
+ */
+export const unstable_settings = { anchor: '(tabs)' };
 
 function ThemedApp() {
   const { colors } = useTheme();
+  useGhostClickGuard();
 
   // Mantiene el fondo del sistema (visible en transiciones y tras la tab bar
   // bajo edge-to-edge) sincronizado con el tema activo.

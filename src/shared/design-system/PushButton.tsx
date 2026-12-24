@@ -247,10 +247,7 @@ export function PushButton({
         : colors.border;
 
   return (
-    <GestureDetector
-      gesture={gesture}
-      touchAction={yieldsToScroll ? SCROLL_TOUCH_ACTION : undefined}
-    >
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
       <View
         accessible
         accessibilityRole="button"

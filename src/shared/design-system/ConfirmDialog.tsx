@@ -1,7 +1,10 @@
+import { useCallback } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { radii, spacing, typography, useTheme } from '@/shared/theme';
+// Por archivo y no por el barrel: `shared/navigation` usa este componente.
+import { useHardwareBack } from '@/shared/navigation/useHardwareBack';
+import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { PushButton, PushButtonTone } from './PushButton';
 
@@ -46,6 +49,14 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const { colors } = useTheme();
+  // En Android el "atrás" ya llega por `onRequestClose`; en web, por aquí.
+  useHardwareBack(
+    useCallback(() => {
+      onCancel();
+      return true;
+    }, [onCancel]),
+    visible,
+  );
 
   return (
     <Modal
@@ -95,7 +106,9 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   card: {
-    alignSelf: 'stretch',
+    // En pantallas anchas, el mismo tope que la columna de la ruta.
+    width: '100%',
+    maxWidth: controls.pathMaxWidth,
     gap: spacing.sm,
     padding: spacing.lg,
     borderRadius: radii.lg,

@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { PRESS_SLOP } from '@/shared/design-system';
+import { PRESS_SLOP, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, motion, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -110,7 +110,7 @@ export function PulseHeart({
       {bums.map((bum) => (
         <BumText key={bum.id} bum={bum} color={colors.heart} />
       ))}
-      <GestureDetector gesture={gesture}>
+      <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
         <Animated.View
           accessible
           accessibilityRole="button"
