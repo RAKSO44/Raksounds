@@ -31,24 +31,40 @@ interface DurationBarProps {
  * dejan la pista vacía. Lo que prolonga va en rojo:
  * - El puntillo alarga la pastilla de su figura (es la misma nota, más larga).
  * - La ligadura NO reemplaza a la nota ligada: las dos pastillas azules
- *   siguen ahí y un eslabón rojo las une, montado sobre sus extremos. Se
- *   tocan juntas como un solo sonido, pero se ve qué dos figuras lo forman.
+ *   siguen ahí, ceden un poco de su extremo y el rojo llena todo el hueco, a
+ *   su mismo alto y ceñido a sus puntas redondas. Queda una sola barra, pero
+ *   se ve qué dos figuras la forman.
  *
  * Todo entra y sale con una animación corta: la pastilla crece o se acorta y
- * el eslabón se tiende desde el hueco entre las dos.
+ * la unión se abre desde el centro del hueco.
  */
 export function DurationBar({ items, width, edgeOf }: DurationBarProps) {
   const { colors } = useTheme();
   const starts = itemStarts(items);
   // Donde empieza y acaba la pastilla de cada nota (los silencios no tienen).
-  const left = (index: number) => edgeOf(starts[index]) + GAP / 2;
-  const right = (index: number) => edgeOf(starts[index] + itemUnits(items[index])) - GAP / 2;
+  // Donde hay ligadura, su extremo cede sitio a la unión.
+  const left = (index: number) =>
+    edgeOf(starts[index]) + GAP / 2 + (index > 0 && isTied(items, index - 1) ? TIE_INSET : 0);
+  const right = (index: number) =>
+    edgeOf(starts[index] + itemUnits(items[index])) -
+    GAP / 2 -
+    (isTied(items, index) ? TIE_INSET : 0);
 
   return (
     <View
       pointerEvents="none"
       style={[styles.track, { width, backgroundColor: colors.progressTrack }]}
     >
+      {/* Debajo de las pastillas: sus puntas redondas le dan la forma. */}
+      {items.map((_, index) =>
+        isTied(items, index) ? (
+          <TieJoint
+            key={`tie-${index}`}
+            from={right(index) - HEIGHT / 2}
+            to={left(index + 1) + HEIGHT / 2}
+          />
+        ) : null,
+      )}
       {items.map((item, index) => {
         if (item.rest) return null;
         const plainEnd = edgeOf(starts[index] + figureById(item.figure).units) - GAP / 2;
@@ -61,26 +77,15 @@ export function DurationBar({ items, width, edgeOf }: DurationBarProps) {
           />
         );
       })}
-      {items.map((_, index) =>
-        isTied(items, index) ? (
-          <TieLink
-            key={`tie-${index}`}
-            from={right(index) - LINK_OVERLAP}
-            to={left(index + 1) + LINK_OVERLAP}
-          />
-        ) : null,
-      )}
     </View>
   );
 }
 
-/** Lo que el eslabón de la ligadura se monta sobre cada pastilla que une. */
-const LINK_OVERLAP = HEIGHT;
-/** Alto del eslabón: más fino que las pastillas, para que se lea como una unión. */
-const LINK_HEIGHT = HEIGHT / 2;
+/** Lo que cede cada pastilla ligada, para que la unión se vea con cuerpo. */
+const TIE_INSET = HEIGHT / 4;
 
-/** El eslabón rojo de una ligadura: se tiende desde el centro del hueco hasta cubrirlo. */
-function TieLink({ from, to }: { from: number; to: number }) {
+/** La unión roja de una ligadura: se abre desde el centro del hueco hasta llenarlo. */
+function TieJoint({ from, to }: { from: number; to: number }) {
   const { colors } = useTheme();
   const center = (from + to) / 2;
   const length = useSharedValue(0);
@@ -97,7 +102,7 @@ function TieLink({ from, to }: { from: number; to: number }) {
   return (
     <Animated.View
       exiting={FadeOut.duration(motion.exit)}
-      style={[styles.link, { backgroundColor: colors.prolongation }, style]}
+      style={[styles.joint, { backgroundColor: colors.prolongation }, style]}
     />
   );
 }
@@ -151,11 +156,10 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     overflow: 'hidden',
   },
-  link: {
+  joint: {
     position: 'absolute',
-    top: (HEIGHT - LINK_HEIGHT) / 2,
-    height: LINK_HEIGHT,
-    borderRadius: radii.pill,
+    top: 0,
+    height: HEIGHT,
   },
   figure: {
     position: 'absolute',
