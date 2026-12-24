@@ -13,7 +13,8 @@ import {
   practiceSetOf,
   progressOf,
 } from '@/domain/lessons';
-import { BottomActionBar, Header } from '@/shared/design-system';
+import { BottomActionBar, Header, XpCard } from '@/shared/design-system';
+import { useActivityXp } from '@/shared/experience';
 import { useHardwareBack } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -67,7 +68,9 @@ export function PracticeResultScreen() {
     score?: string;
     gained?: string;
     failed?: string;
+    activity?: string;
   }>();
+  const awards = useActivityXp(params.activity);
   const module = moduleById(params.module);
   const set = module === undefined ? null : practiceSetOf(module.id, params.set);
   const total = module === undefined ? 0 : practiceLength(module.id, set?.id);
@@ -150,6 +153,9 @@ export function PracticeResultScreen() {
               Tu mejor resultado: {Math.min(progress.bestScore, total)}/{total}
             </Text>
           )}
+        </Animated.View>
+        <Animated.View entering={FadeInDown.duration(motion.enter).delay(motion.stagger)}>
+          <XpCard awards={awards} />
         </Animated.View>
       </ScrollView>
 

@@ -4,8 +4,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { Recording } from '@/domain/audio';
-import { parseLevelScope } from '@/domain/ear-training';
-import { isSingingHit, parseSingingKind } from '@/domain/singing';
+import { hasScopeChoice, levelByNumber, parseLevelScope } from '@/domain/ear-training';
+import { chordLevelByNumber, isSingingHit, parseSingingKind } from '@/domain/singing';
 import {
   BottomActionBar,
   ConfirmDialog,
@@ -14,6 +14,7 @@ import {
   MicButton,
   SecondaryAction,
 } from '@/shared/design-system';
+import { recordActivity, useStopwatch } from '@/shared/experience';
 import { useHardwareBack } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -43,11 +44,10 @@ export function SingingRoundScreen() {
   const params = useLocalSearchParams<{ kind?: string; level?: string; scope?: string }>();
 
   const kind = parseSingingKind(params.kind) ?? 'singInterval';
-  const round = useSingingRound({
-    kind,
-    levelNumber: Number(params.level),
-    scope: parseLevelScope(params.scope),
-  });
+  const levelNumber = Number(params.level);
+  const scope = parseLevelScope(params.scope);
+  const round = useSingingRound({ kind, levelNumber, scope });
+  const elapsed = useStopwatch();
   const notePlayer = useNotePlayer();
   const voice = useVoicePlayback();
   const tuning = useLiveTuning(round.markCorrected);
@@ -99,11 +99,30 @@ export function SingingRoundScreen() {
 
   useEffect(() => {
     if (round.summary === null) return;
+    // Un nivel que no existe se practicó como el 1 (ver `createSingingRound`), y
+    // "solo este nivel" no significa nada donde no hay niveles anteriores.
+    const intervals = kind === 'singInterval' ? levelByNumber(levelNumber) : null;
+    const level = intervals ?? (kind === 'singNote' ? chordLevelByNumber(levelNumber) : null);
+    const activity = recordActivity(
+      {
+        type: 'round',
+        exercise: kind,
+        level: level?.number ?? 1,
+        scope: intervals !== null && hasScopeChoice(intervals) ? scope : 'all',
+      },
+      {
+        total: round.summary.total,
+        correct: round.summary.correctCount,
+        close: round.summary.closeCount,
+        corrected: round.summary.correctedCount,
+        durationMs: elapsed(),
+      },
+    );
     router.replace({
       pathname: '/exercise/sing-summary',
-      params: { kind, summary: encodeSingingSummary(round.summary) },
+      params: { kind, summary: encodeSingingSummary(round.summary), activity },
     });
-  }, [round.summary, router, kind]);
+  }, [round.summary, router, kind, levelNumber, scope, elapsed]);
 
   // Sin permiso: la primera vez el sistema ya mostró su propio diálogo al
   // tocar el micrófono. Si aun así no hay permiso (lo negó, o Android ya no

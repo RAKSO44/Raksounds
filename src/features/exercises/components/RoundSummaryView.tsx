@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
 import { RoundSummary } from '@/domain/ear-training';
-import { SectionCard } from '@/shared/design-system';
+import { XpAward } from '@/domain/experience';
+import { SectionCard, XpCard } from '@/shared/design-system';
 import { spacing } from '@/shared/theme';
 
 import { INTERVAL_COMPACT_LABELS } from '../labels';
@@ -18,6 +19,8 @@ import {
 
 interface RoundSummaryViewProps {
   summary: RoundSummary;
+  /** La experiencia que dio la ronda. */
+  awards: readonly XpAward[];
 }
 
 /**
@@ -28,7 +31,7 @@ interface RoundSummaryViewProps {
  * por último el detalle por intervalo. Las tarjetas entran escalonadas de
  * arriba abajo, en el mismo orden en que se leen.
  */
-export function RoundSummaryView({ summary }: RoundSummaryViewProps) {
+export function RoundSummaryView({ summary, awards }: RoundSummaryViewProps) {
   return (
     <View style={styles.container}>
       <SummaryRow index={0}>
@@ -39,7 +42,13 @@ export function RoundSummaryView({ summary }: RoundSummaryViewProps) {
         />
       </SummaryRow>
 
-      <SummaryRow index={1}>
+      {awards.length > 0 && (
+        <SummaryRow index={1}>
+          <XpCard awards={awards} />
+        </SummaryRow>
+      )}
+
+      <SummaryRow index={2}>
         <SummaryStats>
           <SummaryStat
             icon="timer-outline"
@@ -58,7 +67,7 @@ export function RoundSummaryView({ summary }: RoundSummaryViewProps) {
         </SummaryStats>
       </SummaryRow>
 
-      <SummaryRow index={2}>
+      <SummaryRow index={3}>
         <SectionCard icon="flash" title="Tu acierto más rápido">
           {summary.fastestInterval === null || summary.fastestMs === null ? (
             <SummaryDetail>Esta vez no hubo aciertos: vuelve a intentarlo.</SummaryDetail>
@@ -74,7 +83,7 @@ export function RoundSummaryView({ summary }: RoundSummaryViewProps) {
         </SectionCard>
       </SummaryRow>
 
-      <SummaryRow index={3}>
+      <SummaryRow index={4}>
         <SectionCard icon="ear-hearing" title="Para repasar">
           {summary.missedIntervals.length === 0 ? (
             <SummaryDetail>Ningún intervalo se te resistió. ¡Sube de nivel!</SummaryDetail>

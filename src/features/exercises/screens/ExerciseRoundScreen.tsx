@@ -16,6 +16,7 @@ import {
   ExerciseProgressBar,
   Header,
 } from '@/shared/design-system';
+import { recordActivity, useStopwatch } from '@/shared/experience';
 import { useHardwareBack } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -45,6 +46,7 @@ export function ExerciseRoundScreen() {
 
   const round = useExerciseRound({ kind, level });
   const notePlayer = useNotePlayer();
+  const elapsed = useStopwatch();
 
   const [leaving, setLeaving] = useState(false);
   const [actionBarHeight, setActionBarHeight] = useState(0);
@@ -72,11 +74,21 @@ export function ExerciseRoundScreen() {
   // para que no se pueda volver a unos ejercicios ya respondidos.
   useEffect(() => {
     if (round.summary === null) return;
+    const activity = recordActivity(
+      { type: 'round', exercise: kind, level: level.number, scope: 'all' },
+      {
+        total: round.summary.total,
+        correct: round.summary.correctCount,
+        close: 0,
+        corrected: 0,
+        durationMs: elapsed(),
+      },
+    );
     router.replace({
       pathname: '/exercise/summary',
-      params: { mode: kind, summary: encodeRoundSummary(round.summary) },
+      params: { mode: kind, summary: encodeRoundSummary(round.summary), activity },
     });
-  }, [round.summary, router, kind]);
+  }, [round.summary, router, kind, level, elapsed]);
 
   // Salir de la ronda vuelve al menú de Ejercicios, no a la elección de nivel:
   // lo que se abandona es la ronda entera.

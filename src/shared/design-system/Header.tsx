@@ -20,6 +20,8 @@ interface HeaderProps {
   title: string;
   /** Si se pasa, la cabecera muestra una flecha de volver a su izquierda. */
   onBack?: () => void;
+  /** Experiencia total, con su rayo, a la izquierda de la acción. */
+  xp?: number;
   /** Acción opcional pegada a la derecha. */
   action?: HeaderAction;
 }
@@ -29,7 +31,7 @@ interface HeaderProps {
  * (inset superior) para que el sistema operativo no "choque" con el contenido
  * y la status bar quede del mismo color que la cabecera.
  */
-export function Header({ title, onBack, action }: HeaderProps) {
+export function Header({ title, onBack, xp, action }: HeaderProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -68,6 +70,12 @@ export function Header({ title, onBack, action }: HeaderProps) {
           </GestureDetector>
         )}
         <Text style={[styles.title, { color: colors.textOnBrand }]}>{title}</Text>
+        {xp != null && (
+          <View accessible accessibilityLabel={`${xp} puntos de experiencia`} style={styles.xp}>
+            <MaterialCommunityIcons name="lightning-bolt" size={20} color={colors.textOnBrand} />
+            <Text style={[styles.xpValue, { color: colors.textOnBrand }]}>{xp}</Text>
+          </View>
+        )}
         {action != null && (
           <GestureDetector gesture={actionGesture}>
             <View
@@ -99,6 +107,14 @@ const styles = StyleSheet.create({
   title: {
     ...typography.headerTitle,
     flex: 1,
+  },
+  xp: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 0,
+  },
+  xpValue: {
+    ...typography.chip,
   },
   action: {
     padding: spacing.xs,

@@ -5,9 +5,11 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import {
   hasPractice,
+  isPracticePassed,
   moduleById,
   ModuleId,
   practiceIntro,
+  practiceLength,
   PracticeSet,
   practiceSetOf,
   progressOf,
@@ -19,6 +21,7 @@ import {
   ExerciseProgressBar,
   Header,
 } from '@/shared/design-system';
+import { recordActivity, useStopwatch } from '@/shared/experience';
 import { useHardwareBack } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -120,13 +123,25 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
   const { stop } = player;
   useEffect(() => stop, [session.index, stop]);
 
-  const { finalScore, failed } = session;
+  const elapsed = useStopwatch();
+  const { finalScore, failed, total: planned } = session;
   useEffect(() => {
     if (finalScore === null) return;
     if (set !== null) {
       const isDone = () =>
         progressOf(useLessonProgressStore.getState().modules, moduleId).practiceCompleted;
       const before = isDone();
+      const activity = recordActivity(
+        { type: 'practice', module: moduleId, set: set.id },
+        {
+          total: planned,
+          correct: finalScore,
+          close: 0,
+          // Una lección no termina hasta acertar todo lo que se falló.
+          corrected: planned - finalScore,
+          durationMs: elapsed(),
+        },
+      );
       recordSet(moduleId, set.id);
       router.replace({
         pathname: '/lesson/result',
@@ -134,6 +149,7 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
           module: moduleId,
           set: set.id,
           score: String(finalScore),
+          activity,
           // Con esta lección se completaron todos los ejercicios del módulo.
           ...(!before && isDone() ? { completed: '1' } : {}),
         },
@@ -143,12 +159,26 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
     const total = base + finalScore;
     if (retry === null) recordPractice(moduleId, total);
     else recordRetry(moduleId, total);
+    const activity = recordActivity(
+      { type: 'practice', module: moduleId, set: null },
+      {
+        total: planned,
+        correct: finalScore,
+        close: 0,
+        corrected: 0,
+        durationMs: elapsed(),
+        ...(retry === null
+          ? {}
+          : { retry: { passed: isPracticePassed(total, practiceLength(moduleId)) } }),
+      },
+    );
     router.replace({
       pathname: '/lesson/result',
       params: {
         module: moduleId,
         score: String(total),
         failed: failed.join(','),
+        activity,
         ...(retry === null ? {} : { gained: String(finalScore) }),
       },
     });
@@ -163,6 +193,8 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
     recordSet,
     moduleId,
     router,
+    planned,
+    elapsed,
   ]);
 
   const askToLeave = useCallback(() => setLeaving(true), []);

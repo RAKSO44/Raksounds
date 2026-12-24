@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
 import { SingingSummary } from '@/domain/singing';
-import { SectionCard } from '@/shared/design-system';
+import { XpAward } from '@/domain/experience';
+import { SectionCard, XpCard } from '@/shared/design-system';
 import { spacing } from '@/shared/theme';
 
 import { singingTargetLabel, tendencyLabel } from '../labels';
@@ -18,6 +19,8 @@ import {
 
 interface SingingSummaryViewProps {
   summary: SingingSummary;
+  /** La experiencia que dio la ronda. */
+  awards: readonly XpAward[];
 }
 
 /**
@@ -26,7 +29,7 @@ interface SingingSummaryViewProps {
  * cuántos cents, de media, se separó la voz de la nota cuando dio con ella, y
  * hacia dónde tiende a irse.
  */
-export function SingingSummaryView({ summary }: SingingSummaryViewProps) {
+export function SingingSummaryView({ summary, awards }: SingingSummaryViewProps) {
   return (
     <View style={styles.container}>
       <SummaryRow index={0}>
@@ -39,7 +42,13 @@ export function SingingSummaryView({ summary }: SingingSummaryViewProps) {
         />
       </SummaryRow>
 
-      <SummaryRow index={1}>
+      {awards.length > 0 && (
+        <SummaryRow index={1}>
+          <XpCard awards={awards} />
+        </SummaryRow>
+      )}
+
+      <SummaryRow index={2}>
         <SummaryStats>
           <SummaryStat
             icon="tune-vertical"
@@ -56,13 +65,13 @@ export function SingingSummaryView({ summary }: SingingSummaryViewProps) {
         </SummaryStats>
       </SummaryRow>
 
-      <SummaryRow index={2}>
+      <SummaryRow index={3}>
         <SectionCard icon="microphone" title="Tu afinación">
           <SummaryDetail>{tendencyLabel(summary.tendencyCents)}</SummaryDetail>
         </SectionCard>
       </SummaryRow>
 
-      <SummaryRow index={3}>
+      <SummaryRow index={4}>
         <SectionCard icon="ear-hearing" title="Para repasar">
           {summary.missedTargets.length === 0 ? (
             <SummaryDetail>Todo afinado. ¡Sube de nivel!</SummaryDetail>

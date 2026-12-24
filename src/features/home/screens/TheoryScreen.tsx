@@ -5,6 +5,7 @@ import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
 import { moduleById, ModuleId } from '@/domain/lessons';
 import { ConfirmDialog, Header } from '@/shared/design-system';
+import { recordActivity, useStopwatch } from '@/shared/experience';
 import { useBackGesture } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
@@ -50,11 +51,15 @@ function TheorySheets({ moduleId, title }: TheorySheetsProps) {
   const { colors } = useTheme();
   const router = useRouter();
   const completeTheory = useLessonProgressStore((state) => state.completeTheory);
+  const elapsed = useStopwatch();
   const [page, setPage] = useState(0);
   const [direction, setDirection] = useState<'next' | 'previous'>('next');
   const [leaving, setLeaving] = useState(false);
   // Un globo abierto bajo el borde de la pantalla se trae a la vista.
-  const { scrollRef, onScrollLayout, onScroll, reveal } = useRevealScroll(CONTENT_PADDING_TOP, page);
+  const { scrollRef, onScrollLayout, onScroll, reveal } = useRevealScroll(
+    CONTENT_PADDING_TOP,
+    page,
+  );
 
   const go = (target: number) => {
     setDirection(target > page ? 'next' : 'previous');
@@ -76,6 +81,10 @@ function TheorySheets({ moduleId, title }: TheorySheetsProps) {
   const Page = pages[page];
   const finish = () => {
     completeTheory(moduleId);
+    recordActivity(
+      { type: 'theory', module: moduleId },
+      { total: 0, correct: 0, close: 0, corrected: 0, durationMs: elapsed() },
+    );
     leave(() => router.back());
   };
   // La hoja nueva entra por el lado hacia el que se avanza.

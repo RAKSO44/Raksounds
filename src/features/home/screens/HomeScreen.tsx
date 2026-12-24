@@ -14,6 +14,7 @@ import {
   STAGES,
 } from '@/domain/lessons';
 import { ConfirmDialog, Header } from '@/shared/design-system';
+import { useTotalXp } from '@/shared/experience';
 import { useHardwareBack, useSettingsAction } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
@@ -44,6 +45,7 @@ export function HomeScreen() {
   const { colors } = useTheme();
   const router = useRouter();
   const settings = useSettingsAction();
+  const xp = useTotalXp();
   const progress = useLessonProgressStore((state) => state.modules);
   const [openNumber, setOpenNumber] = useState<number | null>(null);
   // La parte que aún no existe: la teoría o los ejercicios de un módulo.
@@ -161,7 +163,7 @@ export function HomeScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <Header title="Ruta de aprendizaje" action={settings} />
+      <Header title="Ruta de aprendizaje" xp={xp} action={settings} />
       <View
         style={styles.body}
         onLayout={(event: LayoutChangeEvent) => {

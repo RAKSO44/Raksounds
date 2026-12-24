@@ -4,6 +4,8 @@ import { act, render, screen, userEvent } from '@testing-library/react-native';
 
 import { generatePractice, generateVariant, LessonExercise, noteMidi } from '@/domain/lessons';
 import { figureById, FigureId } from '@/domain/rhythm';
+import { EMPTY_DATABASE, totalXp } from '@/domain/experience';
+import { useExperienceStore } from '@/shared/experience';
 import { ThemeProvider } from '@/shared/theme';
 
 import { useLessonProgressStore } from '../../progressStore';
@@ -54,6 +56,7 @@ const RIGHT = first.answer;
 const WRONG = first.options.find((option) => option.id !== RIGHT)!.label;
 
 beforeEach(() => {
+  useExperienceStore.setState({ database: EMPTY_DATABASE });
   mockModule = 'notes';
   jest.spyOn(Date, 'now').mockReturnValue(SEED);
   mockSoundEffects.play.mockClear();
@@ -179,9 +182,11 @@ describe('PracticeScreen', () => {
 
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/lesson/result',
-      params: { module: 'figures', set: 'lesson1', score: '11' },
+      params: { module: 'figures', set: 'lesson1', score: '11', activity: expect.any(String) },
     });
     expect(useLessonProgressStore.getState().modules.figures?.completedSets).toEqual(['lesson1']);
+    // 15 por la lección nueva, 3 por sus aciertos y 1 por corregir el fallo.
+    expect(totalXp(useExperienceStore.getState().database)).toBe(19);
   }, 30_000);
 });
 

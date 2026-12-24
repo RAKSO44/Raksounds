@@ -3,6 +3,8 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSettingsStore } from '@/shared/settings';
+import { EMPTY_DATABASE, totalXp } from '@/domain/experience';
+import { useExperienceStore } from '@/shared/experience';
 import { ThemeProvider } from '@/shared/theme';
 
 import { decodeRoundSummary } from '../../summaryParams';
@@ -67,6 +69,7 @@ const { soundEffects: mockSoundEffects } = jest.requireMock<{
 
 let nextVoice = 0;
 beforeEach(() => {
+  useExperienceStore.setState({ database: EMPTY_DATABASE });
   mockSoundEffects.play.mockClear();
   mockParams = { mode: 'interval', level: '3' };
   useSettingsStore.setState({ showOctave: true });
@@ -183,6 +186,8 @@ describe('ExerciseRoundScreen — identificación de intervalo', () => {
       expect(call.pathname).toBe('/exercise/summary');
       const summary = decodeRoundSummary(call.params.summary);
       expect(summary?.correctCount).toBe(10);
+      // Ronda 10, nivel superado 10 y sin errores 5.
+      expect(totalXp(useExperienceStore.getState().database)).toBe(25);
       expect(summary?.missedIntervals).toEqual([]);
       // Una repetición en diez preguntas: 0,1 de media. Lo que se escucha por
       // primera vez no cuenta, ni siquiera oír las dos notas del ejercicio.

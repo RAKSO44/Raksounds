@@ -6,6 +6,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { MicrophoneFrame, MicrophoneStartResult } from '@/domain/audio';
 import { midiToFrequency } from '@/domain/pitch';
 import { useSettingsStore } from '@/shared/settings';
+import { EMPTY_DATABASE, totalXp } from '@/domain/experience';
+import { useExperienceStore } from '@/shared/experience';
 import { ThemeProvider } from '@/shared/theme';
 
 import { decodeSingingSummary } from '../../summaryParams';
@@ -93,6 +95,7 @@ const renderScreen = () => render(<SingingRoundScreen />, { wrapper: Providers }
 const LONG_ROUND_TIMEOUT_MS = 30000;
 
 beforeEach(() => {
+  useExperienceStore.setState({ database: EMPTY_DATABASE });
   // Con Math.random = 0 la ronda es determinista: base C4 y, en el nivel 1 de
   // intervalos, la 8ª justa (hay que cantar un Do).
   mockParams = { kind: 'singInterval', level: '1' };
@@ -244,6 +247,8 @@ describe('SingingRoundScreen — entonación de intervalos', () => {
       expect(pathname).toBe('/exercise/sing-summary');
       const summary = decodeSingingSummary(params.summary);
       expect(summary?.correctCount).toBe(10);
+      // Ronda 10, nivel superado 10 y sin errores 5.
+      expect(totalXp(useExperienceStore.getState().database)).toBe(25);
       expect(summary?.averageCentsOff).toBeLessThan(5);
     },
     LONG_ROUND_TIMEOUT_MS,

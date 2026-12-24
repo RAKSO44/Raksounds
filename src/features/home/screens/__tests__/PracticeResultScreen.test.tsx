@@ -2,6 +2,8 @@ import { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 
+import { EMPTY_DATABASE } from '@/domain/experience';
+import { recordActivity, useExperienceStore } from '@/shared/experience';
 import { ThemeProvider } from '@/shared/theme';
 
 import { PracticeResultScreen } from '../PracticeResultScreen';
@@ -75,6 +77,17 @@ describe('PracticeResultScreen', () => {
     expect(screen.getByText('aciertos a la primera')).toBeTruthy();
     expect(screen.getByText('¡Lección 2 completada!')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reintentar fallos' })).toBeNull();
+  });
+
+  it('muestra la experiencia de esa actividad y de dónde sale', async () => {
+    useExperienceStore.setState({ database: EMPTY_DATABASE });
+    const activity = recordActivity(
+      { type: 'practice', module: 'figures', set: 'lesson2' },
+      { total: 12, correct: 12, close: 0, corrected: 0, durationMs: 1000 },
+    );
+    await renderScreen({ module: 'figures', set: 'lesson2', score: '12', activity });
+    expect(screen.getByText('+20 XP')).toBeTruthy();
+    expect(screen.getByText('Completado por primera vez')).toBeTruthy();
   });
 
   it('la lección que completa los ejercicios del módulo lo dice', async () => {
