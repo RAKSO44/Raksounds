@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { LayoutChangeEvent, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   FadeIn,
@@ -14,13 +14,15 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { buildKeyboard, KeyboardKey, keyboardRangeFor } from '@/domain/music-theory';
 import { ChordSingingExercise, chordSymbol } from '@/domain/singing';
 import {
-  createPressGesture,
   PianoKeyBody,
+  pianoKeyFrame,
+  pianoStyles,
+  usePianoKeyPress,
+  usePianoWidth,
   PushButton,
   SCROLL_TOUCH_ACTION,
 } from '@/shared/design-system';
-import { hapticPressIn } from '@/shared/haptics';
-import { controls, easeOut, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import { CHORD_FUNCTION_LABELS } from '../labels';
 import { useNoteFormatter } from '../hooks/useNoteFormatter';
@@ -54,12 +56,6 @@ interface ChordKeyboardProps {
 export function ChordKeyboard({ exercise, player }: ChordKeyboardProps) {
   const { colors } = useTheme();
   const format = useNoteFormatter();
-  const { width: windowWidth } = useWindowDimensions();
-  const [measured, setMeasured] = useState(0);
-  // Hasta medir el contenedor se estima con el ancho de la ventana menos los
-  // márgenes de la pantalla: así el teclado sale en el primer fotograma, sin
-  // un hueco que luego "salta".
-  const available = measured > 0 ? measured : windowWidth - 2 * spacing.md;
   const [captionWidth, setCaptionWidth] = useState(0);
 
   const layout = useMemo(() => {
@@ -70,8 +66,7 @@ export function ChordKeyboard({ exercise, player }: ChordKeyboardProps) {
     return buildKeyboard(low, high);
   }, [exercise.tones]);
 
-  const unit = Math.min(available / layout.whiteKeyCount, controls.pianoWhiteKeyMaxWidth);
-  const totalWidth = unit * layout.whiteKeyCount;
+  const { unit, totalWidth, onLayout } = usePianoWidth(layout.whiteKeyCount);
 
   const roleOf = (midi: number): KeyRole => {
     if (midi === exercise.targetMidi) return 'target';
@@ -93,15 +88,12 @@ export function ChordKeyboard({ exercise, player }: ChordKeyboardProps) {
 
   return (
     <Animated.View entering={FadeIn.duration(motion.enter)} style={styles.container}>
-      <View
-        style={styles.measure}
-        onLayout={(event: LayoutChangeEvent) => setMeasured(event.nativeEvent.layout.width)}
-      >
-        {available > 0 && (
+      <View style={pianoStyles.measure} onLayout={onLayout}>
+        {unit > 0 && (
           <View style={{ width: totalWidth }}>
             <View
               style={[
-                styles.keyboard,
+                pianoStyles.keyboard,
                 { width: totalWidth, backgroundColor: colors.pianoWhiteKeyEdge },
               ]}
             >
@@ -197,7 +189,6 @@ function PianoKey({
 }: PianoKeyProps) {
   const { colors } = useTheme();
   const interactive = role !== 'off';
-  const pressOffset = useSharedValue(0);
   const tint = useSharedValue(0);
 
   useEffect(() => {
@@ -208,34 +199,16 @@ function PianoKey({
     );
   }, [interactive, order, tint]);
 
-  const handlePressIn = useCallback(() => {
-    // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
-    pressOffset.value = controls.pianoKeyLip;
-    hapticPressIn();
-    onPressIn();
-  }, [pressOffset, onPressIn]);
-
-  const handlePressOut = useCallback(() => {
-    // eslint-disable-next-line react-hooks/immutability -- ídem
-    pressOffset.value = 0;
-    onPressOut();
-  }, [pressOffset, onPressOut]);
-
-  const gesture = useMemo(
-    () =>
-      createPressGesture({
-        yieldsToScroll: true,
-        enabled: interactive && !disabled,
-        onPressIn: handlePressIn,
-        onPressOut: handlePressOut,
-      }),
-    [interactive, disabled, handlePressIn, handlePressOut],
-  );
+  const { pressOffset, gesture } = usePianoKeyPress({
+    enabled: interactive && !disabled,
+    yieldsToScroll: true,
+    onPressIn,
+    onPressOut,
+  });
 
   const tintStyle = useAnimatedStyle(() => ({ opacity: tint.value }));
 
   const black = pianoKey.black;
-  const height = black ? controls.pianoHeight * controls.pianoBlackKeyRatio : controls.pianoHeight;
   const baseFace = black ? colors.pianoBlackKey : colors.pianoWhiteKey;
   const baseLip = black ? colors.pianoBlackKeyEdge : colors.pianoWhiteKeyEdge;
   const highlightFace = role === 'target' ? colors.secondary : colors.brand;
@@ -253,9 +226,9 @@ function PianoKey({
         onPressOut();
       }}
       style={[
-        styles.key,
-        black ? styles.blackKey : styles.whiteKey,
-        { left: pianoKey.left * unit, width: pianoKey.width * unit, height },
+        pianoStyles.key,
+        black ? pianoStyles.blackKey : pianoStyles.whiteKey,
+        pianoKeyFrame(pianoKey, unit),
       ]}
     >
       <PianoKeyBody
@@ -292,29 +265,6 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     gap: spacing.lg,
-  },
-  measure: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    minHeight: controls.pianoHeight,
-  },
-  keyboard: {
-    height: controls.pianoHeight,
-    borderRadius: radii.sm,
-    overflow: 'hidden',
-  },
-  key: {
-    position: 'absolute',
-    top: 0,
-  },
-  whiteKey: {
-    // Ranura entre teclas: deja ver el fondo del teclado como línea divisoria.
-    borderLeftWidth: StyleSheet.hairlineWidth,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderColor: 'transparent',
-  },
-  blackKey: {
-    zIndex: 1,
   },
   pointer: {
     height: controls.pianoArrowSize + spacing.lg,

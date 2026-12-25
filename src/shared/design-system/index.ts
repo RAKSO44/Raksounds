@@ -6,6 +6,7 @@ export * from './SectionCard';
 export * from './DuolingoTabBar';
 export * from './MicButton';
 export * from './PianoKeyBody';
+export * from './pianoKeyboard';
 export * from './AnswerOption';
 export * from './AnswerFeedbackSheet';
 export * from './BottomActionBar';

@@ -1,11 +1,14 @@
-import { useMemo } from 'react';
+import { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { useSharedValue } from 'react-native-reanimated';
+import { GestureDetector } from 'react-native-gesture-handler';
 
-import { PianoKeyBody, PRESS_SLOP, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
-import { hapticPressIn } from '@/shared/haptics';
-import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
+import {
+  PianoKeyBody,
+  pianoStyles,
+  SCROLL_TOUCH_ACTION,
+  usePianoKeyPress,
+} from '@/shared/design-system';
+import { borders, controls, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 export interface WhiteKey {
   /** Altura que suena al tocarla; `null` si es solo dibujo. */
@@ -47,28 +50,14 @@ export function WhiteKeys({ keys, onPlay }: WhiteKeysProps) {
 
 function Key({ spec, onPlay }: { spec: WhiteKey; onPlay: (midi: number) => void }) {
   const { colors } = useTheme();
-  const pressOffset = useSharedValue(0);
   const { midi } = spec;
 
-  const gesture = useMemo(
-    () =>
-      Gesture.LongPress()
-        .minDuration(0)
-        .maxDistance(PRESS_SLOP)
-        .enabled(midi !== null)
-        .runOnJS(true)
-        .onStart(() => {
-          // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
-          pressOffset.value = controls.pianoKeyLip;
-          hapticPressIn();
-          if (midi !== null) onPlay(midi);
-        })
-        .onFinalize(() => {
-          // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
-          pressOffset.value = 0;
-        }),
-    [midi, onPlay, pressOffset],
-  );
+  const { pressOffset, gesture } = usePianoKeyPress({
+    enabled: midi !== null,
+    onPressIn: useCallback(() => {
+      if (midi !== null) onPlay(midi);
+    }, [midi, onPlay]),
+  });
 
   const highlight = spec.highlight === true;
   const strong = highlight ? colors.textOnBrand : colors.pianoKeyText;
@@ -80,7 +69,7 @@ function Key({ spec, onPlay }: { spec: WhiteKey; onPlay: (midi: number) => void 
         accessible
         accessibilityRole={midi === null ? undefined : 'button'}
         accessibilityLabel={[spec.bottom, spec.main].filter(Boolean).join(' ')}
-        style={styles.key}
+        style={[styles.key, pianoStyles.whiteKey]}
       >
         <PianoKeyBody
           pressOffset={pressOffset}
@@ -157,10 +146,6 @@ const styles = StyleSheet.create({
   },
   key: {
     flex: 1,
-    // Ranura entre teclas: deja ver el fondo del teclado como línea divisoria.
-    borderLeftWidth: StyleSheet.hairlineWidth,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderColor: 'transparent',
   },
   labelRow: {
     flexDirection: 'row',
@@ -180,7 +165,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   ring: {
-    borderWidth: 2,
+    borderWidth: borders.regular,
     borderRadius: radii.pill,
     paddingHorizontal: spacing.xs,
   },

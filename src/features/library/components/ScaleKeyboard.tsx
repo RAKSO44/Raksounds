@@ -1,7 +1,6 @@
-import { memo, useCallback, useMemo, useState } from 'react';
-import { LayoutChangeEvent, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { memo, useCallback, useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { useSharedValue } from 'react-native-reanimated';
 
 import {
   formatNoteName,
@@ -11,9 +10,15 @@ import {
   ScaleDegree,
   spellPitchClass,
 } from '@/domain/music-theory';
-import { createPressGesture, PianoKeyBody, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
-import { hapticPressIn } from '@/shared/haptics';
-import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
+import {
+  PianoKeyBody,
+  pianoKeyFrame,
+  pianoStyles,
+  SCROLL_TOUCH_ACTION,
+  usePianoKeyPress,
+  usePianoWidth,
+} from '@/shared/design-system';
+import { controls, radii, typography, useTheme } from '@/shared/theme';
 
 interface ScaleKeyboardProps {
   layout: KeyboardLayout;
@@ -40,12 +45,7 @@ export function ScaleKeyboard({
   onReleaseKey,
 }: ScaleKeyboardProps) {
   const { colors } = useTheme();
-  const { width: windowWidth } = useWindowDimensions();
-  const [measured, setMeasured] = useState(0);
-  // Hasta medir se estima con la ventana: el piano sale en el primer fotograma.
-  const available = measured > 0 ? measured : windowWidth - 2 * spacing.md;
-  const unit = Math.min(available / layout.whiteKeyCount, controls.pianoWhiteKeyMaxWidth);
-  const totalWidth = unit * layout.whiteKeyCount;
+  const { unit, totalWidth, onLayout } = usePianoWidth(layout.whiteKeyCount);
   // Cada tecla de la escala se nombra como la deletrea la escala (E♭, no D♯);
   // las demás, con sostenido. La tónica (y su octava) se distingue del resto.
   const scaleKeys = useMemo(() => {
@@ -62,12 +62,12 @@ export function ScaleKeyboard({
   }, [degrees]);
 
   return (
-    <View
-      style={styles.measure}
-      onLayout={(event: LayoutChangeEvent) => setMeasured(event.nativeEvent.layout.width)}
-    >
+    <View style={pianoStyles.measure} onLayout={onLayout}>
       <View
-        style={[styles.keyboard, { width: totalWidth, backgroundColor: colors.pianoWhiteKeyEdge }]}
+        style={[
+          pianoStyles.keyboard,
+          { width: totalWidth, backgroundColor: colors.pianoWhiteKeyEdge },
+        ]}
       >
         {layout.keys.map((key) => (
           <PianoKey
@@ -118,35 +118,16 @@ const PianoKey = memo(function PianoKey({
   onPressOut,
 }: PianoKeyProps) {
   const { colors } = useTheme();
-  const pressOffset = useSharedValue(0);
   const { midi, black } = pianoKey;
 
-  const handlePressIn = useCallback(() => {
-    // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
-    pressOffset.value = controls.pianoKeyLip;
-    hapticPressIn();
-    onPressIn(midi);
-  }, [pressOffset, onPressIn, midi]);
-
-  const handlePressOut = useCallback(() => {
-    // eslint-disable-next-line react-hooks/immutability -- ídem
-    pressOffset.value = 0;
-    onPressOut(midi);
-  }, [pressOffset, onPressOut, midi]);
-
-  const gesture = useMemo(
-    () =>
-      createPressGesture({
-        yieldsToScroll: true,
-        enabled: !disabled,
-        onPressIn: handlePressIn,
-        onPressOut: handlePressOut,
-      }),
-    [disabled, handlePressIn, handlePressOut],
-  );
-
-  const height = black ? controls.pianoHeight * controls.pianoBlackKeyRatio : controls.pianoHeight;
-  const width = pianoKey.width * unit;
+  const { pressOffset, gesture } = usePianoKeyPress({
+    enabled: !disabled,
+    yieldsToScroll: true,
+    onPressIn: useCallback(() => onPressIn(midi), [onPressIn, midi]),
+    onPressOut: useCallback(() => onPressOut(midi), [onPressOut, midi]),
+  });
+  const frame = pianoKeyFrame(pianoKey, unit);
+  const { width } = frame;
   // La ficha cabe en la tecla (en una negra, casi de lado a lado).
   const markerSize = Math.min(controls.pianoMarkerSize, width - controls.pianoMarkerBorder * 2);
 
@@ -166,11 +147,7 @@ const PianoKey = memo(function PianoKey({
           onPressIn(midi);
           onPressOut(midi);
         }}
-        style={[
-          styles.key,
-          black ? styles.blackKey : styles.whiteKey,
-          { left: pianoKey.left * unit, width, height },
-        ]}
+        style={[pianoStyles.key, black ? pianoStyles.blackKey : pianoStyles.whiteKey, frame]}
       >
         <PianoKeyBody
           pressOffset={pressOffset}
@@ -207,29 +184,6 @@ const PianoKey = memo(function PianoKey({
 });
 
 const styles = StyleSheet.create({
-  measure: {
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    minHeight: controls.pianoHeight,
-  },
-  keyboard: {
-    height: controls.pianoHeight,
-    borderRadius: radii.sm,
-    overflow: 'hidden',
-  },
-  key: {
-    position: 'absolute',
-    top: 0,
-  },
-  whiteKey: {
-    // Ranura entre teclas: deja ver el fondo del teclado como línea divisoria.
-    borderLeftWidth: StyleSheet.hairlineWidth,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderColor: 'transparent',
-  },
-  blackKey: {
-    zIndex: 1,
-  },
   marker: {
     position: 'absolute',
     bottom: controls.pianoMarkerInset,

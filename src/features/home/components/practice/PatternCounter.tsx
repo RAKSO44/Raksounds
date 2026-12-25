@@ -19,7 +19,8 @@ import {
 import { controls, typography, useTheme } from '@/shared/theme';
 
 import { FIGURE_FRAME, FramedItemGlyph } from '../notation/FigureGlyph';
-import { TimeSignature, TIME_SIGNATURE_WIDTH } from '../notation/TimeSignature';
+import { TIME_SIGNATURE_WIDTH } from '../notation/TimeSignature';
+import { CounterLine } from './CounterLine';
 
 interface PatternCounterProps {
   pattern: TapPattern;
@@ -45,7 +46,6 @@ export function PatternCounter({ pattern, heard }: PatternCounterProps) {
   const { colors } = useTheme();
   const { meter, written, follow } = pattern;
   const now = !follow || heard === 0 ? -1 : (heard - 1) % meter.beats;
-  const ink = { backgroundColor: colors.textPrimary };
   const items = written.map(writtenItem);
   const beatUnits = beatUnitsOf(meter);
   const slots = patternSlots(pattern);
@@ -77,12 +77,7 @@ export function PatternCounter({ pattern, heard }: PatternCounterProps) {
       accessible
       accessibilityLabel={`El ritmo, en ${meterReading(meter)}: ${writtenGroups(written).join(', ')}`}
     >
-      <View style={[styles.line, ink]} />
-      <View style={[styles.bar, styles.start, ink]} />
-      <View style={[styles.bar, styles.end, ink]} />
-      <View style={styles.signature}>
-        <TimeSignature meter={meter} lineY={LINE_Y} />
-      </View>
+      <CounterLine lineY={LINE_Y} signature={meter} />
       {items.map((item, index) => (
         <View key={index} style={[styles.beat, { left: left(starts[index]) }]}>
           <FramedItemGlyph look={item} space={SPACE} color={inkOf(index)} ledger={false} />
@@ -133,32 +128,6 @@ export function PatternCounter({ pattern, heard }: PatternCounterProps) {
 const styles = StyleSheet.create({
   root: {
     alignSelf: 'center',
-  },
-  line: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: LINE_Y - controls.rhythmBarStroke / 2,
-    height: controls.rhythmBarStroke,
-  },
-  bar: {
-    position: 'absolute',
-    top: LINE_Y - controls.rhythmBarTickHeight / 2,
-    width: controls.rhythmBarStroke,
-    height: controls.rhythmBarTickHeight,
-  },
-  start: {
-    left: 0,
-  },
-  end: {
-    right: 0,
-  },
-  signature: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    width: TIME_SIGNATURE_WIDTH,
   },
   beat: {
     position: 'absolute',
