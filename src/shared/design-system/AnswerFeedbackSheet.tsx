@@ -1,6 +1,11 @@
 import { ComponentProps, ReactNode, useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import {
@@ -44,7 +49,7 @@ function resultColors(result: FeedbackResult, colors: ThemeColors) {
   }
 }
 
-/** translateY inicial, fuera de pantalla, hasta medir el alto real. */
+/** translateY de la hoja escondida: fuera de pantalla mida lo que mida. */
 const OFFSCREEN = 2000;
 
 interface AnswerFeedbackSheetProps {
@@ -101,29 +106,25 @@ export function AnswerFeedbackSheet({
     displayed.accessory !== accessory;
   if (visible && stale) setDisplayed({ result, title, detail, accessory });
 
-  // Empieza muy abajo (aún no se conoce el alto real): así no hay un fotograma
-  // con la hoja visible antes de la primera medición.
+  // Escondida se queda en OFFSCREEN, no a su propio alto: ese alto cambia al
+  // medirse la barra de abajo, y la hoja asomaba un instante al abrir la ronda.
   const translateY = useSharedValue(OFFSCREEN);
   const [height, setHeight] = useState(0);
-  const measured = useRef(false);
+  const shown = useRef(false);
 
   const onLayout = (event: LayoutChangeEvent) => {
     const next = event.nativeEvent.layout.height;
     setHeight(next);
     onHeight?.(next);
-    if (!measured.current) {
-      measured.current = true;
-      // Primera medición: colócala en su sitio sin animar.
-      translateY.value = visible ? 0 : next;
-    }
   };
 
   useEffect(() => {
-    if (!measured.current) return;
-    translateY.value = withTiming(visible ? 0 : height, {
-      duration: motion.sheet,
-      easing: easeOut,
-    });
+    if (height === 0 || visible === shown.current) return;
+    shown.current = visible;
+    const timing = { duration: motion.sheet, easing: easeOut };
+    translateY.value = visible
+      ? withSequence(withTiming(height, { duration: 0 }), withTiming(0, timing))
+      : withSequence(withTiming(height, timing), withTiming(OFFSCREEN, { duration: 0 }));
   }, [visible, height, translateY]);
 
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
