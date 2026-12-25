@@ -56,6 +56,10 @@
   semicorchea sonaban igual. Un clip `rhythm` programa cada nota en el reloj
   de audio con su duración exacta y un apagador de 60 ms que va DENTRO de
   ella: si empieza al acabar, pisa el ataque de la nota siguiente.
+- **Las figuras no suenan con el banco de piano** sino con `figurePlayer`: una
+  muestra de piano + órgano, porque el piano solo se apaga y no se sabe si una
+  figura larga sigue. Va al nivel del metrónomo; se regenera con
+  `scripts/build-figure-tone.mjs`.
 
 ## Micrófono (entonación)
 
@@ -71,6 +75,9 @@
 - En web los bloques salen de un `AudioWorklet`, contiguos. Con un
   `AnalyserNode` leído por temporizador se repetían y perdían trozos: servía
   para detectar la altura, no para volver a oír la toma.
+- Al volver a oír la toma se iguala su VOLUMEN MEDIO (RMS de los tramos con
+  voz) al del piano, no su pico: una voz sostenida con el mismo pico que una
+  nota de piano suena mucho más fuerte (`playbackGain`).
 - En web se desactivan `echoCancellation`, `noiseSuppression` y
   `autoGainControl`: el procesado de llamada deforma la voz cantada.
 
@@ -86,6 +93,11 @@
 
 ## Navegador (web)
 
+- **Una pestaña que aún no se ve mide todo 0**, y `onLayout` avisa de cambios
+  de tamaño, no de posición: descartar las medidas 0 y, para saltar a un punto,
+  medir en el momento (`measureLayout`), no con posiciones guardadas.
+- **Expo Router retrocede solo** (`history.go`) al navegar a una pestaña ya
+  visitada: `browserBack.ts` lo distingue del "atrás" del usuario.
 - **El "atrás" no se puede cancelar**: `popstate` avisa cuando ya se
   retrocedió. `browserBack.ts` vuelve a la entrada de la que se salió y ahí
   corre el manejador. No apilar entradas "guardia" al montar una pantalla:
