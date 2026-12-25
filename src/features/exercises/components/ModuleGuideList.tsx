@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { exerciseModules, isLearned, PathModule, PracticeKind, STAGES } from '@/domain/lessons';
+import { ExerciseModule, isLearned, PathModule, PracticeKind, STAGES } from '@/domain/lessons';
 import {
   BottomSheetControls,
   PushButton,
@@ -15,22 +15,21 @@ import { moduleLevelsLabel } from '../labels';
 
 interface ModuleGuideListProps {
   mode: PracticeKind;
+  modules: readonly ExerciseModule[];
   /** Se tocó un módulo: hay que llevar a la ruta y quitar el panel. */
   onOpen: (module: PathModule, sheet: BottomSheetControls) => void;
 }
 
 /**
- * Los módulos de la ruta que usa un ejercicio y desde qué nivel, agrupados por
+ * Módulos de la ruta que usa un ejercicio y desde qué nivel, agrupados por
  * etapa, cada uno con el círculo y el color
  * que tiene allí (dorado con ✓ si ya se completó). Va dentro de un panel, y
  * tocar uno lleva a verlo.
  */
-export function ModuleGuideList({ mode, onOpen }: ModuleGuideListProps) {
+export function ModuleGuideList({ mode, modules, onOpen }: ModuleGuideListProps) {
   const { colors } = useTheme();
   const sheet = useBottomSheet();
   const progress = useLessonProgressStore((state) => state.modules);
-
-  const modules = exerciseModules(mode);
 
   return STAGES.map((stage) => {
     const entries = modules.filter(({ module }) =>
@@ -46,7 +45,7 @@ export function ModuleGuideList({ mode, onOpen }: ModuleGuideListProps) {
         {entries.map(({ module, levels }) => {
           const learned = isLearned(module, progress);
           const facts = [
-            moduleLevelsLabel(mode, levels),
+            levels.length === 0 ? undefined : moduleLevelsLabel(mode, levels),
             learned ? 'Completado' : module.lessonId === null ? 'Próximamente' : undefined,
           ].filter((fact) => fact !== undefined);
           return (

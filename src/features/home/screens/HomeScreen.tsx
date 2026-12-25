@@ -313,7 +313,12 @@ export function HomeScreen() {
 
       <PracticeMilestoneSheet
         levels={milestone.levels}
-        onPractice={(kind) => router.push({ pathname: '/exercise/levels', params: { mode: kind } })}
+        onPractice={(kind, level) =>
+          router.push({
+            pathname: '/exercise/levels',
+            params: { mode: kind, level: String(level) },
+          })
+        }
         onClose={milestone.dismiss}
       />
     </View>

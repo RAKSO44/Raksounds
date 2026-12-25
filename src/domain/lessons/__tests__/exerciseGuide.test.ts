@@ -2,6 +2,7 @@ import { EXERCISE_LEVELS } from '../../ear-training';
 import { CHORD_LEVELS } from '../../singing';
 import {
   exerciseModules,
+  lastLevelOf,
   moduleOfLevel,
   pendingModules,
   PRACTICE_KINDS,
@@ -89,6 +90,10 @@ describe('qué ver antes de cada ejercicio', () => {
       // Sin las funciones armónicas: para oír una 7ª no hacen falta.
       seventhChords: [5],
     });
+  });
+
+  it('sabe cuál es el último nivel de cada ejercicio', () => {
+    expect(PRACTICE_KINDS.map(lastLevelOf)).toEqual([6, 6, 6, 5]);
   });
 
   it('con la práctica del Módulo 1 ya se puede cantar una nota igual, y nada más', () => {

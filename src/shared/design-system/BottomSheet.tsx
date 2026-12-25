@@ -33,8 +33,12 @@ interface BottomSheetAction {
   label: string;
   tone: PushButtonTone;
   accessibilityLabel?: string;
-  /** Corre al tocar. Tiene que abrir otra pantalla, que entra tapando el panel. */
+  /**
+   * Corre al tocar y tiene que abrir otra pantalla, que entra tapando el panel.
+   * Con `opensPanel` lo que abre es otro panel: este baja antes.
+   */
   onPress: () => void;
+  opensPanel?: boolean;
 }
 
 /** Lo que puede hacer una opción que no espera a la acción de abajo. */
@@ -125,9 +129,12 @@ export function BottomSheet({
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
+  const afterClosing = useRef<(() => void) | null>(null);
   const finish = useCallback(() => {
     state.current = 'closing';
     onCloseRef.current();
+    afterClosing.current?.();
+    afterClosing.current = null;
   }, []);
 
   const close = () => {
@@ -142,6 +149,16 @@ export function BottomSheet({
     if (state.current !== 'open') return;
     state.current = 'accepted';
     open();
+  };
+
+  const accept = ({ onPress, opensPanel = false }: BottomSheetAction) => {
+    if (!opensPanel) {
+      leave(onPress);
+      return;
+    }
+    if (state.current !== 'open') return;
+    afterClosing.current = onPress;
+    close();
   };
 
   // Tras aceptar se desmonta cuando la pantalla nueva ya lo tapa, o al volver
@@ -229,7 +246,7 @@ export function BottomSheet({
               label={action.label}
               accessibilityLabel={action.accessibilityLabel}
               labelStyle={typography.headerTitle}
-              onPress={() => leave(action.onPress)}
+              onPress={() => accept(action)}
             />
           )}
         </View>
