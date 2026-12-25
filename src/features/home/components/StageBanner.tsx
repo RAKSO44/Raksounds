@@ -14,7 +14,7 @@ import { hapticPressIn } from '@/shared/haptics';
 import { controls, elevation, radii, spacing, useTheme } from '@/shared/theme';
 
 import { STAGE_CHANGE, useStageChange } from '../hooks/useStageChange';
-import { stageTone } from '../stageTone';
+import { stageTone } from '@/shared/lesson-progress';
 import { StageCardHeader } from './StageCardHeader';
 
 /** Aire de la franja que rodea la tarjeta (arriba y abajo). */

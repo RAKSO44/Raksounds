@@ -27,8 +27,8 @@ import { StageDivider } from '../components/StageDivider';
 import { usePracticeMilestone } from '../hooks/usePracticeMilestone';
 import { useStageScroll } from '../hooks/useStageScroll';
 import { useLessonProgressStore } from '@/shared/lesson-progress';
-import { useStageSelectionStore } from '../stageSelection';
-import { stageTone } from '../stageTone';
+import { useStageSelectionStore } from '@/shared/lesson-progress';
+import { stageTone } from '@/shared/lesson-progress';
 
 /**
  * El Home ("Ruta de aprendizaje"): las etapas del roadmap, una tras otra, separadas por una

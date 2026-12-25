@@ -8,7 +8,7 @@ import { PRESS_SLOP, resolveTone, SCROLL_TOUCH_ACTION } from '@/shared/design-sy
 import { hapticPressIn } from '@/shared/haptics';
 import { elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
 
-import { stageTone } from '../stageTone';
+import { stageTone } from '@/shared/lesson-progress';
 
 interface StageRowProps {
   stage: Stage;

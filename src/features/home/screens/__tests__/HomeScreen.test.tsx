@@ -6,7 +6,7 @@ import { completeTheory, EMPTY_PROGRESS, recordPractice, recordSet } from '@/dom
 import { ThemeProvider } from '@/shared/theme';
 
 import { useLessonProgressStore, usePracticeGuideStore } from '@/shared/lesson-progress';
-import { useStageSelectionStore } from '../../stageSelection';
+import { useStageSelectionStore } from '@/shared/lesson-progress';
 import { HomeScreen } from '../HomeScreen';
 
 function Providers({ children }: { children: ReactNode }) {

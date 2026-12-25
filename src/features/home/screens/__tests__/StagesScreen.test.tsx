@@ -4,7 +4,7 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 
 import { ThemeProvider } from '@/shared/theme';
 
-import { useStageSelectionStore } from '../../stageSelection';
+import { useStageSelectionStore } from '@/shared/lesson-progress';
 import { StagesScreen } from '../StagesScreen';
 
 function Providers({ children }: { children: ReactNode }) {
