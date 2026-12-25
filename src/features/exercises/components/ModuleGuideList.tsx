@@ -130,5 +130,10 @@ const styles = StyleSheet.create({
   },
   number: {
     ...typography.note,
+    // Poppins reserva más espacio debajo que encima y el número quedaba alto:
+    // la línea mide lo que el círculo y se quita el relleno de Android.
+    lineHeight: controls.guideBadgeSize,
+    includeFontPadding: false,
+    textAlign: 'center',
   },
 });
