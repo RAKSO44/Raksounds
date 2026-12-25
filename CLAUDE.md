@@ -12,7 +12,7 @@ llegar a lo complejo.
 ## Alcance ACTUAL (MVP) — léelo con atención
 
 Hay cuatro secciones construidas: **Home** ("Ruta de aprendizaje",
-con lección en los Módulos 1, 2, 3, 4 y 16 (6/8), y teoría del 5 y el 6), **Librería**, **Ejercicios**
+con lección en los Módulos 1, 2, 3, 4, 5 y 16 (6/8), y teoría del 6), **Librería**, **Ejercicios**
 (auditivos y de entonación) y **Configuración** (ya no es pestaña: se abre
 desde el engranaje de la cabecera de Librería, ruta `/settings`).
 NO implementes todavía:

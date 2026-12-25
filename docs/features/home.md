@@ -2,7 +2,7 @@
 
 **Módulo 1 (Las notas musicales)** y **Módulo 2 (Pulso y tempo)** de la
 Etapa 0, y **Módulo 3 (Figuras musicales)**, **Módulo 4 (Compases y
-métrica)** y la teoría de los **Módulos 5 (Silencios)** y **6
+métrica)**, **Módulo 5 (Silencios)** y la teoría del **Módulo 6
 (Prolongaciones)** de la Etapa 1, y **Módulo 16 (El compás de 6/8)** de la
 Etapa 4. La ruta tiene 40 módulos en 8 etapas (0 a 7). Documento de partida y decisiones en `docs/roadmap/etapa-0/` (las
 decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
@@ -42,7 +42,7 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   color de su etapa y con "Próximamente" bajo el título. Desde el 2026-12-09
   se abre igual que los demás para ver su temario; el aviso "Próximamente"
   sale recién al pulsar su Teoría o sus Ejercicios. En un módulo con solo una
-  de las dos partes (4, 5 y 6), solo la que falta avisa.
+  de las dos partes (el 6), solo la que falta avisa.
 - **NADA SE BLOQUEA**: se entra a cualquier módulo, teoría o práctica en
   cualquier orden. El progreso solo se indica: teoría leída → labio dorado;
   práctica completada (≥ 80 %: 12/15, 9/11; en los que se dividen, todas sus lecciones) → cara dorada; en la tarjeta, cada botón se
@@ -70,7 +70,7 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   "Reintentar fallos" (botón neutro) repite SOLO esas posiciones, regeneradas; lo
   recuperado se suma al intento ("+3", 12 → 15) y cuenta para completarlo
   (`recordRetry`: no suma un intento nuevo).
-- **Práctica por lecciones** (Módulos 3, 4 y 16, desde el 2026-12-22): un módulo puede
+- **Práctica por lecciones** (Módulos 3, 4, 5 y 16, desde el 2026-12-22): un módulo puede
   dividir su práctica en lecciones más una mixta (`domain/lessons/practiceSets.ts`).
   Ejercicios abre entonces un panel (`PracticeSetSheet`) con la que toca ya
   elegida; todas se pueden abrir y repetir. Los fallos vuelven al final hasta
@@ -83,7 +83,8 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   `domain/lessons/sequenceBoard.ts`), `pick` (marcar los sonidos que van
   juntos), `tap` (4 toques libres sobre un pulso continuo, en golpes
   seguidos, `judgeTapsOnPulse` en `domain/lessons/tapSync.ts`; con `accents`,
-  solo en los pulsos fuertes), `fill-bar` (llenar la barra rítmica o un compás,
+  solo en los pulsos fuertes; con `pattern`, un ritmo escrito, callando en sus
+  silencios), `silence` (silenciar las notas que no suenan), `fill-bar` (llenar la barra rítmica o un compás,
   `judgeFilledBar`) y `place-bars` (poner las barras de compás). Una opción o
   ficha puede ser una figura escrita (`notation`) en vez de texto. Los
   estímulos son `Clip`s; los hace sonar `useClipPlayer` (piano para notas,
