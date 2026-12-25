@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
-import { FigureId } from '@/domain/rhythm';
+import { isRestId, WrittenId, writtenItem } from '@/domain/rhythm';
 import {
   PRESS_SLOP,
   PushButtonTone,
@@ -13,7 +13,7 @@ import {
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
 
-import { FramedFigureGlyph } from './notation/FigureGlyph';
+import { FIGURE_FRAME, FramedItemGlyph, REST_FRAME } from './notation/FigureGlyph';
 
 /** Lo que hay que mover el dedo para que tocar pase a ser arrastrar. */
 const DRAG_START = 6;
@@ -27,10 +27,10 @@ export interface TileDrag {
 interface NoteTileProps {
   label: string;
   /**
-   * La ficha es una figura musical: se dibuja en vez del texto (que queda
+   * La ficha es una figura musical o un silencio: se dibuja en vez del texto (que queda
    * para el lector de pantalla) y es más angosta, para que quepan las cinco.
    */
-  figure?: FigureId;
+  figure?: WrittenId;
   tone?: PushButtonTone;
   /** Pintada del color del tono (la ficha "encendida"). */
   selected?: boolean;
@@ -155,7 +155,12 @@ export function NoteTile({
           {figure === undefined ? (
             <Text style={[styles.label, { color: text }]}>{label}</Text>
           ) : (
-            <FramedFigureGlyph figure={figure} space={controls.figureSpaceTile} color={text} />
+            <FramedItemGlyph
+              look={writtenItem(figure)}
+              space={controls.figureSpaceTile}
+              color={text}
+              frame={isRestId(figure) ? REST_FRAME : FIGURE_FRAME}
+            />
           )}
         </Animated.View>
       </Animated.View>

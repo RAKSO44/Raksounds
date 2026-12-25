@@ -9,7 +9,7 @@ import {
   PickExercise,
   SequenceExercise,
 } from '@/domain/lessons';
-import { figureById, FigureId } from '@/domain/rhythm';
+import { figureById, FigureId, writtenFigure } from '@/domain/rhythm';
 import { ThemeProvider } from '@/shared/theme';
 
 import { ClipPlayer } from '../../../hooks/useClipPlayer';
@@ -348,7 +348,9 @@ describe('ejercicios del Módulo 3', () => {
 
     for (const id of exercise.example.slice(exercise.given.length)) {
       await user.press(
-        screen.getByLabelText(`${figureById(id).name}. Toca para ponerla en la barra`),
+        screen.getByLabelText(
+          `${figureById(writtenFigure(id)).name}. Toca para ponerla en la barra`,
+        ),
       );
     }
     expect(onAnswer).toHaveBeenLastCalledWith({ kind: 'bar', figures: exercise.example });
@@ -372,7 +374,9 @@ describe('ejercicios del Módulo 3', () => {
     expect(player.play).toHaveBeenLastCalledWith(exerciseClip(figures, { countIn: true }));
     for (const id of figures) {
       await user.press(
-        screen.getByLabelText(`${figureById(id).name}. Toca para ponerla en la barra`),
+        screen.getByLabelText(
+          `${figureById(writtenFigure(id)).name}. Toca para ponerla en la barra`,
+        ),
       );
     }
     expect(onAnswer).toHaveBeenLastCalledWith({ kind: 'bar', figures });

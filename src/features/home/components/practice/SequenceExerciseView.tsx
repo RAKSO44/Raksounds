@@ -13,7 +13,7 @@ import {
   SequenceExercise,
   SequenceSlots,
 } from '@/domain/lessons';
-import { FigureId } from '@/domain/rhythm';
+import { WrittenId } from '@/domain/rhythm';
 import { PushButtonTone } from '@/shared/design-system';
 import { radii, spacing, useTheme } from '@/shared/theme';
 
@@ -31,8 +31,8 @@ interface Rect {
 /** Margen alrededor de un hueco que aún cuenta como "soltada encima". */
 const DROP_SLOP = spacing.sm;
 
-/** La figura de una ficha que es UNA figura dibujada. */
-function figureOfTile(tile: LessonOption | undefined): FigureId | undefined {
+/** La figura (o el silencio) de una ficha que es UNA dibujada. */
+function figureOfTile(tile: LessonOption | undefined): WrittenId | undefined {
   const notation = tile?.notation;
   if (notation === undefined) return undefined;
   const figures = notationFigures(notation);

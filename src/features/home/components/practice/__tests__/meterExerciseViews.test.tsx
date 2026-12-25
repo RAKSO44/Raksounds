@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 
 import { generatePractice, LessonExercise, meterClip, PracticeSetId } from '@/domain/lessons';
-import { beatStrength, figureById, METERS } from '@/domain/rhythm';
+import { beatStrength, figureById, METERS, writtenFigure } from '@/domain/rhythm';
 import { ThemeProvider } from '@/shared/theme';
 
 import { ClipPlayer } from '../../../hooks/useClipPlayer';
@@ -122,7 +122,9 @@ describe('ejercicios del Módulo 4', () => {
     expect(screen.queryByLabelText('La barra dura una redonda')).toBeNull();
     for (const id of exercise.example.slice(exercise.given.length)) {
       await user.press(
-        screen.getByLabelText(`${figureById(id).name}. Toca para ponerla en la barra`),
+        screen.getByLabelText(
+          `${figureById(writtenFigure(id)).name}. Toca para ponerla en la barra`,
+        ),
       );
       expect(player.play).toHaveBeenLastCalledWith(meterClip(METERS[2], [id]), expect.anything());
     }

@@ -6,16 +6,17 @@ import {
   beatStrength,
   beatUnitsOf,
   BeatStrength,
-  FigureId,
   Meter,
   TIE_DROP,
+  WrittenId,
+  writtenItem,
 } from '@/domain/rhythm';
 import { controls, radii, useTheme } from '@/shared/theme';
 
 import { Playhead } from '../../hooks/useBarPlayback';
 import { useFigureGesture } from '../../hooks/useFigureGesture';
 import { BeatCount } from './BeatCount';
-import { FIGURE_FRAME, FigureGlyph, glyphOf } from './FigureGlyph';
+import { FIGURE_FRAME, GlyphSvg, itemGlyphOf } from './FigureGlyph';
 import { PlayheadLine } from './PlayheadLine';
 import { TimeSignature, TIME_SIGNATURE_BELOW } from './TimeSignature';
 
@@ -47,7 +48,7 @@ interface BarSlotsLineProps {
   /** Lo que dura la línea entera, en semicorcheas. */
   capacity: number;
   /** Las figuras, o `null` si son solo pulsos. */
-  figures: readonly FigureId[] | null;
+  figures: readonly WrittenId[] | null;
   /** Las barras que se ven, por su sitio. */
   barLines: ReadonlyMap<number, BarLineLook>;
   showSignature: boolean;
@@ -112,7 +113,7 @@ export function BarSlotsLine({
 
             {starts.map((start, index) => {
               if (figures !== null) {
-                const glyph = glyphOf(figures[index]);
+                const glyph = itemGlyphOf(writtenItem(figures[index]));
                 return (
                   <View
                     key={start}
@@ -125,7 +126,7 @@ export function BarSlotsLine({
                       },
                     ]}
                   >
-                    <FigureGlyph figure={figures[index]} space={SPACE} color={colors.textPrimary} />
+                    <GlyphSvg glyph={glyph} space={SPACE} color={colors.textPrimary} />
                   </View>
                 );
               }

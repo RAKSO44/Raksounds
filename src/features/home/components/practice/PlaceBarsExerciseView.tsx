@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { FIGURE_DEMO_BPM, meterPulse, PlaceBarsExercise, placeBarsStarts } from '@/domain/lessons';
-import { barUnitsOf, noteItem } from '@/domain/rhythm';
+import { barUnitsOf, writtenItem } from '@/domain/rhythm';
 import { spacing, typography, useTheme } from '@/shared/theme';
 
 import { useBarPlayback } from '../../hooks/useBarPlayback';
@@ -72,10 +72,10 @@ export function PlaceBarsExerciseView({
           onPlay={() => {
             if (figures === null) playback.playPulses(meter, bars, FIGURE_DEMO_BPM);
             else {
-              playback.play(
-                figures.map((id) => noteItem(id)),
-                { ...meterPulse(meter), lengthUnits: capacity },
-              );
+              playback.play(figures.map(writtenItem), {
+                ...meterPulse(meter),
+                lengthUnits: capacity,
+              });
             }
           }}
           onStop={playback.stop}

@@ -68,6 +68,18 @@ export const FIGURE_FRAME = (() => {
   };
 })();
 
+/**
+ * El marco común a los cinco silencios. Son más bajos que una figura con
+ * plica: entre ellos, en el marco de las figuras quedaban caídos en su ficha.
+ */
+export const REST_FRAME = (() => {
+  const glyphs = FIGURES.map(({ id }) => itemGlyphOf({ figure: id, rest: true }, true));
+  return {
+    above: Math.max(...glyphs.map((glyph) => glyph.head.y)),
+    below: Math.max(...glyphs.map((glyph) => glyph.height - glyph.head.y)),
+  };
+})();
+
 interface FigureGlyphProps {
   figure: FigureId;
   /** Píxeles por espacio de pentagrama (la cabeza mide un espacio de alto). */
@@ -120,12 +132,15 @@ export function FramedItemGlyph({
   color,
   markColor,
   ledger = true,
+  frame = FIGURE_FRAME,
 }: {
   look: ItemLook;
   space: number;
   color: string;
   markColor?: string;
   ledger?: boolean;
+  /** Lo que sube y baja su caja respecto de la línea (`REST_FRAME` entre silencios). */
+  frame?: { readonly above: number; readonly below: number };
 }) {
   const glyph = itemGlyphOf(look, ledger);
   const width = Math.max(FIGURE_FRAME.width, glyph.width);
@@ -133,14 +148,14 @@ export function FramedItemGlyph({
     <View
       style={{
         width: width * space,
-        height: (FIGURE_FRAME.above + FIGURE_FRAME.below) * space,
+        height: (frame.above + frame.below) * space,
       }}
     >
       <View
         style={[
           styles.placed,
           {
-            top: (FIGURE_FRAME.above - glyph.head.y) * space,
+            top: (frame.above - glyph.head.y) * space,
             left: ((width - glyph.width) / 2) * space,
           },
         ]}

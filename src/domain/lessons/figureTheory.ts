@@ -9,6 +9,8 @@ import {
   RhythmItem,
   sounds,
   totalUnits,
+  WrittenId,
+  writtenItem,
 } from '../rhythm';
 import { Clip, ClipNote } from './clip';
 import { beatIntervalMs } from './tempo';
@@ -129,18 +131,15 @@ export const EXERCISE_PULSE = {
 } as const satisfies ItemsClipOptions;
 
 /**
- * Figuras de un ejercicio, sobre su pulso. Con `countIn` (los de oído: "Escucha
+ * Lo escrito en un ejercicio, sobre su pulso (un silencio son sus pulsos solos). Con `countIn` (los de oído: "Escucha
  * y elige", los dictados, la referencia) suena antes un compás completo solo;
  * sin él (una figura que se toca para oírla) la nota sale al instante.
  */
 export function exerciseClip(
-  figures: readonly FigureId[],
+  written: readonly WrittenId[],
   { countIn = false }: { countIn?: boolean } = {},
 ): Clip {
-  return itemsClip(
-    figures.map((figure) => noteItem(figure)),
-    { ...EXERCISE_PULSE, countIn },
-  );
+  return itemsClip(written.map(writtenItem), { ...EXERCISE_PULSE, countIn });
 }
 
 /**

@@ -1,4 +1,13 @@
-import { beatUnitsOf, figureById, FigureId, Meter } from '../rhythm';
+import {
+  beatUnitsOf,
+  FigureId,
+  isRestId,
+  Meter,
+  soundsAlike,
+  WrittenId,
+  writtenItem,
+  writtenUnits,
+} from '../rhythm';
 import { Clip } from './clip';
 
 /**
@@ -8,15 +17,15 @@ import { Clip } from './clip';
  */
 
 /**
- * Figuras musicales escritas (Módulo 3): una o varias sueltas en fila, o
+ * Figuras musicales escritas (Módulo 3) o silencios (Módulo 5): uno o varios sueltos en fila, o
  * varias unidas por barras (que se escriben distinto pero duran lo mismo).
  */
 export type Notation =
-  | { readonly kind: 'figures'; readonly figures: readonly FigureId[] }
+  | { readonly kind: 'figures'; readonly figures: readonly WrittenId[] }
   | { readonly kind: 'beamed'; readonly figure: FigureId; readonly count: number };
 
-/** Las figuras que suenan, en orden, de lo escrito. */
-export function notationFigures(notation: Notation): FigureId[] {
+/** Cada figura o silencio de lo escrito, en orden. */
+export function notationFigures(notation: Notation): WrittenId[] {
   return notation.kind === 'figures'
     ? [...notation.figures]
     : Array.from({ length: notation.count }, () => notation.figure);
@@ -108,12 +117,17 @@ export type Stimulus =
       /** Todas las marcas iguales: cuál es el fuerte solo se oye. */
       readonly flat?: boolean;
     }
-  /** Compases con figuras, sin su indicador hasta corregir: es lo que se pregunta. */
+  /**
+   * Compases con figuras. Lo que se pregunta sale recién al corregir: su
+   * indicador o, con `missing`, lo que falta al final para llenarlo (el
+   * indicador y la cuenta se ven entonces desde el principio).
+   */
   | {
       readonly kind: 'score';
       readonly meter: Meter;
       readonly bars: number;
-      readonly figures: readonly FigureId[];
+      readonly figures: readonly WrittenId[];
+      readonly missing?: WrittenId;
     };
 
 interface ExerciseBase {
@@ -178,6 +192,8 @@ export interface TapExercise extends ExerciseBase {
   readonly taps: number;
   /** Tocar solo algunos pulsos del compás (Módulo 4). Sin esto, todos. */
   readonly accents?: TapAccents;
+  /** Tocar un ritmo escrito y callar en sus silencios (Módulo 5). */
+  readonly pattern?: TapPattern;
 }
 
 /** Qué pulsos se tocan: el 1 de cada compás y, desde ahí, uno cada `every`. */
@@ -189,6 +205,39 @@ export interface TapAccents {
   readonly showCount: boolean;
 }
 
+/** Un compás que se repite, con una negra o un silencio de negra en cada pulso. */
+export interface TapPattern {
+  readonly meter: Meter;
+  readonly written: readonly WrittenId[];
+  /** El pulso que suena se enciende en lo escrito; sin esto, hay que contarlo. */
+  readonly follow: boolean;
+}
+
+/** En qué pulsos del compás se toca. */
+export const patternSounds = ({ written }: TapPattern): boolean[] =>
+  written.map((id) => !isRestId(id));
+
+/**
+ * Silenciar lo que no suena (Módulo 5): un compás lleno de notas a la vista y,
+ * de oído, el mismo con algunas calladas. Tocar una la cambia por su silencio,
+ * como en la teoría: se escucha DÓNDE falta un sonido sin escribirlo todo.
+ */
+export interface SilenceExercise extends ExerciseBase {
+  readonly mechanic: 'silence';
+  readonly meter: Meter;
+  readonly figures: readonly FigureId[];
+  /** Cuáles callan (su posición en `figures`), en orden. */
+  readonly answer: readonly number[];
+}
+
+/** Lo que suena de verdad: las notas con sus silencios puestos. */
+export function silencedFigures(
+  figures: readonly FigureId[],
+  silent: readonly number[],
+): WrittenId[] {
+  return figures.map((id, index): WrittenId => (silent.includes(index) ? `rest:${id}` : id));
+}
+
 /**
  * Poner las barras de compás donde van (Módulo 4), entre dos pulsos o dos
  * figuras. Los sitios se dan en semicorcheas desde el principio.
@@ -198,7 +247,7 @@ export interface PlaceBarsExercise extends ExerciseBase {
   readonly meter: Meter;
   readonly bars: number;
   /** Lo escrito, o `null` si son solo pulsos. */
-  readonly figures: readonly FigureId[] | null;
+  readonly figures: readonly WrittenId[] | null;
   /**
    * De oído: se escucha dónde cae el pulso fuerte. Leyendo, solo se puede
    * escuchar al corregir (los acentos dirían dónde va cada barra).
@@ -243,13 +292,17 @@ export interface PickExercise extends ExerciseBase {
  * - `mix`: llenarla combinando estas dos figuras (las dos, y solo ellas).
  * - `dictation`: escribir el ritmo que suena (`figures`, en ese orden). La
  *   barra entera es la referencia: como dura una redonda, las proporciones
- *   que se oyen dicen qué figura es cada nota.
+ *   que se oyen dicen qué figura es cada nota. Vale cualquier escritura que
+ *   suene igual (dos silencios de corchea por uno de negra).
+ * - `rests`: combinar notas y silencios, con exactamente `count` silencios si
+ *   lo dice.
  */
 export type FillRule =
   | { readonly kind: 'complete' }
   | { readonly kind: 'count'; readonly count: number }
   | { readonly kind: 'mix'; readonly figures: readonly [FigureId, FigureId] }
-  | { readonly kind: 'dictation'; readonly figures: readonly FigureId[] };
+  | { readonly kind: 'dictation'; readonly figures: readonly WrittenId[] }
+  | { readonly kind: 'rests'; readonly count?: number };
 
 /**
  * Llenar una barra rítmica con figuras, como en "¡Experimenta un poco!". Vale
@@ -261,12 +314,12 @@ export interface FillBarExercise extends ExerciseBase {
   /** Duración de la barra, en semicorcheas. */
   readonly capacity: number;
   /** Figuras ya puestas al empezar: no se pueden quitar ni mover. */
-  readonly given: readonly FigureId[];
-  /** Las figuras que se pueden poner (no se acaban). */
-  readonly palette: readonly FigureId[];
+  readonly given: readonly WrittenId[];
+  /** Las figuras y silencios que se pueden poner (no se acaban). */
+  readonly palette: readonly WrittenId[];
   readonly rule: FillRule;
   /** Una forma correcta de llenarla, la que se muestra al fallar. */
-  readonly example: readonly FigureId[];
+  readonly example: readonly WrittenId[];
   /** El compás que se llena (Módulo 4): se escribe su indicador y suena con su pulso. */
   readonly meter?: Meter;
 }
@@ -279,7 +332,8 @@ export type LessonExercise =
   | SequenceExercise
   | TapExercise
   | PickExercise
-  | PlaceBarsExercise;
+  | PlaceBarsExercise
+  | SilenceExercise;
 
 /** Lo que respondió el usuario, según la mecánica. */
 export type LessonAnswer =
@@ -290,9 +344,11 @@ export type LessonAnswer =
   /** El tap ya se calificó al terminar (`judgeTapsOnPulse`); aquí llega su veredicto. */
   | { readonly kind: 'tap'; readonly passed: boolean }
   /** La barra llena: todas sus figuras en orden, las que ya traía incluidas. */
-  | { readonly kind: 'bar'; readonly figures: readonly FigureId[] }
+  | { readonly kind: 'bar'; readonly figures: readonly WrittenId[] }
   /** Dónde se pusieron las barras de compás, en semicorcheas y sin orden. */
-  | { readonly kind: 'bar-lines'; readonly at: readonly number[] };
+  | { readonly kind: 'bar-lines'; readonly at: readonly number[] }
+  /** Qué notas se callaron (su posición), sin orden. */
+  | { readonly kind: 'silenced'; readonly at: readonly number[] };
 
 export function isAnswerCorrect(exercise: LessonExercise, answer: LessonAnswer): boolean {
   switch (exercise.mechanic) {
@@ -322,6 +378,12 @@ export function isAnswerCorrect(exercise: LessonExercise, answer: LessonAnswer):
         answer.at.length === exercise.answer.length &&
         exercise.answer.every((at) => answer.at.includes(at))
       );
+    case 'silence':
+      return (
+        answer.kind === 'silenced' &&
+        answer.at.length === exercise.answer.length &&
+        exercise.answer.every((at) => answer.at.includes(at))
+      );
   }
 }
 
@@ -330,7 +392,7 @@ export function placeBarsStarts({ figures, meter, bars }: PlaceBarsExercise): nu
   const units =
     figures === null
       ? Array.from({ length: bars * meter.beats }, () => beatUnitsOf(meter))
-      : figures.map((id) => figureById(id).units);
+      : figures.map(writtenUnits);
   return units.map((_, index) => units.slice(0, index).reduce((sum, value) => sum + value, 0));
 }
 
@@ -338,8 +400,8 @@ export function placeBarsStarts({ figures, meter, bars }: PlaceBarsExercise): nu
  * ¿La barra quedó bien llena? Sus figuras suman justo su duración, empiezan
  * por las que ya traía, lo añadido sale de la paleta y se cumple la regla.
  */
-export function judgeFilledBar(exercise: FillBarExercise, figures: readonly FigureId[]): boolean {
-  const total = figures.reduce((sum, id) => sum + figureById(id).units, 0);
+export function judgeFilledBar(exercise: FillBarExercise, figures: readonly WrittenId[]): boolean {
+  const total = figures.reduce((sum, id) => sum + writtenUnits(id), 0);
   if (total !== exercise.capacity) return false;
   const added = [...figures];
   for (const id of exercise.given) {
@@ -356,14 +418,15 @@ export function judgeFilledBar(exercise: FillBarExercise, figures: readonly Figu
       return figures.length === rule.count;
     case 'mix':
       return (
-        figures.every((id) => rule.figures.includes(id)) &&
+        figures.every((id) => !isRestId(id) && rule.figures.includes(id)) &&
         rule.figures.every((id) => figures.includes(id))
       );
     case 'dictation':
-      return (
-        figures.length === rule.figures.length &&
-        figures.every((id, index) => id === rule.figures[index])
-      );
+      return soundsAlike(figures.map(writtenItem), rule.figures.map(writtenItem));
+    case 'rests': {
+      const rests = figures.filter(isRestId).length;
+      return rests > 0 && rests < figures.length && rests === (rule.count ?? rests);
+    }
   }
 }
 

@@ -35,6 +35,49 @@ export function restItem(figure: FigureId, { dotted = false }: ItemOptions = {})
   return { figure, rest: true, dotted, tied: false } satisfies RhythmItem;
 }
 
+/**
+ * Lo escrito, en una sola palabra: una figura ('quarter') o su silencio
+ * ('rest:quarter'). Es como los ejercicios nombran lo que se muestra, se pone
+ * y se responde: se compara y se guarda como cualquier texto.
+ */
+export type RestId = `rest:${FigureId}`;
+export type WrittenId = FigureId | RestId;
+
+const REST_PREFIX = 'rest:';
+
+export const restIdOf = (figure: FigureId): RestId => `${REST_PREFIX}${figure}`;
+
+export const isRestId = (id: WrittenId): id is RestId => id.startsWith(REST_PREFIX);
+
+/** La figura de algo escrito: la suya, o la que calla un silencio. */
+export function writtenFigure(id: WrittenId): FigureId {
+  // Seguro: tras el prefijo de un `RestId` solo puede ir un `FigureId`.
+  return isRestId(id) ? (id.slice(REST_PREFIX.length) as FigureId) : id;
+}
+
+export function writtenItem(id: WrittenId): RhythmItem {
+  return isRestId(id) ? restItem(writtenFigure(id)) : noteItem(id);
+}
+
+export function writtenIdOf({
+  figure,
+  rest,
+}: {
+  readonly figure: FigureId;
+  readonly rest?: boolean;
+}): WrittenId {
+  return rest === true ? restIdOf(figure) : figure;
+}
+
+/** Lo que dura, en semicorcheas: un silencio, lo mismo que su figura. */
+export const writtenUnits = (id: WrittenId) => figureById(writtenFigure(id)).units;
+
+/** "negra", "silencio de negra". */
+export function writtenName(id: WrittenId): string {
+  const name = figureById(writtenFigure(id)).name.toLowerCase();
+  return isRestId(id) ? `silencio de ${name}` : name;
+}
+
 /** Lo que el puntillo le suma: la mitad de su figura, en semicorcheas. */
 export function dotUnits(item: Pick<RhythmItem, 'figure' | 'dotted'>): number {
   return item.dotted ? figureById(item.figure).units / 2 : 0;
@@ -94,6 +137,21 @@ export function setTiedAt(
   tied: boolean,
 ): RhythmItem[] {
   return items.map((item, at) => (at === index ? { ...item, tied } : item));
+}
+
+/**
+ * ¿Suenan exactamente igual? Dos silencios de corchea y uno de negra se
+ * escriben distinto, pero de oído no hay forma de distinguirlos.
+ */
+export function soundsAlike(a: readonly RhythmItem[], b: readonly RhythmItem[]): boolean {
+  const [heardA, heardB] = [sounds(a), sounds(b)];
+  return (
+    totalUnits(a) === totalUnits(b) &&
+    heardA.length === heardB.length &&
+    heardA.every(
+      ({ start, units }, index) => start === heardB[index].start && units === heardB[index].units,
+    )
+  );
 }
 
 /**

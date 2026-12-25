@@ -1,7 +1,15 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { barItems, FOUR_FOUR, isFull, RhythmBar } from '@/domain/rhythm';
+import {
+  barItems,
+  FIGURES,
+  FOUR_FOUR,
+  isFull,
+  restIdOf,
+  RhythmBar,
+  WrittenId,
+} from '@/domain/rhythm';
 import { spacing } from '@/shared/theme';
 
 import { useBarPlayback } from '../../hooks/useBarPlayback';
@@ -10,6 +18,12 @@ import { DashedDivider } from './DashedDivider';
 import { FigurePlayground, PlaygroundTool } from './FigurePlayground';
 import { RichText, TheoryHeading } from './RichText';
 import { ChecklistItem, TheoryChecklist } from './TheoryChecklist';
+
+/** Las cinco figuras y sus silencios. */
+const PALETTE: readonly WrittenId[] = [
+  ...FIGURES.map(({ id }) => id),
+  ...FIGURES.map(({ id }) => restIdOf(id)),
+];
 
 const TO_REMEMBER: readonly ChecklistItem[] = [
   { segments: ['Un silencio dura lo mismo que su figura, pero no suena.'] },
@@ -65,7 +79,7 @@ export function RestsPlayPage() {
       />
 
       <FigurePlayground
-        rests
+        palette={PALETTE}
         modifiers
         pulse
         meter={FOUR_FOUR}

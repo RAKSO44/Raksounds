@@ -6,6 +6,7 @@ import { FillBarExerciseView } from './FillBarExerciseView';
 import { PickExerciseView } from './PickExerciseView';
 import { PlaceBarsExerciseView } from './PlaceBarsExerciseView';
 import { SequenceExerciseView } from './SequenceExerciseView';
+import { SilenceExerciseView } from './SilenceExerciseView';
 import { TapExerciseView } from './TapExerciseView';
 import { TempoChoiceExerciseView } from './TempoChoiceExerciseView';
 import { ExerciseViewProps } from './types';
@@ -32,5 +33,7 @@ export function LessonExerciseView({ exercise, ...rest }: ExerciseViewProps<Less
       return <FillBarExerciseView exercise={exercise} {...rest} />;
     case 'place-bars':
       return <PlaceBarsExerciseView exercise={exercise} {...rest} />;
+    case 'silence':
+      return <SilenceExerciseView exercise={exercise} {...rest} />;
   }
 }
