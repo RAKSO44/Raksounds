@@ -30,16 +30,14 @@ T_Seccion ──< T_ActividadGrupo ──< T_Actividad ──< T_ActividadRealiz
 
 ## Al pasar a Supabase
 
-- `T_ActividadRealizada` gana `IdUsuarioAuth` (RLS), y su UNIQUE pasa a ser
-  `IdUsuarioAuth` + `IdentificadorLocal`: reenviar una fila no la duplica.
+El modelo del servidor está en `metricas-y-uso.md`. Cambia respecto al local:
+
+- Los totales (`TotalAcierto`, `TotalCasi`, `TotalCorregido`) no se guardan: se
+  calculan de `T_Respuesta`. `FechaLocal` tampoco: sale de la zona horaria de la sesión.
 - Los Id locales no se suben: las FK se resuelven por `Codigo` y por
-  `IdentificadorLocal`. `UsuarioCreacion` deja de ser `Local`.
-- Tipos: transacciones `BIGINT`, catálogos `INTEGER`, `FechaLocal` `DATE`, demás
-  fechas `TIMESTAMPTZ`, `IdentificadorLocal` `UUID`.
-- El panel de estudiantes necesita una política de lectura propia para el
-  docente: con la RLS normal cada quien solo ve lo suyo.
-- Si los puntos llegan a competir (ligas), los calcula una Edge Function: el
-  teléfono podría mentir.
+  `IdentificadorLocal`.
+- Una lección o un nivel nuevo necesita su migración de catálogo. Lo exige
+  `catalogMigrations.test.ts`.
 
 ## Límites conocidos
 
