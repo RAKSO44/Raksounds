@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { PathModuleId, stageOfModule } from '@/domain/lessons';
-import { mmkvStorage } from '@/shared/settings';
+import { mmkvStorage } from '@/shared/storage';
 
 interface StageSelectionState {
   /** Etapa elegida en la pantalla de etapas, pendiente de que el Home la muestre. */

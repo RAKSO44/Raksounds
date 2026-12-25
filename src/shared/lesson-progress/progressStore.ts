@@ -13,7 +13,7 @@ import {
   recordSet,
   SetAttempt,
 } from '@/domain/lessons';
-import { mmkvStorage } from '@/shared/settings';
+import { mmkvStorage } from '@/shared/storage';
 
 interface LessonProgressState {
   modules: ProgressMap;

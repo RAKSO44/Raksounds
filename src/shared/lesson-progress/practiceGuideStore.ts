@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { PracticeLevel } from '@/domain/lessons';
-import { mmkvStorage } from '@/shared/settings';
+import { mmkvStorage } from '@/shared/storage';
 
 const levelKey = ({ kind, level }: PracticeLevel) => `${kind}-${level}`;
 
