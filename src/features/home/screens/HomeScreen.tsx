@@ -84,25 +84,33 @@ export function HomeScreen() {
   // fotograma y la animación perdía fluidez.
   const moduleRows = useRef(new Map<PathModuleId, View>());
   const stageSections = useRef(new Map<number, View>());
+  const pathContent = useRef<View>(null);
   /**
    * Coloca la ruta en una etapa o, si se pide, en uno de sus módulos. Se mide en
    * el momento: en web, `onLayout` avisa de lo que cambia de tamaño y no de lo
    * que solo se mueve, así que una posición guardada puede ser vieja.
+   *
+   * Todo se mide respecto a `pathContent`, que contiene a las etapas: en nativo
+   * `measureLayout` FALLA, sin avisar, si no se le da un ancestro (con la Etapa 0
+   * como referencia la ruta nunca se movía).
    */
   const showInPath = useCallback(
     (stageIndex: number, moduleId: PathModuleId | null) => {
       const start = stageSections.current.get(0);
-      if (stageIndex === 0 || !start) scrollToOffset(0);
-      if (!start) return;
+      const content = pathContent.current;
+      if (stageIndex === 0) scrollToOffset(0);
+      if (!start || !content) return;
       // El primer módulo de una etapa ya queda a la vista, con el título encima.
       const row =
         moduleId === null || moduleId === STAGES[stageIndex].modules[0].id
           ? undefined
           : moduleRows.current.get(moduleId);
-      if (row) row.measureLayout(start, (_x, y) => scrollToOffset(y - spacing.md));
-      else if (stageIndex > 0) {
-        stageSections.current.get(stageIndex)?.measureLayout(start, (_x, y) => scrollToOffset(y));
-      }
+      const target = row ?? (stageIndex > 0 ? stageSections.current.get(stageIndex) : undefined);
+      if (!target) return;
+      const margin = row ? spacing.md : 0;
+      start.measureLayout(content, (_x, startY) =>
+        target.measureLayout(content, (_left, y) => scrollToOffset(y - startY - margin)),
+      );
     },
     [scrollToOffset],
   );
@@ -216,50 +224,55 @@ export function HomeScreen() {
           scrollEventThrottle={16}
           // Se desplaza igual; solo no se ve la barra de desplazamiento.
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingTop: bannerHeight, paddingBottom: spacing.xl }}
         >
-          {STAGES.map((stage, index) => (
-            <View
-              key={stage.number}
-              ref={(section) => {
-                if (section !== null) stageSections.current.set(index, section);
-              }}
-              onLayout={onSectionLayout(index)}
-              style={[styles.column, index === STAGES.length - 1 && { minHeight: lastMinHeight }]}
-            >
-              {index > 0 && <StageDivider stage={stage} />}
-              <View style={styles.modules}>
-                {stage.modules.map((module) => {
-                  return (
-                    <View
-                      key={module.number}
-                      collapsable={false}
-                      ref={(row) => {
-                        if (row !== null) moduleRows.current.set(module.id, row);
-                      }}
-                    >
-                      <ModuleRow
-                        module={module}
-                        upcoming={isUpcoming(module.lessonId)}
-                        stageIndex={index}
-                        tone={stageTone(stage.number)}
-                        open={openNumber === module.number}
-                        lessonProgress={
-                          module.lessonId === null
-                            ? EMPTY_PROGRESS
-                            : progressOf(progress, module.lessonId)
-                        }
-                        visible={visible}
-                        width={rowWidth}
-                        onToggle={toggle}
-                        onOpenLesson={openLesson}
-                      />
-                    </View>
-                  );
-                })}
+          <View
+            ref={pathContent}
+            collapsable={false}
+            style={{ paddingTop: bannerHeight, paddingBottom: spacing.xl }}
+          >
+            {STAGES.map((stage, index) => (
+              <View
+                key={stage.number}
+                ref={(section) => {
+                  if (section !== null) stageSections.current.set(index, section);
+                }}
+                onLayout={onSectionLayout(index)}
+                style={[styles.column, index === STAGES.length - 1 && { minHeight: lastMinHeight }]}
+              >
+                {index > 0 && <StageDivider stage={stage} />}
+                <View style={styles.modules}>
+                  {stage.modules.map((module) => {
+                    return (
+                      <View
+                        key={module.number}
+                        collapsable={false}
+                        ref={(row) => {
+                          if (row !== null) moduleRows.current.set(module.id, row);
+                        }}
+                      >
+                        <ModuleRow
+                          module={module}
+                          upcoming={isUpcoming(module.lessonId)}
+                          stageIndex={index}
+                          tone={stageTone(stage.number)}
+                          open={openNumber === module.number}
+                          lessonProgress={
+                            module.lessonId === null
+                              ? EMPTY_PROGRESS
+                              : progressOf(progress, module.lessonId)
+                          }
+                          visible={visible}
+                          width={rowWidth}
+                          onToggle={toggle}
+                          onOpenLesson={openLesson}
+                        />
+                      </View>
+                    );
+                  })}
+                </View>
               </View>
-            </View>
-          ))}
+            ))}
+          </View>
         </Animated.ScrollView>
 
         <StageBanner
