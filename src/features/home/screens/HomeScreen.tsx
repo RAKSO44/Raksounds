@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 
 import {
   EMPTY_PROGRESS,
@@ -16,7 +16,7 @@ import {
 } from '@/domain/lessons';
 import { ConfirmDialog, Header, MapIcon } from '@/shared/design-system';
 import { XpTotal } from '@/shared/experience';
-import { useHardwareBack } from '@/shared/navigation';
+import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { LessonPath, ModuleRow } from '../components/ModuleRow';
@@ -48,7 +48,7 @@ import {
  */
 export function HomeScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const progress = useLessonProgressStore((state) => state.modules);
   const [openNumber, setOpenNumber] = useState<number | null>(null);
   // La parte que aún no existe: la teoría o los ejercicios de un módulo.

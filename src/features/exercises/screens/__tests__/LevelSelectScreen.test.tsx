@@ -20,6 +20,7 @@ let mockRefocus: () => void;
 let mockParams: { mode?: string; level?: string } = { mode: 'interval' };
 
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true }),
   useRouter: () => ({ push: mockPush, back: mockBack, dismissTo: mockDismissTo }),
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (effect: () => void) => {

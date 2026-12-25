@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 import {
   EXERCISE_KINDS,
@@ -18,6 +18,7 @@ import {
   useStageSelectionStore,
   wasAdvised,
 } from '@/shared/lesson-progress';
+import { useScreenRouter } from '@/shared/navigation';
 import { spacing, useTheme } from '@/shared/theme';
 
 import {
@@ -53,7 +54,7 @@ import {
  */
 export function LevelSelectScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const params = useLocalSearchParams<{ mode?: string; level?: string }>();
   const [showingModules, setShowingModules] = useState(false);
   const [choosingScope, setChoosingScope] = useState(false);

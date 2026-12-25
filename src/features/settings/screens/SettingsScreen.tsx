@@ -1,15 +1,15 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
 
 import { Header, PushButton, SectionCard } from '@/shared/design-system';
 import { useSettingsStore } from '@/shared/settings';
+import { useScreenRouter } from '@/shared/navigation';
 import { spacing, useTheme } from '@/shared/theme';
 
 import { SettingToggle, ThemeModeSelector } from '../components';
 
 export function SettingsScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const hapticsEnabled = useSettingsStore((state) => state.hapticsEnabled);
   const setHapticsEnabled = useSettingsStore((state) => state.setHapticsEnabled);
   const themeMode = useSettingsStore((state) => state.themeMode);

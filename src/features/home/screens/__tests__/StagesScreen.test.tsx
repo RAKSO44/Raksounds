@@ -22,6 +22,7 @@ function Providers({ children }: { children: ReactNode }) {
 
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true }),
   useRouter: () => ({ push: jest.fn(), back: mockBack, replace: jest.fn() }),
   useLocalSearchParams: () => ({ current: '1' }),
 }));

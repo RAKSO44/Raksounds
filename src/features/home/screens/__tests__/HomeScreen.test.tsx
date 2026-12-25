@@ -28,6 +28,7 @@ function Providers({ children }: { children: ReactNode }) {
 const mockPush = jest.fn();
 const mockUseEffect = useEffect;
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true }),
   useRouter: () => ({
     push: mockPush,
     back: jest.fn(),

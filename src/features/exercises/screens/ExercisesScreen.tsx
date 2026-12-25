@@ -1,5 +1,4 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
@@ -7,6 +6,7 @@ import { EXERCISE_KINDS, ExerciseKind } from '@/domain/ear-training';
 import { SINGING_KINDS, SingingKind } from '@/domain/singing';
 import { Header, HeadphonesIcon, PushButton } from '@/shared/design-system';
 import { XpTotal } from '@/shared/experience';
+import { useScreenRouter } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import {
@@ -27,7 +27,7 @@ import { useMicrophoneGate } from '../hooks/useMicrophoneGate';
  */
 export function ExercisesScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
 
   const micGate = useMicrophoneGate();
 

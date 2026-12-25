@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 
 import { Header, SectionCard } from '@/shared/design-system';
+import { useScreenRouter } from '@/shared/navigation';
 import { spacing, typography, useTheme } from '@/shared/theme';
 
 import { CreditLink } from '../components';
@@ -14,7 +14,7 @@ import { CreditLink } from '../components';
  */
 export function CreditsScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>

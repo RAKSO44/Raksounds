@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import {
@@ -23,7 +23,7 @@ import {
   SecondaryAction,
 } from '@/shared/design-system';
 import { recordActivity, useStopwatch } from '@/shared/experience';
-import { useHardwareBack } from '@/shared/navigation';
+import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import { LessonExerciseView } from '../components/practice/LessonExerciseView';
@@ -53,7 +53,7 @@ function parsePositions(raw: string | undefined): number[] {
  * resolver y `from` la semilla de la que salió.
  */
 export function PracticeScreen() {
-  const router = useRouter();
+  const router = useScreenRouter();
   const params = useLocalSearchParams<{
     module?: string;
     set?: string;
@@ -107,7 +107,7 @@ interface PracticeRoundProps {
 
 function PracticeRound({ moduleId, moduleNumber, set, review }: PracticeRoundProps) {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   // La semilla se fija al abrir la práctica: el intento no cambia al repintar.
   const [seed] = useState(() => Date.now() >>> 0);
   const session = usePracticeSession(moduleId, seed, set?.id, review);

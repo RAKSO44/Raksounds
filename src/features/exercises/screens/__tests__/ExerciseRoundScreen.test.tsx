@@ -15,6 +15,7 @@ const mockReplace = jest.fn();
 let mockParams: { mode?: string; level?: string } = { mode: 'interval', level: '3' };
 
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true }),
   useRouter: () => ({
     push: jest.fn(),
     back: jest.fn(),

@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 import { parseSingingKind } from '@/domain/singing';
 import { BottomActionBar, Header } from '@/shared/design-system';
 import { useActivityXp } from '@/shared/experience';
-import { useHardwareBack } from '@/shared/navigation';
+import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
 import { spacing, useTheme } from '@/shared/theme';
 
 import { SINGING_LABELS } from '../labels';
@@ -19,7 +19,7 @@ import { SingingSummaryView } from '../components';
  */
 export function SingingSummaryScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const params = useLocalSearchParams<{ kind?: string; summary?: string; activity?: string }>();
   const awards = useActivityXp(params.activity);
 

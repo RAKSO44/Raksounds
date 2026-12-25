@@ -13,6 +13,7 @@ const mockDismissAll = jest.fn();
 let mockParams: { mode?: string; summary?: string } = {};
 
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true }),
   useRouter: () => ({ push: jest.fn(), back: jest.fn(), dismissAll: mockDismissAll }),
   useLocalSearchParams: () => mockParams,
 }));

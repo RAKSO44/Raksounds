@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 import {
   isPracticePassed,
@@ -21,7 +21,7 @@ import {
   ResultStats,
 } from '@/shared/design-system';
 import { useActivityXp } from '@/shared/experience';
-import { useHardwareBack } from '@/shared/navigation';
+import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { useLessonSounds } from '../hooks/useLessonSounds';
@@ -67,7 +67,7 @@ const countOf = (list: string | undefined) => (list ?? '').split(',').filter(Boo
  */
 export function PracticeResultScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const params = useLocalSearchParams<{
     module?: string;
     set?: string;

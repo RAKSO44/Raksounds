@@ -10,6 +10,7 @@ import { ExercisesScreen } from '../ExercisesScreen';
 
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true }),
   useRouter: () => ({
     push: mockPush,
     back: jest.fn(),

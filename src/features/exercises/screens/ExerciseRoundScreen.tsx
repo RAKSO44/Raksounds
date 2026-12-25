@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import {
@@ -18,7 +18,7 @@ import {
   SecondaryAction,
 } from '@/shared/design-system';
 import { recordActivity, useStopwatch } from '@/shared/experience';
-import { useHardwareBack } from '@/shared/navigation';
+import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import { feedbackDetailLabel, feedbackTitleLabel, MODE_LABELS } from '../labels';
@@ -37,7 +37,7 @@ import { useNotePlayer } from '../hooks/useNotePlayer';
  */
 export function ExerciseRoundScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const params = useLocalSearchParams<{ mode?: string; level?: string }>();
 
   // Parámetros inválidos (enlace viejo o escrito a mano) caen en la ronda más
