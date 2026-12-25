@@ -126,7 +126,12 @@ export function BarSlotsLine({
                       },
                     ]}
                   >
-                    <GlyphSvg glyph={glyph} space={SPACE} color={colors.textPrimary} />
+                    <GlyphSvg
+                      glyph={glyph}
+                      space={SPACE}
+                      color={colors.textPrimary}
+                      markColor={colors.prolongation}
+                    />
                   </View>
                 );
               }

@@ -5,6 +5,7 @@ import { Clip, ClipChoiceExercise } from '@/domain/lessons';
 import { AnswerOption, answerOptionState } from '@/shared/design-system';
 import { spacing, typography, useTheme } from '@/shared/theme';
 
+import { WrittenBar } from './BarStimulus';
 import { singleNote } from './StimulusView';
 import { ExerciseViewProps } from './types';
 
@@ -15,7 +16,8 @@ import { ExerciseViewProps } from './types';
  * hace falta haberlas escuchado todas.
  *
  * Si cada opción es una nota suelta (¿cuál es más agudo?), es una tecla: suena
- * al tocarla y varias suenan juntas.
+ * al tocarla y varias suenan juntas. Con `written`, encima va el compás con el
+ * que se comparan.
  */
 export function ClipChoiceExerciseView({
   exercise,
@@ -44,6 +46,8 @@ export function ClipChoiceExerciseView({
   return (
     <View style={styles.container}>
       <Text style={[styles.prompt, { color: colors.textPrimary }]}>{exercise.prompt}</Text>
+
+      {exercise.written !== undefined && <WrittenBar {...exercise.written} revealed={revealed} />}
 
       {!keys && (
         <Text style={[styles.hint, { color: colors.textSecondary }]}>

@@ -135,6 +135,8 @@ export const controls = {
   tapMarkWeak: 20,
   tapMarkStroke: 8,
   tapMarkStep: 48,
+  /** De un pulso a su mitad, cuando el ritmo lleva corcheas. */
+  tapHalfStep: 36,
   /** Ancho mínimo del botón TAP: un botón cómodo, no una franja de lado a lado. */
   tapButtonMinWidth: 200,
   /**

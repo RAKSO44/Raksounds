@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { judgeTapsOnPulse, patternSounds, TapExercise, TapJudgement } from '@/domain/lessons';
+import {
+  judgeTapsOnPulse,
+  patternSlots,
+  patternSounds,
+  TapExercise,
+  TapJudgement,
+} from '@/domain/lessons';
+import { isTiedId, writtenFigure } from '@/domain/rhythm';
 import { PushButton } from '@/shared/design-system';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -24,7 +31,8 @@ const PULSE = 'pulse';
  *
  * Con `accents` (Módulo 4) el pulso va por compases y solo se tocan algunos
  * golpes: los que se califican son esos, como un pulso más lento. Con
- * `pattern` (Módulo 5) se toca un compás escrito y se calla en sus silencios.
+ * `pattern` (Módulos 5 y 6) se toca un compás escrito: se calla en sus silencios
+ * y lo que se prolonga no se vuelve a tocar.
  */
 export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewProps<TapExercise>) {
   const { colors } = useTheme();
@@ -38,6 +46,8 @@ export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewPr
   const { accents, pattern } = exercise;
   const every = accents?.every ?? 1;
   const meter = accents?.meter ?? pattern?.meter;
+  // Con corcheas se toca también a mitad de pulso.
+  const slots = pattern === undefined ? 1 : patternSlots(pattern);
 
   const { ready, start } = metronomes;
   useEffect(() => {
@@ -55,9 +65,10 @@ export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewPr
     if (taps.current.length < exercise.taps) return;
     const result = judgeTapsOnPulse(
       startMs,
-      exercise.bpm / every,
+      (exercise.bpm * slots) / every,
       taps.current,
       pattern && patternSounds(pattern),
+      { everyNote: slots > 1 },
     );
     setJudgement(result);
     onAnswer({ kind: 'tap', passed: result.passed });
@@ -120,7 +131,11 @@ export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewPr
 
 /** Con qué golpes se toca. */
 function tapWhen({ accents, pattern }: TapExercise): string {
-  if (pattern !== undefined) return 'una con cada negra';
+  if (pattern !== undefined) {
+    // Con algo que se prolonga, no toda nota escrita se toca.
+    const plain = pattern.written.every((id) => writtenFigure(id) === 'quarter' && !isTiedId(id));
+    return plain ? 'una con cada negra' : 'una donde empieza cada sonido';
+  }
   if (accents === undefined) return 'una con cada golpe';
   return accents.every === accents.meter.beats
     ? 'una con cada pulso fuerte'

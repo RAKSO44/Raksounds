@@ -4,6 +4,7 @@ import { generateModule2Practice } from './module2Practice';
 import { generateModule3Practice } from './module3Practice';
 import { generateMeterPractice, generateSixEightPractice } from './module4Practice';
 import { generateRestsPractice } from './module5Practice';
+import { generateProlongationsPractice } from './module6Practice';
 import { PracticeSetId } from './practiceSets';
 import { seededRandom } from './random';
 import { ModuleId } from './stages';
@@ -33,6 +34,7 @@ export function generatePractice(
     case 'rests':
       return generateRestsPractice(set ?? 'lesson1', random);
     case 'prolongations':
+      return generateProlongationsPractice(set ?? 'lesson1', random);
     case 'rhythmPatterns1':
     case 'rhythmPatterns2':
       // La teoría va primero; los ejercicios de estos módulos se diseñan después.
@@ -65,7 +67,11 @@ function exerciseKey(exercise: LessonExercise): string {
     'answer' in exercise ? exercise.answer : null,
     'stimulus' in exercise ? exercise.stimulus : null,
     exercise.mechanic === 'fill-bar' ? [exercise.given, exercise.rule, exercise.palette] : null,
-    exercise.mechanic === 'place-bars' || exercise.mechanic === 'silence' ? exercise.figures : null,
+    exercise.mechanic === 'place-bars' ||
+    exercise.mechanic === 'silence' ||
+    exercise.mechanic === 'tie'
+      ? exercise.figures
+      : null,
     exercise.mechanic === 'tap' ? [exercise.bpm, exercise.pattern?.written] : null,
   ]);
 }

@@ -9,6 +9,7 @@ import { SequenceExerciseView } from './SequenceExerciseView';
 import { SilenceExerciseView } from './SilenceExerciseView';
 import { TapExerciseView } from './TapExerciseView';
 import { TempoChoiceExerciseView } from './TempoChoiceExerciseView';
+import { TieExerciseView } from './TieExerciseView';
 import { ExerciseViewProps } from './types';
 
 /**
@@ -35,5 +36,7 @@ export function LessonExerciseView({ exercise, ...rest }: ExerciseViewProps<Less
       return <PlaceBarsExerciseView exercise={exercise} {...rest} />;
     case 'silence':
       return <SilenceExerciseView exercise={exercise} {...rest} />;
+    case 'tie':
+      return <TieExerciseView exercise={exercise} {...rest} />;
   }
 }

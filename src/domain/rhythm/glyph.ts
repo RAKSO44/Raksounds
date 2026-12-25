@@ -426,6 +426,10 @@ const TIE = { thickness: 0.2, minDepth: 0.35, maxDepth: 0.75, depthPerSpace: 0.1
 const TIE_CONTROL = 4 / 3;
 /** Lo que la ligadura baja del centro de las cabezas: sale por debajo de ellas. */
 export const TIE_DROP = 0.75;
+/** De la cabeza a donde nace o muere la ligadura. */
+export const TIE_INSET = 0.45;
+/** Lo que ocupa por debajo de las cabezas la ligadura más honda, con su grosor. */
+export const TIE_BELOW = TIE_DROP + TIE.maxDepth + 0.3;
 
 /** Cuánto baja la curva de una ligadura de este largo (en espacios). */
 export function tieDepth(length: number): number {

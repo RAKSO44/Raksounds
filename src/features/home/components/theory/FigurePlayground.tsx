@@ -21,6 +21,7 @@ import {
   itemUnits,
   Meter,
   phraseGlyph,
+  Prolongation,
   RhythmBar,
   RhythmItem,
   isRestId,
@@ -61,19 +62,16 @@ const PULSE: ItemsClipOptions = { pulse: true };
 /** Lo que ocupa el indicador de compás a la izquierda de la barra (el mismo que en las líneas). */
 const SIGNATURE_WIDTH = controls.scoreLineMeterWidth * controls.scoreLineSpace;
 
-/** Lo que hace tocar una figura de la barra: ponerle o quitarle algo (sin herramienta, suena). */
-export type PlaygroundTool = 'dot' | 'tie';
-type Tool = PlaygroundTool;
-const TOOLS: readonly Tool[] = ['dot', 'tie'];
+const NO_TOOLS: readonly Prolongation[] = [];
 
 /** Los dibujos de las herramientas: una negra con puntillo y dos negras ligadas. */
 const QUARTER = { figure: figureById('quarter'), rest: false, dotted: false };
-const TOOL_GLYPHS: Record<Tool, Glyph> = {
+const TOOL_GLYPHS: Record<Prolongation, Glyph> = {
   dot: phraseGlyph([{ ...QUARTER, dotted: true }], []),
   tie: phraseGlyph([QUARTER, QUARTER], [true]),
 };
-const TOOL_NAMES: Record<Tool, string> = { dot: 'Puntillo', tie: 'Ligadura' };
-const TOOL_LABELS: Record<Tool, string> = {
+const TOOL_NAMES: Record<Prolongation, string> = { dot: 'Puntillo', tie: 'Ligadura' };
+const TOOL_LABELS: Record<Prolongation, string> = {
   dot: 'Puntillo: toca una figura de la barra para ponérselo o quitárselo',
   tie: 'Ligadura: toca una nota de la barra para ligarla con la siguiente',
 };
@@ -106,10 +104,13 @@ interface FigurePlaygroundProps {
   onSound?: () => void;
   /** Mientras la barra entera se reproduce, una línea roja la recorre. */
   playhead?: Playhead | null;
-  /** El puntillo y la ligadura como herramientas (Módulo 6). */
-  modifiers?: boolean;
+  /**
+   * El puntillo y la ligadura como herramientas (Módulo 6): con una encendida,
+   * tocar una figura de la barra se lo pone o se lo quita (sin ninguna, suena).
+   */
+  tools?: readonly Prolongation[];
   /** Cada vez que se enciende o se apaga una herramienta (para explicar qué hace tocar). */
-  onToolChange?: (tool: PlaygroundTool | null) => void;
+  onToolChange?: (tool: Prolongation | null) => void;
   /** El compás de la barra: su indicador va a la izquierda (desde el Módulo 4). */
   meter?: Meter;
 }
@@ -152,14 +153,14 @@ export function FigurePlayground({
   player,
   onSound,
   playhead = null,
-  modifiers = false,
+  tools = NO_TOOLS,
   onToolChange,
   meter,
 }: FigurePlaygroundProps) {
   const playground = useBarPlayground(capacity, given);
   const { bar, shown, previewing, hover, drop, add, remove, dot, tie, lookOf, startOf } =
     playground;
-  const [tool, setTool] = useState<Tool | null>(null);
+  const [tool, setTool] = useState<Prolongation | null>(null);
   useEffect(() => {
     onToolChange?.(tool);
   }, [tool, onToolChange]);
@@ -353,9 +354,9 @@ export function FigurePlayground({
           </View>
         ))}
 
-      {!disabled && modifiers && (
+      {!disabled && tools.length > 0 && (
         <View style={styles.tools}>
-          {TOOLS.map((option) => (
+          {tools.map((option) => (
             <GlyphToggle
               key={option}
               glyph={TOOL_GLYPHS[option]}
@@ -448,6 +449,7 @@ const styles = StyleSheet.create({
   },
   tools: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.lg,
   },

@@ -1,13 +1,19 @@
 import { StyleSheet, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { Notation } from '@/domain/lessons';
 import {
   beamedGlyph,
   figureById,
   isRestId,
+  isTied,
+  TIE_BELOW,
+  TIE_DROP,
+  TIE_INSET,
+  tiePath,
   WrittenId,
+  writtenGroups,
   writtenItem,
-  writtenName,
 } from '@/domain/rhythm';
 import { spacing } from '@/shared/theme';
 
@@ -69,8 +75,53 @@ export function NotationGlyph({ notation, space, color, framed = true }: Notatio
           <GlyphSvg glyph={glyphOf(figure)} space={space} color={color} />
         </View>
       ))}
+      <Ties figures={notation.figures} space={space} color={color} lineY={frame.above} />
     </View>
   );
+}
+
+interface TiesProps {
+  figures: readonly WrittenId[];
+  space: number;
+  color: string;
+  /** La línea de las cabezas, en espacios desde arriba. */
+  lineY: number;
+}
+
+/** Las ligaduras de una fila: de una cabeza a la siguiente, por debajo. */
+function Ties({ figures, space, color, lineY }: TiesProps) {
+  const items = figures.map(writtenItem);
+  if (!items.some((_, index) => isTied(items, index))) return null;
+  const lefts = rowLefts(figures, space);
+  const headX = (index: number) => lefts[index] / space + glyphOf(figures[index]).head.x;
+  const width = lefts[lefts.length - 1] / space + glyphOf(figures[figures.length - 1]).width;
+  const height = lineY + TIE_BELOW;
+  return (
+    <Svg
+      pointerEvents="none"
+      style={styles.ties}
+      width={width * space}
+      height={height * space}
+      viewBox={`0 0 ${width} ${height}`}
+    >
+      {items.map((_, index) => {
+        if (!isTied(items, index)) return null;
+        const from = headX(index) + TIE_INSET;
+        const length = headX(index + 1) - TIE_INSET - from;
+        return <Path key={index} d={tiePath(from, lineY + TIE_DROP, length)} fill={color} />;
+      })}
+    </Svg>
+  );
+}
+
+/** Dónde empieza cada figura de una fila, en píxeles. */
+function rowLefts(figures: readonly WrittenId[], space: number): number[] {
+  let left = 0;
+  return figures.map((figure) => {
+    const at = left;
+    left += glyphOf(figure).width * space + spacing.md;
+    return at;
+  });
 }
 
 /**
@@ -82,25 +133,26 @@ const opticalShift = (dx: number) => ({ transform: [{ translateX: dx }] });
 
 /** Lo que hay que correr una fila (en píxeles) para centrarla por su tinta. */
 function rowShift(figures: readonly WrittenId[], space: number): number {
-  let left = 0;
+  const lefts = rowLefts(figures, space);
   let area = 0;
   let moment = 0;
   figures.forEach((figure, index) => {
-    const glyph = glyphOf(figure);
-    if (index > 0) left += spacing.md;
-    area += glyph.ink.area;
-    moment += glyph.ink.area * (left + glyph.ink.x * space);
-    left += glyph.width * space;
+    const { ink } = glyphOf(figure);
+    area += ink.area;
+    moment += ink.area * (lefts[index] + ink.x * space);
   });
-  return left / 2 - moment / area;
+  const last = figures.length - 1;
+  return (lefts[last] + glyphOf(figures[last]).width * space) / 2 - moment / area;
 }
 
-/** Lo que suben y bajan estas figuras respecto de la línea de sus cabezas. */
+/** Lo que suben y bajan estas figuras (y sus ligaduras) respecto de la línea de sus cabezas. */
 function frameOf(figures: readonly WrittenId[]): { above: number; below: number } {
   const glyphs = figures.map(glyphOf);
+  const items = figures.map(writtenItem);
+  const tied = items.some((_, index) => isTied(items, index));
   return {
     above: Math.max(...glyphs.map((glyph) => glyph.head.y)),
-    below: Math.max(...glyphs.map((glyph) => glyph.height - glyph.head.y)),
+    below: Math.max(...glyphs.map((glyph) => glyph.height - glyph.head.y), tied ? TIE_BELOW : 0),
   };
 }
 
@@ -109,8 +161,7 @@ export function notationLabel(notation: Notation): string {
   if (notation.kind === 'beamed') {
     return `${notation.count} ${figureById(notation.figure).name.toLowerCase()}s unidas`;
   }
-  return notation.figures
-    .map(writtenName)
+  return writtenGroups(notation.figures)
     .map((name) => name.charAt(0).toUpperCase() + name.slice(1))
     .join(', ');
 }
@@ -120,5 +171,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.md,
+  },
+  ties: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
 });

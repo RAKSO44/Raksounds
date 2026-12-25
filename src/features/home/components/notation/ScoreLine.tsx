@@ -12,8 +12,9 @@ import {
   itemUnits,
   Meter,
   RhythmItem,
+  TIE_BELOW,
   TIE_DROP,
-  tieDepth,
+  TIE_INSET,
   tiePath,
 } from '@/domain/rhythm';
 import { controls, useTheme } from '@/shared/theme';
@@ -31,14 +32,12 @@ import { TimeSignature, TIME_SIGNATURE_BELOW } from './TimeSignature';
 const SPACE = controls.scoreLineSpace;
 const PAD = controls.scoreLinePadding;
 /** Bajo la línea cabe la ligadura más honda (y el silencio de redonda que cuelga). */
-const BELOW = Math.max(FIGURE_FRAME.below, TIE_DROP + tieDepth(Infinity) + 0.3);
+const BELOW = Math.max(FIGURE_FRAME.below, TIE_BELOW);
 const LINE_Y = PAD + FIGURE_FRAME.above * SPACE;
 const LINE_HEIGHT = LINE_Y + BELOW * SPACE + PAD;
 /** Con el indicador de compás, el denominador cuelga bajo la línea: la línea crece si hace falta. */
 const LINE_HEIGHT_WITH_METER = Math.max(LINE_HEIGHT, LINE_Y + TIME_SIGNATURE_BELOW + PAD);
 const METER_WIDTH = controls.scoreLineMeterWidth * SPACE;
-/** De la cabeza a donde nace o muere la ligadura, en espacios. */
-const TIE_INSET = 0.45;
 
 interface ScoreLineProps {
   items: readonly RhythmItem[];
@@ -60,8 +59,12 @@ interface ScoreLineProps {
   playhead?: Playhead | null;
   /** Tocar una figura (p. ej. para volverla silencio). Sin esto, solo se mira. */
   onPressItem?: (index: number) => void;
+  /** Cuáles se pueden tocar (todas, si no se dice). */
+  canPressItem?: (index: number) => boolean;
   /** Lo que se toca, para el lector de pantalla ("Negra. Toca para…"). */
   itemHint?: string;
+  /** Las figuras que van en azul (su posición): por las que se pregunta. */
+  highlight?: readonly number[];
   testID?: string;
 }
 
@@ -83,7 +86,9 @@ export function ScoreLine({
   showDuration = false,
   playhead = null,
   onPressItem,
+  canPressItem = () => true,
   itemHint,
+  highlight,
   testID,
 }: ScoreLineProps) {
   const { colors } = useTheme();
@@ -151,7 +156,7 @@ export function ScoreLine({
                 <GlyphSvg
                   glyph={glyph}
                   space={SPACE}
-                  color={colors.textPrimary}
+                  color={highlight?.includes(index) ? colors.secondary : colors.textPrimary}
                   markColor={colors.prolongation}
                 />
               </View>
@@ -180,19 +185,21 @@ export function ScoreLine({
           </Svg>
 
           {onPressItem !== undefined &&
-            items.map((item, index) => (
-              <ItemTouch
-                key={index}
-                index={index}
-                left={left + layout.edgeOf(starts[index])}
-                height={lineHeight}
-                width={
-                  layout.edgeOf(starts[index] + itemUnits(item)) - layout.edgeOf(starts[index])
-                }
-                label={itemLabel(item, itemHint)}
-                onPress={onPressItem}
-              />
-            ))}
+            items.map((item, index) =>
+              canPressItem(index) ? (
+                <ItemTouch
+                  key={index}
+                  index={index}
+                  left={left + layout.edgeOf(starts[index])}
+                  height={lineHeight}
+                  width={
+                    layout.edgeOf(starts[index] + itemUnits(item)) - layout.edgeOf(starts[index])
+                  }
+                  label={itemLabel(item, isTied(items, index), itemHint)}
+                  onPress={onPressItem}
+                />
+              ) : null,
+            )}
 
           {withCount && (
             <View style={[styles.count, { top: countTop, left }]}>
@@ -237,10 +244,10 @@ export function ScoreLine({
   );
 }
 
-/** "Silencio de negra. Toca para…" / "Blanca con puntillo". */
-function itemLabel(item: RhythmItem, hint: string | undefined): string {
+/** "Silencio de negra. Toca para…" / "Blanca con puntillo" / "Negra ligada a la siguiente". */
+function itemLabel(item: RhythmItem, tied: boolean, hint: string | undefined): string {
   const name = figureById(item.figure).name;
-  const written = `${item.rest ? `Silencio de ${name.toLowerCase()}` : name}${item.dotted ? ' con puntillo' : ''}`;
+  const written = `${item.rest ? `Silencio de ${name.toLowerCase()}` : name}${item.dotted ? ' con puntillo' : ''}${tied ? ' ligada a la siguiente' : ''}`;
   return hint === undefined ? written : `${written}. ${hint}`;
 }
 

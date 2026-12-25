@@ -49,6 +49,8 @@ const styles = StyleSheet.create({
   },
   mark: {
     width: controls.beatMarkWidth,
+    // Con ocho toques, se angostan para caber en un teléfono.
+    flexShrink: 1,
     height: controls.beatMarkHeight,
     borderRadius: radii.pill,
   },

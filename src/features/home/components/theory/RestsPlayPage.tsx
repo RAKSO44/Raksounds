@@ -6,6 +6,7 @@ import {
   FIGURES,
   FOUR_FOUR,
   isFull,
+  Prolongation,
   restIdOf,
   RhythmBar,
   WrittenId,
@@ -15,7 +16,7 @@ import { spacing } from '@/shared/theme';
 import { useBarPlayback } from '../../hooks/useBarPlayback';
 import { BarPlayer } from '../BarPlayer';
 import { DashedDivider } from './DashedDivider';
-import { FigurePlayground, PlaygroundTool } from './FigurePlayground';
+import { FigurePlayground } from './FigurePlayground';
 import { RichText, TheoryHeading } from './RichText';
 import { ChecklistItem, TheoryChecklist } from './TheoryChecklist';
 
@@ -25,6 +26,8 @@ const PALETTE: readonly WrittenId[] = [
   ...FIGURES.map(({ id }) => restIdOf(id)),
 ];
 
+const TOOLS: readonly Prolongation[] = ['dot', 'tie'];
+
 const TO_REMEMBER: readonly ChecklistItem[] = [
   { segments: ['Un silencio dura lo mismo que su figura, pero no suena.'] },
   { segments: ['El puntillo le suma a la figura la mitad de lo que dura.'] },
@@ -32,7 +35,7 @@ const TO_REMEMBER: readonly ChecklistItem[] = [
 ];
 
 /** La ayuda de una línea junto al botón: dice qué hace tocar en este momento. */
-function hintOf(tool: PlaygroundTool | null, full: boolean): string {
+function hintOf(tool: Prolongation | null, full: boolean): string {
   if (tool === 'dot') return 'Toca una figura del compás para ponerle o quitarle el puntillo.';
   if (tool === 'tie') return 'Toca una nota del compás para ligarla con la siguiente.';
   if (full) return '¡Compás lleno! Dale play para escucharlo.';
@@ -49,7 +52,7 @@ function hintOf(tool: PlaygroundTool | null, full: boolean): string {
 export function RestsPlayPage() {
   const playback = useBarPlayback();
   const [bar, setBar] = useState<RhythmBar | null>(null);
-  const [tool, setTool] = useState<PlaygroundTool | null>(null);
+  const [tool, setTool] = useState<Prolongation | null>(null);
   const full = bar !== null && isFull(bar);
   const playing = playback.playhead !== null;
 
@@ -80,7 +83,7 @@ export function RestsPlayPage() {
 
       <FigurePlayground
         palette={PALETTE}
-        modifiers
+        tools={TOOLS}
         pulse
         meter={FOUR_FOUR}
         onChange={handleChange}
