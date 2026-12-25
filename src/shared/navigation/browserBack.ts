@@ -37,6 +37,10 @@ const handlers: BackHandler[] = [];
 let afterReturn: BackHandler | null = null;
 /** Posición en el historial de la entrada en la que se está. */
 let position: number | undefined;
+/** Expo Router está recorriendo el historial por su cuenta (ver `listen`). */
+let routerMoving = false;
+/** Lo que Expo Router espera a su propio recorrido antes de darlo por perdido. */
+const ROUTER_MOVE_MS = 100;
 
 function entryState(): EntryState {
   return (window.history.state as EntryState | null) ?? {};
@@ -67,11 +71,17 @@ function onPopState(event: PopStateEvent) {
     run();
     return;
   }
+  // No es un "atrás" del usuario: navegar a una pestaña ya visitada hace que
+  // Expo Router retroceda solo, y eso cerraba lo recién abierto en ella.
+  if (routerMoving) {
+    routerMoving = false;
+    return;
+  }
   const handler = handlers.at(-1);
   if (handler !== undefined && step !== 0) {
     event.stopImmediatePropagation();
     afterReturn = handler;
-    window.history.go(-step);
+    browserGo(-step);
     return;
   }
   // La entrada de apoyo no es una pantalla: sin nada que cerrar, se sigue
@@ -81,6 +91,9 @@ function onPopState(event: PopStateEvent) {
     window.history.back();
   }
 }
+
+/** El `history.go` del navegador, sin la marca que `listen` le pone al de Expo Router. */
+let browserGo: (delta: number) => void = () => {};
 
 /**
  * Corre al CARGAR el módulo, no al montar una pantalla: tiene que registrarse
@@ -96,6 +109,15 @@ function listen() {
   navigation?.addEventListener('currententrychange', ({ navigationType }) => {
     if (navigationType !== 'traverse') position = currentPosition();
   });
+  // `popstate` no dice quién movió el historial, y Expo Router usa `go`.
+  browserGo = window.history.go.bind(window.history);
+  window.history.go = (delta?: number) => {
+    routerMoving = true;
+    setTimeout(() => {
+      routerMoving = false;
+    }, ROUTER_MOVE_MS);
+    browserGo(delta ?? 0);
+  };
   window.addEventListener('popstate', onPopState);
 }
 

@@ -70,6 +70,16 @@ describe('browserBack (jsdom no trae Navigation API)', () => {
     expect(routerListener).toHaveBeenCalledTimes(1);
   });
 
+  it('si es el router quien retrocede, no corre ningún manejador', async () => {
+    const handler = jest.fn();
+    push(handler);
+    window.history.go(-1);
+    await settle();
+    expect(handler).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe('/');
+    expect(routerListener).toHaveBeenCalledTimes(1);
+  });
+
   it('en la raíz deja una sola entrada de apoyo y conserva el id del router', () => {
     mockCanGoBack.mockReturnValue(false);
     const before = window.history.length;
