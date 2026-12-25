@@ -1,4 +1,11 @@
-import { figureById, figureDurationMs, FigureId, FIGURES } from '../../rhythm';
+import {
+  figureById,
+  figureDurationMs,
+  FigureId,
+  FIGURES,
+  WrittenId,
+  writtenUnits,
+} from '../../rhythm';
 import { clipEventTimes, Clip } from '../clip';
 import {
   FillBarExercise,
@@ -6,6 +13,7 @@ import {
   judgeFilledBar,
   LessonExercise,
   notationFigures,
+  patternSounds,
   placeBarsStarts,
   stimulusClips,
 } from '../exercise';
@@ -72,7 +80,11 @@ function expectValid(exercise: LessonExercise) {
       break;
     }
     case 'tap':
-      expect(exercise.taps).toBe(TAPS_PER_EXERCISE);
+      expect(exercise.taps).toBe(
+        exercise.pattern === undefined
+          ? TAPS_PER_EXERCISE
+          : 2 * patternSounds(exercise.pattern).filter(Boolean).length,
+      );
       break;
     case 'pick': {
       const ids = exercise.options.map((o) => o.id);
@@ -95,6 +107,12 @@ function expectValid(exercise: LessonExercise) {
       expect(isAnswerCorrect(exercise, { kind: 'bar-lines', at: exercise.answer })).toBe(true);
       break;
     }
+    case 'silence':
+      expect(exercise.answer.length).toBeGreaterThan(0);
+      expect(exercise.answer.length).toBeLessThan(exercise.figures.length);
+      expect(isAnswerCorrect(exercise, { kind: 'silenced', at: exercise.answer })).toBe(true);
+      expect(isAnswerCorrect(exercise, { kind: 'silenced', at: [] })).toBe(false);
+      break;
   }
   expect(exercise.explanation.length).toBeGreaterThan(0);
   for (const midi of midisOf(exercise)) {
@@ -123,6 +141,9 @@ describe.each([
   ['meter', 'lesson1', 12],
   ['meter', 'lesson2', 12],
   ['meter', 'mixed', 12],
+  ['rests', 'lesson1', 12],
+  ['rests', 'lesson2', 12],
+  ['rests', 'mixed', 14],
   ['sixEight', 'lesson1', 12],
   ['sixEight', 'mixed', 14],
 ] as const)('práctica del módulo %s (%s)', (id, set, length) => {
@@ -335,7 +356,7 @@ describe('práctica del Módulo 2 (pulso)', () => {
 });
 
 const unitsOf = (id: string) => figureById(id as FigureId).units;
-const sum = (ids: readonly FigureId[]) => ids.reduce((total, id) => total + unitsOf(id), 0);
+const sum = (ids: readonly WrittenId[]) => ids.reduce((total, id) => total + writtenUnits(id), 0);
 /** Lo que dura una semicorchea al tempo del módulo, en ms. */
 const SIXTEENTH_MS = figureDurationMs(figureById('sixteenth'), FIGURE_DEMO_BPM);
 
@@ -366,11 +387,11 @@ function known(set: PracticeSetId, position: number): FigureId[] {
 }
 
 /** Toda figura que un ejercicio muestra o hace sonar. */
-function figuresIn(exercise: LessonExercise): FigureId[] {
+function figuresIn(exercise: LessonExercise): WrittenId[] {
   if (exercise.mechanic === 'fill-bar') {
     return [...exercise.palette, ...exercise.given, ...exercise.example];
   }
-  const found: FigureId[] = (exercise.promptParts ?? []).flatMap((part) =>
+  const found: WrittenId[] = (exercise.promptParts ?? []).flatMap((part) =>
     typeof part === 'string' ? [] : [part.figure],
   );
   const items =
@@ -421,7 +442,7 @@ describe('práctica del Módulo 3 (figuras)', () => {
 
   it.each(SETS)('%s nunca muestra una figura que aún no entró', (set) => {
     for (const exercise of all(set)) {
-      const allowed = known(set, exercise.position);
+      const allowed: readonly WrittenId[] = known(set, exercise.position);
       const outside = figuresIn(exercise).filter((id) => !allowed.includes(id));
       expect({ position: exercise.position, outside }).toEqual({
         position: exercise.position,

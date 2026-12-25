@@ -14,11 +14,12 @@ import {
   RhythmBar,
   toggleDot,
   toggleTie,
+  WrittenId,
 } from '@/domain/rhythm';
 import { hapticError, hapticSuccess, hapticTap, hapticTick } from '@/shared/haptics';
 import { controls, motion } from '@/shared/theme';
 
-const NONE: readonly FigureId[] = [];
+const NONE: readonly WrittenId[] = [];
 
 /**
  * De dónde sale lo que se arrastra: la paleta (no se acaba; una figura o su
@@ -77,7 +78,7 @@ const sameOrder = (a: RhythmBar, b: RhythmBar) =>
  * `given` son figuras que la barra ya trae (un ejercicio a completar): no se
  * quitan ni se mueven, y querer quitarlas la hace temblar.
  */
-export function useBarPlayground(capacity: number, given: readonly FigureId[] = NONE) {
+export function useBarPlayground(capacity: number, given: readonly WrittenId[] = NONE) {
   const [bar, setBar] = useState<RhythmBar>(() => lockedBar(capacity, given));
   // Los gestos llaman desde fuera del render: leen siempre la barra actual.
   // Solo `commit` la cambia, y actualiza las dos a la vez.

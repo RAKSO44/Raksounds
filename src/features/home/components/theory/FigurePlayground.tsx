@@ -16,16 +16,18 @@ import {
 import {
   FigureGlyph as Glyph,
   figureById,
-  FigureId,
   FIGURES,
   FigureSpan,
   itemUnits,
   Meter,
-  noteItem,
   phraseGlyph,
-  restItem,
   RhythmBar,
   RhythmItem,
+  isRestId,
+  WrittenId,
+  writtenFigure,
+  writtenItem,
+  writtenName,
 } from '@/domain/rhythm';
 import { controls, motion, spacing } from '@/shared/theme';
 
@@ -52,8 +54,8 @@ interface Rect {
 const widthOf = (look: DraggedLook, barWidth: number, capacity: number) =>
   (itemUnits(look) / capacity) * barWidth;
 
-const ALL_FIGURES: readonly FigureId[] = FIGURES.map((figure) => figure.id);
-const NONE: readonly FigureId[] = [];
+const ALL_FIGURES: readonly WrittenId[] = FIGURES.map((figure) => figure.id);
+const NONE: readonly WrittenId[] = [];
 const PULSE: ItemsClipOptions = { pulse: true };
 
 /** Lo que ocupa el indicador de compás a la izquierda de la barra (el mismo que en las líneas). */
@@ -76,13 +78,22 @@ const TOOL_LABELS: Record<Tool, string> = {
   tie: 'Ligadura: toca una nota de la barra para ligarla con la siguiente',
 };
 
+/** "Negra. Toca para ponerla en la barra" / "Silencio de negra. Toca para ponerlo…". */
+function paletteLabel(id: WrittenId): string {
+  const name = writtenName(id);
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}. Toca para ${isRestId(id) ? 'ponerlo' : 'ponerla'} en la barra`;
+}
+
 interface FigurePlaygroundProps {
-  /** Las figuras de abajo (todas, por defecto). No se acaban. */
-  palette?: readonly FigureId[];
+  /**
+   * Lo que se puede poner (las cinco figuras, por defecto). No se acaba. Los
+   * silencios (Módulo 5) van en su propia fila, debajo de las figuras.
+   */
+  palette?: readonly WrittenId[];
   /** Lo que dura la barra, en semicorcheas (una redonda, por defecto). */
   capacity?: number;
   /** Las que la barra ya trae y no se pueden quitar (un ejercicio a completar). */
-  given?: readonly FigureId[];
+  given?: readonly WrittenId[];
   /** Ya se corrigió: la barra solo se escucha y la paleta desaparece. */
   disabled?: boolean;
   /** Cada vez que la barra cambia. */
@@ -95,8 +106,6 @@ interface FigurePlaygroundProps {
   onSound?: () => void;
   /** Mientras la barra entera se reproduce, una línea roja la recorre. */
   playhead?: Playhead | null;
-  /** Debajo de las figuras, sus silencios (Módulo 5). */
-  rests?: boolean;
   /** El puntillo y la ligadura como herramientas (Módulo 6). */
   modifiers?: boolean;
   /** Cada vez que se enciende o se apaga una herramienta (para explicar qué hace tocar). */
@@ -143,7 +152,6 @@ export function FigurePlayground({
   player,
   onSound,
   playhead = null,
-  rests = false,
   modifiers = false,
   onToolChange,
   meter,
@@ -260,12 +268,13 @@ export function FigurePlayground({
   );
 
   const paletteDrags = useMemo(
-    () => new Map(palette.map((figure) => [figure, dragFrom({ kind: 'palette', figure })])),
-    [dragFrom, palette],
-  );
-  const restDrags = useMemo(
     () =>
-      new Map(palette.map((figure) => [figure, dragFrom({ kind: 'palette', figure, rest: true })])),
+      new Map(
+        palette.map((id) => [
+          id,
+          dragFrom({ kind: 'palette', figure: writtenFigure(id), rest: isRestId(id) }),
+        ]),
+      ),
     [dragFrom, palette],
   );
   const barDragFor = useCallback((key: number) => dragFrom({ kind: 'bar', key }), [dragFrom]);
@@ -284,8 +293,9 @@ export function FigurePlayground({
     transform: [{ translateX: playground.shake.value }],
   }));
   const ghostLook = dragging === null ? null : lookOf(dragging);
-  // Con pocas figuras, juntas al centro; las cinco, de borde a borde.
-  const paletteStyle = [styles.palette, palette.length < ALL_FIGURES.length && styles.paletteFew];
+  const rows = [palette.filter((id) => !isRestId(id)), palette.filter(isRestId)].filter(
+    (row) => row.length > 0,
+  );
 
   return (
     <View
@@ -321,38 +331,27 @@ export function FigurePlayground({
         </Animated.View>
       </View>
 
-      {!disabled && (
-        <View style={paletteStyle}>
-          {palette.map((figure) => (
-            <FigureTile
-              key={figure}
-              figure={figure}
-              space={controls.figureSpaceTile}
-              accessibilityLabel={`${figureById(figure).name}. Toca para ponerla en la barra`}
-              onPressIn={() => playSound(noteItem(figure))}
-              onPress={() => add(figure)}
-              drag={paletteDrags.get(figure)}
-            />
-          ))}
-        </View>
-      )}
-
-      {!disabled && rests && (
-        <View style={paletteStyle}>
-          {palette.map((figure) => (
-            <FigureTile
-              key={figure}
-              figure={figure}
-              rest
-              space={controls.figureSpaceTile}
-              accessibilityLabel={`Silencio de ${figureById(figure).name.toLowerCase()}. Toca para ponerlo en la barra`}
-              onPressIn={() => playSound(restItem(figure))}
-              onPress={() => add(figure, undefined, true)}
-              drag={restDrags.get(figure)}
-            />
-          ))}
-        </View>
-      )}
+      {!disabled &&
+        rows.map((row) => (
+          // Con pocas, juntas al centro; las cinco, de borde a borde.
+          <View
+            key={row[0]}
+            style={[styles.palette, row.length < ALL_FIGURES.length && styles.paletteFew]}
+          >
+            {row.map((id) => (
+              <FigureTile
+                key={id}
+                figure={writtenFigure(id)}
+                rest={isRestId(id)}
+                space={controls.figureSpaceTile}
+                accessibilityLabel={paletteLabel(id)}
+                onPressIn={() => playSound(writtenItem(id))}
+                onPress={() => add(writtenFigure(id), undefined, isRestId(id))}
+                drag={paletteDrags.get(id)}
+              />
+            ))}
+          </View>
+        ))}
 
       {!disabled && modifiers && (
         <View style={styles.tools}>

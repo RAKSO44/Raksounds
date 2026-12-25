@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { judgeTapsOnPulse, TapAccents, TapExercise, TapJudgement } from '@/domain/lessons';
+import { judgeTapsOnPulse, patternSounds, TapExercise, TapJudgement } from '@/domain/lessons';
 import { PushButton } from '@/shared/design-system';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -9,6 +9,7 @@ import { useMetronomes } from '../../hooks/useMetronomes';
 import { BeatMarks } from '../BeatMarks';
 import { BarCounter } from './BarCounter';
 import { Metronome } from '../Metronome';
+import { PatternCounter } from './PatternCounter';
 import { ExerciseViewProps } from './types';
 
 /** El único metrónomo del ejercicio. */
@@ -22,7 +23,8 @@ const PULSE = 'pulse';
  * Al corregir, cada una toma el color de cómo cayó su toque.
  *
  * Con `accents` (Módulo 4) el pulso va por compases y solo se tocan algunos
- * golpes: los que se califican son esos, como un pulso más lento.
+ * golpes: los que se califican son esos, como un pulso más lento. Con
+ * `pattern` (Módulo 5) se toca un compás escrito y se calla en sus silencios.
  */
 export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewProps<TapExercise>) {
   const { colors } = useTheme();
@@ -33,9 +35,9 @@ export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewPr
   // leer una lista vieja.
   const taps = useRef<number[]>([]);
 
-  const { accents } = exercise;
+  const { accents, pattern } = exercise;
   const every = accents?.every ?? 1;
-  const meter = accents?.meter;
+  const meter = accents?.meter ?? pattern?.meter;
 
   const { ready, start } = metronomes;
   useEffect(() => {
@@ -51,7 +53,12 @@ export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewPr
     taps.current = [...taps.current, now];
     setCount(taps.current.length);
     if (taps.current.length < exercise.taps) return;
-    const result = judgeTapsOnPulse(startMs, exercise.bpm / every, taps.current);
+    const result = judgeTapsOnPulse(
+      startMs,
+      exercise.bpm / every,
+      taps.current,
+      pattern && patternSounds(pattern),
+    );
     setJudgement(result);
     onAnswer({ kind: 'tap', passed: result.passed });
   };
@@ -60,7 +67,7 @@ export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewPr
     revealed && judgement !== null
       ? `Acertaste ${judgement.hits} de ${exercise.taps} toques.`
       : count === 0
-        ? `Empieza cuando quieras: toca ${exercise.taps} veces, ${tapWhen(accents)}.`
+        ? `Empieza cuando quieras: toca ${exercise.taps} veces, ${tapWhen(exercise)}.`
         : ' ';
 
   return (
@@ -81,6 +88,8 @@ export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewPr
       {accents !== undefined && accents.showCount && (
         <BarCounter meter={accents.meter} every={every} heard={metronomes.beat.count} />
       )}
+
+      {pattern !== undefined && <PatternCounter pattern={pattern} heard={metronomes.beat.count} />}
 
       <BeatMarks
         count={exercise.taps}
@@ -110,7 +119,8 @@ export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewPr
 }
 
 /** Con qué golpes se toca. */
-function tapWhen(accents: TapAccents | undefined): string {
+function tapWhen({ accents, pattern }: TapExercise): string {
+  if (pattern !== undefined) return 'una con cada negra';
   if (accents === undefined) return 'una con cada golpe';
   return accents.every === accents.meter.beats
     ? 'una con cada pulso fuerte'

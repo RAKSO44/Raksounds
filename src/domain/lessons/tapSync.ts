@@ -73,14 +73,23 @@ export function estimateLatency(
   return Math.min(TAP_RULES.latency.maxMs, Math.max(TAP_RULES.latency.minMs, median(offsets)));
 }
 
+/** El pulso (desde 0) en el que cae el toque número `n` de un ritmo que se repite. */
+function targetBeat(n: number, sounding: readonly boolean[]): number {
+  const beats = sounding.flatMap((sounds, beat) => (sounds ? [beat] : []));
+  return Math.floor(n / beats.length) * sounding.length + beats[n % beats.length];
+}
+
 function judgeFrom(
   anchor: number,
   firstBeatMs: number,
   intervalMs: number,
   tapsMs: readonly number[],
+  sounding: readonly boolean[],
 ): BeatJudgement[] {
   return tapsMs.map((tap, i): BeatJudgement => {
-    const offsetMs = Math.round(tap - (firstBeatMs + (anchor + i) * intervalMs));
+    const offsetMs = Math.round(
+      tap - (firstBeatMs + targetBeat(anchor + i, sounding) * intervalMs),
+    );
     if (Math.abs(offsetMs) > TAP_RULES.toleranceMs) return { offsetMs, grade: 'miss' };
     return { offsetMs, grade: Math.abs(offsetMs) <= TAP_RULES.goodMs ? 'good' : 'ok' };
   });
@@ -102,22 +111,31 @@ function totalDeviation(beats: readonly BeatJudgement[]): number {
  *
  * El golpe de partida es el del primer toque, pero se prueban también sus
  * vecinos: si justo el primer toque se desvió, manda la secuencia entera.
+ *
+ * `sounding` dice en qué pulsos de cada compás se toca (en todos, si no se
+ * dice): tocar en un silencio corre los que vienen, igual que saltarse un golpe.
  */
 export function judgeTapsOnPulse(
   firstBeatMs: number,
   bpm: number,
   tapsMs: readonly number[],
+  sounding: readonly boolean[] = [true],
 ): TapJudgement {
-  if (tapsMs.length === 0) return { beats: [], hits: 0, latencyMs: 0, passed: false };
+  if (tapsMs.length === 0 || !sounding.includes(true))
+    return { beats: [], hits: 0, latencyMs: 0, passed: false };
   const intervalMs = beatIntervalMs(bpm);
   const latencyMs = estimateLatency(firstBeatMs, intervalMs, tapsMs);
   const taps = tapsMs.map((tap) => tap - latencyMs);
 
-  const start = nearestBeat(taps[0], firstBeatMs, intervalMs);
-  let beats = judgeFrom(start, firstBeatMs, intervalMs, taps);
+  const firstBeat = nearestBeat(taps[0], firstBeatMs, intervalMs);
+  // El primer pulso con nota desde el del primer toque.
+  const bar = Math.floor(firstBeat / sounding.length);
+  const before = sounding.slice(0, firstBeat % sounding.length).filter(Boolean).length;
+  const start = bar * sounding.filter(Boolean).length + before;
+  let beats = judgeFrom(start, firstBeatMs, intervalMs, taps, sounding);
   for (const anchor of [start - 1, start + 1]) {
     if (anchor < 0) continue;
-    const candidate = judgeFrom(anchor, firstBeatMs, intervalMs, taps);
+    const candidate = judgeFrom(anchor, firstBeatMs, intervalMs, taps, sounding);
     const better =
       hitsOf(candidate) > hitsOf(beats) ||
       (hitsOf(candidate) === hitsOf(beats) && totalDeviation(candidate) < totalDeviation(beats));

@@ -1,10 +1,20 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Notation } from '@/domain/lessons';
-import { beamedGlyph, figureById, FigureId } from '@/domain/rhythm';
+import {
+  beamedGlyph,
+  figureById,
+  isRestId,
+  WrittenId,
+  writtenItem,
+  writtenName,
+} from '@/domain/rhythm';
 import { spacing } from '@/shared/theme';
 
-import { FIGURE_FRAME, FigureGlyph, glyphOf, GlyphSvg } from './FigureGlyph';
+import { FIGURE_FRAME, GlyphSvg, itemGlyphOf, REST_FRAME } from './FigureGlyph';
+
+/** El dibujo de una figura o de su silencio (con su línea corta: aquí no hay otra). */
+const glyphOf = (id: WrittenId) => itemGlyphOf(writtenItem(id), true);
 
 interface NotationGlyphProps {
   notation: Notation;
@@ -22,7 +32,7 @@ interface NotationGlyphProps {
   framed?: boolean;
 }
 
-/** Figuras escritas: sueltas en fila o unidas por barras. */
+/** Figuras y silencios escritos: sueltos en fila, o figuras unidas por barras. */
 export function NotationGlyph({ notation, space, color, framed = true }: NotationGlyphProps) {
   if (notation.kind === 'beamed') {
     const glyph = beamedGlyph(figureById(notation.figure), notation.count);
@@ -36,11 +46,12 @@ export function NotationGlyph({ notation, space, color, framed = true }: Notatio
     const glyph = glyphOf(notation.figures[0]);
     return (
       <View style={opticalShift((glyph.width / 2 - glyph.ink.x) * space)}>
-        <FigureGlyph figure={notation.figures[0]} space={space} color={color} />
+        <GlyphSvg glyph={glyph} space={space} color={color} />
       </View>
     );
   }
-  const frame = framed ? FIGURE_FRAME : frameOf(notation.figures);
+  const common = notation.figures.every(isRestId) ? REST_FRAME : FIGURE_FRAME;
+  const frame = framed ? common : frameOf(notation.figures);
   // Cada figura mide lo que mide (así el espacio entre ellas es parejo) y
   // baja lo justo para que todas las cabezas queden en la misma línea. Con el
   // marco común la fila mide lo mismo con cualquier figura: las opciones
@@ -55,7 +66,7 @@ export function NotationGlyph({ notation, space, color, framed = true }: Notatio
     >
       {notation.figures.map((figure, index) => (
         <View key={index} style={{ marginTop: (frame.above - glyphOf(figure).head.y) * space }}>
-          <FigureGlyph figure={figure} space={space} color={color} />
+          <GlyphSvg glyph={glyphOf(figure)} space={space} color={color} />
         </View>
       ))}
     </View>
@@ -70,7 +81,7 @@ export function NotationGlyph({ notation, space, color, framed = true }: Notatio
 const opticalShift = (dx: number) => ({ transform: [{ translateX: dx }] });
 
 /** Lo que hay que correr una fila (en píxeles) para centrarla por su tinta. */
-function rowShift(figures: readonly FigureId[], space: number): number {
+function rowShift(figures: readonly WrittenId[], space: number): number {
   let left = 0;
   let area = 0;
   let moment = 0;
@@ -85,7 +96,7 @@ function rowShift(figures: readonly FigureId[], space: number): number {
 }
 
 /** Lo que suben y bajan estas figuras respecto de la línea de sus cabezas. */
-function frameOf(figures: readonly FigureId[]): { above: number; below: number } {
+function frameOf(figures: readonly WrittenId[]): { above: number; below: number } {
   const glyphs = figures.map(glyphOf);
   return {
     above: Math.max(...glyphs.map((glyph) => glyph.head.y)),
@@ -98,7 +109,10 @@ export function notationLabel(notation: Notation): string {
   if (notation.kind === 'beamed') {
     return `${notation.count} ${figureById(notation.figure).name.toLowerCase()}s unidas`;
   }
-  return notation.figures.map((figure) => figureById(figure).name).join(', ');
+  return notation.figures
+    .map(writtenName)
+    .map((name) => name.charAt(0).toUpperCase() + name.slice(1))
+    .join(', ');
 }
 
 const styles = StyleSheet.create({

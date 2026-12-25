@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { FIGURE_DEMO_BPM, meterPulse, Stimulus } from '@/domain/lessons';
-import { barUnitsOf, noteItem } from '@/domain/rhythm';
+import { barUnitsOf, writtenItem } from '@/domain/rhythm';
 import { spacing } from '@/shared/theme';
 
 import { useBarPlayback } from '../../hooks/useBarPlayback';
@@ -19,14 +19,20 @@ interface MeterStimulusProps {
 /**
  * Unos compases que se miran y se escuchan (con la línea roja), de solo
  * pulsos o con figuras. Lo que se pregunta (el número que falta, el
- * indicador, cuál es el fuerte) aparece recién al corregir.
+ * indicador, cuál es el fuerte, el silencio que falta) aparece recién al corregir.
  */
 export function MeterStimulus({ stimulus, player, revealed }: MeterStimulusProps) {
   // Por el mismo reproductor que lo demás: solo suena una cosa a la vez.
   const playback = useBarPlayback(player);
   const { meter, bars } = stimulus;
   const capacity = bars * barUnitsOf(meter);
-  const items = stimulus.kind === 'score' ? stimulus.figures.map((id) => noteItem(id)) : null;
+  const missing = stimulus.kind === 'score' ? stimulus.missing : undefined;
+  const items =
+    stimulus.kind === 'score'
+      ? [...stimulus.figures, ...(missing !== undefined && revealed ? [missing] : [])].map(
+          writtenItem,
+        )
+      : null;
 
   return (
     <View style={styles.container}>
@@ -48,7 +54,9 @@ export function MeterStimulus({ stimulus, player, revealed }: MeterStimulusProps
           items={items}
           capacity={capacity}
           meter={meter}
-          showTimeSignature={revealed}
+          showTimeSignature={revealed || missing !== undefined}
+          // Los pulsos que quedan sin nada encima son los que faltan.
+          showCount={missing !== undefined}
           playhead={playback.playhead}
         />
       )}

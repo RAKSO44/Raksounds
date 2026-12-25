@@ -1,4 +1,4 @@
-import { barUnitsOf, beatUnitsOf, FigureId, Meter, noteItem, QUARTER_UNITS } from '../rhythm';
+import { barUnitsOf, beatUnitsOf, Meter, QUARTER_UNITS, WrittenId, writtenItem } from '../rhythm';
 import { Clip } from './clip';
 import { FIGURE_DEMO_BPM, itemsClip } from './figureTheory';
 import { beatIntervalMs } from './tempo';
@@ -41,16 +41,13 @@ export function meterPulse(meter: Meter) {
   } as const;
 }
 
-/** Figuras dentro de `meter`, sobre su pulso (ver `exerciseClip`, que es siempre 4/4). */
+/** Figuras y silencios dentro de `meter`, sobre su pulso (ver `exerciseClip`, que es siempre 4/4). */
 export function meterClip(
   meter: Meter,
-  figures: readonly FigureId[],
+  written: readonly WrittenId[],
   { countIn = false }: { countIn?: boolean } = {},
 ): Clip {
-  return itemsClip(
-    figures.map((figure) => noteItem(figure)),
-    { ...meterPulse(meter), countIn },
-  );
+  return itemsClip(written.map(writtenItem), { ...meterPulse(meter), countIn });
 }
 
 /**

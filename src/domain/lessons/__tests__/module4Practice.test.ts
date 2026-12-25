@@ -1,12 +1,13 @@
 import {
   barUnitsOf,
   beatStrength,
-  figureById,
   FigureId,
   Meter,
   meterLabel,
   METERS,
   strengthInBar,
+  WrittenId,
+  writtenUnits,
 } from '../../rhythm';
 import { Clip, clipDurationMs } from '../clip';
 import {
@@ -38,8 +39,8 @@ const all = ([id, set]: SetRef) => SEEDS.flatMap((seed) => generatePractice(id, 
 const everything = SETS.flatMap(all);
 const [THREE_FOUR, FOUR_FOUR, SIX_EIGHT] = METERS;
 
-const units = (figures: readonly FigureId[]) =>
-  figures.reduce((sum, id) => sum + figureById(id).units, 0);
+const units = (written: readonly WrittenId[]) =>
+  written.reduce((sum, id) => sum + writtenUnits(id), 0);
 const meterOf = (label: string): Meter => METERS.find((meter) => meterLabel(meter) === label)!;
 
 function choices(matches: (prompt: string) => boolean): ChoiceExercise[] {

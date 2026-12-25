@@ -8,7 +8,7 @@ import {
   meterClip,
   notationFigures,
 } from '@/domain/lessons';
-import { FigureId } from '@/domain/rhythm';
+import { WrittenId } from '@/domain/rhythm';
 import { AnswerOption, answerOptionState } from '@/shared/design-system';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -58,8 +58,8 @@ export function ChoiceExerciseView({
     ? exercise.options.every(isSingleFigure)
     : exercise.options.every((option) => option.label.length <= SHORT_LABEL);
   const { meter } = exercise;
-  const clipOf = (figures: readonly FigureId[]) =>
-    meter === undefined ? exerciseClip(figures) : meterClip(meter, figures);
+  const clipOf = (written: readonly WrittenId[]) =>
+    meter === undefined ? exerciseClip(written) : meterClip(meter, written);
   const silent = exercise.mutedOptions === true && !revealed;
 
   const options = exercise.options.map((option, index) => {
