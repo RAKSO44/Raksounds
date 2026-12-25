@@ -2,7 +2,6 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing,
   Extrapolation,
   interpolate,
   interpolateColor,
@@ -21,7 +20,16 @@ import {
   SCROLL_TOUCH_ACTION,
 } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, elevation, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
+import {
+  controls,
+  easeOut,
+  elevation,
+  motion,
+  radii,
+  spacing,
+  typography,
+  useTheme,
+} from '@/shared/theme';
 
 import { NodeStatus, useStatusTransition } from '../hooks/useStatusTransition';
 import { moduleIcon } from '../labels';
@@ -30,7 +38,7 @@ import { ModuleCardContent } from './ModuleCardContent';
 const D = controls.moduleNodeSize;
 /** Borde de la tarjeta abierta (el círculo sólido no lleva). */
 const BORDER = 2;
-const MORPH = { duration: motion.morph, easing: Easing.out(Easing.cubic) };
+const MORPH = { duration: motion.morph, easing: easeOut };
 /**
  * Un dedo que se queda apoyado sigue contando como toque (el `Tap` de
  * gesture-handler falla por defecto a los 500 ms).

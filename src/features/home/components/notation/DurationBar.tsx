@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
-  Easing,
   FadeIn,
   FadeOut,
   useAnimatedStyle,
@@ -10,11 +9,11 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { figureById, isTied, itemStarts, itemUnits, RhythmItem } from '@/domain/rhythm';
-import { controls, motion, radii, spacing, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, radii, spacing, useTheme } from '@/shared/theme';
 
 const HEIGHT = controls.durationBarHeight;
 const GAP = controls.durationBarSoundGap;
-const SLIDE = { duration: motion.progress, easing: Easing.out(Easing.cubic) };
+const SLIDE = { duration: motion.progress, easing: easeOut };
 
 interface DurationBarProps {
   items: readonly RhythmItem[];

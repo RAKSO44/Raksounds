@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import Animated, {
-  Easing,
   SharedValue,
   useAnimatedProps,
   useSharedValue,
@@ -8,7 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, G, Line, Path } from 'react-native-svg';
 
-import { controls, motion, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, useTheme } from '@/shared/theme';
 
 /** Todo se dibuja en una caja de 100 con la pizza centrada. */
 const C = 50;
@@ -120,7 +119,7 @@ export function Pizza({ fraction, size = controls.pizzaSize }: PizzaProps) {
 
   useEffect(() => {
     if (previous.current === slices) return;
-    const timing = { duration: motion.portion, easing: Easing.out(Easing.cubic) };
+    const timing = { duration: motion.portion, easing: easeOut };
     fromSlices.value = previous.current;
     toSlices.value = slices;
     progress.value = 0;

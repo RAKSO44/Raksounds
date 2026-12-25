@@ -14,7 +14,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { XpAward } from '@/domain/experience';
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, motion, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import { useRollingNumber } from './useRollingNumber';
 import { XpMedal } from './XpMedal';
@@ -67,7 +67,7 @@ function Reward({ points }: { points: number }) {
     drop.value = withTiming(1, { duration: motion.rewardDrop, easing: Easing.in(Easing.quad) });
     burst.value = withDelay(
       motion.rewardDrop,
-      withTiming(1, { duration: motion.rewardBurst, easing: Easing.out(Easing.cubic) }),
+      withTiming(1, { duration: motion.rewardBurst, easing: easeOut }),
     );
     const landed = setTimeout(hapticPressIn, motion.rewardDrop);
     return () => clearTimeout(landed);

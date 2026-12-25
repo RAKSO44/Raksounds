@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -8,7 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { GAUGE_RANGE_CENTS, SingingVerdict, tuningGaugeReading } from '@/domain/singing';
-import { controls, motion, ThemeColors, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, ThemeColors, useTheme } from '@/shared/theme';
 
 import { GaugeEdge, gaugeMarkerStyle, GaugeScale } from './GaugeScale';
 
@@ -52,7 +51,7 @@ export function TuningGauge({ centsOff, verdict, targetLabel }: TuningGaugeProps
   useEffect(() => {
     progress.value = withDelay(
       motion.sheet,
-      withTiming(1, { duration: motion.gauge, easing: Easing.out(Easing.cubic) }),
+      withTiming(1, { duration: motion.gauge, easing: easeOut }),
     );
   }, [progress]);
 

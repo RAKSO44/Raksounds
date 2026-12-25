@@ -1,13 +1,8 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { controls, motion, radii, spacing, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, radii, spacing, useTheme } from '@/shared/theme';
 
 interface ExerciseProgressBarProps {
   /** Ejercicios ya respondidos. */
@@ -33,7 +28,7 @@ export function ExerciseProgressBar({ completed, total }: ExerciseProgressBarPro
   useEffect(() => {
     progress.value = withTiming(target, {
       duration: motion.progress,
-      easing: Easing.out(Easing.cubic),
+      easing: easeOut,
     });
   }, [progress, target]);
 

@@ -11,7 +11,6 @@ import {
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import Animated, {
-  Easing,
   FadeIn,
   FadeOut,
   useAnimatedStyle,
@@ -19,7 +18,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { controls, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 /** Ícono con el que puede cerrar una definición ("¡Esa referencia es el pulso! ♥"). */
 export type TipIcon = 'heart';
@@ -194,7 +193,7 @@ export function TooltipHost({ children, onReveal }: TooltipHostProps) {
     reserved.value =
       overflow >= reserved.value
         ? overflow
-        : withTiming(overflow, { duration: motion.sheet, easing: Easing.out(Easing.cubic) });
+        : withTiming(overflow, { duration: motion.sheet, easing: easeOut });
   }, [overflow, reserved]);
 
   useEffect(() => {

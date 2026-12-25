@@ -1,13 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { controls, motion, spacing } from '@/shared/theme';
+import { controls, easeOut, motion, spacing } from '@/shared/theme';
 
 import { TipCard, TipText, useTooltip } from './TooltipHost';
 
@@ -40,7 +35,7 @@ export function InlineTip({ tipKey, text }: InlineTipProps) {
   useEffect(() => {
     progress.value = withTiming(open ? 1 : 0, {
       duration: motion.reveal,
-      easing: Easing.out(Easing.cubic),
+      easing: easeOut,
     });
     if (open) {
       // Un fotograma después, cuando la tarjeta ya se midió con su alto final.

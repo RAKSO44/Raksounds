@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing,
   interpolate,
   SharedValue,
   useAnimatedStyle,
@@ -11,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { hapticTick } from '@/shared/haptics';
-import { controls, motion, typography, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, typography, useTheme } from '@/shared/theme';
 
 interface NumberWheelProps {
   values: readonly number[];
@@ -25,7 +24,7 @@ interface NumberWheelProps {
 
 const ROW = controls.numberWheelRow;
 /** Al soltar, se asienta en su número con una salida suave (sin rebote). */
-const SETTLE = { duration: motion.enter, easing: Easing.out(Easing.cubic) };
+const SETTLE = { duration: motion.enter, easing: easeOut };
 
 /**
  * Un número del indicador de compás que gira como una rueda (la hora del

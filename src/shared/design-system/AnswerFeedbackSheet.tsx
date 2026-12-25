@@ -1,15 +1,11 @@
 import { ComponentProps, ReactNode, useEffect, useRef, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import {
   controls,
+  easeOut,
   motion,
   radii,
   spacing,
@@ -126,7 +122,7 @@ export function AnswerFeedbackSheet({
     if (!measured.current) return;
     translateY.value = withTiming(visible ? 0 : height, {
       duration: motion.sheet,
-      easing: Easing.out(Easing.cubic),
+      easing: easeOut,
     });
   }, [visible, height, translateY]);
 

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing,
   FadeIn,
   FadeInUp,
   useAnimatedStyle,
@@ -21,7 +20,7 @@ import {
   SCROLL_TOUCH_ACTION,
 } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { CHORD_FUNCTION_LABELS } from '../labels';
 import { useNoteFormatter } from '../hooks/useNoteFormatter';
@@ -205,7 +204,7 @@ function PianoKey({
     if (!interactive) return;
     tint.value = withDelay(
       motion.enter + Math.max(0, order) * motion.stagger,
-      withTiming(1, { duration: motion.enter, easing: Easing.out(Easing.cubic) }),
+      withTiming(1, { duration: motion.enter, easing: easeOut }),
     );
   }, [interactive, order, tint]);
 
