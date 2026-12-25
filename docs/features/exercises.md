@@ -24,6 +24,11 @@ Reglas de negocio clave:
   aguda posible (base + 8ª) caiga dentro del banco de muestras C4–C6.
 - Corregir es un paso explícito: "Confirmar" solo se habilita con una opción elegida y,
   tras corregir, el MISMO botón pasa a decir "Continuar".
+- **Reintentar** (2026-12-25): tras un fallo, "Reintentar" repite el mismo ejercicio
+  las veces que haga falta, y "Saltar" lo deja atrás. No cambia la nota: el resumen lo
+  cuenta aparte ("Corregidas al reintentar"). Aquí no hay repaso final.
+- La barra superior sube al acertar, no al continuar (`useRoundProgress`; reglas en
+  `home.md`). En la entonación un "casi" también la mueve.
 - Al terminar la ronda se REEMPLAZA la pantalla del ejercicio por la de
   resultados (`exercise/summary`): aciertos, tiempo medio y repeticiones medias por
   pregunta (cuántas veces hubo que volver a oír una nota YA escuchada),
@@ -109,22 +114,23 @@ gesture-handler lo pone en `none` y la página no se desplaza.
 Los ejercicios dan por sabidos temas que se enseñan en el Home. **Nada se
 bloquea**, pero la app lo dice en tres sitios:
 
-- **Al entrar por primera vez** a un tipo de ejercicio sin haber visto lo que
-  usa su nivel 1, un panel ("Antes de empezar", `PracticeAdviceSheet`)
-  recomienda los módulos del ejercicio. "Practicar igual" entra y no vuelve a
-  salir. Va antes del permiso del micrófono.
+- **Al confirmar un nivel** del que falta ver algo en la ruta, un panel ("Antes del
+  nivel 2", `PracticeAdviceSheet`) lista solo lo que falta para ESE nivel. "Practicar
+  igual" entra, y ese nivel no vuelve a avisar. Entrar a un tipo de ejercicio ya no
+  avisa de nada (2026-12-25): frenaba antes de ver los niveles, y el nivel 1 podía
+  estar al alcance.
 - **En la pantalla de niveles**, la brújula de la cabecera (`CompassIcon`, en
   vez del "?", que no gustó) abre "¿Dónde se aprende?" (`LevelModulesSheet`). Las
   filas de niveles no lo muestran (pedido del usuario).
-- **En la ruta**, al completar el módulo que faltaba: "¡Ya puedes practicarlo!",
-  con los ejercicios y niveles que se alcanzaron (`PracticeMilestoneSheet`).
-  Una sola vez por nivel. Tocar un ejercicio lleva a sus niveles.
+- **En la ruta**, al completar el módulo que faltaba: "¡Ya puedes practicarlo!"
+  (`PracticeMilestoneSheet`), una sola vez por nivel. Dice hasta dónde se está listo
+  ("Por ahora, solo el nivel 1"; más adelante, "Ya puedes subir al nivel 2"), porque
+  sin eso parecía que ya se podía con todos. Tocarlo lleva a los niveles con ese ya
+  elegido. El nivel 1 de "Entonación de notas" es repetir una nota: basta el Módulo 1.
 
-**Los dos primeros muestran la MISMA lista** (`exerciseModules`, pedido del
-usuario): todos los módulos que usa el ejercicio, con lo que hace falta antes,
-por etapa y con los niveles que lo necesitan ("Desde el nivel 2"). Antes uno
-enseñaba lo que faltaba para el nivel 1 y el otro solo lo que estrena cada
-nivel, y parecía un error. Excepción a `requires`: las cuatríadas (nivel 5 de
+**La brújula** muestra todos los módulos que usa el ejercicio, con lo que hace falta
+antes, por etapa y con los niveles que lo necesitan ("Desde el nivel 2").
+Excepción a `requires`: las cuatríadas (nivel 5 de
 entonación de notas) no piden las funciones armónicas, que la ruta explica antes
 pero no hacen falta para oír una 7ª.
 

@@ -16,6 +16,7 @@ import {
   FigureSpan,
   isFull,
   lockedBar,
+  Prolongation,
   RhythmBar,
   WrittenId,
   writtenIdOf,
@@ -56,7 +57,7 @@ export function FillBarExerciseView({
 }: ExerciseViewProps<FillBarExercise>) {
   const { colors } = useTheme();
   const [bar, setBar] = useState(() => lockedBar(exercise.capacity, exercise.given));
-  const figures = bar.figures.map(writtenIdOf);
+  const figures = barItems(bar).map(writtenIdOf);
   // Por el mismo reproductor que lo demás: solo suena una cosa a la vez.
   const playback = useBarPlayback(player);
   const { stop } = playback;
@@ -71,7 +72,7 @@ export function FillBarExerciseView({
       setBar(next);
       // Lo que sonaba ya no es lo que hay en la barra.
       stop();
-      const placed = next.figures.map(writtenIdOf);
+      const placed = barItems(next).map(writtenIdOf);
       answer.current(isFull(next) ? { kind: 'bar', figures: placed } : null);
     },
     [stop],
@@ -115,6 +116,7 @@ export function FillBarExerciseView({
         capacity={exercise.capacity}
         meter={meter}
         given={exercise.given}
+        tools={exercise.tools}
         disabled={revealed}
         onChange={handleChange}
         player={player}
@@ -143,6 +145,7 @@ export function FillBarExerciseView({
       {!revealed && (
         <Text style={[styles.hint, { color: colors.textSecondary }]}>
           Toca o arrastra las figuras. Mantén presionada una para quitarla.
+          {exercise.tools !== undefined && ` ${toolsHint(exercise.tools)}`}
         </Text>
       )}
 
@@ -163,6 +166,17 @@ export function FillBarExerciseView({
       )}
     </View>
   );
+}
+
+const TOOL_HINTS: Record<Prolongation, string> = {
+  dot: 'Puntillo',
+  tie: 'Ligadura',
+};
+
+/** "Enciende Puntillo o Ligadura y toca una figura de la barra para ponérselo." */
+function toolsHint(tools: readonly Prolongation[]): string {
+  const names = tools.map((tool) => TOOL_HINTS[tool]).join(' o ');
+  return `Enciende ${names} y toca una figura del compás.`;
 }
 
 interface ExampleBarProps {

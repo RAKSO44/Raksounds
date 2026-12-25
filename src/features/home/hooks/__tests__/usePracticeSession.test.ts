@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { LessonAnswer, LessonExercise } from '@/domain/lessons';
 
@@ -31,61 +31,106 @@ describe('usePracticeSession', () => {
     await act(() => result.current.confirm());
 
     expect(result.current.isCorrect).toBe(false);
-    expect(result.current.score).toBe(1);
-    expect(result.current.failed).toEqual([2]);
+    // El acierto movió la barra al comprobar; el fallo no la mueve todavía.
+    expect(result.current.completed).toBe(1);
   });
 
-  it('en una lección, el fallo vuelve al final hasta acertarlo y no cuenta a la primera', async () => {
-    const { result } = await renderHook(() => usePracticeSession('figures', 11, null, 'lesson1'));
-    const answer = async (value: LessonAnswer) => {
+  /** Una lección con atajos para responder. */
+  async function lesson() {
+    const { result } = await renderHook(() => usePracticeSession('figures', 11, 'lesson1'));
+    const check = async (value: LessonAnswer) => {
       await act(() => result.current.setAnswer(value));
       await act(() => result.current.confirm());
-      await act(() => result.current.advance());
     };
-    const wrong: LessonAnswer = { kind: 'option', id: 'ninguna' };
-    const current = () => {
+    const next = () => act(() => result.current.advance());
+    const right = () => {
       if (result.current.exercise === null) throw new Error();
-      return result.current.exercise;
+      return rightAnswer(result.current.exercise);
     };
+    return { result, check, next, right };
+  }
+  const WRONG: LessonAnswer = { kind: 'option', id: 'ninguna' };
 
-    await answer(wrong); // el 1, fallado
-    expect(result.current.exercises).toHaveLength(13);
-    while (!result.current.reviewing) await answer(rightAnswer(current()));
-    expect(result.current.score).toBe(11);
-    expect(current().position).toBe(1);
+  it('un fallo se reintenta ahí mismo las veces que haga falta, con el mismo ejercicio', async () => {
+    const { result, check, next, right } = await lesson();
+    const failed = result.current.exercise;
+    for (let i = 0; i < 3; i += 1) {
+      await check(WRONG);
+      expect(result.current.isCorrect).toBe(false);
+      expect(result.current.completed).toBe(0);
+      await act(() => result.current.retry());
+      expect(result.current).toMatchObject({ phase: 'answering', answer: null, attempt: i + 1 });
+      expect(result.current.exercise).toBe(failed);
+    }
+    await check(right());
+    expect(result.current).toMatchObject({ isCorrect: true, completed: 1 });
 
-    await answer(wrong); // se vuelve a fallar: vuelve otra vez
-    expect(result.current.finalScore).toBeNull();
-    expect(current().position).toBe(1);
-    await answer(rightAnswer(current()));
-
-    expect(result.current.score).toBe(result.current.total);
-    expect(result.current.finalScore).toBe(11);
+    await next();
+    expect(result.current).toMatchObject({ index: 1, attempt: 0, completed: 1 });
+    while (result.current.outcome === null) {
+      await check(right());
+      await next();
+    }
+    // La lección no se alarga, y corregir no lo vuelve un acierto a la primera.
+    expect(result.current.exercises).toHaveLength(12);
+    expect(result.current.outcome).toEqual({ correct: 11, failed: [1], corrected: [1] });
   });
 
-  it('tocar con el pulso vuelve una sola vez: fallarlo otra vez no atasca la lección', async () => {
-    const { result } = await renderHook(() => usePracticeSession('meter', 11, null, 'lesson1'));
-    const answer = async (value: LessonAnswer) => {
-      await act(() => result.current.setAnswer(value));
-      await act(() => result.current.confirm());
-      await act(() => result.current.advance());
-    };
-    const miss: LessonAnswer = { kind: 'tap', passed: false };
-    while (!result.current.reviewing) {
-      const exercise = result.current.exercise;
-      if (exercise === null) throw new Error();
-      await answer(exercise.mechanic === 'tap' ? miss : rightAnswer(exercise));
+  it('corregir es opcional: se puede seguir sin reintentar o a mitad de un reintento', async () => {
+    const { result, check, next } = await lesson();
+    await next(); // sin responder no se puede saltar
+    expect(result.current.index).toBe(0);
+
+    await check(WRONG);
+    await next();
+    expect(result.current).toMatchObject({ index: 1, completed: 1 });
+
+    await check(WRONG);
+    await act(() => result.current.retry());
+    await next(); // el segundo golpe de un doble toque en "Reintentar"
+    expect(result.current).toMatchObject({ index: 1, attempt: 1 });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    await next();
+    expect(result.current).toMatchObject({ index: 2, completed: 2, phase: 'answering' });
+  });
+
+  it('la barra se llena al acertar el último, y el resultado sale en el acto', async () => {
+    const { result, check, next, right } = await lesson();
+    for (let i = 0; i < 11; i += 1) {
+      await check(right());
+      await next();
     }
-    expect(result.current.exercises).toHaveLength(14);
+    expect(result.current.completed).toBe(11);
+    await check(right());
+    expect(result.current.completed).toBe(12);
+    await next();
+    expect(result.current.outcome).toEqual({ correct: 12, failed: [], corrected: [] });
+  });
 
-    await answer(miss);
-    await answer({ kind: 'tap', passed: true });
+  it('si el último queda fallado, la barra se llena antes de mostrar el resultado', async () => {
+    const { result, check, next, right } = await lesson();
+    for (let i = 0; i < 11; i += 1) {
+      await check(right());
+      await next();
+    }
+    await check(WRONG);
+    expect(result.current.completed).toBe(11);
+    await next();
+    expect(result.current).toMatchObject({ completed: 12, ending: true, outcome: null });
+    // Mientras se llena ya no se puede volver atrás.
+    await act(() => result.current.retry());
+    expect(result.current.attempt).toBe(0);
+    await waitFor(() => expect(result.current.outcome?.failed).toEqual([12]));
+  });
 
-    expect(result.current.exercises).toHaveLength(14);
-    expect(result.current.finalScore).toBe(10);
-    expect(result.current.recovered).toBe(1);
-    // La barra de progreso termina llena igual.
-    expect(result.current.settled).toBe(result.current.total);
+  it('un repaso trae solo lo fallado y también se corrige en el momento', async () => {
+    const review = { positions: [1, 4], from: 11 };
+    const { result } = await renderHook(() => usePracticeSession('figures', 99, 'lesson1', review));
+    expect(result.current.exercises.map(({ position }) => position)).toEqual([1, 4]);
+    await act(() => result.current.setAnswer(WRONG));
+    await act(() => result.current.confirm());
+    await act(() => result.current.retry());
+    expect(result.current).toMatchObject({ index: 0, attempt: 1, phase: 'answering' });
   });
 });
 

@@ -59,18 +59,11 @@ function nearestBeat(timeMs: number, firstBeatMs: number, intervalMs: number): n
 
 /**
  * Estima la latencia constante: la mediana del desvío de cada toque respecto a
- * su golpe más cercano (la mediana ignora un toque suelto muy desviado).
+ * su golpe (la mediana ignora un toque suelto muy desviado).
  */
-export function estimateLatency(
-  firstBeatMs: number,
-  intervalMs: number,
-  tapsMs: readonly number[],
-): number {
-  if (tapsMs.length < MIN_TAPS_FOR_LATENCY) return 0;
-  const offsets = tapsMs.map(
-    (tap) => tap - (firstBeatMs + nearestBeat(tap, firstBeatMs, intervalMs) * intervalMs),
-  );
-  return Math.min(TAP_RULES.latency.maxMs, Math.max(TAP_RULES.latency.minMs, median(offsets)));
+export function estimateLatency(offsetsMs: readonly number[]): number {
+  if (offsetsMs.length < MIN_TAPS_FOR_LATENCY) return 0;
+  return Math.min(TAP_RULES.latency.maxMs, Math.max(TAP_RULES.latency.minMs, median(offsetsMs)));
 }
 
 /** El pulso (desde 0) en el que cae el toque número `n` de un ritmo que se repite. */
@@ -79,20 +72,33 @@ function targetBeat(n: number, sounding: readonly boolean[]): number {
   return Math.floor(n / beats.length) * sounding.length + beats[n % beats.length];
 }
 
+interface Reading {
+  readonly beats: readonly BeatJudgement[];
+  readonly latencyMs: number;
+}
+
+/**
+ * Los toques, leídos como si el primero fuera la nota número `anchor`. Sin
+ * `knownLatencyMs`, la latencia se mide contra las notas de ESA lectura.
+ */
 function judgeFrom(
   anchor: number,
   firstBeatMs: number,
   intervalMs: number,
   tapsMs: readonly number[],
   sounding: readonly boolean[],
-): BeatJudgement[] {
-  return tapsMs.map((tap, i): BeatJudgement => {
-    const offsetMs = Math.round(
-      tap - (firstBeatMs + targetBeat(anchor + i, sounding) * intervalMs),
-    );
+  knownLatencyMs: number | null,
+): Reading {
+  const raw = tapsMs.map(
+    (tap, i) => tap - (firstBeatMs + targetBeat(anchor + i, sounding) * intervalMs),
+  );
+  const latencyMs = knownLatencyMs ?? estimateLatency(raw);
+  const beats = raw.map((offset): BeatJudgement => {
+    const offsetMs = Math.round(offset - latencyMs);
     if (Math.abs(offsetMs) > TAP_RULES.toleranceMs) return { offsetMs, grade: 'miss' };
     return { offsetMs, grade: Math.abs(offsetMs) <= TAP_RULES.goodMs ? 'good' : 'ok' };
   });
+  return { beats, latencyMs };
 }
 
 function hitsOf(beats: readonly BeatJudgement[]): number {
@@ -100,7 +106,7 @@ function hitsOf(beats: readonly BeatJudgement[]): number {
 }
 
 function totalDeviation(beats: readonly BeatJudgement[]): number {
-  return beats.reduce((sum, beat) => sum + Math.abs(beat.offsetMs ?? 0), 0);
+  return beats.reduce((sum, beat) => sum + Math.abs(beat.offsetMs), 0);
 }
 
 /**
@@ -114,39 +120,65 @@ function totalDeviation(beats: readonly BeatJudgement[]): number {
  *
  * `sounding` dice en qué pulsos de cada compás se toca (en todos, si no se
  * dice): tocar en un silencio corre los que vienen, igual que saltarse un golpe.
+ *
+ * Con `everyNote` (ritmos con corcheas), además, ninguna nota del compás puede fallarse en todas sus
+ * vueltas: eso no es un descuido, es que esa nota no se está leyendo bien (la
+ * corchea que entra antes de tiempo porque no se contó el puntillo).
  */
 export function judgeTapsOnPulse(
   firstBeatMs: number,
   bpm: number,
   tapsMs: readonly number[],
   sounding: readonly boolean[] = [true],
+  { everyNote = false }: { everyNote?: boolean } = {},
 ): TapJudgement {
   if (tapsMs.length === 0 || !sounding.includes(true))
     return { beats: [], hits: 0, latencyMs: 0, passed: false };
   const intervalMs = beatIntervalMs(bpm);
-  const latencyMs = estimateLatency(firstBeatMs, intervalMs, tapsMs);
-  const taps = tapsMs.map((tap) => tap - latencyMs);
+  const notes = sounding.filter(Boolean).length;
 
-  const firstBeat = nearestBeat(taps[0], firstBeatMs, intervalMs);
-  // El primer pulso con nota desde el del primer toque.
+  // La latencia se mide contra el golpe más cercano. Con corcheas no sirve: un
+  // altavoz Bluetooth se retrasa más de medio sitio y el más cercano ya es el
+  // siguiente. Ahí se mide contra las notas del ritmo, que al ser desiguales no
+  // dejan confundir una lectura con otra.
+  const latency = everyNote
+    ? null
+    : estimateLatency(
+        tapsMs.map(
+          (tap) => tap - (firstBeatMs + nearestBeat(tap, firstBeatMs, intervalMs) * intervalMs),
+        ),
+      );
+  const read = (anchorNote: number) =>
+    judgeFrom(anchorNote, firstBeatMs, intervalMs, tapsMs, sounding, latency);
+
+  const firstBeat = nearestBeat(tapsMs[0] - (latency ?? 0), firstBeatMs, intervalMs);
+  // La primera nota desde el pulso del primer toque.
   const bar = Math.floor(firstBeat / sounding.length);
   const before = sounding.slice(0, firstBeat % sounding.length).filter(Boolean).length;
-  const start = bar * sounding.filter(Boolean).length + before;
-  let beats = judgeFrom(start, firstBeatMs, intervalMs, taps, sounding);
-  for (const anchor of [start - 1, start + 1]) {
-    if (anchor < 0) continue;
-    const candidate = judgeFrom(anchor, firstBeatMs, intervalMs, taps, sounding);
-    const better =
-      hitsOf(candidate) > hitsOf(beats) ||
-      (hitsOf(candidate) === hitsOf(beats) && totalDeviation(candidate) < totalDeviation(beats));
-    if (better) beats = candidate;
+  const start = bar * notes + before;
+  let anchor = start;
+  let best = read(start);
+  for (const other of [start - 1, start + 1]) {
+    if (other < 0) continue;
+    const candidate = read(other);
+    const more = hitsOf(candidate.beats) - hitsOf(best.beats);
+    if (more > 0 || (more === 0 && totalDeviation(candidate.beats) < totalDeviation(best.beats))) {
+      best = candidate;
+      anchor = other;
+    }
   }
 
+  const { beats, latencyMs } = best;
   const hits = hitsOf(beats);
+  const heardNotes = new Set(
+    beats.flatMap(({ grade }, i) => (grade === 'miss' ? [] : [(anchor + i) % notes])),
+  );
   return {
     beats,
     hits,
     latencyMs,
-    passed: hits >= Math.ceil(tapsMs.length * TAP_RULES.passRatio),
+    passed:
+      hits >= Math.ceil(tapsMs.length * TAP_RULES.passRatio) &&
+      (!everyNote || heardNotes.size === Math.min(notes, tapsMs.length)),
   };
 }

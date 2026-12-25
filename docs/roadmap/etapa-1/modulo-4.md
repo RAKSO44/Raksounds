@@ -102,7 +102,8 @@ Dividida como el Módulo 3, para no meter mucha información nueva de golpe:
   capacidad y el pulso del indicador.
 - **Sin 2/4, y el 2 nunca es opción falsa** al contar pulsos de oído: el
   semifuerte del 4 lo haría defendible. Se usa el 5.
-- **Los fallos vuelven al final** hasta acertarlos, como en el Módulo 3, salvo
+- **Cambió el 2026-12-25** (`docs/features/home.md`): los fallos se corrigen en el momento o en "Repasar fallos", y la lección se completa con el 80 % resuelto. Antes: 
+  **los fallos vuelven al final** hasta acertarlos, como en el Módulo 3, salvo
   el TAP, que vuelve UNA vez: con la latencia de unos audífonos Bluetooth
   alguien podría no salir nunca de la lección.
 

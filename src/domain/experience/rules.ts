@@ -70,8 +70,7 @@ export function xpForAttempt(
       if (ref.set === 'mixed') return awards({ Base: XP.mixedBase, ...bonuses(score) });
       // Repetir algo ya completado no lleva extras.
       if (firstTimePaid) return awards({ Base: XP.practiceBase });
-      // Una lección se termina acertándolo todo; la práctica única pide un mínimo.
-      const completed = ref.set !== null || isPracticePassed(score.correct, score.total);
+      const completed = isPracticePassed(score.correct + score.corrected, score.total);
       return awards({
         Base: XP.practiceBase,
         PrimeraVez: completed ? XP.practiceFirstTime : 0,
@@ -91,7 +90,7 @@ export function xpForAttempt(
 }
 
 export interface RetryContext {
-  /** Fallos recuperados en este reintento. */
+  /** Fallos sin corregir que se resolvieron en este repaso. */
   readonly recovered: number;
   /** Con lo recuperado, la práctica queda completada. */
   readonly passed: boolean;
@@ -103,7 +102,7 @@ export interface RetryContext {
   readonly bonusPaid: number;
 }
 
-/** Puntos de "Reintentar fallos": completa lo que le faltó cobrar al intento. */
+/** Puntos de "Repasar fallos": completa lo que le faltó cobrar al intento. */
 export function xpForRetry(retry: RetryContext): XpAward[] {
   if (retry.wasReview) return [];
   return awards({

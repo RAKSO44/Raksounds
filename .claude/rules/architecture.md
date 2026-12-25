@@ -35,6 +35,9 @@ Reglas concretas:
 - Excepción al barrel: `infrastructure/audio/` se importa por archivo
   (`@/infrastructure/audio/pianoPlayer`). Cada archivo crea una instancia
   única con su motor nativo; un barrel las crearía TODAS al importar una.
+- Las features navegan con `useScreenRouter` (`shared/navigation/`), nunca con el
+  `useRouter` de Expo Router (lo exige ESLint): solo actúa con su pantalla al
+  frente, así un doble toque no abre dos pantallas ni retrocede dos.
 - Cada módulo expone su API pública vía `index.ts` (barrel); desde fuera del
   módulo se importa del barrel, no de archivos internos.
 

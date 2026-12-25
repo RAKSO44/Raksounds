@@ -1,5 +1,5 @@
 import { ExerciseKind } from '@/domain/ear-training';
-import { PathModule } from '@/domain/lessons';
+import { exerciseModules, PathModule } from '@/domain/lessons';
 import { SingingKind } from '@/domain/singing';
 import { BottomSheet, CompassIcon } from '@/shared/design-system';
 import { controls } from '@/shared/theme';
@@ -26,6 +26,7 @@ export function LevelModulesSheet({ mode, onOpenModule, onClose }: LevelModulesS
     >
       <ModuleGuideList
         mode={mode}
+        modules={exerciseModules(mode)}
         onOpen={(module, sheet) => sheet.leave(() => onOpenModule(module))}
       />
     </BottomSheet>

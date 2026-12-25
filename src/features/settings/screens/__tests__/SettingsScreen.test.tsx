@@ -7,6 +7,11 @@ import { ThemeProvider } from '@/shared/theme';
 
 import { SettingsScreen } from '../SettingsScreen';
 
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
+  useNavigation: () => ({ isFocused: () => true }),
+}));
+
 function Providers({ children }: { children: ReactNode }) {
   return (
     <SafeAreaProvider

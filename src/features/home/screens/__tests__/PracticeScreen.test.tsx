@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 
-import { generatePractice, generateVariant, LessonExercise, noteMidi } from '@/domain/lessons';
+import { generatePractice, generateReview, LessonExercise, noteMidi } from '@/domain/lessons';
 import { figureById, FigureId } from '@/domain/rhythm';
 import { EMPTY_DATABASE, totalXp } from '@/domain/experience';
 import { useExperienceStore } from '@/shared/experience';
@@ -27,9 +27,11 @@ function Providers({ children }: { children: ReactNode }) {
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
 let mockModule = 'notes';
+let mockExtra: Record<string, string> = {};
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true }),
   useRouter: () => ({ push: jest.fn(), back: mockBack, replace: mockReplace }),
-  useLocalSearchParams: () => ({ module: mockModule }),
+  useLocalSearchParams: () => ({ module: mockModule, ...mockExtra }),
 }));
 
 const mockNoteOn = jest.fn((_midi: number) => 1);
@@ -58,6 +60,7 @@ const WRONG = first.options.find((option) => option.id !== RIGHT)!.label;
 beforeEach(() => {
   useExperienceStore.setState({ database: EMPTY_DATABASE });
   mockModule = 'notes';
+  mockExtra = {};
   jest.spyOn(Date, 'now').mockReturnValue(SEED);
   mockSoundEffects.play.mockClear();
   mockBack.mockClear();
@@ -152,7 +155,40 @@ describe('PracticeScreen', () => {
     expect(mockBack).toHaveBeenCalled();
   });
 
-  it('una lección: el fallo vuelve al final tras un aviso, y al terminar queda completada', async () => {
+  const press = (user: ReturnType<typeof userEvent.setup>, name: string) =>
+    user.press(screen.getByRole('button', { name }));
+  const solve = async (user: ReturnType<typeof userEvent.setup>, exercise: LessonExercise) => {
+    for (const label of rightLabels(exercise)) await user.press(screen.getByLabelText(label));
+    await press(user, 'Comprobar');
+    expect(screen.getByText('¡Bien hecho!')).toBeTruthy();
+  };
+  const bar = () => screen.getByRole('progressbar').props.accessibilityValue;
+
+  it('al fallar se puede reintentar ahí mismo o saltar, y la barra avanza al acertar', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    expect(bar()).toMatchObject({ now: 0, max: 15 });
+
+    await user.press(screen.getByLabelText(WRONG));
+    await press(user, 'Comprobar');
+    expect(bar()).toMatchObject({ now: 0 });
+    await press(user, 'Reintentar');
+    // El mismo ejercicio, vacío, y con salida si no se quiere corregir.
+    expect(screen.getByText(first.prompt)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Comprobar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Saltar' })).toBeTruthy();
+
+    await user.press(screen.getByLabelText(WRONG));
+    await press(user, 'Comprobar');
+    await press(user, 'Reintentar');
+    await solve(user, first);
+    expect(bar()).toMatchObject({ now: 1 });
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+    await press(user, 'Continuar');
+    expect(bar()).toMatchObject({ now: 1 });
+  });
+
+  it('una lección termina con sus fallos corregidos o no, y dice qué queda por repasar', async () => {
     mockModule = 'figures';
     useLessonProgressStore.setState({ modules: {} });
     const user = userEvent.setup();
@@ -160,34 +196,61 @@ describe('PracticeScreen', () => {
     const lesson = generatePractice('figures', SEED, 'lesson1');
     const [failed] = lesson;
     if (failed.mechanic !== 'choice') throw new Error();
-    const press = (name: string) => user.press(screen.getByRole('button', { name }));
-    const solve = async (exercise: LessonExercise) => {
-      for (const label of rightLabels(exercise)) await user.press(screen.getByLabelText(label));
-      await press('Comprobar');
-      expect(screen.getByText('¡Bien hecho!')).toBeTruthy();
-      await press('Continuar');
-    };
 
-    await press('Continuar'); // la introducción
+    await press(user, 'Continuar'); // la introducción
     const wrong = failed.options.find((option) => option.id !== failed.answer)!;
     await user.press(screen.getByLabelText(wrong.label));
-    await press('Comprobar');
-    await press('Continuar');
-    for (const exercise of lesson.slice(1)) await solve(exercise);
+    await press(user, 'Comprobar');
+    await press(user, 'Continuar');
+    for (const exercise of lesson.slice(1)) {
+      await solve(user, exercise);
+      await press(user, 'Continuar');
+    }
 
-    expect(screen.getByText(/Repasemos/)).toBeTruthy();
-    expect(mockReplace).not.toHaveBeenCalled();
-    await press('Continuar');
-    await solve(generateVariant('figures', 'lesson1', failed, SEED + 1000));
-
+    expect(mockReplace).toHaveBeenCalledTimes(1);
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/lesson/result',
-      params: { module: 'figures', set: 'lesson1', score: '11', activity: expect.any(String) },
+      params: {
+        module: 'figures',
+        set: 'lesson1',
+        score: '11',
+        failed: '1',
+        pending: '1',
+        from: String(SEED),
+        activity: expect.any(String),
+      },
     });
+    // 11 de 12 pasa del 80 %: completada, con 15 de la lección y 3 de precisión.
     expect(useLessonProgressStore.getState().modules.figures?.completedSets).toEqual(['lesson1']);
-    // 15 por la lección nueva, 3 por sus aciertos y 1 por corregir el fallo.
-    expect(totalXp(useExperienceStore.getState().database)).toBe(19);
+    expect(totalXp(useExperienceStore.getState().database)).toBe(18);
   }, 30_000);
+
+  it('el repaso recupera lo pendiente y conserva los aciertos a la primera', async () => {
+    mockModule = 'figures';
+    // De los fallos 1 y 2, el 2 ya se había corregido en el momento.
+    mockExtra = { set: 'lesson1', review: '1,2', pending: '1', score: '10', from: '77' };
+    const user = userEvent.setup();
+    await renderScreen();
+    expect(screen.getByText(/Repaso$/)).toBeTruthy();
+    const review = generateReview({
+      id: 'figures',
+      set: 'lesson1',
+      from: 77,
+      positions: [1, 2],
+      seed: SEED,
+    });
+    for (const exercise of review) {
+      await solve(user, exercise);
+      await press(user, 'Continuar');
+    }
+    expect(mockReplace.mock.calls[0][0].params).toMatchObject({
+      score: '10',
+      failed: '',
+      pending: '',
+      gained: '1',
+      from: '77',
+    });
+  });
 });
 
 /** Lo que hay que tocar, en orden, para responder bien un ejercicio de figuras. */

@@ -15,6 +15,7 @@ import { spacing } from '@/shared/theme';
 import { singingTargetLabel, tendencyLabel } from '../labels';
 import {
   ACCURACY_TONES,
+  correctedLabel,
   formatAccuracy,
   formatSeconds,
   ROUND_TITLES,
@@ -92,9 +93,7 @@ export function SingingSummaryView({ summary, awards }: SingingSummaryViewProps)
 /** Los "casi" (½ punto) se nombran para que el porcentaje cuadre; lo corregido no suma. */
 function hitsLabel(summary: SingingSummary): string {
   const close = summary.closeCount > 0 ? ` · ${summary.closeCount} casi (½ punto)` : '';
-  const corrected =
-    summary.correctedCount > 0 ? `\nCorregidas al reintentar: ${summary.correctedCount}` : '';
-  return `${summary.correctCount} de ${summary.total} correctas${close}${corrected}`;
+  return `${summary.correctCount} de ${summary.total} correctas${close}${correctedLabel(summary.correctedCount)}`;
 }
 
 const styles = StyleSheet.create({

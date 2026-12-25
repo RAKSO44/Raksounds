@@ -14,6 +14,7 @@ import { spacing } from '@/shared/theme';
 import { INTERVAL_COMPACT_LABELS } from '../labels';
 import {
   ACCURACY_TONES,
+  correctedLabel,
   formatAccuracy,
   formatSeconds,
   ROUND_TITLES,
@@ -41,7 +42,7 @@ export function RoundSummaryView({ summary, awards }: RoundSummaryViewProps) {
       <ResultHero
         awards={awards}
         title={ROUND_TITLES[outcome]}
-        caption={`${summary.correctCount} de ${summary.total} correctas`}
+        caption={`${summary.correctCount} de ${summary.total} correctas${correctedLabel(summary.correctedCount)}`}
       />
 
       <ResultRow index={0}>

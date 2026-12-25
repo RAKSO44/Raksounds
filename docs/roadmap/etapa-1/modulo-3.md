@@ -333,7 +333,8 @@ Decisiones:
 - Dentro de cada lección, primero lo nuevo por separado y luego mezclado.
 - **Nunca se muestra una figura que aún no entró**, ni como opción ni en la
   paleta de la barra (lo comprueba un test con 200 semillas).
-- **Los fallos vuelven al final**, tras el aviso "Repasemos lo que falló", en
+- **Cambió el 2026-12-25** (`docs/features/home.md`): los fallos se corrigen en el momento o en "Repasar fallos", y la lección se completa con el 80 % resuelto. Antes: 
+  **los fallos vuelven al final**, tras el aviso "Repasemos lo que falló", en
   otra variante y hasta acertarlos (`generateVariant`). En este módulo
   reemplaza al mínimo del 80 % y a "Reintentar fallos": terminar es completar.
   La barra de progreso avanza con cada acierto y nunca retrocede; el

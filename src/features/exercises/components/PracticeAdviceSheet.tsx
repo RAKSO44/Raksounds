@@ -5,40 +5,44 @@ import { controls } from '@/shared/theme';
 import { ModuleGuideList } from './ModuleGuideList';
 
 interface PracticeAdviceSheetProps {
-  /** El ejercicio al que se quiere entrar, o `null` con el aviso cerrado. */
-  mode: PracticeKind | null;
+  mode: PracticeKind;
+  levelNumber: number;
+  /** Lo que falta ver en la ruta para ese nivel. */
+  modules: readonly PathModule[];
+  /** Tras practicar igual viene otro panel (con qué niveles), no la ronda. */
+  opensPanel: boolean;
   onPractice: () => void;
   onOpenModule: (module: PathModule) => void;
   onClose: () => void;
 }
 
 /**
- * "Antes de empezar": recomienda los módulos de la ruta que usa el ejercicio. Es
- * la MISMA lista que la de la brújula: con dos criterios distintos parecía un
- * error. Tocar uno lleva a verlo; practicar igual siempre es una opción.
+ * "Antes del nivel 2": al confirmar un nivel, los módulos de la ruta que faltan
+ * para llegar preparado. Tocar uno lleva a verlo; practicar igual siempre es
+ * una opción.
  */
 export function PracticeAdviceSheet({
   mode,
+  levelNumber,
+  modules,
+  opensPanel,
   onPractice,
   onOpenModule,
   onClose,
 }: PracticeAdviceSheetProps) {
-  if (mode === null) return null;
   return (
     <BottomSheet
       icon={<CompassIcon size={controls.sheetIconSize} />}
-      title="Antes de empezar"
-      subtitle="Te ayudará haber visto lo que usa cada nivel. Toca un módulo para ir a él."
-      action={{ label: 'Practicar igual', tone: 'secondary', onPress: onPractice }}
+      title={`Antes del nivel ${levelNumber}`}
+      subtitle="Te ayudará completar esto en la ruta."
+      action={{ label: 'Practicar igual', tone: 'secondary', opensPanel, onPress: onPractice }}
       onClose={onClose}
     >
       <ModuleGuideList
         mode={mode}
-        onOpen={(module, sheet) => {
-          // La ruta es otra pestaña: no tapa el panel, así que este baja.
-          sheet.close();
-          onOpenModule(module);
-        }}
+        // Todos son de este nivel: decir desde cuál se usan sobraría.
+        modules={modules.map((module) => ({ module, levels: [] }))}
+        onOpen={(module, sheet) => sheet.leave(() => onOpenModule(module))}
       />
     </BottomSheet>
   );

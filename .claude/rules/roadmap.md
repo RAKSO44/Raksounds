@@ -1,4 +1,4 @@
-# Roadmap pedagógico (Home) — Módulos 1–5 hechos; el resto, solo cuando se pida
+# Roadmap pedagógico (Home) — Módulos 1–6 hechos; el resto, solo cuando se pida
 
 El documento fuente es `docs/roadmap/roadmap.md`: visión, metodología
 (microlecciones estilo Duolingo), las 7 etapas (de la 0 a la 6) / 35 módulos y la forma de
@@ -8,8 +8,7 @@ Estado: implementados **Módulo 1 y Módulo 2** (Etapa 0, Introducción) y el
 **Módulo 3** (Figuras musicales, teoría y práctica en 3 lecciones más una mixta,
 `docs/roadmap/etapa-1/modulo-3.md`), el **Módulo 4** (Compases y métrica, con la
 misma división: `modulo-4.md`), el **Módulo 5** (Silencios, igual:
-`modulo-5.md`) y la **teoría del Módulo 6** (Prolongaciones, 3 hojas; sin
-práctica todavía: `modulo-6.md`. Hasta el 2026-11-25 eran un solo Módulo 4; ese número es
+`modulo-5.md`) y el **Módulo 6** (Prolongaciones, igual: `modulo-6.md`. Hasta el 2026-11-25 eran un solo Módulo 4; ese número es
 ahora "Compases y métrica")
 (`docs/roadmap/etapa-0/`: especificación de partida + `modulos-1-2.md` con
 las decisiones, que prevalecen). El **Módulo 16** (El compás de 6/8, teoría y

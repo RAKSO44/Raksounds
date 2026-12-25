@@ -4,6 +4,7 @@ import { generateModule2Practice } from './module2Practice';
 import { generateModule3Practice } from './module3Practice';
 import { generateMeterPractice, generateSixEightPractice } from './module4Practice';
 import { generateRestsPractice } from './module5Practice';
+import { generateProlongationsPractice } from './module6Practice';
 import { PracticeSetId } from './practiceSets';
 import { seededRandom } from './random';
 import { ModuleId } from './stages';
@@ -33,6 +34,7 @@ export function generatePractice(
     case 'rests':
       return generateRestsPractice(set ?? 'lesson1', random);
     case 'prolongations':
+      return generateProlongationsPractice(set ?? 'lesson1', random);
     case 'rhythmPatterns1':
     case 'rhythmPatterns2':
       // La teoría va primero; los ejercicios de estos módulos se diseñan después.
@@ -45,19 +47,6 @@ export function hasPractice(id: ModuleId): boolean {
   return practiceLength(id) > 0;
 }
 
-/**
- * "Reintentar fallos": solo las posiciones que se fallaron, pero NUEVAS (otra
- * semilla da otra nota marcada, otra fila…). Se repite el tipo de ejercicio,
- * no la respuesta que ya se vio en la corrección.
- */
-export function generateRetry(
-  id: ModuleId,
-  seed: number,
-  positions: readonly number[],
-): LessonExercise[] {
-  return generatePractice(id, seed).filter((exercise) => positions.includes(exercise.position));
-}
-
 /** Lo que distingue a un ejercicio de otro, sin contar el orden de sus opciones. */
 function exerciseKey(exercise: LessonExercise): string {
   return JSON.stringify([
@@ -65,7 +54,11 @@ function exerciseKey(exercise: LessonExercise): string {
     'answer' in exercise ? exercise.answer : null,
     'stimulus' in exercise ? exercise.stimulus : null,
     exercise.mechanic === 'fill-bar' ? [exercise.given, exercise.rule, exercise.palette] : null,
-    exercise.mechanic === 'place-bars' || exercise.mechanic === 'silence' ? exercise.figures : null,
+    exercise.mechanic === 'place-bars' ||
+    exercise.mechanic === 'silence' ||
+    exercise.mechanic === 'tie'
+      ? exercise.figures
+      : null,
     exercise.mechanic === 'tap' ? [exercise.bpm, exercise.pattern?.written] : null,
   ]);
 }
@@ -74,13 +67,13 @@ function exerciseKey(exercise: LessonExercise): string {
 const VARIANT_TRIES = 20;
 
 /**
- * Otra versión de un ejercicio fallado, para repetirlo al final de la lección:
- * misma posición y misma mecánica, con otra pregunta siempre que la haya
- * (alguno, como "¿Cuál de estas es la negra?", solo tiene una).
+ * Otra versión de un ejercicio fallado, para el repaso del final: misma posición
+ * y misma mecánica, con otra pregunta siempre que la haya (alguno, como "¿Cuál de
+ * estas es la negra?", solo tiene una).
  */
 export function generateVariant(
   id: ModuleId,
-  set: PracticeSetId,
+  set: PracticeSetId | null,
   failed: LessonExercise,
   seed: number,
 ): LessonExercise {
@@ -90,6 +83,35 @@ export function generateVariant(
     if (exerciseKey(variant) !== exerciseKey(failed)) break;
   }
   return variant;
+}
+
+/** Separa las semillas de dos ejercicios del repaso (cada una prueba varias seguidas). */
+const REVIEW_SEED_STEP = 1000;
+
+export interface ReviewOptions {
+  readonly id: ModuleId;
+  readonly set: PracticeSetId | null;
+  /** La semilla del intento que se repasa. */
+  readonly from: number;
+  /** Las posiciones que se fallaron. */
+  readonly positions: readonly number[];
+  readonly seed: number;
+}
+
+/**
+ * "Repasar fallos": solo las posiciones que se fallaron, pero NUEVAS. Se repite
+ * el tipo de ejercicio, no la respuesta que ya se vio en la corrección.
+ */
+export function generateReview({
+  id,
+  set,
+  from,
+  positions,
+  seed,
+}: ReviewOptions): LessonExercise[] {
+  return generatePractice(id, from, set)
+    .filter(({ position }) => positions.includes(position))
+    .map((failed) => generateVariant(id, set, failed, seed + failed.position * REVIEW_SEED_STEP));
 }
 
 /**

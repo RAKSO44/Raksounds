@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 import { EXERCISE_KINDS, parseExerciseKind } from '@/domain/ear-training';
 import { BottomActionBar, Header } from '@/shared/design-system';
 import { useActivityXp } from '@/shared/experience';
-import { useHardwareBack } from '@/shared/navigation';
+import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
 import { spacing, useTheme } from '@/shared/theme';
 
 import { MODE_LABELS } from '../labels';
@@ -23,7 +23,7 @@ import { RoundSummaryView } from '../components';
  */
 export function RoundSummaryScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const params = useLocalSearchParams<{ mode?: string; summary?: string; activity?: string }>();
   const awards = useActivityXp(params.activity);
 

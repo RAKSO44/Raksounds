@@ -1,5 +1,5 @@
 import { FigureId } from './figures';
-import { canTie, isRestId, itemUnits, RhythmItem, writtenFigure, WrittenId } from './rhythmItem';
+import { canTie, itemUnits, RhythmItem, WrittenId, writtenItem } from './rhythmItem';
 
 /**
  * Una barra rítmica: una línea con una duración máxima que se llena con
@@ -47,12 +47,17 @@ export function emptyBar(capacity: number): RhythmBar {
 export function lockedBar(capacity: number, written: readonly WrittenId[]): RhythmBar {
   return {
     capacity,
-    figures: written.map((id, index) => ({
-      key: index + 1,
-      figure: writtenFigure(id),
-      locked: true,
-      ...(isRestId(id) && { rest: true }),
-    })),
+    figures: written.map((id, index) => {
+      const { figure, rest, dotted, tied } = writtenItem(id);
+      return {
+        key: index + 1,
+        figure,
+        locked: true,
+        ...(rest && { rest }),
+        ...(dotted && { dotted }),
+        ...(tied && { tied }),
+      };
+    }),
   };
 }
 

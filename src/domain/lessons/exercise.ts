@@ -3,8 +3,12 @@ import {
   FigureId,
   isRestId,
   Meter,
+  Prolongation,
+  sounds,
   soundsAlike,
+  totalUnits,
   WrittenId,
+  writtenIdOf,
   writtenItem,
   writtenUnits,
 } from '../rhythm';
@@ -17,7 +21,7 @@ import { Clip } from './clip';
  */
 
 /**
- * Figuras musicales escritas (Módulo 3) o silencios (Módulo 5): uno o varios sueltos en fila, o
+ * Figuras musicales escritas (Módulo 3), silencios (Módulo 5) o prolongaciones (Módulo 6): uno o varios sueltos en fila, o
  * varias unidas por barras (que se escriben distinto pero duran lo mismo).
  */
 export type Notation =
@@ -128,6 +132,17 @@ export type Stimulus =
       readonly bars: number;
       readonly figures: readonly WrittenId[];
       readonly missing?: WrittenId;
+    }
+  /**
+   * Un compás escrito con una nota señalada. Se oye y muestra la cuenta recién
+   * al corregir: dirían dónde empieza cada nota.
+   */
+  | {
+      readonly kind: 'bar';
+      readonly meter: Meter;
+      readonly figures: readonly WrittenId[];
+      /** Las notas por las que se pregunta (su posición): van en azul. */
+      readonly highlight: readonly number[];
     };
 
 interface ExerciseBase {
@@ -166,6 +181,8 @@ export interface ClipOption extends LessonOption {
 
 export interface ClipChoiceExercise extends ExerciseBase {
   readonly mechanic: 'clip-choice';
+  /** El compás escrito con el que se compara lo que suena en cada opción. */
+  readonly written?: { readonly meter: Meter; readonly figures: readonly WrittenId[] };
   readonly options: readonly ClipOption[];
   readonly answer: string;
 }
@@ -192,7 +209,7 @@ export interface TapExercise extends ExerciseBase {
   readonly taps: number;
   /** Tocar solo algunos pulsos del compás (Módulo 4). Sin esto, todos. */
   readonly accents?: TapAccents;
-  /** Tocar un ritmo escrito y callar en sus silencios (Módulo 5). */
+  /** Tocar un ritmo escrito: se calla en sus silencios (Módulo 5) y en lo que se prolonga (Módulo 6). */
   readonly pattern?: TapPattern;
 }
 
@@ -205,7 +222,7 @@ export interface TapAccents {
   readonly showCount: boolean;
 }
 
-/** Un compás que se repite, con una negra o un silencio de negra en cada pulso. */
+/** Un compás que se repite. Todo lo escrito empieza en un pulso o en su mitad. */
 export interface TapPattern {
   readonly meter: Meter;
   readonly written: readonly WrittenId[];
@@ -213,9 +230,21 @@ export interface TapPattern {
   readonly follow: boolean;
 }
 
-/** En qué pulsos del compás se toca. */
-export const patternSounds = ({ written }: TapPattern): boolean[] =>
-  written.map((id) => !isRestId(id));
+/** Cuántos sitios tiene cada pulso: 2 si algo se toca a mitad de pulso, 1 si no. */
+export function patternSlots({ meter, written }: TapPattern): 1 | 2 {
+  const beatUnits = beatUnitsOf(meter);
+  return sounds(written.map(writtenItem)).some(({ start }) => start % beatUnits !== 0) ? 2 : 1;
+}
+
+/** En qué sitios del compás (`patternSlots` por pulso) se toca: donde empieza un sonido. */
+export function patternSounds(pattern: TapPattern): boolean[] {
+  const items = pattern.written.map(writtenItem);
+  const starts = sounds(items).map(({ start }) => start);
+  const slotUnits = beatUnitsOf(pattern.meter) / patternSlots(pattern);
+  return Array.from({ length: totalUnits(items) / slotUnits }, (_, slot) =>
+    starts.includes(slot * slotUnits),
+  );
+}
 
 /**
  * Silenciar lo que no suena (Módulo 5): un compás lleno de notas a la vista y,
@@ -236,6 +265,24 @@ export function silencedFigures(
   silent: readonly number[],
 ): WrittenId[] {
   return figures.map((id, index): WrittenId => (silent.includes(index) ? `rest:${id}` : id));
+}
+
+/**
+ * Ligar lo que suena unido (Módulo 6): un compás de notas sueltas a la vista y,
+ * de oído, el mismo con algunas ligadas. Tocar una la liga con la siguiente,
+ * como en la teoría.
+ */
+export interface TieExercise extends ExerciseBase {
+  readonly mechanic: 'tie';
+  readonly meter: Meter;
+  readonly figures: readonly FigureId[];
+  /** Cuáles van ligadas a la siguiente (su posición en `figures`), en orden. */
+  readonly answer: readonly number[];
+}
+
+/** Lo que suena de verdad: las notas con sus ligaduras puestas. */
+export function tiedFigures(figures: readonly FigureId[], tied: readonly number[]): WrittenId[] {
+  return figures.map((id, index): WrittenId => (tied.includes(index) ? `${id}~` : id));
 }
 
 /**
@@ -317,6 +364,8 @@ export interface FillBarExercise extends ExerciseBase {
   readonly given: readonly WrittenId[];
   /** Las figuras y silencios que se pueden poner (no se acaban). */
   readonly palette: readonly WrittenId[];
+  /** Lo que se le puede poner a lo colocado: puntillo, ligadura (Módulo 6). */
+  readonly tools?: readonly Prolongation[];
   readonly rule: FillRule;
   /** Una forma correcta de llenarla, la que se muestra al fallar. */
   readonly example: readonly WrittenId[];
@@ -333,7 +382,8 @@ export type LessonExercise =
   | TapExercise
   | PickExercise
   | PlaceBarsExercise
-  | SilenceExercise;
+  | SilenceExercise
+  | TieExercise;
 
 /** Lo que respondió el usuario, según la mecánica. */
 export type LessonAnswer =
@@ -348,7 +398,9 @@ export type LessonAnswer =
   /** Dónde se pusieron las barras de compás, en semicorcheas y sin orden. */
   | { readonly kind: 'bar-lines'; readonly at: readonly number[] }
   /** Qué notas se callaron (su posición), sin orden. */
-  | { readonly kind: 'silenced'; readonly at: readonly number[] };
+  | { readonly kind: 'silenced'; readonly at: readonly number[] }
+  /** Qué notas se ligaron a su siguiente (su posición), sin orden. */
+  | { readonly kind: 'tied'; readonly at: readonly number[] };
 
 export function isAnswerCorrect(exercise: LessonExercise, answer: LessonAnswer): boolean {
   switch (exercise.mechanic) {
@@ -384,6 +436,12 @@ export function isAnswerCorrect(exercise: LessonExercise, answer: LessonAnswer):
         answer.at.length === exercise.answer.length &&
         exercise.answer.every((at) => answer.at.includes(at))
       );
+    case 'tie':
+      return (
+        answer.kind === 'tied' &&
+        answer.at.length === exercise.answer.length &&
+        exercise.answer.every((at) => answer.at.includes(at))
+      );
   }
 }
 
@@ -394,6 +452,16 @@ export function placeBarsStarts({ figures, meter, bars }: PlaceBarsExercise): nu
       ? Array.from({ length: bars * meter.beats }, () => beatUnitsOf(meter))
       : figures.map(writtenUnits);
   return units.map((_, index) => units.slice(0, index).reduce((sum, value) => sum + value, 0));
+}
+
+/** ¿Se puede poner? Está en la paleta y sus marcas salen de las herramientas. */
+function isAllowed({ palette, tools = [] }: FillBarExercise, id: WrittenId): boolean {
+  const { figure, rest, dotted, tied } = writtenItem(id);
+  return (
+    palette.includes(writtenIdOf({ figure, rest })) &&
+    (!dotted || tools.includes('dot')) &&
+    (!tied || tools.includes('tie'))
+  );
 }
 
 /**
@@ -409,7 +477,7 @@ export function judgeFilledBar(exercise: FillBarExercise, figures: readonly Writ
     if (at < 0) return false;
     added.splice(at, 1);
   }
-  if (!added.every((id) => exercise.palette.includes(id))) return false;
+  if (!added.every((id) => isAllowed(exercise, id))) return false;
   const { rule } = exercise;
   switch (rule.kind) {
     case 'complete':
@@ -418,7 +486,7 @@ export function judgeFilledBar(exercise: FillBarExercise, figures: readonly Writ
       return figures.length === rule.count;
     case 'mix':
       return (
-        figures.every((id) => !isRestId(id) && rule.figures.includes(id)) &&
+        figures.every((id) => rule.figures.some((figure) => figure === id)) &&
         rule.figures.every((id) => figures.includes(id))
       );
     case 'dictation':

@@ -4,15 +4,21 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeIn, FadeOutDown, LinearTransition } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { FigureSpan, figureById, RhythmBar, figureSpans, TIE_DROP, tiePath } from '@/domain/rhythm';
+import {
+  FigureSpan,
+  figureById,
+  RhythmBar,
+  figureSpans,
+  TIE_DROP,
+  TIE_INSET,
+  tiePath,
+} from '@/domain/rhythm';
 import { controls, motion, useTheme } from '@/shared/theme';
 
 import { FigureDrag, useFigureGesture } from '../../hooks/useFigureGesture';
 import { BAR_HEIGHT, BAR_LINE_Y, boxHeadX, FigureBox } from './FigureBox';
 
 const SPACE = controls.figureSpaceBar;
-/** De la cabeza a donde nace o muere la ligadura, en espacios. */
-const TIE_INSET = 0.45;
 
 const SHIFT = LinearTransition.duration(motion.figureShift).easing(Easing.out(Easing.cubic));
 

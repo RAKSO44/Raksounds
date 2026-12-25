@@ -28,6 +28,7 @@ function Providers({ children }: { children: ReactNode }) {
 const mockPush = jest.fn();
 const mockUseEffect = useEffect;
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true }),
   useRouter: () => ({
     push: mockPush,
     back: jest.fn(),
@@ -262,11 +263,15 @@ describe('HomeScreen', () => {
     const first = await renderScreen();
     await act(async () => useLessonProgressStore.setState({ modules: { notes: DONE } }));
     await user.press(
-      await screen.findByLabelText('Practicar Entonación de notas: Nivel 1', {}, WAIT),
+      await screen.findByLabelText(
+        'Practicar Entonación de notas: Por ahora, solo el nivel 1',
+        {},
+        WAIT,
+      ),
     );
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/exercise/levels',
-      params: { mode: 'singNote' },
+      params: { mode: 'singNote', level: '1' },
     });
     await first.unmount();
 

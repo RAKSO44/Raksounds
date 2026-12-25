@@ -18,6 +18,7 @@ const mockReplace = jest.fn();
 let mockParams: { kind?: string; level?: string } = { kind: 'singInterval', level: '1' };
 
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true }),
   useRouter: () => ({
     push: jest.fn(),
     back: jest.fn(),
@@ -291,6 +292,8 @@ describe('SingingRoundScreen — tras corregir', () => {
 
   it('el reintento guía a la voz y se corrige al sostener la nota', async () => {
     const user = await singFirst(67);
+    const bar = () => screen.getByRole('progressbar').props.accessibilityValue;
+    expect(bar()).toMatchObject({ now: 0, max: 10 });
     await user.press(screen.getByText('Reintentar'));
     expect(screen.getByText('Afina C5')).toBeOnTheScreen();
 
@@ -305,6 +308,7 @@ describe('SingingRoundScreen — tras corregir', () => {
     await hold(72, 20);
 
     expect(screen.getByText('¡Corregido!')).toBeOnTheScreen();
+    expect(bar()).toMatchObject({ now: 1 });
     expect(screen.queryByText('Reintentar')).toBeNull();
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled();
   });

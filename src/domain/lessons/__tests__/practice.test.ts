@@ -113,6 +113,11 @@ function expectValid(exercise: LessonExercise) {
       expect(isAnswerCorrect(exercise, { kind: 'silenced', at: exercise.answer })).toBe(true);
       expect(isAnswerCorrect(exercise, { kind: 'silenced', at: [] })).toBe(false);
       break;
+    case 'tie':
+      expect(exercise.answer.length).toBeGreaterThan(0);
+      expect(isAnswerCorrect(exercise, { kind: 'tied', at: exercise.answer })).toBe(true);
+      expect(isAnswerCorrect(exercise, { kind: 'tied', at: [] })).toBe(false);
+      break;
   }
   expect(exercise.explanation.length).toBeGreaterThan(0);
   for (const midi of midisOf(exercise)) {
@@ -144,6 +149,9 @@ describe.each([
   ['rests', 'lesson1', 12],
   ['rests', 'lesson2', 12],
   ['rests', 'mixed', 14],
+  ['prolongations', 'lesson1', 12],
+  ['prolongations', 'lesson2', 12],
+  ['prolongations', 'mixed', 10],
   ['sixEight', 'lesson1', 12],
   ['sixEight', 'mixed', 14],
 ] as const)('práctica del módulo %s (%s)', (id, set, length) => {

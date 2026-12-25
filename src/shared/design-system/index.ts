@@ -10,6 +10,8 @@ export * from './AnswerOption';
 export * from './AnswerFeedbackSheet';
 export * from './BottomActionBar';
 export * from './ExerciseProgressBar';
+export * from './useRoundProgress';
+export * from './useSkipGuard';
 export { createPressGesture, SCROLL_TOUCH_ACTION } from './pressGesture';
 export * from './BottomSheet';
 export { SheetHost } from './SheetHost';

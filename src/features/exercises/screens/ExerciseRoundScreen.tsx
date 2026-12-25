@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import {
@@ -15,9 +15,10 @@ import {
   ConfirmDialog,
   ExerciseProgressBar,
   Header,
+  SecondaryAction,
 } from '@/shared/design-system';
 import { recordActivity, useStopwatch } from '@/shared/experience';
-import { useHardwareBack } from '@/shared/navigation';
+import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import { feedbackDetailLabel, feedbackTitleLabel, MODE_LABELS } from '../labels';
@@ -36,7 +37,7 @@ import { useNotePlayer } from '../hooks/useNotePlayer';
  */
 export function ExerciseRoundScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const params = useLocalSearchParams<{ mode?: string; level?: string }>();
 
   // Parámetros inválidos (enlace viejo o escrito a mano) caen en la ronda más
@@ -80,7 +81,7 @@ export function ExerciseRoundScreen() {
         total: round.summary.total,
         correct: round.summary.correctCount,
         close: 0,
-        corrected: 0,
+        corrected: round.summary.correctedCount,
         durationMs: elapsed(),
       },
     );
@@ -106,17 +107,21 @@ export function ExerciseRoundScreen() {
   // El botón de abajo es siempre el mismo; lo único que cambia con la fase es
   // qué significa pulsarlo: corregir o pasar al siguiente.
   const advance = answering ? round.confirm : round.advance;
+  // Corregir es opcional: tras el fallo, "Continuar" sigue sin reintentar, y a
+  // mitad de un reintento "Saltar" hace lo mismo.
+  const correctionActions: SecondaryAction[] = [];
+  if (round.isCorrect === false) {
+    correctionActions.push({ label: 'Reintentar', tone: 'brand', onPress: round.retry });
+  } else if (answering && round.attempt > 0) {
+    correctionActions.push({ label: 'Saltar', onPress: round.advance });
+  }
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <Header title={MODE_LABELS[kind]} onBack={askToLeave} />
 
       <View style={styles.progress}>
-        {/* La barra avanza al PASAR de ejercicio ("Continuar"), no al corregir:
-            mide cuánta ronda queda, no si ya respondiste. Sus pasos son los
-            saltos entre ejercicios (uno menos que ejercicios hay), de modo que
-            al llegar al último ya está llena. */}
-        <ExerciseProgressBar completed={round.index} total={Math.max(1, round.total - 1)} />
+        <ExerciseProgressBar completed={round.completed} total={round.total} />
       </View>
 
       <ScrollView
@@ -130,7 +135,8 @@ export function ExerciseRoundScreen() {
           <Animated.View
             // Remontar por ejercicio hace que cada pregunta entre con un
             // fundido corto en vez de cambiar de golpe bajo el dedo.
-            key={round.index}
+            // Reintentar también remonta: el ejercicio vuelve a empezar.
+            key={`${round.index}-${round.attempt}`}
             entering={FadeIn.duration(motion.enter)}
             style={styles.exercise}
           >
@@ -169,6 +175,7 @@ export function ExerciseRoundScreen() {
 
       <BottomActionBar
         label={answering ? 'Confirmar' : 'Continuar'}
+        secondary={correctionActions}
         disabled={answering && round.selected === null}
         transparent={revealed}
         onPress={advance}

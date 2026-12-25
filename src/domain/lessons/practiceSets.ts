@@ -30,6 +30,12 @@ const REST_SETS: readonly PracticeSet[] = [
   { id: 'mixed', name: 'Práctica mixta', topic: 'Todos los silencios, en 3/4 y 4/4' },
 ];
 
+const PROLONGATION_SETS: readonly PracticeSet[] = [
+  { id: 'lesson1', name: 'Lección 1', topic: 'El puntillo' },
+  { id: 'lesson2', name: 'Lección 2', topic: 'La ligadura' },
+  { id: 'mixed', name: 'Práctica mixta', topic: 'Puntillo y ligadura, en 3/4 y 4/4' },
+];
+
 const SIX_EIGHT_SETS: readonly PracticeSet[] = [
   { id: 'lesson1', name: 'Lección 1', topic: 'El 6/8' },
   { id: 'mixed', name: 'Práctica mixta', topic: '3/4, 4/4 y 6/8' },
@@ -47,6 +53,8 @@ export function practiceSets(id: ModuleId): readonly PracticeSet[] {
       return METER_SETS;
     case 'rests':
       return REST_SETS;
+    case 'prolongations':
+      return PROLONGATION_SETS;
     case 'sixEight':
       return SIX_EIGHT_SETS;
     default:

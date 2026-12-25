@@ -99,6 +99,11 @@ export function pendingModules(progress: ProgressMap, level: PracticeLevel): Pat
 
 const levelsOf = (kind: PracticeKind) => (kind === 'singNote' ? CHORD_LEVELS : EXERCISE_LEVELS);
 
+/** El nivel más alto de un tipo de ejercicio. */
+export function lastLevelOf(kind: PracticeKind): number {
+  return Math.max(...levelsOf(kind).map(({ number }) => number));
+}
+
 /** Un módulo de la ruta y los niveles de un ejercicio que lo usan. */
 export interface ExerciseModule {
   readonly module: PathModule;

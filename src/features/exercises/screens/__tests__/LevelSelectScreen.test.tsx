@@ -2,7 +2,12 @@ import { ReactNode } from 'react';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useStageSelectionStore } from '@/shared/lesson-progress';
+import { EMPTY_PROGRESS, PRACTICE_KINDS } from '@/domain/lessons';
+import {
+  useLessonProgressStore,
+  usePracticeGuideStore,
+  useStageSelectionStore,
+} from '@/shared/lesson-progress';
 import { ThemeProvider } from '@/shared/theme';
 
 import { LevelSelectScreen } from '../LevelSelectScreen';
@@ -12,9 +17,10 @@ const mockBack = jest.fn();
 const mockDismissTo = jest.fn();
 /** Volver a la pantalla: el panel aceptado se cierra. */
 let mockRefocus: () => void;
-let mockParams: { mode?: string } = { mode: 'interval' };
+let mockParams: { mode?: string; level?: string } = { mode: 'interval' };
 
 jest.mock('expo-router', () => ({
+  useNavigation: () => ({ isFocused: () => true }),
   useRouter: () => ({ push: mockPush, back: mockBack, dismissTo: mockDismissTo }),
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (effect: () => void) => {
@@ -46,6 +52,87 @@ beforeEach(() => {
   mockParams = { mode: 'interval' };
   mockPush.mockClear();
   mockBack.mockClear();
+  mockDismissTo.mockClear();
+  useLessonProgressStore.setState({ modules: {} });
+  // Con el consejo ya visto en todos los niveles: sus casos van aparte.
+  usePracticeGuideStore.setState({
+    announced: [],
+    advised: PRACTICE_KINDS.flatMap((kind) => [1, 2, 3, 4, 5, 6].map((n) => `${kind}-${n}`)),
+  });
+});
+
+describe('consejo de ver antes la ruta', () => {
+  const LEARNED = { ...EMPTY_PROGRESS, theoryCompleted: true, practiceCompleted: true };
+  beforeEach(() => usePracticeGuideStore.setState({ advised: [] }));
+
+  it('con lo del nivel 1 visto entra directo; el 2 dice qué falta, sin lo ya completado', async () => {
+    mockParams = { mode: 'singNote' };
+    useLessonProgressStore.setState({ modules: { notes: LEARNED } });
+    const user = userEvent.setup();
+    await renderScreen();
+
+    await user.press(screen.getByText('NIVEL 1'));
+    await user.press(screen.getByText('Confirmar'));
+    expect(mockPush).toHaveBeenCalledTimes(1);
+
+    await user.press(screen.getByText('NIVEL 2'));
+    await user.press(screen.getByText('Confirmar'));
+    expect(screen.getByText('Antes del nivel 2')).toBeOnTheScreen();
+    expect(screen.queryByLabelText(/^Ver el módulo 1: /)).toBeNull();
+    expect(screen.getByLabelText('Ver el módulo 11: Intervalos 1. Próximamente')).toBeOnTheScreen();
+    expect(mockPush).toHaveBeenCalledTimes(1);
+  });
+
+  it('"Practicar igual" entra y ese nivel no vuelve a avisar; los demás sí', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByText('NIVEL 1'));
+    await user.press(screen.getByText('Confirmar'));
+    await user.press(screen.getByText('Practicar igual'));
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    await act(async () => mockRefocus());
+
+    await user.press(screen.getByText('Confirmar'));
+    expect(mockPush).toHaveBeenCalledTimes(2);
+    await user.press(screen.getByText('NIVEL 2'));
+    await user.press(screen.getByText('Confirmar'));
+    expect(screen.getByText('Antes del nivel 2')).toBeOnTheScreen();
+  });
+
+  it('tocar un módulo lleva a verlo, y el nivel volverá a avisar', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByText('NIVEL 1'));
+    await user.press(screen.getByText('Confirmar'));
+    await user.press(screen.getByLabelText(/^Ver el módulo 1: /));
+    expect(mockDismissTo).toHaveBeenCalledWith('/');
+    expect(useStageSelectionStore.getState().pendingModule).toBe('notes');
+    expect(usePracticeGuideStore.getState().advised).toEqual([]);
+  });
+
+  it('al cantar intervalos, tras el consejo viene el panel de con qué practicar', async () => {
+    mockParams = { mode: 'singInterval' };
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByText('NIVEL 3'));
+    await user.press(screen.getByText('Confirmar'));
+    await user.press(screen.getByText('Practicar igual'));
+    await openSheet();
+    expect(screen.queryByText('Antes del nivel 3')).toBeNull();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('al venir del aviso de la ruta, el nivel alcanzado ya está elegido', async () => {
+    mockParams = { mode: 'singNote', level: '1' };
+    useLessonProgressStore.setState({ modules: { notes: LEARNED } });
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByText('Confirmar'));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/exercise/sing',
+      params: { kind: 'singNote', level: '1', scope: 'all' },
+    });
+  });
 });
 
 describe('LevelSelectScreen', () => {

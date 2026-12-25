@@ -35,47 +35,78 @@ export function restItem(figure: FigureId, { dotted = false }: ItemOptions = {})
   return { figure, rest: true, dotted, tied: false } satisfies RhythmItem;
 }
 
+/** Lo que alarga un sonido (Módulo 6): el puntillo o la ligadura. */
+export type Prolongation = 'dot' | 'tie';
+
 /**
  * Lo escrito, en una sola palabra: una figura ('quarter') o su silencio
- * ('rest:quarter'). Es como los ejercicios nombran lo que se muestra, se pone
- * y se responde: se compara y se guarda como cualquier texto.
+ * ('rest:quarter'), con un punto si lleva puntillo ('quarter.') y una virgulilla
+ * si va ligada a la siguiente ('quarter~', 'quarter.~'). Es como los ejercicios
+ * nombran lo que se muestra, se pone y se responde: se compara y se guarda como
+ * cualquier texto.
  */
-export type RestId = `rest:${FigureId}`;
-export type WrittenId = FigureId | RestId;
+export type RestId = `rest:${FigureId}${'' | '.'}`;
+export type NoteId = `${FigureId}${'' | '.'}${'' | '~'}`;
+export type WrittenId = NoteId | RestId;
 
 const REST_PREFIX = 'rest:';
+const DOT_MARK = '.';
+const TIE_MARK = '~';
 
 export const restIdOf = (figure: FigureId): RestId => `${REST_PREFIX}${figure}`;
 
 export const isRestId = (id: WrittenId): id is RestId => id.startsWith(REST_PREFIX);
+export const isDottedId = (id: WrittenId) => id.includes(DOT_MARK);
+export const isTiedId = (id: WrittenId) => id.endsWith(TIE_MARK);
 
 /** La figura de algo escrito: la suya, o la que calla un silencio. */
 export function writtenFigure(id: WrittenId): FigureId {
-  // Seguro: tras el prefijo de un `RestId` solo puede ir un `FigureId`.
-  return isRestId(id) ? (id.slice(REST_PREFIX.length) as FigureId) : id;
+  // Seguro: sin el prefijo ni las marcas, en un `WrittenId` solo queda su `FigureId`.
+  return id.replace(REST_PREFIX, '').replace(DOT_MARK, '').replace(TIE_MARK, '') as FigureId;
 }
 
 export function writtenItem(id: WrittenId): RhythmItem {
-  return isRestId(id) ? restItem(writtenFigure(id)) : noteItem(id);
+  const figure = writtenFigure(id);
+  const dotted = isDottedId(id);
+  return isRestId(id)
+    ? restItem(figure, { dotted })
+    : noteItem(figure, { dotted, tied: isTiedId(id) });
 }
 
 export function writtenIdOf({
   figure,
-  rest,
+  rest = false,
+  dotted = false,
+  tied = false,
 }: {
   readonly figure: FigureId;
   readonly rest?: boolean;
+  readonly dotted?: boolean;
+  readonly tied?: boolean;
 }): WrittenId {
-  return rest === true ? restIdOf(figure) : figure;
+  const dot = dotted ? DOT_MARK : '';
+  return rest ? `${REST_PREFIX}${figure}${dot}` : `${figure}${dot}${tied ? TIE_MARK : ''}`;
 }
 
 /** Lo que dura, en semicorcheas: un silencio, lo mismo que su figura. */
-export const writtenUnits = (id: WrittenId) => figureById(writtenFigure(id)).units;
+export const writtenUnits = (id: WrittenId) => itemUnits(writtenItem(id));
 
-/** "negra", "silencio de negra". */
+/** "negra", "silencio de negra", "blanca con puntillo". Su ligadura no se dice (ver `writtenGroups`). */
 export function writtenName(id: WrittenId): string {
   const name = figureById(writtenFigure(id)).name.toLowerCase();
-  return isRestId(id) ? `silencio de ${name}` : name;
+  return `${isRestId(id) ? 'silencio de ' : ''}${name}${isDottedId(id) ? ' con puntillo' : ''}`;
+}
+
+/** Los nombres de lo escrito, con las ligadas juntas: ["blanca ligada a negra", "negra"]. */
+export function writtenGroups(written: readonly WrittenId[]): string[] {
+  const items = written.map(writtenItem);
+  const groups: string[] = [];
+  written.forEach((id, index) => {
+    if (index > 0 && isTied(items, index - 1)) {
+      groups[groups.length - 1] += ` ligada a ${writtenName(id)}`;
+    } else groups.push(writtenName(id));
+  });
+  return groups;
 }
 
 /** Lo que el puntillo le suma: la mitad de su figura, en semicorcheas. */

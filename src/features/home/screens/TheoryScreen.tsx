@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
 import { moduleById, ModuleId } from '@/domain/lessons';
 import { ConfirmDialog, Header } from '@/shared/design-system';
 import { recordActivity, useStopwatch } from '@/shared/experience';
-import { useBackGesture } from '@/shared/navigation';
+import { useBackGesture, useScreenRouter } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { TheoryPager } from '../components/theory/TheoryPager';
@@ -26,7 +26,7 @@ import { useLessonProgressStore } from '@/shared/lesson-progress';
  */
 export function TheoryScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const params = useLocalSearchParams<{ module?: string }>();
   const module = moduleById(params.module);
 
@@ -49,7 +49,7 @@ interface TheorySheetsProps {
 
 function TheorySheets({ moduleId, title }: TheorySheetsProps) {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const completeTheory = useLessonProgressStore((state) => state.completeTheory);
   const elapsed = useStopwatch();
   const [page, setPage] = useState(0);

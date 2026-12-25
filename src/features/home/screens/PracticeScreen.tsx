@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import {
@@ -20,51 +20,60 @@ import {
   ConfirmDialog,
   ExerciseProgressBar,
   Header,
+  SecondaryAction,
 } from '@/shared/design-system';
 import { recordActivity, useStopwatch } from '@/shared/experience';
-import { useHardwareBack } from '@/shared/navigation';
+import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import { LessonExerciseView } from '../components/practice/LessonExerciseView';
 import { RichText } from '../components/theory/RichText';
 import { useClipPlayer } from '../hooks/useClipPlayer';
-import { usePracticeSession } from '../hooks/usePracticeSession';
+import { PracticeReview, usePracticeSession } from '../hooks/usePracticeSession';
 import { feedbackTitle } from '../labels';
 import { useLessonProgressStore } from '@/shared/lesson-progress';
 
-/** Lo que se lee antes de repetir los fallos de una lección. */
-const REVIEW_NOTICE = ['Repasemos lo que falló. ¡Esta vez saldrá!'];
-
-/** "3,7,9" → [3, 7, 9]; vacío o ausente → `null` (el intento entero). */
-function parsePositions(raw: string | undefined): number[] | null {
-  const positions = (raw ?? '')
+/** "3,7,9" → [3, 7, 9]; vacío o ausente → []. */
+function parsePositions(raw: string | undefined): number[] {
+  return (raw ?? '')
     .split(',')
     .map(Number)
     .filter((n) => Number.isInteger(n) && n > 0);
-  return positions.length > 0 ? positions : null;
 }
 
 /**
- * La práctica de un módulo: 15 ejercicios seguidos, con corrección inmediata.
- * Al responder el último se registra el intento y se REEMPLAZA esta pantalla
+ * La práctica de un módulo, o una de sus lecciones (`set`): ejercicios seguidos,
+ * con corrección inmediata. Un fallo se puede reintentar ahí mismo, las veces
+ * que haga falta, o dejar atrás con "Continuar" (o "Saltar", a mitad de un
+ * reintento). Al terminar se registra el intento y se REEMPLAZA esta pantalla
  * por el resultado, para no volver a ejercicios ya respondidos.
  *
- * Con `retry` ("Reintentar fallos") son solo esas posiciones, regeneradas; lo
- * que se acierte se suma a los `base` aciertos que ya tenía el intento.
- *
- * Con `set` es una lección de un módulo que se divide en varias: los fallos
- * vuelven al final, tras un aviso, hasta acertarlos.
+ * Con `review` ("Repasar fallos") son solo esas posiciones, con otras preguntas.
+ * `score` son los aciertos a la primera del intento, `pending` lo que quedó sin
+ * resolver y `from` la semilla de la que salió.
  */
 export function PracticeScreen() {
-  const router = useRouter();
+  const router = useScreenRouter();
   const params = useLocalSearchParams<{
     module?: string;
     set?: string;
-    retry?: string;
-    base?: string;
+    review?: string;
+    pending?: string;
+    score?: string;
+    from?: string;
   }>();
   const module = moduleById(params.module);
-  const retry = useMemo(() => parsePositions(params.retry), [params.retry]);
+  const review = useMemo(() => {
+    const positions = parsePositions(params.review);
+    return positions.length === 0
+      ? null
+      : {
+          positions,
+          from: Number(params.from) || 0,
+          pending: parsePositions(params.pending),
+          score: Math.max(0, Number(params.score) || 0),
+        };
+  }, [params.review, params.from, params.pending, params.score]);
 
   // Enlace viejo o a un módulo que aún solo tiene teoría: solo queda volver.
   if (module === undefined || !hasPractice(module.id)) {
@@ -75,10 +84,17 @@ export function PracticeScreen() {
       moduleId={module.id}
       moduleNumber={module.number}
       set={practiceSetOf(module.id, params.set)}
-      retry={retry}
-      base={retry === null ? 0 : Math.max(0, Number(params.base) || 0)}
+      review={review}
     />
   );
+}
+
+/** El intento cuyos fallos se repasan. */
+interface ReviewedAttempt extends PracticeReview {
+  /** Aciertos a la primera. */
+  readonly score: number;
+  /** Fallos que quedaron sin corregir. */
+  readonly pending: readonly number[];
 }
 
 interface PracticeRoundProps {
@@ -86,32 +102,20 @@ interface PracticeRoundProps {
   moduleNumber: number;
   /** La lección, o `null` si la práctica del módulo es una sola. */
   set: PracticeSet | null;
-  retry: readonly number[] | null;
-  base: number;
+  review: ReviewedAttempt | null;
 }
 
-function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRoundProps) {
+function PracticeRound({ moduleId, moduleNumber, set, review }: PracticeRoundProps) {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   // La semilla se fija al abrir la práctica: el intento no cambia al repintar.
   const [seed] = useState(() => Date.now() >>> 0);
-  const session = usePracticeSession(moduleId, seed, retry, set?.id);
+  const session = usePracticeSession(moduleId, seed, set?.id, review);
   const player = useClipPlayer();
-  const recordPractice = useLessonProgressStore((state) => state.recordPractice);
-  const recordRetry = useLessonProgressStore((state) => state.recordRetry);
-  const recordSet = useLessonProgressStore((state) => state.recordSet);
 
   // Lo que se lee antes del primer ejercicio (si el módulo lo trae).
-  const intro = practiceIntro(moduleId, set?.id);
+  const intro = review === null ? practiceIntro(moduleId, set?.id) : null;
   const [introRead, setIntroRead] = useState(intro === null);
-
-  // El aviso que separa la lección de la repetición de lo que falló.
-  const [reviewRead, setReviewRead] = useState(false);
-  const notice = !introRead
-    ? { segments: intro ?? [], dismiss: () => setIntroRead(true) }
-    : session.reviewing && !reviewRead
-      ? { segments: REVIEW_NOTICE, dismiss: () => setReviewRead(true) }
-      : null;
 
   const [leaving, setLeaving] = useState(false);
   const [actionBarHeight, setActionBarHeight] = useState(0);
@@ -119,83 +123,66 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
   const revealed = session.phase === 'revealed';
   const answering = session.phase === 'answering';
 
-  // Pasar de ejercicio corta lo que estuviera sonando del anterior.
+  // Pasar de ejercicio o reintentarlo corta lo que estuviera sonando.
   const { stop } = player;
-  useEffect(() => stop, [session.index, stop]);
+  useEffect(() => stop, [session.index, session.attempt, stop]);
 
   const elapsed = useStopwatch();
-  const { finalScore, failed, recovered, total: planned } = session;
+  const { outcome } = session;
+  const planned = session.exercises.length;
   useEffect(() => {
-    if (finalScore === null) return;
-    if (set !== null) {
-      const isDone = () =>
-        progressOf(useLessonProgressStore.getState().modules, moduleId).practiceCompleted;
-      const before = isDone();
-      const activity = recordActivity(
-        { type: 'practice', module: moduleId, set: set.id },
-        {
-          total: planned,
-          correct: finalScore,
-          close: 0,
-          corrected: recovered,
-          durationMs: elapsed(),
-        },
-      );
-      recordSet(moduleId, set.id);
-      router.replace({
-        pathname: '/lesson/result',
-        params: {
-          module: moduleId,
-          set: set.id,
-          score: String(finalScore),
-          activity,
-          // Con esta lección se completaron todos los ejercicios del módulo.
-          ...(!before && isDone() ? { completed: '1' } : {}),
-        },
-      });
-      return;
-    }
-    const total = base + finalScore;
-    if (retry === null) recordPractice(moduleId, total);
-    else recordRetry(moduleId, total);
+    if (outcome === null) return;
+    const total = practiceLength(moduleId, set?.id);
+    const { correct, failed, corrected } = outcome;
+    const unsolved = failed.filter((position) => !corrected.includes(position));
+    // En un repaso solo se recupera lo que seguía sin resolver, y volver a
+    // fallar algo ya corregido no lo quita.
+    const pending =
+      review === null
+        ? unsolved
+        : review.pending.filter(
+            (position) => !review.positions.includes(position) || unsolved.includes(position),
+          );
+    const gained = review === null ? 0 : review.pending.length - pending.length;
+    const score = review === null ? correct : review.score;
+    const solved = total - pending.length;
+    const passed = isPracticePassed(solved, total);
+
+    const store = useLessonProgressStore.getState();
+    const isDone = () =>
+      progressOf(useLessonProgressStore.getState().modules, moduleId).practiceCompleted;
+    const before = isDone();
+    if (set !== null) store.recordSet(moduleId, set.id, { passed, review: review !== null });
+    else if (review === null) store.recordPractice(moduleId, score, solved);
+    else store.recordReview(moduleId, solved);
+
     const activity = recordActivity(
-      { type: 'practice', module: moduleId, set: null },
+      { type: 'practice', module: moduleId, set: set?.id ?? null },
       {
         total: planned,
-        correct: finalScore,
+        correct,
         close: 0,
-        corrected: 0,
+        corrected: corrected.length,
         durationMs: elapsed(),
-        ...(retry === null
-          ? {}
-          : { retry: { passed: isPracticePassed(total, practiceLength(moduleId)) } }),
+        ...(review === null ? {} : { retry: { passed, recovered: gained } }),
       },
     );
     router.replace({
       pathname: '/lesson/result',
       params: {
         module: moduleId,
-        score: String(total),
+        ...(set === null ? {} : { set: set.id }),
+        score: String(score),
         failed: failed.join(','),
+        pending: pending.join(','),
+        from: String(review?.from ?? seed),
         activity,
-        ...(retry === null ? {} : { gained: String(finalScore) }),
+        ...(gained > 0 ? { gained: String(gained) } : {}),
+        // Con esto se completaron todos los ejercicios del módulo.
+        ...(!before && isDone() ? { completed: '1' } : {}),
       },
     });
-  }, [
-    finalScore,
-    failed,
-    base,
-    retry,
-    set,
-    recordPractice,
-    recordRetry,
-    recordSet,
-    moduleId,
-    router,
-    planned,
-    recovered,
-    elapsed,
-  ]);
+  }, [outcome, review, set, moduleId, router, planned, elapsed, seed]);
 
   const askToLeave = useCallback(() => setLeaving(true), []);
   useHardwareBack(
@@ -205,24 +192,32 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
     }, [askToLeave]),
   );
 
+  // Corregir es opcional: tras el fallo, "Continuar" sigue sin reintentar, y a
+  // mitad de un reintento "Saltar" hace lo mismo.
+  const correctionActions: SecondaryAction[] = [];
+  if (session.isCorrect === false) {
+    correctionActions.push({ label: 'Reintentar', tone: 'brand', onPress: session.retry });
+  } else if (answering && session.attempt > 0) {
+    correctionActions.push({ label: 'Saltar', onPress: session.advance });
+  }
+
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title={`Módulo ${moduleNumber} · ${set?.name ?? 'Práctica'}`} onBack={askToLeave} />
+      <Header
+        title={`Módulo ${moduleNumber} · ${review === null ? (set?.name ?? 'Práctica') : 'Repaso'}`}
+        onBack={askToLeave}
+      />
 
       <View style={styles.progress}>
-        <ExerciseProgressBar
-          // En una lección avanza con cada acierto: un fallo no la mueve, y se
-          // termina de llenar al recuperarlo.
-          completed={set === null ? session.index : session.settled}
-          total={set === null ? Math.max(1, session.exercises.length - 1) : session.total}
-        />
+        <ExerciseProgressBar completed={session.completed} total={planned} />
       </View>
 
-      {notice === null ? (
+      {introRead ? (
         <ScrollView key="exercise" contentContainerStyle={styles.content} style={styles.scroll}>
           {session.exercise !== null && (
             <Animated.View
-              key={session.index}
+              // Reintentar también remonta: el ejercicio vuelve a empezar vacío.
+              key={`${session.index}-${session.attempt}`}
               entering={FadeIn.duration(motion.enter)}
               style={styles.exercise}
             >
@@ -241,7 +236,7 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
       ) : (
         <ScrollView key="notice" contentContainerStyle={styles.content} style={styles.scroll}>
           <View style={styles.exercise}>
-            <RichText segments={notice.segments} strong centered />
+            <RichText segments={intro ?? []} strong centered />
           </View>
         </ScrollView>
       )}
@@ -260,10 +255,13 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
       )}
 
       <BottomActionBar
-        label={notice === null && answering ? 'Comprobar' : 'Continuar'}
-        disabled={notice === null && answering && session.answer === null}
+        label={introRead && answering ? 'Comprobar' : 'Continuar'}
+        secondary={correctionActions}
+        disabled={introRead && answering && session.answer === null}
         transparent={revealed}
-        onPress={notice !== null ? notice.dismiss : answering ? session.confirm : session.advance}
+        onPress={
+          !introRead ? () => setIntroRead(true) : answering ? session.confirm : session.advance
+        }
         onHeight={setActionBarHeight}
       />
 

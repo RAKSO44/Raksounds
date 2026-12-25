@@ -15,9 +15,8 @@ y poco lo repetido). Reglas en `src/domain/experience/rules.ts`; tablas en
 **Extras**
 
 - Precisión: +5 sin errores, +3 con 80 % o más a la primera.
-- Corregir errores: +1 por cada uno (los que vuelven al final de una lección,
-  "Reintentar fallos" y "Reintentar" en la entonación). Los ejercicios auditivos
-  no tienen forma de corregir, así que ahí no hay.
+- Corregir errores: +1 por cada uno ("Reintentar" en lecciones y rondas, y lo que
+  seguía sin resolver en "Repasar fallos").
 - Con errores, precisión + correcciones no pasan de 4: si no, convendría
   fallar a propósito para corregir después.
 - Repetir una lección completada no lleva extras, por el mismo motivo.
@@ -25,8 +24,8 @@ y poco lo repetido). Reglas en `src/domain/experience/rules.ts`; tablas en
 **Otras reglas**
 
 - Fallar nunca resta. Abandonar no da nada ni se registra.
-- Práctica única sin aprobar: 5. Si se aprueba con "Reintentar fallos", se
-  completa hasta 15.
+- Lección o práctica sin completar (menos del 80 % resuelto, con los corregidos): 5.
+  Si se completa con "Repasar fallos", llega hasta 15.
 - "Solo este nivel" (entonación) da la ronda, pero no supera el nivel.
 - Las rondas no bajan al repetirse: el oído y la voz se entrenan repitiendo. Si
   un día hay ligas, habrá que ponerles un tope diario.

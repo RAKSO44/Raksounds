@@ -1,9 +1,10 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 import { STAGES } from '@/domain/lessons';
 import { Header } from '@/shared/design-system';
+import { useScreenRouter } from '@/shared/navigation';
 import { controls, spacing, useTheme } from '@/shared/theme';
 
 import { StageRow } from '../components/StageRow';
@@ -17,7 +18,7 @@ import { useStageSelectionStore } from '@/shared/lesson-progress';
 export function StagesScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const router = useRouter();
+  const router = useScreenRouter();
   const { current } = useLocalSearchParams<{ current?: string }>();
   const currentIndex = Number(current ?? 0);
   const select = useStageSelectionStore((state) => state.select);

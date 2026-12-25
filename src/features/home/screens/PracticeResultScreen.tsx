@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 import {
   isPracticePassed,
+  isSetCompleted,
   moduleById,
   practiceLength,
   practicePassScore,
@@ -20,7 +21,7 @@ import {
   ResultStats,
 } from '@/shared/design-system';
 import { useActivityXp } from '@/shared/experience';
-import { useHardwareBack } from '@/shared/navigation';
+import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { useLessonSounds } from '../hooks/useLessonSounds';
@@ -28,7 +29,7 @@ import { useLessonProgressStore } from '@/shared/lesson-progress';
 
 /**
  * Cuenta de `from` a `to` de uno en uno tras una pausa: el "+3" que sube el
- * resultado al volver de "Reintentar fallos". Sin nada que sumar, se queda
+ * resultado al volver de "Repasar fallos". Sin nada que sumar, se queda
  * quieto en `to`.
  */
 function useCountUp(from: number, to: number): number {
@@ -52,27 +53,30 @@ function useCountUp(from: number, to: number): number {
   return value;
 }
 
+/** Cuántas posiciones trae una lista "2,9,15". */
+const countOf = (list: string | undefined) => (list ?? '').split(',').filter(Boolean).length;
+
 /**
- * Resultado de un intento: aciertos sobre el total del módulo y si con eso se
- * completa la práctica (80 %: 12/15, 9/11…). No aprobar no penaliza, y un completado anterior nunca se pierde.
+ * Resultado de un intento: los ejercicios resueltos (a la primera o corregidos)
+ * y si con eso se completa la práctica o la lección (80 %: 12/15, 9/11…). No
+ * aprobar no penaliza, y un completado anterior nunca se pierde.
  *
- * Si hubo fallos, "Reintentar fallos" (neutro, sobre "Continuar") repite
- * SOLO esas posiciones con ejercicios nuevos; al volver, el resultado suma lo
- * recuperado ("+3", 12 → 15) y eso cuenta para completar la práctica.
- *
- * En una lección (`set`) los fallos ya se recuperaron dentro: siempre está
- * completada, y la cifra cuenta los aciertos a la primera.
+ * Si hubo fallos, "Repasar fallos" (neutro, sobre "Continuar") los repite todos,
+ * corregidos o no, con otras preguntas. Al volver, el resultado suma lo que
+ * faltaba ("+3", 12 → 15) y eso cuenta para completar.
  */
 export function PracticeResultScreen() {
   const { colors } = useTheme();
-  const router = useRouter();
+  const router = useScreenRouter();
   const params = useLocalSearchParams<{
     module?: string;
     set?: string;
     completed?: string;
     score?: string;
-    gained?: string;
     failed?: string;
+    pending?: string;
+    from?: string;
+    gained?: string;
     activity?: string;
   }>();
   const awards = useActivityXp(params.activity);
@@ -80,10 +84,12 @@ export function PracticeResultScreen() {
   const set = module === undefined ? null : practiceSetOf(module.id, params.set);
   const total = module === undefined ? 0 : practiceLength(module.id, set?.id);
   const score = Math.max(0, Math.min(total, Number(params.score) || 0));
-  const gained = Math.max(0, Math.min(score, Number(params.gained) || 0));
-  const failed = params.failed ?? '';
-  const passed = set !== null || isPracticePassed(score, total);
-  const shown = useCountUp(score - gained, score);
+  const solved = Math.max(score, total - countOf(params.pending));
+  const gained = Math.max(0, Math.min(solved, Number(params.gained) || 0));
+  const failedCount = countOf(params.failed);
+  // La mixta se puede repetir siempre: no se completa ni se deja a medias.
+  const passed = set?.id === 'mixed' || isPracticePassed(solved, total);
+  const shown = useCountUp(solved - gained, solved);
   const progress = useLessonProgressStore((state) =>
     module === undefined ? null : progressOf(state.modules, module.id),
   );
@@ -105,11 +111,18 @@ export function PracticeResultScreen() {
     }, [finish]),
   );
 
-  const retryFailed = () =>
+  const reviewFailed = () =>
     module !== undefined &&
     router.replace({
       pathname: '/lesson/practice',
-      params: { module: module.id, retry: failed, base: String(score) },
+      params: {
+        module: module.id,
+        ...(set === null ? {} : { set: set.id }),
+        review: params.failed ?? '',
+        pending: params.pending ?? '',
+        score: String(score),
+        from: params.from ?? '',
+      },
     });
 
   const completesModule = passed && (set === null || params.completed === '1');
@@ -120,8 +133,14 @@ export function PracticeResultScreen() {
       : progress?.theoryCompleted
         ? '¡Módulo completado!'
         : '¡Práctica completada!';
+  // Repetir algo ya completado y que salga peor no lo quita: no hay nada que pedir.
+  const alreadyDone =
+    progress !== null &&
+    (set === null ? progress.practiceCompleted : isSetCompleted(progress, set.id));
   const caption = !passed
-    ? `Necesitas ${practicePassScore(total)} aciertos para completar la práctica.`
+    ? alreadyDone
+      ? undefined
+      : `Resuelve ${practicePassScore(total)} de ${total} para completar la ${set === null ? 'práctica' : 'lección'}. Puedes repasar tus fallos.`
     : completesModule && !progress?.theoryCompleted
       ? 'Te falta la teoría para completar el módulo.'
       : undefined;
@@ -141,15 +160,15 @@ export function PracticeResultScreen() {
           <ResultStats>
             <ResultStat
               tone={passed ? 'success' : 'danger'}
-              label={set === null ? 'Aciertos' : 'A la primera'}
+              label="Resueltos"
               value={`${shown}/${total}`}
             />
-            {set !== null && score < total && (
-              <ResultStat tone="secondary" label="Corregidos" value={String(total - score)} />
-            )}
-            {gained > 0 && <ResultStat tone="secondary" label="Recuperados" value={`+${gained}`} />}
-            {set === null && best !== null && (
-              <ResultStat tone="brand" label="Tu mejor" value={`${best}/${total}`} />
+            <ResultStat tone="secondary" label="A la primera" value={String(score)} />
+            {gained > 0 ? (
+              <ResultStat tone="brand" label="Recuperados" value={`+${gained}`} />
+            ) : (
+              set === null &&
+              best !== null && <ResultStat tone="brand" label="Tu mejor" value={String(best)} />
             )}
           </ResultStats>
         </ResultRow>
@@ -159,8 +178,13 @@ export function PracticeResultScreen() {
         label="Continuar"
         onPress={finish}
         secondary={
-          set === null && failed !== '' && score < total
-            ? [{ label: 'Reintentar fallos', onPress: retryFailed }]
+          failedCount > 0
+            ? [
+                {
+                  label: failedCount === 1 ? 'Repasar 1 fallo' : `Repasar ${failedCount} fallos`,
+                  onPress: reviewFailed,
+                },
+              ]
             : undefined
         }
       />

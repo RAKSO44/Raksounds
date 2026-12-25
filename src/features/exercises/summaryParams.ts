@@ -55,6 +55,7 @@ export function decodeRoundSummary(raw: string | undefined): RoundSummary | null
   return {
     total,
     correctCount,
+    correctedCount: numberAt(source, 'correctedCount') ?? 0,
     accuracy,
     averageMs,
     averageReplays,
