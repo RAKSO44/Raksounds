@@ -40,6 +40,25 @@ Reglas concretas:
   frente, así un doble toque no abre dos pantallas ni retrocede dos.
 - Cada módulo expone su API pública vía `index.ts` (barrel); desde fuera del
   módulo se importa del barrel, no de archivos internos.
+- Los `_layout.tsx` de `app/` montan los proveedores y la navegación, así que
+  también importan de `shared/`. Nunca de `domain/` ni de `infrastructure/`.
+- `infrastructure/` solo se importa desde `features/*/hooks/`. Un hook de
+  `shared/` que necesita un motor recibe la interfaz por parámetro
+  (`shared/sound/`).
+- **ESLint hace cumplir todo lo anterior** (`eslint.config.js`). Un archivo solo
+  admite una configuración de `no-restricted-imports`: una regla nueva se añade a
+  su bloque, no en uno aparte, que pisaría al primero.
+
+Piezas comunes que hay que usar antes de escribir otra:
+
+| Para | Está en |
+|---|---|
+| Azar (siempre con semilla) | `domain/random` |
+| Marco de una tanda, doble toque, reintentar, saltar y repasar | `shared/round` |
+| Cargar un motor, voces pulsadas, efectos | `shared/sound` |
+| Medidas y gesto de un teclado de piano | `shared/design-system/pianoKeyboard.ts` |
+| Guardar en el dispositivo | `shared/storage` |
+| Opciones y ritmos de una práctica | `domain/lessons/practiceParts.ts` |
 
 ## Soporte web (react-native-web)
 
@@ -78,8 +97,8 @@ Reglas concretas:
   - `expo-haptics` — ya no-opea en web vía el propio `Platform.OS === 'web'`
     de `shared/haptics/haptics.ts`; no hace falta un shim aparte.
 - Módulos que SÍ necesitan shim porque son nativos puros (JSI) sin build web:
-  - `react-native-mmkv` → `shared/settings/mmkvStorage.ts` (nativo) +
-    `shared/settings/mmkvStorage.web.ts` (web, respaldado por `localStorage`).
+  - `react-native-mmkv` → `shared/storage/mmkvStorage.ts` (nativo) +
+    `shared/storage/mmkvStorage.web.ts` (web, respaldado por `localStorage`).
   - El `AudioRecorder` de `react-native-audio-api` (micrófono) no tiene build
     web → `infrastructure/audio/microphone.ts` (nativo) +
     `microphone.web.ts` (`getUserMedia` + `AnalyserNode`), ambos detrás de

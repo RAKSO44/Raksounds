@@ -9,8 +9,8 @@
   no detalles de implementación.
 - `infrastructure/`: se testea contra la interfaz de `domain/`; el módulo
   nativo se mockea.
-- Antes de dar por cerrada una tarea: `npx jest` + `npx tsc --noEmit` +
-  `npx eslint src` deben pasar limpios.
+- Antes de dar por cerrada una tarea: `npm run check` (tipos, ESLint sin avisos,
+  Prettier y Jest) debe pasar limpio.
 - No perseguir % de cobertura: cubrir reglas de negocio y casos borde
   (enarmonías, cruces de octava, dobles alteraciones) vale más que cubrir
   wrappers triviales.

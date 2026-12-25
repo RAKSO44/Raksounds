@@ -3,6 +3,7 @@ import { Modal, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 // Por archivo y no por el barrel: `shared/navigation` usa este componente.
+// eslint-disable-next-line no-restricted-imports -- el barrel de navigation importa ConfirmDialog: sería un ciclo
 import { useHardwareBack } from '@/shared/navigation/useHardwareBack';
 import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
 

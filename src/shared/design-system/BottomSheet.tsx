@@ -19,6 +19,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Por archivo y no por el barrel: `shared/navigation` usa este módulo.
+// eslint-disable-next-line no-restricted-imports -- el barrel de navigation importa ConfirmDialog: sería un ciclo
 import { useHardwareBack } from '@/shared/navigation/useHardwareBack';
 import { controls, easeOut, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
 
