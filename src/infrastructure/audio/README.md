@@ -10,6 +10,10 @@ Implementación real del contrato `IAudioPlayer` (definido en `src/domain/audio/
   generarlo), así que una nota programada en un instante SUENA en ese
   instante. Es FLAC y no MP3 porque un MP3 siempre trae 25–50 ms de silencio
   de códec al principio, que retrasaba cada nota respecto del metrónomo.
+- `figurePlayer.ts` — el mismo motor con otro banco: la única nota de las
+  figuras rítmicas (`assets/audio/figure/`), piano + órgano para que se oiga que
+  una figura larga sigue. Se genera con `scripts/build-figure-tone.mjs`, ya al
+  nivel del metrónomo.
 - `SoundEffectsPlayer.ts` — efectos de los ejercicios (`assets/audio/effects/`),
   con su propio contexto para no pasar por el limitador del piano, pero con la
   misma ganancia de bus (`MASTER_GAIN`). Los archivos están nivelados a la

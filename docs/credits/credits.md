@@ -68,6 +68,20 @@ generan con `scripts/build-piano-samples.mjs` a partir de los de
 
 Resultado: **cromático C4–C6** (MIDI 60–84), 25 archivos, uno por semitono.
 
+### Sonido de las figuras — piano + órgano
+
+`assets/audio/figure/G4.flac` es una mezcla generada con
+`scripts/build-figure-tone.mjs`: el SOL4 del piano de arriba (Salamander,
+CC BY 3.0) y un órgano de **Versilian Community Sample Library** (Versilian
+Studios), Renaissance Organ 8', `RenOrgan_8foot_Room_F#3_rr1.wav`, subido un
+semitono.
+
+- Licencia del órgano: **CC0 1.0**
+  (<https://creativecommons.org/publicdomain/zero/1.0/>). No exige atribución;
+  se acredita igual por transparencia.
+- Fuente: <https://github.com/sgossner/VCSL>
+- Muestra usada: `assets/audio/organ/Fs4.flac`
+
 ### Efectos de los ejercicios — Pixabay
 
 `assets/audio/effects/` (`success`, `error`, `cleared`, `failed`): efectos de

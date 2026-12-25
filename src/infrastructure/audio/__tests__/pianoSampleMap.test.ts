@@ -1,9 +1,4 @@
-import {
-  MAX_PLAYABLE_MIDI,
-  MIN_PLAYABLE_MIDI,
-  PIANO_SAMPLES,
-  sampleFor,
-} from '../pianoSampleMap';
+import { MAX_PLAYABLE_MIDI, MIN_PLAYABLE_MIDI, PIANO_SAMPLES } from '../pianoSampleMap';
 
 describe('PIANO_SAMPLES', () => {
   it('es cromático: una muestra por semitono, sin huecos', () => {
@@ -25,20 +20,5 @@ describe('PIANO_SAMPLES', () => {
   it('el rango reproducible coincide con el banco (no hay transposición)', () => {
     expect(MIN_PLAYABLE_MIDI).toBe(60);
     expect(MAX_PLAYABLE_MIDI).toBe(84);
-  });
-});
-
-describe('sampleFor', () => {
-  it('toda altura del rango tiene su muestra EXACTA', () => {
-    // Es la garantía que elimina el bug de afinación: si cada nota tiene su
-    // propia grabación, nunca hay que tocar el playback rate.
-    for (let midi = MIN_PLAYABLE_MIDI; midi <= MAX_PLAYABLE_MIDI; midi++) {
-      expect(sampleFor(midi)?.midi).toBe(midi);
-    }
-  });
-
-  it('fuera del rango no devuelve muestra', () => {
-    expect(sampleFor(MIN_PLAYABLE_MIDI - 1)).toBeUndefined();
-    expect(sampleFor(MAX_PLAYABLE_MIDI + 1)).toBeUndefined();
   });
 });

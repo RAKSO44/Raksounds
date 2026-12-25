@@ -254,7 +254,14 @@ y ✓ son "las letras" que usaremos para aprender a leer y escribir música.
 
 **Prevalecen sobre todo lo que sigue.** Pedidos del usuario tras usarla:
 
-- **Sonido: el piano, más agudo.** Sonaba opaco y no dejaba oír el pulso. Se
+- **Sonido actual: piano + órgano, en SOL4.** Sustituye al del punto siguiente:
+  el piano solo se apaga (en FA5, unos 18 dB en medio segundo) y en una redonda
+  no se sabía si la figura seguía. El golpe del piano marca dónde empieza y un
+  órgano real la sostiene pareja hasta el final. Está nivelado con el
+  metrónomo, para no taparlo. Muestra propia (`assets/audio/figure/`,
+  `scripts/build-figure-tone.mjs`) y reproductor propio (`figurePlayer.ts`):
+  la Librería y la entonación siguen con el piano.
+- **Antes: el piano, más agudo.** Sonaba opaco y no dejaba oír el pulso. Se
   propusieron timbres sintéticos y el usuario prefirió el piano, así que se
   midieron sus notas (DO4 a SOL5): los armónicos del DO central caen en la
   zona del golpe del metrónomo (1 a 4,5 kHz) y quedaban 2,7 dB POR ENCIMA de

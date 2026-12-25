@@ -3,9 +3,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { NO_VOICE, VoiceHandle } from '@/domain/audio';
 import { Clip, CLIP_NOTE_MS, clipDurationMs, clipEventTimes } from '@/domain/lessons';
 import { pulseStrengths } from '@/domain/rhythm';
-// Punto de composición con los motores reales: el piano (notas) y el
-// metrónomo (golpes con precisión de muestra), que comparten reloj de audio.
+// Punto de composición con los motores reales: el piano (notas), el sonido de
+// las figuras y el metrónomo, que comparten reloj de audio.
 import { audioClock } from '@/infrastructure/audio/audioEngine';
+import { figurePlayer } from '@/infrastructure/audio/figurePlayer';
 import { metronome } from '@/infrastructure/audio/metronome';
 import { pianoPlayer } from '@/infrastructure/audio/pianoPlayer';
 
@@ -17,7 +18,7 @@ export interface ClipHandlers {
 }
 
 export interface ClipPlayer {
-  /** false hasta que las muestras del piano terminan de cargar. */
+  /** false hasta que las muestras terminan de cargar. */
   ready: boolean;
   /**
    * Corta lo que sonara y reproduce el clip. Devuelve el instante del evento 0
@@ -46,13 +47,14 @@ export interface ClipPlayer {
 export function useClipPlayer(): ClipPlayer {
   const [ready, setReady] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const voices = useRef<VoiceHandle[]>([]);
+  /** Las voces del clip; cada una sabe callarse en el motor que la hizo sonar. */
+  const voices = useRef<(() => void)[]>([]);
   const keys = useRef(new Set<VoiceHandle>());
   const keyTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
 
   useEffect(() => {
     let mounted = true;
-    Promise.all([pianoPlayer.load(), metronome.load()]).then(() => {
+    Promise.all([pianoPlayer.load(), figurePlayer.load(), metronome.load()]).then(() => {
       if (mounted) setReady(true);
     });
     return () => {
@@ -64,7 +66,7 @@ export function useClipPlayer(): ClipPlayer {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     metronome.stop();
-    voices.current.forEach((voice) => pianoPlayer.noteOff(voice));
+    voices.current.forEach((silence) => silence());
     voices.current = [];
   }, []);
 
@@ -97,8 +99,8 @@ export function useClipPlayer(): ClipPlayer {
         start = pulse?.startMs ?? performance.now();
         const startAt = pulse?.atMs ?? audioClock.now();
         for (const note of clip.notes) {
-          const voice = pianoPlayer.playTimed(note.midi, startAt + note.atMs, note.durationMs);
-          if (voice !== NO_VOICE) voices.current.push(voice);
+          const voice = figurePlayer.playTimed(note.midi, startAt + note.atMs, note.durationMs);
+          if (voice !== NO_VOICE) voices.current.push(() => figurePlayer.noteOff(voice));
         }
       } else {
         start = performance.now();
@@ -106,7 +108,7 @@ export function useClipPlayer(): ClipPlayer {
           at(note.atMs, () => {
             const voice = pianoPlayer.noteOn(note.midi);
             if (voice === NO_VOICE) return;
-            voices.current.push(voice);
+            voices.current.push(() => pianoPlayer.noteOff(voice));
             at(note.durationMs, () => pianoPlayer.noteOff(voice));
           });
         }

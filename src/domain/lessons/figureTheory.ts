@@ -24,12 +24,11 @@ import { beatIntervalMs } from './tempo';
 export const FIGURE_DEMO_BPM = 72;
 
 /**
- * FA5: la misma altura para todas, porque lo que cambia es la duración. Agudo
- * a propósito: el DO central tapaba el golpe del pulso (sus armónicos caen
- * justo en la zona del "toc") y sonaba opaco. De las notas del banco, esta es
- * la que lo deja más despejado (ver `docs/roadmap/etapa-1/modulo-3.md`).
+ * SOL4: la misma altura para todas, porque lo que cambia es la duración. Es la
+ * única nota del sonido de las figuras (piano sostenido por un órgano); por
+ * qué esa, en `scripts/build-figure-tone.mjs`.
  */
-export const FIGURE_DEMO_MIDI = 77;
+export const FIGURE_DEMO_MIDI = 67;
 
 export function figureClip(figure: RhythmFigure, bpm: number = FIGURE_DEMO_BPM): Clip {
   return rhythmClip([figure.id], { bpm });

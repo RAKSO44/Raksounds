@@ -51,6 +51,11 @@ export function CreditsScreen() {
               subió su ganancia y se recortó su duración.
             </Text>
             <Text style={[styles.body, { color: colors.textPrimary }]}>
+              Órgano que sostiene las figuras rítmicas, mezclado con el piano: Versilian Community
+              Sample Library, de Versilian Studios (CC0).
+            </Text>
+            <CreditLink label="Fuente original del órgano" url="https://github.com/sgossner/VCSL" />
+            <Text style={[styles.body, { color: colors.textPrimary }]}>
               Efectos de sonido de los ejercicios: Pixabay.
             </Text>
             <CreditLink

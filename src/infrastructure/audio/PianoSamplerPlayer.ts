@@ -2,7 +2,7 @@ import { AudioBuffer, AudioContext, GainNode } from 'react-native-audio-api';
 
 import { AudioTimeMs, IAudioPlayer, NO_VOICE, VoiceHandle } from '@/domain/audio';
 
-import { PIANO_SAMPLES, sampleFor } from './pianoSampleMap';
+import { PIANO_SAMPLES, PianoSample } from './pianoSampleMap';
 
 /**
  * Motor de piano por muestras, construido sobre react-native-audio-api
@@ -140,9 +140,13 @@ interface Voice {
 /**
  * El piano suena en el contexto que comparte con el metrónomo
  * (`audioEngine.ts`): se recibe en vez de crearlo para que una figura y su
- * pulso se programen en el MISMO reloj.
+ * pulso se programen en el MISMO reloj. `bank` son sus muestras: el piano, o
+ * el sonido de las figuras (`figurePlayer.ts`).
  */
-export function createPianoSamplerPlayer(getContext: () => AudioContext): IAudioPlayer {
+export function createPianoSamplerPlayer(
+  getContext: () => AudioContext,
+  bank: readonly PianoSample[] = PIANO_SAMPLES,
+): IAudioPlayer {
   let context: AudioContext | undefined;
   let master: GainNode | undefined;
   let limiter: { disconnect(): void } | undefined;
@@ -215,7 +219,7 @@ export function createPianoSamplerPlayer(getContext: () => AudioContext): IAudio
     const ctx = context;
     const bus = master;
     const sample = samples.get(midi);
-    if (!ctx || !bus || !sample || !sampleFor(midi)) return null;
+    if (!ctx || !bus || !sample) return null;
 
     // Cada archivo del banco empieza en su ataque (lo recorta
     // `scripts/build-piano-samples.mjs`), así que arrancar en `at` ES sonar en
@@ -291,9 +295,9 @@ export function createPianoSamplerPlayer(getContext: () => AudioContext): IAudio
         bus.gain.value = MASTER_GAIN / LIMIT_RANGE;
         bus.connect(shaper);
 
-        // En paralelo: 25 muestras cortas decodifican en cientos de ms.
+        // En paralelo: las 25 muestras del piano decodifican en cientos de ms.
         await Promise.all(
-          PIANO_SAMPLES.map(async (sample) => {
+          bank.map(async (sample) => {
             samples.set(sample.midi, await ctx.decodeAudioData(sample.source));
           }),
         );
