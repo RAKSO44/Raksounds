@@ -45,7 +45,7 @@ const FOLLOW = { duration: motion.micLevel, easing: Easing.linear };
  * la aguja, hasta sostener la nota afinada. Las reglas (cuánto sostenerla, qué
  * se perdona) son del dominio (`liveTuning`); aquí solo se orquesta.
  */
-export function useLiveTuning(onCorrected: () => void): LiveTuning {
+export function useLiveTuning(onCorrected: (centsOff: number) => void): LiveTuning {
   const [status, setStatus] = useState<LiveTuningStatus>('idle');
   const [cue, setCue] = useState<LiveTuningCue>('sing');
   const [failed, setFailed] = useState(false);
@@ -105,7 +105,7 @@ export function useLiveTuning(onCorrected: () => void): LiveTuning {
         if (heldFraction(state) >= 1) {
           close();
           setStatus('done');
-          onCorrectedRef.current();
+          onCorrectedRef.current(state.centsOff ?? 0);
         } else if (isSilenceExpired(state)) {
           reset();
         }

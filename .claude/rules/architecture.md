@@ -58,6 +58,7 @@ Piezas comunes que hay que usar antes de escribir otra:
 | Cargar un motor, voces pulsadas, efectos | `shared/sound` |
 | Medidas y gesto de un teclado de piano | `shared/design-system/pianoKeyboard.ts` |
 | Guardar en el dispositivo | `shared/storage` |
+| Registrar el uso (toda actividad o ejercicio nuevo) y medir tiempo | `shared/usage` |
 | Opciones y ritmos de una práctica | `domain/lessons/practiceParts.ts` |
 
 ## Soporte web (react-native-web)

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { countReplays } from '@/domain/ear-training';
+import { activeNow } from '@/shared/usage';
 
 export interface ExerciseMeter {
   /**
@@ -14,26 +15,27 @@ export interface ExerciseMeter {
 }
 
 /**
- * Cuánto se tarda y cuánto se repite en el ejercicio `index`. Vive en refs:
- * nada de esto se pinta hasta el resumen.
+ * Cuánto se tarda y cuánto se repite en el ejercicio en curso. `turn` lo
+ * identifica: al cambiar (otro ejercicio, un reintento) se empieza de cero. Vive
+ * en refs: nada de esto se pinta hasta el resumen.
  */
-export function useExerciseMeter(index: number): ExerciseMeter {
+export function useExerciseMeter(turn: string): ExerciseMeter {
   // Se sella en un efecto (no durante el render) porque leer el reloj al
   // renderizar daría un tiempo distinto en cada repintado; además así el
   // cronómetro se reinicia solo al cambiar de ejercicio, incluido el primero.
   const startedAt = useRef(0);
   const listened = useRef<string[]>([]);
   useEffect(() => {
-    startedAt.current = Date.now();
+    startedAt.current = activeNow();
     listened.current = [];
-  }, [index]);
+  }, [turn]);
 
   const registerListen = useCallback((key: string) => {
     listened.current.push(key);
   }, []);
   const read = useCallback(
     () => ({
-      elapsedMs: Date.now() - startedAt.current,
+      elapsedMs: activeNow() - startedAt.current,
       replayCount: countReplays(listened.current),
     }),
     [],

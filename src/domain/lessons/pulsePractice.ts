@@ -42,6 +42,7 @@ function tempoChoice(
 ): TempoChoiceExercise {
   return {
     position,
+    skill: 'TempoElegir',
     mechanic: 'tempo-choice',
     prompt,
     explanation,
@@ -63,6 +64,7 @@ function distantPair(lowMin: number, lowMax: number, random: RandomSource): [num
 function tap(position: number, bpm: number): TapExercise {
   return {
     position,
+    skill: 'PulsoTocar',
     mechanic: 'tap',
     prompt: 'Toca TAP con el pulso',
     explanation: 'Toca justo cuando suena cada golpe, sin saltarte ninguno.',
@@ -116,6 +118,7 @@ function tempoChange(position: number, random: RandomSource): ChoiceExercise {
   return textChoice(
     {
       position,
+      skill: 'TempoCambio',
       prompt: `Si el tempo pasa de ${before} a ${after} BPM, la música…`,
       explanation: up
         ? 'Más BPM son más pulsos por minuto: va más rápido.'
@@ -140,6 +143,7 @@ function sameTempo(position: number, random: RandomSource): ChoiceExercise {
   const bpms = same ? [base, base] : [base, base + shift];
   return {
     position,
+    skill: 'TempoComparar',
     mechanic: 'choice',
     prompt: '¿Estos dos metrónomos van al mismo BPM?',
     explanation: same
@@ -161,6 +165,7 @@ export function generatePulsePractice(random: RandomSource): LessonExercise[] {
   const p01 = textChoice(
     {
       position: 1,
+      skill: 'PulsoRegular',
       prompt: '¿Este pulso es regular?',
       explanation: regular
         ? 'Los golpes estaban a la misma distancia: era regular.'
@@ -206,6 +211,7 @@ export function generatePulsePractice(random: RandomSource): LessonExercise[] {
   const p07 = textChoice(
     {
       position: 7,
+      skill: 'TempoSignificadoBpm',
       prompt: '¿Qué significa BPM?',
       explanation: 'BPM son los pulsos por minuto.',
       answer: 'per-minute',
@@ -233,6 +239,7 @@ export function generatePulsePractice(random: RandomSource): LessonExercise[] {
   const p08 = textChoice(
     {
       position: 8,
+      skill: 'TempoPulsoPorSegundo',
       prompt: 'A 60 BPM, ¿cuántos pulsos hay en un segundo?',
       explanation: 'Un minuto tiene 60 segundos: 60 BPM es un pulso por segundo.',
       answer: '1',
@@ -261,6 +268,7 @@ export function generatePulsePractice(random: RandomSource): LessonExercise[] {
   const tiles = tempos.map((bpm) => ({ id: String(bpm), label: `${bpm} BPM` }));
   const p11 = {
     position: 11,
+    skill: 'TempoOrdenar' as const,
     mechanic: 'sequence' as const,
     prompt: 'Ordena de más lento a más rápido',
     explanation: `Menos BPM es más lento: ${tempos.join(' → ')}.`,

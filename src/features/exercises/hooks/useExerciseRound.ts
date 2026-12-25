@@ -12,9 +12,10 @@ import {
 } from '@/domain/ear-training';
 import { seededRandom } from '@/domain/random';
 import { roundItems, RoundReview } from '@/domain/review';
-import { useOncePerKey, useRoundProgress, useSkipGuard } from '@/shared/round';
+import { intervalAnswerLog } from '@/domain/usage';
+import { useExerciseMeter, useOncePerKey, useRoundProgress, useSkipGuard } from '@/shared/round';
+import { ActivityLog, useActivityLog } from '@/shared/usage';
 
-import { useExerciseMeter } from './useExerciseMeter';
 import { useAnswerFeedback } from './useSoundEffects';
 
 /**
@@ -45,6 +46,8 @@ export interface ExerciseRound {
   summary: RoundSummary | null;
   /** Posiciones falladas a la primera, se corrigieran o no: lo que se puede repasar. */
   failed: readonly number[];
+  /** El registro de uso de esta ronda. */
+  log: ActivityLog;
   select: (interval: IntervalId) => void;
   /**
    * Registra que SONÓ una nota del ejercicio en curso, identificada por la
@@ -80,6 +83,12 @@ export function useExerciseRound({
   const [exercises] = useState(() =>
     roundItems(createRound({ kind, level, random: seededRandom(review?.from ?? seed) }), review),
   );
+  const log = useActivityLog({
+    ref: { type: 'round', exercise: kind, level: level.number, scope: 'all' },
+    total: exercises.length,
+    seed: review?.from ?? seed,
+    isReview: review !== null,
+  });
   const skipGuard = useSkipGuard();
   const giveFeedback = useAnswerFeedback();
   const checkOnce = useOncePerKey();
@@ -93,7 +102,7 @@ export function useExerciseRound({
 
   // Las respuestas no se pintan hasta el resumen, así que viven en un ref.
   const answers = useRef<AnswerRecord[]>([]);
-  const { registerListen, read } = useExerciseMeter(index);
+  const { registerListen, read } = useExerciseMeter(`${index}-${attempt}`);
 
   const item = exercises[index];
   const exercise = item?.exercise ?? null;
@@ -117,6 +126,15 @@ export function useExerciseRound({
     if (phase !== 'answering' || selected === null || exercise === null || ending) return;
     if (!checkOnce(`${index}-${attempt}`)) return;
     const hit = selected === exercise.answer;
+    const measured = read();
+    log.answer(
+      intervalAnswerLog(exercise, selected, {
+        position: item.position,
+        attempt: attempt + 1,
+        durationMs: measured.elapsedMs,
+        replays: measured.replayCount,
+      }),
+    );
 
     // La nota, el tiempo y las repeticiones son los del primer intento.
     if (attempt === 0) {
@@ -124,7 +142,7 @@ export function useExerciseRound({
         kind: exercise.kind,
         answer: exercise.answer,
         chosen: selected,
-        ...read(),
+        ...measured,
         corrected: false,
       });
       if (!hit) setFailed((previous) => [...previous, item.position]);
@@ -135,7 +153,7 @@ export function useExerciseRound({
 
     giveFeedback(hit);
     setPhase('revealed');
-  }, [phase, selected, exercise, item, index, attempt, ending, giveFeedback, checkOnce, read]);
+  }, [phase, selected, exercise, item, index, attempt, ending, giveFeedback, checkOnce, read, log]);
 
   const retry = useCallback(() => {
     if (isCorrect !== false || ending) return;
@@ -179,6 +197,7 @@ export function useExerciseRound({
     isCorrect,
     summary,
     failed,
+    log,
     select,
     registerListen,
     confirm,

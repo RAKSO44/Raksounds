@@ -20,6 +20,7 @@ import { motion, spacing, typography, useTheme } from '@/shared/theme';
 import { LessonExerciseView } from '../components/practice/LessonExerciseView';
 import { RichText } from '../components/theory/RichText';
 import { useClipPlayer } from '../hooks/useClipPlayer';
+import { useCountedPlayer } from '../hooks/useCountedPlayer';
 import { useFinishPractice } from '../hooks/useFinishPractice';
 import { PracticeAttempt, usePracticeSession } from '../hooks/usePracticeSession';
 import { feedbackTitle } from '../labels';
@@ -85,12 +86,12 @@ function PracticeRound({ moduleId, moduleNumber, set, review }: PracticeRoundPro
   const router = useScreenRouter();
   // La semilla se fija al abrir la práctica: el intento no cambia al repintar.
   const [seed] = useState(() => Date.now() >>> 0);
-  const session = usePracticeSession(moduleId, seed, set?.id, review);
-  const player = useClipPlayer();
-
   // Lo que se lee antes del primer ejercicio (si el módulo lo trae).
   const intro = review === null ? practiceIntro(moduleId, set?.id) : null;
   const [introRead, setIntroRead] = useState(intro === null);
+
+  const session = usePracticeSession(moduleId, seed, set?.id, review, introRead);
+  const player = useCountedPlayer(useClipPlayer(), session.registerListen);
 
   const [actionBarHeight, setActionBarHeight] = useState(0);
 
@@ -102,7 +103,15 @@ function PracticeRound({ moduleId, moduleNumber, set, review }: PracticeRoundPro
   useEffect(() => stop, [session.index, session.attempt, stop]);
 
   const planned = session.exercises.length;
-  useFinishPractice({ moduleId, set, review, seed, planned, outcome: session.outcome });
+  useFinishPractice({
+    moduleId,
+    set,
+    review,
+    seed,
+    planned,
+    outcome: session.outcome,
+    log: session.log,
+  });
 
   return (
     <RoundFrame

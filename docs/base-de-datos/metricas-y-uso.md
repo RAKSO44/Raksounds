@@ -67,7 +67,30 @@ mientras no cambie su generador.
 5. **Sin política ni permiso de `UPDATE`** salvo en `T_Sesion` (avanza `FechaFin`):
    el historial no se edita.
 
+## En el teléfono
+
+`domain/usage/` define los registros y sus códigos; `shared/usage/` los guarda en MMKV
+(en web, `localStorage`), aparte de la XP y con una clave por registro: guardar uno no
+reescribe los demás. Se unen a su fila de experiencia por el mismo UUID.
+
+- **Una actividad nace `Abandonada`** y pasa a `Terminada` al llegar al final. Si el
+  sistema cierra la app a mitad, lo guardado ya es verdad. Al sincronizar hay que dejar
+  fuera la que esté en curso: en el servidor no se puede corregir.
+- **El tiempo es activo**: el reloj (`activeClock`) se para con la app en segundo plano.
+- **La sesión** se anota cada 15 s y sigue siendo la misma si se sale menos de 30 s (el
+  permiso del micrófono también saca la app de pantalla). Recargar la web empieza otra.
+- **Una escala** cuenta de la primera nota a la última. Más de 30 s sin tocar, u otra
+  escala o nota base, empieza otra fila.
+- **Repeticiones**: volver a oír lo ya oído. Los pulsos sin fin (metrónomos, TAP) no
+  cuentan: se dejan sonando.
+- **Cantar**: un reintento detenido a medias no se califica y no tiene fila, pero sí
+  cuenta en `NumeroIntento`.
+- Todo ejercicio de la ruta declara su `skill` (`T_EjercicioTipo.Codigo`): TypeScript lo
+  exige, y `usageCodes.test.ts` comprueba que exista en las migraciones.
+
 ## Límites conocidos
+
+- En web caben unos 5 MB. Si se llenan, se deja de guardar métricas; la app sigue.
 
 - La Edge Function es la entrada normal, pero quien tenga cuenta puede llamar a los SPs
   por su lado y falsear **sus propios** datos (la RLS impide tocar los de otros). Basta
@@ -81,6 +104,5 @@ mientras no cambie su generador.
 
 1. Exponer el esquema `api` (Dashboard → Data API → Exposed schemas). Las migraciones
    se aplicaron el 2026-12-25 con `npx supabase db push --remote`.
-2. App: registrar sesiones, respuestas, abandonos y Librería, también sin internet.
-3. Edge Function de sincronización, login y borrado de cuenta.
-4. Política de privacidad: ahora se guarda el uso.
+2. Edge Function de sincronización, login y borrado de cuenta.
+3. Política de privacidad: ahora se guarda el uso.

@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSettingsStore } from '@/shared/settings';
 import { ThemeProvider } from '@/shared/theme';
+import { storedUsage } from '@/shared/usage';
 
 import { LibraryScreen } from '../LibraryScreen';
 
@@ -215,4 +216,16 @@ describe('LibraryScreen', () => {
     await user.press(screen.getByText('Arpegio mayor'));
     expect(screen.getAllByLabelText(/^Tecla .*, (tónica|de la escala)$/)).toHaveLength(4);
   });
+});
+
+it('guarda qué escala se practica y cuántas notas suenan', async () => {
+  const user = userEvent.setup();
+  await renderScreen();
+  await user.press(screen.getByText('E♭'));
+  const before = storedUsage('scale').length;
+  await user.press(screen.getByText('E♭4'));
+  await user.press(screen.getByText('F4'));
+  const saved = storedUsage('scale').filter(({ root }) => root === 'MiBemol');
+  expect(storedUsage('scale')).toHaveLength(before + 1);
+  expect(saved.at(-1)).toMatchObject({ scale: 'EscalaMayorNatural', notes: 2 });
 });

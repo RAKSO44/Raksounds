@@ -41,8 +41,8 @@ El modelo del servidor está en `metricas-y-uso.md`. Cambia respecto al local:
 
 ## Límites conocidos
 
-- No se guarda QUÉ se falló (qué intervalo, qué figura), solo cuántos.
+- Aquí solo está lo que da XP. Qué se falló, los abandonos y el uso van aparte
+  (`metricas-y-uso.md`).
 - MMKV reescribe todo el historial en cada actividad: sirve como etapa previa,
   no para años de uso.
-- `DuracionMs` cuenta el tiempo con la pantalla abierta, pausas incluidas.
 - La teoría de Patrones rítmicos 1 y 2 (Módulos 17 y 18) ya está en el catálogo aunque aún no exista.

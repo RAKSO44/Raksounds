@@ -8,9 +8,10 @@ import {
   PracticeSet,
   progressOf,
 } from '@/domain/lessons';
-import { recordActivity, useStopwatch } from '@/shared/experience';
+import { recordActivity } from '@/shared/experience';
 import { useLessonProgressStore } from '@/shared/lesson-progress';
 import { useScreenRouter } from '@/shared/navigation';
+import { ActivityLog } from '@/shared/usage';
 
 import { PracticeAttempt } from './usePracticeSession';
 
@@ -25,6 +26,7 @@ interface FinishOptions {
   planned: number;
   /** `null` hasta terminar. */
   outcome: PracticeOutcome | null;
+  log: ActivityLog;
 }
 
 /**
@@ -38,9 +40,9 @@ export function useFinishPractice({
   seed,
   planned,
   outcome,
+  log,
 }: FinishOptions): void {
   const router = useScreenRouter();
-  const elapsed = useStopwatch();
 
   useEffect(() => {
     if (outcome === null) return;
@@ -58,6 +60,7 @@ export function useFinishPractice({
     else if (review === null) store.recordPractice(moduleId, score, solved);
     else store.recordReview(moduleId, solved);
 
+    const { id, durationMs } = log.finish();
     const activity = recordActivity(
       { type: 'practice', module: moduleId, set: set?.id ?? null },
       {
@@ -65,9 +68,10 @@ export function useFinishPractice({
         correct: outcome.correct,
         close: 0,
         corrected: outcome.corrected.length,
-        durationMs: elapsed(),
+        durationMs,
         ...(review === null ? {} : { retry: { passed } }),
       },
+      id,
     );
     router.replace({
       pathname: '/lesson/result',
@@ -84,5 +88,5 @@ export function useFinishPractice({
         ...(!before && isDone() ? { completed: '1' } : {}),
       },
     });
-  }, [outcome, review, set, moduleId, router, planned, elapsed, seed]);
+  }, [outcome, review, set, moduleId, router, planned, log, seed]);
 }

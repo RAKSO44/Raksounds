@@ -658,6 +658,7 @@ describe('práctica del Módulo 3 (figuras)', () => {
 describe('calificar una barra llena', () => {
   const exercise = (rule: FillBarExercise['rule'], given: FigureId[] = []): FillBarExercise => ({
     position: 1,
+    skill: 'FiguraLlenarBarra',
     mechanic: 'fill-bar',
     prompt: '',
     explanation: '',

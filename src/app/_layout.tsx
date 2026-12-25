@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SheetHost, useGhostClickGuard } from '@/shared/design-system';
 import { ThemeProvider, useTheme } from '@/shared/theme';
+import { useSessionTracking } from '@/shared/usage';
 
 /**
  * Al entrar directo a una pantalla interna (recargar la página, un enlace) las
@@ -20,6 +21,7 @@ export const unstable_settings = { anchor: '(tabs)' };
 function ThemedApp() {
   const { colors } = useTheme();
   useGhostClickGuard();
+  useSessionTracking();
 
   // Mantiene el fondo del sistema (visible en transiciones y tras la tab bar
   // bajo edge-to-edge) sincronizado con el tema activo.

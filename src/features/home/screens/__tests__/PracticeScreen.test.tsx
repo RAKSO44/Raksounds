@@ -7,6 +7,7 @@ import { figureById, FigureId } from '@/domain/rhythm';
 import { EMPTY_DATABASE, totalXp } from '@/domain/experience';
 import { useExperienceStore } from '@/shared/experience';
 import { ThemeProvider } from '@/shared/theme';
+import { storedUsage } from '@/shared/usage';
 
 import { useLessonProgressStore } from '@/shared/lesson-progress';
 import { PracticeScreen } from '../PracticeScreen';
@@ -269,3 +270,48 @@ function rightLabels(exercise: LessonExercise): string[] {
       throw new Error(exercise.mechanic);
   }
 }
+
+it('guarda cada respuesta y, al salir a mitad, la lección como abandonada', async () => {
+  const user = userEvent.setup();
+  const known = new Set(storedUsage('activity').map(({ id }) => id));
+  const { unmount } = await renderScreen();
+  await act(async () => {}); // carga de las muestras
+
+  // La primera escucha de una opción es normal; la segunda, una repetición.
+  await user.press(screen.getByLabelText(WRONG));
+  await user.press(screen.getByLabelText(WRONG));
+  await user.press(screen.getByRole('button', { name: 'Comprobar' }));
+  await user.press(screen.getByRole('button', { name: 'Reintentar' }));
+  await user.press(screen.getByLabelText(RIGHT));
+  await user.press(screen.getByRole('button', { name: 'Comprobar' }));
+  await unmount();
+
+  const base = { skill: 'NotaNombrar', position: 1 };
+  expect(storedUsage('activity').filter(({ id }) => !known.has(id))).toEqual([
+    expect.objectContaining({
+      activity: 'NotasMusicalesPractica',
+      status: 'Abandonada',
+      total: 15,
+      seed: SEED,
+      isReview: false,
+      answers: [
+        expect.objectContaining({
+          ...base,
+          attempt: 1,
+          result: 'Incorrecto',
+          replays: 1,
+          detail: { kind: 'lesson', expected: RIGHT, given: WRONG },
+        }),
+        expect.objectContaining({
+          ...base,
+          attempt: 2,
+          result: 'Correcto',
+          replays: 0,
+          detail: { kind: 'lesson', expected: RIGHT, given: RIGHT },
+        }),
+      ],
+    }),
+  ]);
+  // Abandonar no da experiencia ni entra en su historial.
+  expect(useExperienceStore.getState().database.T_ActividadRealizada).toEqual([]);
+});

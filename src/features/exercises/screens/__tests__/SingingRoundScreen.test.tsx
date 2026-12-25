@@ -9,6 +9,7 @@ import { useSettingsStore } from '@/shared/settings';
 import { EMPTY_DATABASE, totalXp } from '@/domain/experience';
 import { useExperienceStore } from '@/shared/experience';
 import { ThemeProvider } from '@/shared/theme';
+import { storedUsage } from '@/shared/usage';
 
 import { decodeSingingSummary } from '../../summaryParams';
 import { SingingRoundScreen } from '../SingingRoundScreen';
@@ -341,6 +342,25 @@ describe('SingingRoundScreen — tras corregir', () => {
     expect(bar()).toMatchObject({ now: 1 });
     expect(screen.queryByText('Reintentar')).toBeNull();
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled();
+  });
+
+  it('guarda cuánto se desvió la voz, también al corregirla', async () => {
+    const user = await singFirst(67);
+    await user.press(screen.getByText('Reintentar'));
+    await hold(null, 6);
+    await hold(72, 40);
+
+    // Con el azar fijo todas las rondas de este archivo comparten identificador.
+    const [{ answers }] = storedUsage('activity');
+    expect(answers).toEqual([
+      expect.objectContaining({ skill: 'IntervaloEntonar', attempt: 1, result: 'Incorrecto' }),
+      expect.objectContaining({ position: 1, attempt: 2, result: 'Correcto' }),
+    ]);
+    const cents = answers.map(({ detail }) =>
+      detail.kind === 'singInterval' ? detail.cents : NaN,
+    );
+    expect(cents[0]).toBeCloseTo(-500, -1);
+    expect(Math.abs(cents[1])).toBeLessThan(10);
   });
 
   it('un "casi" también se puede reintentar, y detenerlo vuelve a la corrección', async () => {

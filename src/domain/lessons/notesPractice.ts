@@ -108,6 +108,7 @@ function runSequence(
   }));
   return {
     position,
+    skill: 'NotaOrdenar',
     mechanic: 'sequence',
     prompt,
     explanation,
@@ -133,6 +134,7 @@ export function generateNotesPractice(random: RandomSource): LessonExercise[] {
   const marked = randomInt(1, NOTE_COUNT - 1, random);
   const p01: ChoiceExercise = {
     position: 1,
+    skill: 'NotaNombrar',
     mechanic: 'choice',
     prompt: '¿Cómo se llama la nota marcada?',
     explanation: `Contando desde DO, la nota ${marked + 1} es ${noteNameAt(marked)}.`,
@@ -146,6 +148,7 @@ export function generateNotesPractice(random: RandomSource): LessonExercise[] {
   const p02 = nameChoice(
     {
       position: 2,
+      skill: 'NotaReconocerOido',
       prompt: '¿Qué nota sonó?',
       explanation: `Sonó la nota ${heard + 1}: ${noteNameAt(heard)}.`,
       stimulus: { kind: 'steps', highlight: heard, midis: STEP_MIDIS, listen: noteClip(heard) },
@@ -171,6 +174,7 @@ export function generateNotesPractice(random: RandomSource): LessonExercise[] {
   const p04 = nameChoice(
     {
       position: 4,
+      skill: 'NotaVecina',
       prompt: `¿Qué nota va después de ${noteNameAt(afterOf)}?`,
       explanation: `Después de ${noteNameAt(afterOf)} viene ${noteNameAt(afterOf + 1)}.`,
       stimulus: { kind: 'row', cells: rowCells(afterOf, 2, 1) },
@@ -184,6 +188,7 @@ export function generateNotesPractice(random: RandomSource): LessonExercise[] {
   const p05 = nameChoice(
     {
       position: 5,
+      skill: 'NotaVecina',
       prompt: `¿Qué nota va antes de ${noteNameAt(beforeOf)}?`,
       explanation: `Antes de ${noteNameAt(beforeOf)} va ${noteNameAt(beforeOf - 1)}.`,
       stimulus: { kind: 'row', cells: rowCells(beforeOf - 1, 2, 0) },
@@ -199,6 +204,7 @@ export function generateNotesPractice(random: RandomSource): LessonExercise[] {
   const p06 = nameChoice(
     {
       position: 6,
+      skill: 'NotaCompletarSecuencia',
       prompt: 'Completa la secuencia',
       explanation: `La secuencia es ${runLabel(run4)}.`,
       stimulus: { kind: 'row', cells: rowCells(start4, 4, gap) },
@@ -213,6 +219,7 @@ export function generateNotesPractice(random: RandomSource): LessonExercise[] {
   const p07 = nameChoice(
     {
       position: 7,
+      skill: 'NotaVecina',
       prompt: '¿Qué nota va después de SI?',
       explanation: 'Después de SI vuelve DO: los nombres se repiten en ciclo.',
       stimulus: { kind: 'row', cells: rowCells(la, 3, 2) },
@@ -225,6 +232,7 @@ export function generateNotesPractice(random: RandomSource): LessonExercise[] {
   const p08 = nameChoice(
     {
       position: 8,
+      skill: 'NotaVecina',
       prompt: '¿Qué nota va antes de DO?',
       explanation: 'Bajando desde DO se llega a SI: el ciclo también va hacia atrás.',
       stimulus: { kind: 'row', cells: rowCells(si, 3, 0) },
@@ -252,6 +260,7 @@ export function generateNotesPractice(random: RandomSource): LessonExercise[] {
   const p10 = nameChoice(
     {
       position: 10,
+      skill: 'NotaCompletarSecuencia',
       prompt: 'Completa la secuencia',
       explanation: `Tras SI el ciclo vuelve a DO: ${runLabel(cross)}.`,
       stimulus: { kind: 'row', cells: rowCells(crossStart, 4, doAt) },
@@ -313,6 +322,7 @@ function octaveCompare(
   }));
   return {
     position,
+    skill: 'NotaCompararOctava',
     mechanic: 'clip-choice',
     prompt: target === 'higher' ? `¿Cuál ${name} es más agudo?` : `¿Cuál ${name} es más grave?`,
     explanation: `Los dos son ${name}; pero en octavas diferentes.`,
@@ -336,6 +346,7 @@ function sameNameQuestion(random: RandomSource): ChoiceExercise {
     : [noteMidi(index, 4), noteMidi(other, 4)];
   return {
     position: 13,
+    skill: 'NotaMismoNombre',
     mechanic: 'choice',
     prompt: '¿Las dos notas tienen el mismo nombre?',
     explanation: same
@@ -375,6 +386,7 @@ function sameNamePickQuestion(random: RandomSource): PickExercise {
   );
   return {
     position: 15,
+    skill: 'NotaMarcarMismoNombre',
     mechanic: 'pick',
     prompt: 'Marca las dos notas que comparten el mismo nombre',
     explanation: `Las dos ${name} comparten nombre en octavas diferentes; la otra era ${noteNameAt(other)}.`,

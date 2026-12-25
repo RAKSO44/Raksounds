@@ -105,6 +105,7 @@ function findRest(
   const name = writtenName(restIdOf(figure));
   return {
     position,
+    skill: 'SilencioEncontrar',
     mechanic: 'choice',
     prompt: `¿Cuál es el ${name}?`,
     explanation: `El ${name} ${LOOKS[figure]}.`,
@@ -124,6 +125,7 @@ function nameRest(
   const rest = restIdOf(figure);
   return {
     position,
+    skill: 'SilencioNombrar',
     mechanic: 'choice',
     prompt: '¿Cómo se llama este silencio?',
     explanation: `Es el ${writtenName(rest)}: ${LOOKS[figure]}.`,
@@ -147,6 +149,7 @@ function matchDuration(
   const [shown, wanted] = asks === 'rest' ? [figure, restIdOf(figure)] : [restIdOf(figure), figure];
   return {
     position,
+    skill: 'SilencioEmparejar',
     mechanic: 'choice',
     prompt:
       asks === 'rest'
@@ -170,6 +173,7 @@ function orderRests(
   const answer = ORDER.filter((id) => figures.includes(id)).map(restIdOf);
   return {
     position,
+    skill: 'SilencioOrdenar',
     mechanic: 'sequence',
     prompt: 'Ordena del silencio que más dura al que menos',
     explanation: `Duran como sus figuras: ${listNames(answer)}.`,
@@ -228,6 +232,7 @@ function missingRest(
   const rest = restIdOf(missing);
   return {
     position,
+    skill: 'SilencioFaltante',
     mechanic: 'choice',
     prompt: `¿Qué silencio falta en este compás de ${meterLabel(meter)}?`,
     explanation: `Falta lo que dura una ${writtenName(missing)}: va el ${writtenName(rest)}.`,
@@ -283,6 +288,7 @@ function wellFilled(position: number, meter: Meter, random: RandomSource): Choic
   const answer = pickOne(right, random);
   return {
     position,
+    skill: 'CompasBienLleno',
     mechanic: 'choice',
     prompt: `¿Cuál de estos llena justo un compás de ${label}?`,
     explanation: `Los silencios también suman: en ${label} cabe lo mismo que en ${meter.beats} negras.`,
@@ -314,6 +320,7 @@ function placeBar(position: number, meter: Meter, random: RandomSource): PlaceBa
   const label = meterLabel(meter);
   return {
     position,
+    skill: 'CompasPonerBarra',
     mechanic: 'place-bars',
     prompt: `Pon la barra de compás en este ${label}`,
     explanation: `Cada compás de ${label} dura ${meter.beats} negras, contando los silencios.`,
@@ -338,6 +345,7 @@ function fillWithRests(
   const label = meterLabel(meter);
   return {
     position,
+    skill: count === undefined ? 'SilencioLlenarCompas' : 'SilencioLlenarCompasCantidad',
     mechanic: 'fill-bar',
     prompt:
       count === undefined
@@ -431,6 +439,7 @@ function whichHasRest(
   const answer = withRest.join('-');
   return {
     position,
+    skill: 'SilencioElegirSonido',
     mechanic: 'clip-choice',
     prompt: `¿En cuál de estos compases de ${meterLabel(meter)} hay silencio?`,
     explanation: 'En ese, entre una nota y otra solo queda el pulso.',
@@ -449,6 +458,7 @@ function whichBeat(position: number, meter: Meter, beat: number): ChoiceExercise
   const beats = Array.from({ length: meter.beats }, (_, index) => index + 1);
   return {
     position,
+    skill: 'SilencioUbicarPulso',
     mechanic: 'choice',
     prompt: `Escucha este compás de ${meterLabel(meter)}: ¿en qué pulso está el silencio?`,
     explanation: `En el pulso ${beat} no sonó ninguna nota: ahí está el silencio.`,
@@ -495,6 +505,7 @@ function silence(
   ].sort((a, b) => a - b);
   return {
     position,
+    skill: 'SilencioMarcar',
     mechanic: 'silence',
     prompt: 'Escucha y silencia las figuras que no suenan',
     explanation: `Sonó: ${listNames(silencedFigures(figures, answer))}.`,
@@ -523,6 +534,7 @@ function patternByEar(
   const answer = pickOne(options, random);
   return {
     position,
+    skill: 'RitmoReconocerOido',
     mechanic: 'choice',
     prompt: `Escucha este compás de ${meterLabel(FOUR_FOUR)} y elige cómo se escribe`,
     explanation: `Sonó: ${listNames(answer)}.`,
@@ -583,6 +595,7 @@ function dictation(position: number, meter: Meter, random: RandomSource): FillBa
   const written = pickOne(DICTATIONS[label], random);
   return {
     position,
+    skill: 'RitmoDictado',
     mechanic: 'fill-bar',
     prompt: `Escucha y escribe el ritmo en este compás de ${label}`,
     explanation: `Sonó: ${listNames(written)}.`,
@@ -627,6 +640,7 @@ function tapPattern(
 ): TapExercise {
   return {
     position,
+    skill: 'SilencioTocarRitmo',
     mechanic: 'tap',
     prompt: 'Toca TAP en las negras y calla en los silencios',
     explanation: 'El silencio también dura un pulso: cuéntalo sin tocar.',

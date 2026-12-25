@@ -17,7 +17,7 @@ con lección en los Módulos 1 a 6 y 16 (6/8)), **Librería**, **Ejercicios**
 desde el engranaje de la cabecera de Librería, ruta `/settings`).
 NO implementes todavía:
 
-- Autenticación ni base de datos (llegará después, probablemente con Supabase)
+- Autenticación ni sincronización con Supabase (la base ya está creada; ver abajo)
 - Contenido de los módulos del Home más allá de lo ya construido: se trabajan de uno en uno y
   solo cuando el usuario lo pida (`.claude/rules/roadmap.md`). En la ruta ya
   aparecen los demás Módulos hasta el 40 (Etapas 0 a 7) como "Próximamente" (neutros; su tarjeta se abre y el aviso sale al pulsar Teoría o Ejercicios), solo con su
@@ -25,7 +25,8 @@ NO implementes todavía:
 - La sección "Perfil" (logros, diamantes, desbloqueables)
 - Rachas, logros, ligas y pantallas de historial. La experiencia (XP) y cada
   actividad terminada SÍ se guardan, en el dispositivo (MMKV), igual que el
-  progreso de los módulos del Home
+  progreso de los módulos del Home. También el uso (sesiones, respuestas,
+  abandonos, escalas tocadas), todavía sin ninguna pantalla que lo muestre
 - Grabación de la voz a archivo (la última toma se guarda solo en MEMORIA,
   para volver a oírla al corregir, y se descarta al continuar)
 
@@ -65,7 +66,7 @@ src/
   infrastructure/  # implementaciones nativas (audio, micrófono; .web.ts donde hace falta)
   features/        # home, library, exercises, settings, credits, profile (placeholder)
                    #   cada una: screens/ + components/ + hooks/ + index.ts
-  shared/          # design-system, theme, navigation, haptics, settings
+  shared/          # design-system, theme, navigation, haptics, settings, usage
   app/             # rutas de Expo Router: wrappers finos que devuelven una screen
 ```
 
@@ -107,11 +108,12 @@ está mal — detente y avísame en vez de continuar.
   `.claude/rules/design-system.md`
 - Jest + React Native Testing Library (v14: `render` es **async**, siempre `await render(...)`)
 
-## Base de datos (Supabase) — preparada, todavía sin usar
+## Base de datos (Supabase) — creada, la app aún no se conecta
 
-El proyecto de Supabase está conectado vía el MCP `supabase` (`.mcp.json`), pero la
-persistencia sigue fuera del MVP: no se crean tablas hasta que el usuario lo pida.
-Cuando se trabaje, **antes de crear o cambiar cualquier objeto** se usa la skill
+Las tablas de progreso, métricas y uso están aplicadas desde el 2026-12-25
+(`docs/base-de-datos/metricas-y-uso.md`). La app lo registra todo en el dispositivo y
+**debe funcionar siempre sin internet**; faltan la Edge Function, el login y la
+sincronización. **Antes de crear o cambiar cualquier objeto** se usa la skill
 `crear-sql-supabase` y se siguen las convenciones de `.claude/rules/base-de-datos.md`
 (PascalCase entre comillas, datos en esquemas privados, la app solo llama funciones
 del esquema `api`, RLS en toda tabla, migraciones versionadas en

@@ -11,7 +11,7 @@ import {
 } from '@/domain/ear-training';
 import { parseRoundReview } from '@/domain/review';
 import { AnswerFeedbackSheet, BottomActionBar } from '@/shared/design-system';
-import { recordActivity, useStopwatch } from '@/shared/experience';
+import { recordActivity } from '@/shared/experience';
 import { useScreenRouter } from '@/shared/navigation';
 import { correctionActions, RoundFrame } from '@/shared/round';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
@@ -54,7 +54,6 @@ export function ExerciseRoundScreen() {
 
   const round = useExerciseRound({ kind, level, seed, review });
   const notePlayer = useNotePlayer();
-  const elapsed = useStopwatch();
 
   const [actionBarHeight, setActionBarHeight] = useState(0);
 
@@ -81,6 +80,7 @@ export function ExerciseRoundScreen() {
   // para que no se pueda volver a unos ejercicios ya respondidos.
   useEffect(() => {
     if (round.summary === null) return;
+    const { id, durationMs } = round.log.finish();
     const activity = recordActivity(
       { type: 'round', exercise: kind, level: level.number, scope: 'all' },
       {
@@ -88,9 +88,10 @@ export function ExerciseRoundScreen() {
         correct: round.summary.correctCount,
         close: 0,
         corrected: round.summary.correctedCount,
-        durationMs: elapsed(),
+        durationMs,
         ...(review === null ? {} : { retry: { passed: false } }),
       },
+      id,
     );
     router.replace({
       pathname: '/exercise/summary',
@@ -104,7 +105,7 @@ export function ExerciseRoundScreen() {
         ...(review === null ? {} : { reviewed: '1' }),
       },
     });
-  }, [round.summary, round.failed, router, kind, level, elapsed, review, seed]);
+  }, [round.summary, round.failed, round.log, router, kind, level, review, seed]);
 
   // Salir de la ronda vuelve al menú de Ejercicios, no a la elección de nivel:
   // lo que se abandona es la ronda entera.

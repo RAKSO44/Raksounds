@@ -8,6 +8,7 @@ export * from './noteNames';
 export * from './practice';
 export * from './practiceSets';
 export * from './progress';
+export * from './skill';
 export * from './stages';
 export * from './tapSync';
 export * from './tempo';

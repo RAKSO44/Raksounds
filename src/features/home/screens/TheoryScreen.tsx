@@ -3,11 +3,13 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
+import { ActivityRef } from '@/domain/experience';
 import { moduleById, ModuleId } from '@/domain/lessons';
 import { ConfirmDialog, Header } from '@/shared/design-system';
-import { recordActivity, useStopwatch } from '@/shared/experience';
+import { recordActivity } from '@/shared/experience';
 import { useBackGesture, useScreenRouter } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
+import { useActivityLog } from '@/shared/usage';
 
 import { TheoryPager } from '../components/theory/TheoryPager';
 import { THEORY_PAGES } from '../components/theory/theoryPages';
@@ -51,7 +53,8 @@ function TheorySheets({ moduleId, title }: TheorySheetsProps) {
   const { colors } = useTheme();
   const router = useScreenRouter();
   const completeTheory = useLessonProgressStore((state) => state.completeTheory);
-  const elapsed = useStopwatch();
+  const activity: ActivityRef = { type: 'theory', module: moduleId };
+  const log = useActivityLog({ ref: activity, total: 0, seed: 0, isReview: false });
   const [page, setPage] = useState(0);
   const [direction, setDirection] = useState<'next' | 'previous'>('next');
   const [leaving, setLeaving] = useState(false);
@@ -81,10 +84,8 @@ function TheorySheets({ moduleId, title }: TheorySheetsProps) {
   const Page = pages[page];
   const finish = () => {
     completeTheory(moduleId);
-    recordActivity(
-      { type: 'theory', module: moduleId },
-      { total: 0, correct: 0, close: 0, corrected: 0, durationMs: elapsed() },
-    );
+    const { id, durationMs } = log.finish();
+    recordActivity(activity, { total: 0, correct: 0, close: 0, corrected: 0, durationMs }, id);
     leave(() => router.back());
   };
   // La hoja nueva entra por el lado hacia el que se avanza.

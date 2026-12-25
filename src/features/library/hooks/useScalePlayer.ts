@@ -20,6 +20,7 @@ import {
 // navegación y no duplicarse por pantalla).
 import { pianoPlayer } from '@/infrastructure/audio/pianoPlayer';
 import { useHeldVoices, useLoaded } from '@/shared/sound';
+import { recordScaleNote } from '@/shared/usage';
 
 /**
  * Octava por defecto de la tónica. C4–B4 es cómodo como referencia inicial;
@@ -72,9 +73,11 @@ export function useScalePlayer(): ScalePlayer {
   // La clave es la tecla (un botón de grado o una del piano), no la altura.
   const press = useCallback(
     (id: string, midi: number) => {
-      if (ready) hold(id, [midi]);
+      if (!ready) return;
+      hold(id, [midi]);
+      recordScaleNote(scaleType, root);
     },
-    [ready, hold],
+    [ready, hold, scaleType, root],
   );
 
   const pressDegree = useCallback(
