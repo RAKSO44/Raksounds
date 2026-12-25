@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useRef } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useRef } from 'react';
 import {
   LayoutChangeEvent,
   Pressable,
@@ -37,12 +37,34 @@ interface BottomSheetAction {
   onPress: () => void;
 }
 
+/** Lo que puede hacer una opción que no espera a la acción de abajo. */
+export interface BottomSheetControls {
+  /** Abre otra pantalla, que entra tapando el panel quieto. */
+  leave: (open: () => void) => void;
+  /** Baja el panel (p. ej. al cambiar de pestaña, que no lo taparía). */
+  close: () => void;
+}
+
+const SheetControlsContext = createContext<BottomSheetControls | null>(null);
+
+/** Los controles del panel en el que se está pintando. */
+export function useBottomSheet(): BottomSheetControls {
+  const controls = useContext(SheetControlsContext);
+  if (controls === null) throw new Error('useBottomSheet va dentro de un BottomSheet');
+  return controls;
+}
+
 interface BottomSheetProps {
   title: string;
+  /** Dibujo propio junto al título, y una frase debajo. */
+  icon?: ReactNode;
+  subtitle?: string;
   /** Las opciones, en una lista que se desplaza si no caben. */
   children: ReactNode;
   /** La acción fija de abajo ("Empezar"). */
-  action: BottomSheetAction;
+  action?: BottomSheetAction;
+  /** Botón neutro que solo baja el panel ("Entendido"). */
+  dismissLabel?: string;
   /**
    * El panel ya no se ve y hay que desmontarlo: terminó de bajar (fondo o
    * "atrás") o la pantalla que abrió su acción ya lo tapa.
@@ -57,7 +79,15 @@ interface BottomSheetProps {
  * El panel y el fondo oscuro duran lo mismo, de ida y de vuelta. Al aceptar no
  * baja: se queda quieto y la pantalla nueva entra por encima (`SheetHost`).
  */
-export function BottomSheet({ title, children, action, onClose }: BottomSheetProps) {
+export function BottomSheet({
+  title,
+  icon,
+  subtitle,
+  children,
+  action,
+  dismissLabel,
+  onClose,
+}: BottomSheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -105,10 +135,10 @@ export function BottomSheet({ title, children, action, onClose }: BottomSheetPro
       runOnJS(finish)();
     });
   };
-  const accept = () => {
+  const leave = (open: () => void) => {
     if (state.current !== 'open') return;
     state.current = 'accepted';
-    action.onPress();
+    open();
   };
 
   // Tras aceptar se desmonta cuando la pantalla nueva ya lo tapa, o al volver
@@ -159,20 +189,46 @@ export function BottomSheet({ title, children, action, onClose }: BottomSheetPro
           sheetStyle,
         ]}
       >
-        <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.list}>
-          {children}
+        <View style={styles.heading}>
+          {icon}
+          <View style={styles.headingTexts}>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+            {subtitle != null && (
+              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>
+            )}
+          </View>
+        </View>
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
+        >
+          <SheetControlsContext value={{ leave, close }}>{children}</SheetControlsContext>
         </ScrollView>
-        <PushButton
-          variant="solid"
-          tone={action.tone}
-          size="compact"
-          fullWidth
-          label={action.label}
-          accessibilityLabel={action.accessibilityLabel}
-          labelStyle={typography.headerTitle}
-          onPress={accept}
-        />
+        <View style={styles.actions}>
+          {dismissLabel != null && (
+            <PushButton
+              variant="selectable"
+              size="compact"
+              style={styles.action}
+              label={dismissLabel}
+              labelStyle={typography.headerTitle}
+              onPress={close}
+            />
+          )}
+          {action != null && (
+            <PushButton
+              variant="solid"
+              tone={action.tone}
+              size="compact"
+              style={styles.action}
+              label={action.label}
+              accessibilityLabel={action.accessibilityLabel}
+              labelStyle={typography.headerTitle}
+              onPress={() => leave(action.onPress)}
+            />
+          )}
+        </View>
       </Animated.View>
     </View>,
   );
@@ -195,9 +251,29 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: radii.lg,
     borderTopRightRadius: radii.lg,
   },
+  heading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  headingTexts: {
+    flex: 1,
+    gap: spacing.xs,
+  },
   title: {
     ...typography.headerTitle,
     flexShrink: 0,
+  },
+  subtitle: {
+    ...typography.subtitle,
+    flexShrink: 0,
+  },
+  actions: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  action: {
+    flex: 1,
   },
   // Con poca altura (apaisado) la lista se desplaza y la acción sigue a la vista.
   scroll: {

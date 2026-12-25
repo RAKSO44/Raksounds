@@ -120,3 +120,24 @@ export function GearIcon({ size = controls.appIconSize }: AppIconProps) {
     </Svg>
   );
 }
+
+/** Dónde se aprende cada cosa: una brújula que apunta a la ruta. */
+export function CompassIcon({ size = controls.appIconSize }: AppIconProps) {
+  const { colors } = useTheme();
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${VIEW} ${VIEW}`}>
+      <Circle cx={20} cy={21.5} r={16} fill={colors.iconOrangeShade} />
+      <Circle cx={20} cy={18.5} r={16} fill={colors.iconOrange} />
+      <Circle cx={20} cy={18.5} r={11.5} fill={colors.metronomeScale} />
+      <G transform="rotate(40 20 18.5)" strokeLinejoin="round" strokeWidth={1.5}>
+        <Path d="M20 9 L23.6 18.5 H16.4 Z" fill={colors.danger} stroke={colors.danger} />
+        <Path
+          d="M20 28 L16.4 18.5 H23.6 Z"
+          fill={colors.iconSteelShade}
+          stroke={colors.iconSteelShade}
+        />
+      </G>
+      <Circle cx={20} cy={18.5} r={2} fill={colors.metronomeScale} />
+    </Svg>
+  );
+}

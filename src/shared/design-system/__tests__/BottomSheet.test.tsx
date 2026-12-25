@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { motion, ThemeProvider } from '@/shared/theme';
 
-import { BottomSheet } from '../BottomSheet';
+import { BottomSheet, useBottomSheet } from '../BottomSheet';
 import { SheetHost } from '../SheetHost';
 
 // El foco de la pantalla, a mano: `mockBlur` es que otra la tape y `mockFocus`, volver.
@@ -27,6 +27,12 @@ jest.mock('expo-router', () => {
 
 const onPress = jest.fn();
 const onClose = jest.fn();
+const onLeave = jest.fn();
+
+function Shortcut() {
+  const { leave } = useBottomSheet();
+  return <Text onPress={() => leave(onLeave)}>Atajo</Text>;
+}
 
 async function openSheet() {
   await render(
@@ -42,9 +48,11 @@ async function openSheet() {
           <BottomSheet
             title="Nivel 2"
             action={{ label: 'Empezar', tone: 'brand', onPress }}
+            dismissLabel="Entendido"
             onClose={onClose}
           >
             <Text>Opciones</Text>
+            <Shortcut />
           </BottomSheet>
         </SheetHost>
       </ThemeProvider>
@@ -58,6 +66,7 @@ describe('BottomSheet', () => {
     jest.useFakeTimers();
     onPress.mockClear();
     onClose.mockClear();
+    onLeave.mockClear();
   });
   afterEach(() => jest.useRealTimers());
 
@@ -83,6 +92,24 @@ describe('BottomSheet', () => {
       jest.advanceTimersByTime(1);
     });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('una opción puede navegar sin esperar a la acción, y solo la primera cuenta', async () => {
+    const user = await openSheet();
+    await user.press(screen.getByText('Atajo'));
+    await user.press(screen.getByText('Empezar'));
+    expect(onLeave).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('el botón neutro solo baja el panel', async () => {
+    const user = await openSheet();
+    await user.press(screen.getByText('Entendido'));
+    await act(async () => {
+      jest.advanceTimersByTime(motion.panel * 2);
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onPress).not.toHaveBeenCalled();
   });
 
   it('si se vuelve antes de quedar tapado, se cierra al volver', async () => {

@@ -93,6 +93,10 @@ export const controls = {
   headerHeight: 64,
   /** Ruta del Home: diámetro de un nodo de módulo. */
   moduleNodeSize: 76,
+  /** Círculo con el número de un módulo en los paneles que llevan a la ruta. */
+  guideBadgeSize: 44,
+  /** Ícono propio que encabeza un panel. */
+  sheetIconSize: 52,
   /** Ancho de cada botón (Teoría, Práctica) de la tarjeta de un módulo. */
   moduleCardButtonWidth: 64,
   /** Rayitas del botón de Ejercicios: una por lección (caben tres bajo el ícono). */

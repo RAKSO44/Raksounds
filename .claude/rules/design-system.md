@@ -34,7 +34,10 @@ suelto en un feature).
   de `PushButton` y una acción fija abajo. Al aceptar NO baja: la acción abre la
   otra pantalla en el acto y esta entra tapando el panel. Por eso no es un
   `Modal` (otra ventana, siempre delante): se pinta en el `SheetHost` de su
-  pantalla, montado una vez en `app/_layout.tsx`.
+  pantalla, montado una vez en `app/_layout.tsx`. También sirve para avisar o
+  recomendar algo con varias salidas (ícono propio + `subtitle` + botones): un
+  mensaje con contenido no va en un `ConfirmDialog` de puro texto. Lo de dentro
+  usa `useBottomSheet()` (`leave` si la otra pantalla lo tapa, `close` si no).
 - **`ConfirmDialog`** — diálogo modal para una acción que se pierde si se hace
   sin querer (abandonar una ronda). Dos `PushButton`: el destructivo en rojo
   (`solid`) y el de quedarse como `selectable` neutro. Sin `cancelLabel` es un
@@ -43,7 +46,8 @@ aún no existen).
 - **`Header`** — cabecera morada que pinta el área de la status bar. Con
   `onBack` muestra una flecha de volver a la izquierda del título; con `action`,
   un ícono a la derecha (el engranaje de Configuración en Librería).
-- **`AppIcons`** (`MapIcon`, `BookIcon`, `HeadphonesIcon`, `GearIcon`) y
+- **`AppIcons`** (`MapIcon`, `BookIcon`, `HeadphonesIcon`, `GearIcon`,
+  `CompassIcon`: la guía hacia la ruta, nunca un "?") y
   **`XpMedal`** — íconos PROPIOS en SVG para pestañas, cabeceras, Configuración
   y experiencia. Formas llenas y redondas, dos tonos del mismo color y un solo
   detalle; minimalistas con carácter, ni infantiles ni recargados. Los símbolos
@@ -92,7 +96,8 @@ tipo segmento donde el elegido va "a color entero"** (p. ej. el modo de
 apariencia en Configuración), no uses el estado `selected` tenue: renderiza el
 botón activo con `variant="solid"` y los inactivos con `variant="selectable"`.
 Así el seleccionado queda morado pleno con texto blanco y el resto neutros, sin
-perder el relieve 3D ni el snap instantáneo.
+perder el relieve 3D ni el snap instantáneo. `trailing` pinta algo al final de la
+fila (el chevron de un botón que lleva a otro sitio).
 
 Para un **interruptor on/off** usa el `Switch` nativo tematizado con tokens
 (`trackColor` en `colors.brand` al estar activo, `thumbColor` en

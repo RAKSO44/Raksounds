@@ -70,6 +70,8 @@ interface PushButtonProps {
    * que tendría el texto: así cambia con el estado igual que una etiqueta.
    */
   glyph?: (color: string) => ReactNode;
+  /** Algo al final de la fila (una flecha), con el color del texto secundario. */
+  trailing?: (color: string) => ReactNode;
   /** Se dispara al SOLTAR, solo si el gesto no se canceló (tap completo). */
   onPress?: () => void;
   /**
@@ -158,6 +160,7 @@ export function PushButton({
   sublabel,
   icon,
   glyph,
+  trailing,
   onPress,
   onPressIn,
   onPressOut,
@@ -334,6 +337,7 @@ export function PushButton({
               )}
             </View>
           )}
+          {trailing?.(sublabelColor)}
         </Animated.View>
       </View>
     </GestureDetector>
