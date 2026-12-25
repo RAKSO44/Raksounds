@@ -2,6 +2,7 @@ import {
   figureBeats,
   figureById,
   FigureId,
+  FOUR_FOUR,
   noteItem,
   QUARTER_UNITS,
   RhythmFigure,
@@ -22,8 +23,12 @@ import { beatIntervalMs } from './tempo';
  */
 export const FIGURE_DEMO_BPM = 72;
 
-/** DO central: la misma altura para todas, porque lo que cambia es la duración. */
-export const FIGURE_DEMO_MIDI = 60;
+/**
+ * SOL4: la misma altura para todas, porque lo que cambia es la duración. Es la
+ * única nota del sonido de las figuras (piano sostenido por un órgano); por
+ * qué esa, en `scripts/build-figure-tone.mjs`.
+ */
+export const FIGURE_DEMO_MIDI = 67;
 
 export function figureClip(figure: RhythmFigure, bpm: number = FIGURE_DEMO_BPM): Clip {
   return rhythmClip([figure.id], { bpm });
@@ -45,8 +50,18 @@ export interface ItemsClipOptions extends RhythmClipOptions {
    * lo que sobra se oye como silencio (con el pulso, si lo lleva).
    */
   lengthUnits?: number;
-  /** El primer golpe del pulso, acentuado (ver `Clip.accentFirstPulse`). */
-  accentFirstPulse?: boolean;
+  /** Golpes por compás: el primero de cada uno, acentuado (ver `Clip.beatsPerBar`). */
+  beatsPerBar?: number;
+  /**
+   * Lo que vale un golpe del pulso, en semicorcheas: la negra (4) si no se
+   * dice. En 6/8 el pulso es la corchea (2): cada corchea dura un golpe.
+   */
+  pulseUnits?: number;
+  /**
+   * Antes de la primera nota suena un compás entero de pulsos solos (con
+   * `pulse` y `beatsPerBar`): da el tempo y dónde cae el primer pulso.
+   */
+  countIn?: boolean;
 }
 
 /**
@@ -73,25 +88,59 @@ export function itemsClip(
     bpm = FIGURE_DEMO_BPM,
     pulse = false,
     lengthUnits = 0,
-    accentFirstPulse = false,
+    beatsPerBar,
+    pulseUnits = QUARTER_UNITS,
+    countIn = false,
   }: ItemsClipOptions = {},
 ): Clip {
-  const unitMs = beatIntervalMs(bpm) / QUARTER_UNITS;
+  const beatMs = beatIntervalMs(bpm);
+  const unitMs = beatMs / pulseUnits;
+  const leadMs = pulse && countIn ? countInMs(beatsPerBar ?? 0, bpm) : 0;
   const notes = sounds(items).map((sound) => ({
     midi: FIGURE_DEMO_MIDI,
-    atMs: sound.start * unitMs,
+    atMs: leadMs + sound.start * unitMs,
     durationMs: sound.units * unitMs,
   }));
-  const lengthMs = Math.max(totalUnits(items), lengthUnits) * unitMs;
-  return pulse
-    ? {
-        kind: 'rhythm',
-        notes,
-        pulseOnsetsMs: pulseOnsetsWithin(lengthMs, bpm),
-        lengthMs,
-        ...(accentFirstPulse && { accentFirstPulse }),
-      }
-    : { kind: 'rhythm', notes, lengthMs };
+  const lengthMs = leadMs + Math.max(totalUnits(items), lengthUnits) * unitMs;
+  if (!pulse) return { kind: 'rhythm', notes, lengthMs };
+
+  return {
+    kind: 'rhythm',
+    notes,
+    pulseOnsetsMs: pulseOnsetsWithin(lengthMs, bpm),
+    lengthMs,
+    ...(beatsPerBar !== undefined && { beatsPerBar }),
+  };
+}
+
+/** Lo que dura el compás previo: un compás de `beatsPerBar` pulsos solos. */
+export function countInMs(beatsPerBar: number, bpm: number = FIGURE_DEMO_BPM): number {
+  return beatsPerBar * beatIntervalMs(bpm);
+}
+
+/**
+ * Cómo suena el pulso en TODO ejercicio con figuras: por compases (4/4), con
+ * el primero acentuado. Suenan los pulsos que hay escritos y ni uno más: un
+ * golpe de cierre se oía como un quinto pulso (o como otro compás).
+ */
+export const EXERCISE_PULSE = {
+  pulse: true,
+  beatsPerBar: FOUR_FOUR.beats,
+} as const satisfies ItemsClipOptions;
+
+/**
+ * Figuras de un ejercicio, sobre su pulso. Con `countIn` (los de oído: "Escucha
+ * y elige", los dictados, la referencia) suena antes un compás completo solo;
+ * sin él (una figura que se toca para oírla) la nota sale al instante.
+ */
+export function exerciseClip(
+  figures: readonly FigureId[],
+  { countIn = false }: { countIn?: boolean } = {},
+): Clip {
+  return itemsClip(
+    figures.map((figure) => noteItem(figure)),
+    { ...EXERCISE_PULSE, countIn },
+  );
 }
 
 /**

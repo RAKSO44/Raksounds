@@ -1,93 +1,37 @@
-import { ComponentProps, ReactNode } from 'react';
+import { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { roundOutcome } from '@/domain/ear-training';
-import { controls, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { RoundOutcome } from '@/domain/ear-training';
+import { PushButtonTone } from '@/shared/design-system';
+import { radii, spacing, typography, useTheme } from '@/shared/theme';
 
 /**
- * Piezas comunes de los resúmenes de ronda (identificación y entonación): el
- * titular con el porcentaje, las cifras y las etiquetas de lo acertado o
- * fallado. Cada resumen decide QUÉ mostrar; aquí solo vive CÓMO se ve.
+ * Piezas comunes de los resúmenes de ronda (identificación y entonación): los
+ * textos y colores según cómo fue, y las etiquetas de lo acertado o fallado. El
+ * titular y las tarjetas de cifras son del design system (`ResultHero`,
+ * `ResultStat`): los comparten con las lecciones del Home.
  */
 
-type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
-
-/** Segundos con un decimal: "2.4 s". */
+/** Segundos con un decimal: "2.4". */
 export function formatSeconds(ms: number): string {
-  return `${(ms / 1000).toFixed(1)} s`;
+  return (ms / 1000).toFixed(1);
 }
 
-/** Bloque del resumen, con la entrada escalonada según su posición. */
-export function SummaryRow({ index, children }: { index: number; children: ReactNode }) {
-  return (
-    <Animated.View entering={FadeInDown.duration(motion.enter).delay(index * motion.stagger)}>
-      {children}
-    </Animated.View>
-  );
-}
+/** El titular de una ronda, según cómo fue. */
+export const ROUND_TITLES: Record<RoundOutcome, string> = {
+  great: '¡Excelente ronda!',
+  passed: '¡Buen trabajo!',
+  failed: 'Sigue practicando',
+};
 
-/**
- * El dato que resume todo, a tamaño de titular y del color del resultado:
- * verde si dominó la ronda, ámbar si va a medias y rojo si toca repetirla.
- */
-export function SummaryHero({
-  accuracy,
-  correctCount,
-  closeCount = 0,
-  total,
-}: {
-  accuracy: number;
-  correctCount: number;
-  /** "Casi" de la entonación, que suman medio punto: se nombran para que el % cuadre. */
-  closeCount?: number;
-  total: number;
-}) {
-  const { colors } = useTheme();
-  const color = {
-    great: colors.successText,
-    passed: colors.warningText,
-    failed: colors.dangerText,
-  }[roundOutcome(accuracy)];
+/** Color de la precisión: verde si dominó la ronda, ámbar a medias y rojo si toca repetirla. */
+export const ACCURACY_TONES: Record<RoundOutcome, PushButtonTone> = {
+  great: 'success',
+  passed: 'warning',
+  failed: 'danger',
+};
 
-  return (
-    <View style={styles.hero}>
-      <Text style={[styles.heroValue, { color }]}>{Math.round(accuracy * 100)}%</Text>
-      <Text style={[styles.heroCaption, { color: colors.textSecondary }]}>
-        {correctCount} de {total} correctas
-        {closeCount > 0 ? ` · ${closeCount} casi (½ punto)` : ''}
-      </Text>
-    </View>
-  );
-}
-
-/** Fila de cifras del resumen, repartidas a partes iguales. */
-export function SummaryStats({ children }: { children: ReactNode }) {
-  return <View style={styles.statsRow}>{children}</View>;
-}
-
-export function SummaryStat({
-  icon,
-  label,
-  value,
-}: {
-  icon: IconName;
-  label: string;
-  value: string;
-}) {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.stat, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <View style={styles.statValueRow}>
-        {/* El icono es parte de la cifra, no un adorno: va de su mismo color. */}
-        <MaterialCommunityIcons name={icon} size={22} color={colors.textPrimary} />
-        <Text style={[styles.statValue, { color: colors.textPrimary }]}>{value}</Text>
-      </View>
-      <Text style={[styles.statLabel, { color: colors.textSecondary }]}>{label}</Text>
-    </View>
-  );
-}
+export const formatAccuracy = (accuracy: number) => `${Math.round(accuracy * 100)}%`;
 
 /** Texto secundario dentro de una tarjeta del resumen. */
 export function SummaryDetail({ children }: { children: ReactNode }) {
@@ -118,41 +62,6 @@ export function SummaryChip({ label, tone }: { label: string; tone: 'success' | 
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.lg,
-  },
-  heroValue: {
-    ...typography.heroValue,
-  },
-  heroCaption: {
-    ...typography.chip,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  stat: {
-    flex: 1,
-    alignItems: 'center',
-    gap: spacing.xs,
-    padding: spacing.md,
-    borderRadius: radii.lg,
-    borderWidth: 2,
-  },
-  statValueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: controls.statIconGap,
-  },
-  statValue: {
-    ...typography.stat,
-  },
-  statLabel: {
-    ...typography.caption,
-    textAlign: 'center',
-  },
   detail: {
     ...typography.chip,
   },

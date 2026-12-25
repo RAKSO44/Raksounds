@@ -86,7 +86,7 @@ describe('createMetronomePlayer', () => {
     expect(times[0]).toBeGreaterThan(10);
   });
 
-  it('con accentFirst, el primer golpe suena acentuado y los demás iguales entre sí', async () => {
+  it('con strengths, cada golpe suena con su fuerza: fuerte, semifuerte y débil se distinguen', async () => {
     const player = createMetronomePlayer(newContext);
     await player.load();
     const buffersOf = () =>
@@ -97,11 +97,12 @@ describe('createMetronomePlayer', () => {
     expect(new Set(plain).size).toBe(1);
 
     mockSources.length = 0;
-    player.play([0, 500, 1000, 1500], { accentFirst: true });
-    const [first, ...rest] = buffersOf();
-    expect(new Set(rest).size).toBe(1);
-    expect(first).not.toBe(rest[0]);
-    expect(first).not.toBe(plain[0]);
+    player.play([0, 500, 1000, 1500, 2000, 2500], {
+      strengths: ['strong', 'weak', 'weak', 'semiStrong', 'weak', 'weak'],
+    });
+    const [strong, weak, weak2, semi, ...rest] = buffersOf();
+    expect(new Set([weak, weak2, ...rest]).size).toBe(1);
+    expect(new Set([strong, semi, weak, plain[0]]).size).toBe(4);
   });
 
   it('volver a programar corta lo pendiente', async () => {

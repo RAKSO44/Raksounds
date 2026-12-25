@@ -7,8 +7,9 @@ import { ThemeProvider } from '@/shared/theme';
 
 import { LibraryScreen } from '../LibraryScreen';
 
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
+  useRouter: () => ({ push: mockPush, back: jest.fn() }),
 }));
 
 // Se mockea solo la frontera nativa: el flujo UI → dominio → IAudioPlayer es real.
@@ -57,6 +58,13 @@ beforeEach(() => {
 });
 
 describe('LibraryScreen', () => {
+  it('el engranaje abre la configuración', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByLabelText('Configuración'));
+    expect(mockPush).toHaveBeenCalledWith('/settings');
+  });
+
   it('muestra por defecto la escala de C mayor', async () => {
     // Desde RNTL v14, render es asíncrono
     await renderScreen();
@@ -134,6 +142,16 @@ describe('LibraryScreen', () => {
     // La octava repetida del arpegio suena una octava arriba
     await user.press(screen.getByText('C5'));
     expect(mockNoteOn).toHaveBeenCalledWith(72);
+  });
+
+  it('los botones llevan el número del grado: el arpegio es 1, 3, 5, 8', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    const numbers = () => screen.getAllByText(/^[1-8]$/).map((node) => node.props.children);
+
+    expect(numbers()).toEqual(['1', '2', '3', '4', '5', '6', '7', '8']);
+    await user.press(screen.getByText('Arpegio mayor'));
+    expect(numbers()).toEqual(['1', '3', '5', '8']);
   });
 
   it('combinación completa: A + Mayor + Arpegio = arpegio mayor de A', async () => {

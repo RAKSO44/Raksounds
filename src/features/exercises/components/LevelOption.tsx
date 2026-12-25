@@ -37,6 +37,7 @@ export function LevelOption({ number, tier, summary, selected, onSelect }: Level
         sublabel={summary}
         selected={selected}
         fullWidth
+        yieldsToScroll
         accessibilityLabel={`Nivel ${number}: ${summary}`}
         onPress={onSelect}
       />

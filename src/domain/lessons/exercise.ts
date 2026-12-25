@@ -1,4 +1,4 @@
-import { figureById, FigureId } from '../rhythm';
+import { beatUnitsOf, figureById, FigureId, Meter } from '../rhythm';
 import { Clip } from './clip';
 
 /**
@@ -90,7 +90,31 @@ export type Stimulus =
    * segunda, la que hay que adivinar de oído. Sin referencia no se puede: una
    * figura no dura un tiempo fijo.
    */
-  | { readonly kind: 'reference'; readonly known: FigureId; readonly hidden: FigureId };
+  | { readonly kind: 'reference'; readonly known: FigureId; readonly hidden: FigureId }
+  /**
+   * Compases de pulsos, sin figuras (Módulo 4), con su botón de escuchar. Lo
+   * que delataría la respuesta se esconde hasta corregir.
+   */
+  | {
+      readonly kind: 'pulses';
+      readonly meter: Meter;
+      readonly bars: number;
+      /** Una llave "un compás" bajo cada compás. */
+      readonly braces: boolean;
+      /** La cuenta bajo los pulsos ("1 2 3"). */
+      readonly count: boolean;
+      /** El pulso (desde 0) cuyo número falta en la cuenta. */
+      readonly hiddenBeat?: number;
+      /** Todas las marcas iguales: cuál es el fuerte solo se oye. */
+      readonly flat?: boolean;
+    }
+  /** Compases con figuras, sin su indicador hasta corregir: es lo que se pregunta. */
+  | {
+      readonly kind: 'score';
+      readonly meter: Meter;
+      readonly bars: number;
+      readonly figures: readonly FigureId[];
+    };
 
 interface ExerciseBase {
   /** Posición dentro de la plantilla del módulo (desde 1). */
@@ -115,6 +139,8 @@ export interface ChoiceExercise extends ExerciseBase {
    * suenan recién al corregir.
    */
   readonly mutedOptions?: boolean;
+  /** El compás con cuyo pulso suenan las figuras al tocarlas (4/4 si no se dice). */
+  readonly meter?: Meter;
 }
 
 /** Cada opción ES un sonido: se escucha y se elige. */
@@ -150,6 +176,40 @@ export interface TapExercise extends ExerciseBase {
   readonly mechanic: 'tap';
   readonly bpm: number;
   readonly taps: number;
+  /** Tocar solo algunos pulsos del compás (Módulo 4). Sin esto, todos. */
+  readonly accents?: TapAccents;
+}
+
+/** Qué pulsos se tocan: el 1 de cada compás y, desde ahí, uno cada `every`. */
+export interface TapAccents {
+  readonly meter: Meter;
+  /** De un toque al siguiente, en pulsos: el compás entero (el 1) o medio (el 1 y el 4 de 6/8). */
+  readonly every: number;
+  /** La cuenta se ve y avanza con el pulso; sin ella, se sigue solo de oído. */
+  readonly showCount: boolean;
+}
+
+/**
+ * Poner las barras de compás donde van (Módulo 4), entre dos pulsos o dos
+ * figuras. Los sitios se dan en semicorcheas desde el principio.
+ */
+export interface PlaceBarsExercise extends ExerciseBase {
+  readonly mechanic: 'place-bars';
+  readonly meter: Meter;
+  readonly bars: number;
+  /** Lo escrito, o `null` si son solo pulsos. */
+  readonly figures: readonly FigureId[] | null;
+  /**
+   * De oído: se escucha dónde cae el pulso fuerte. Leyendo, solo se puede
+   * escuchar al corregir (los acentos dirían dónde va cada barra).
+   */
+  readonly byEar: boolean;
+  /** Se muestra el indicador de compás. */
+  readonly showSignature: boolean;
+  /** Se muestra la cuenta bajo los pulsos. */
+  readonly showCount: boolean;
+  /** Dónde van las barras, en orden. */
+  readonly answer: readonly number[];
 }
 
 /** Una opción que es un pulso sin fin a su BPM (oculto hasta corregir). */
@@ -207,6 +267,8 @@ export interface FillBarExercise extends ExerciseBase {
   readonly rule: FillRule;
   /** Una forma correcta de llenarla, la que se muestra al fallar. */
   readonly example: readonly FigureId[];
+  /** El compás que se llena (Módulo 4): se escribe su indicador y suena con su pulso. */
+  readonly meter?: Meter;
 }
 
 export type LessonExercise =
@@ -216,7 +278,8 @@ export type LessonExercise =
   | TempoChoiceExercise
   | SequenceExercise
   | TapExercise
-  | PickExercise;
+  | PickExercise
+  | PlaceBarsExercise;
 
 /** Lo que respondió el usuario, según la mecánica. */
 export type LessonAnswer =
@@ -227,7 +290,9 @@ export type LessonAnswer =
   /** El tap ya se calificó al terminar (`judgeTapsOnPulse`); aquí llega su veredicto. */
   | { readonly kind: 'tap'; readonly passed: boolean }
   /** La barra llena: todas sus figuras en orden, las que ya traía incluidas. */
-  | { readonly kind: 'bar'; readonly figures: readonly FigureId[] };
+  | { readonly kind: 'bar'; readonly figures: readonly FigureId[] }
+  /** Dónde se pusieron las barras de compás, en semicorcheas y sin orden. */
+  | { readonly kind: 'bar-lines'; readonly at: readonly number[] };
 
 export function isAnswerCorrect(exercise: LessonExercise, answer: LessonAnswer): boolean {
   switch (exercise.mechanic) {
@@ -251,7 +316,22 @@ export function isAnswerCorrect(exercise: LessonExercise, answer: LessonAnswer):
       );
     case 'fill-bar':
       return answer.kind === 'bar' && judgeFilledBar(exercise, answer.figures);
+    case 'place-bars':
+      return (
+        answer.kind === 'bar-lines' &&
+        answer.at.length === exercise.answer.length &&
+        exercise.answer.every((at) => answer.at.includes(at))
+      );
   }
+}
+
+/** Dónde empieza cada pulso o figura de un ejercicio de poner barras, en semicorcheas. */
+export function placeBarsStarts({ figures, meter, bars }: PlaceBarsExercise): number[] {
+  const units =
+    figures === null
+      ? Array.from({ length: bars * meter.beats }, () => beatUnitsOf(meter))
+      : figures.map((id) => figureById(id).units);
+  return units.map((_, index) => units.slice(0, index).reduce((sum, value) => sum + value, 0));
 }
 
 /**

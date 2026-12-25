@@ -84,6 +84,17 @@ Reglas concretas:
     Mismo patrón a seguir si en el futuro se agrega otro módulo nativo sin
     soporte web (p. ej. algo de sistema de archivos): shim colocado junto al
     original, misma forma de interfaz, sin duplicar el resto del módulo.
+- Módulos con variante web porque el navegador se comporta distinto:
+  - "Atrás" → `shared/navigation/browserBack.ts` + `useHardwareBack.web.ts` y
+    `useBackGesture.web.ts`. Toda pantalla o diálogo que intercepte el "atrás"
+    usa `useHardwareBack`, nunca `BackHandler` ni `popstate` a mano.
+  - Ajustes de la app → `shared/navigation/appSettings.ts`: `null` en web
+    (`Linking.openSettings` no existe ahí).
+  - Clic fantasma → `shared/design-system/useGhostClickGuard.web.ts`, montado
+    una vez en `app/_layout.tsx`.
+  - Audio suspendido → `infrastructure/audio/resumeOnTouch.web.ts`.
+- `app/_layout.tsx` declara `anchor: '(tabs)'`: sin eso, al recargar una
+  pantalla interna era la única de la pila y "Volver" no hacía nada.
 - Jest corre sobre la plataforma nativa por defecto (preset `jest-expo`), así
   que los archivos `.web.ts` no se ejercitan en la suite actual. Si un shim
   web deja de ser trivial (más allá de reimplementar la misma interfaz),

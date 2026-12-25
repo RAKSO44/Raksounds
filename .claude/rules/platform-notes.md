@@ -54,7 +54,12 @@
   `noteOff` garantiza 1,5 s por nota (una tecla tocada no debe sonar a
   chasquido) más 0,7 s de release: con él la negra, la corchea y la
   semicorchea sonaban igual. Un clip `rhythm` programa cada nota en el reloj
-  de audio con su duración exacta y un apagador de 60 ms.
+  de audio con su duración exacta y un apagador de 60 ms que va DENTRO de
+  ella: si empieza al acabar, pisa el ataque de la nota siguiente.
+- **Las figuras no suenan con el banco de piano** sino con `figurePlayer`: una
+  muestra de piano + órgano, porque el piano solo se apaga y no se sabe si una
+  figura larga sigue. Va al nivel del metrónomo; se regenera con
+  `scripts/build-figure-tone.mjs`.
 
 ## Micrófono (entonación)
 
@@ -67,6 +72,12 @@
 - Antes de abrir el micrófono se silencia el piano y los primeros 250 ms se
   tratan como silencio (`TAKE_RULES.warmupMs`): si no, la cola de la muestra
   se califica como si fuera la voz.
+- En web los bloques salen de un `AudioWorklet`, contiguos. Con un
+  `AnalyserNode` leído por temporizador se repetían y perdían trozos: servía
+  para detectar la altura, no para volver a oír la toma.
+- Al volver a oír la toma se iguala su VOLUMEN MEDIO (RMS de los tramos con
+  voz) al del piano, no su pico: una voz sostenida con el mismo pico que una
+  nota de piano suena mucho más fuerte (`playbackGain`).
 - En web se desactivan `echoCancellation`, `noiseSuppression` y
   `autoGainControl`: el procesado de llamada deforma la voz cantada.
 
@@ -79,6 +90,41 @@
 - En Jest el `GestureDetector` se mockea en `jest.setup.js` con un `Pressable`
   que dispara los mismos callbacks: el reconocimiento real es nativo y nunca
   se activaría en Node.
+
+## Animaciones y medidas (nativo)
+
+- **`withTiming` puede empezar hacia atrás**: arranca con la hora actual y el
+  fotograma siguiente trae la del refresco de pantalla, algo anterior, así que el
+  tiempo sale negativo. Con `Easing.out(Easing.cubic)` la hoja de corrección subía
+  antes de bajar y la barra de progreso retrocedía en cada ejercicio (desde 0, un
+  ancho negativo). Se usa `easeOut` (`shared/theme/easing.ts`), que lo recorta.
+- **`measureLayout` exige un ANCESTRO** como referencia: con una vista hermana
+  falla en Android sin avisar (solo llama al segundo callback) y en web sí
+  funciona. Por eso la ruta no saltaba a la etapa pedida. En Jest responde
+  siempre: solo se ve en el dispositivo.
+- Un texto que cambia mientras se anima el layout (la XP al subir) necesita su
+  ancho reservado: si no, tiembla lo de al lado y puede cortarse un dígito.
+
+## Navegador (web)
+
+- **Una pestaña que aún no se ve mide todo 0**, y `onLayout` avisa de cambios
+  de tamaño, no de posición: descartar las medidas 0 y, para saltar a un punto,
+  medir en el momento (`measureLayout`), no con posiciones guardadas.
+- **Expo Router retrocede solo** (`history.go`) al navegar a una pestaña ya
+  visitada: `browserBack.ts` lo distingue del "atrás" del usuario.
+- **El "atrás" no se puede cancelar**: `popstate` avisa cuando ya se
+  retrocedió. `browserBack.ts` vuelve a la entrada de la que se salió y ahí
+  corre el manejador. No apilar entradas "guardia" al montar una pantalla:
+  Expo Router escribe la suya después y la guardia queda debajo, sin efecto.
+- Ese oyente se registra al CARGAR el módulo, antes que el de Expo Router: en
+  `window` la fase de captura no adelanta a nadie, manda el orden de registro.
+- **Clic fantasma**: tras levantar el dedo el navegador manda un `click` a lo
+  que haya debajo en ese momento. Como los botones actúan al soltar, caía en
+  la pantalla recién descubierta ("Continuar" abría la Librería).
+- **Hidratación (#418)**: al recargar una pantalla interna, React avisa y
+  vuelve a pintar en el navegador, porque el HTML exportado no conoce los
+  parámetros de la dirección ni lleva las pestañas debajo (`anchor`). No se
+  ve ni rompe nada.
 
 ## Háptica en Android
 

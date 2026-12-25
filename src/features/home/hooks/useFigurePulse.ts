@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioTimeMs, NO_VOICE, VoiceHandle } from '@/domain/audio';
 import { beatIntervalMs, FIGURE_DEMO_BPM, figureNotesInBeat } from '@/domain/lessons';
 import { figureBeats, figureById, FigureId } from '@/domain/rhythm';
-// Punto de composición con el piano real (el pulso lo pone usePulseLoop).
-import { pianoPlayer } from '@/infrastructure/audio/pianoPlayer';
+// Punto de composición con el sonido de las figuras (el pulso lo pone usePulseLoop).
+import { figurePlayer } from '@/infrastructure/audio/figurePlayer';
 
 import { BeatFigure, PulseLoopControls, usePulseLoop } from './usePulseLoop';
 
@@ -27,7 +27,7 @@ const LONGEST_BEATS = figureBeats(figureById('whole'));
 
 /**
  * El pulso con una figura sonando encima: "un pulso = una negra". Cada vez
- * que el metrónomo programa un golpe, se programan en el piano las notas de
+ * que el metrónomo programa un golpe, se programan las notas de
  * ese golpe (`figureNotesInBeat`: 2 corcheas o 4 semicorcheas por pulso, una
  * negra en cada uno, la blanca cada dos y la redonda cada cuatro, con el
  * fuerte) en el instante EXACTO del golpe, en el reloj de audio que comparten.
@@ -49,15 +49,15 @@ export function useFigurePulse(initial: FigureId | null = null): FigurePulse {
   const heard = useRef(-1);
 
   useEffect(() => {
-    pianoPlayer.load();
+    figurePlayer.load();
   }, []);
 
-  /** Programa en el piano las notas de la figura actual en el golpe `index`. */
+  /** Programa las notas de la figura actual en el golpe `index`. */
   const fill = useCallback((index: number, beat: ScheduledBeat) => {
     const current = figureRef.current;
     if (current === null) return;
     for (const note of figureNotesInBeat(current, index, FIGURE_DEMO_BPM)) {
-      const voice = pianoPlayer.playTimed(note.midi, beat.atMs + note.atMs, note.durationMs);
+      const voice = figurePlayer.playTimed(note.midi, beat.atMs + note.atMs, note.durationMs);
       if (voice !== NO_VOICE) beat.voices.push(voice);
       beat.figures.push({ figure: current, offsetMs: note.atMs });
     }
@@ -78,7 +78,7 @@ export function useFigurePulse(initial: FigureId | null = null): FigurePulse {
       return beats.current.get(index)?.figures ?? [];
     },
     onStop: () => {
-      beats.current.forEach((beat) => beat.voices.forEach((voice) => pianoPlayer.noteOff(voice)));
+      beats.current.forEach((beat) => beat.voices.forEach((voice) => figurePlayer.noteOff(voice)));
       beats.current.clear();
       heard.current = -1;
     },
@@ -96,13 +96,13 @@ export function useFigurePulse(initial: FigureId | null = null): FigurePulse {
       beats.current.forEach((beat, index) => {
         if (index > heard.current) {
           // Aún no suena: se reprograma, en el mismo instante, con la nueva figura.
-          beat.voices.forEach((voice) => pianoPlayer.noteOff(voice));
+          beat.voices.forEach((voice) => figurePlayer.noteOff(voice));
           beat.voices = [];
           beat.figures = [];
           fill(index, beat);
         } else if (boundary !== undefined) {
           // Ya sonó: termina su pulso y una nota larga calla en el próximo golpe.
-          beat.voices.forEach((voice) => pianoPlayer.noteOff(voice, boundary));
+          beat.voices.forEach((voice) => figurePlayer.noteOff(voice, boundary));
         }
       });
     },

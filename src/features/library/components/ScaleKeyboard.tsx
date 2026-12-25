@@ -11,7 +11,7 @@ import {
   ScaleDegree,
   spellPitchClass,
 } from '@/domain/music-theory';
-import { createPressGesture, PianoKeyBody } from '@/shared/design-system';
+import { createPressGesture, PianoKeyBody, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -151,7 +151,7 @@ const PianoKey = memo(function PianoKey({
   const markerSize = Math.min(controls.pianoMarkerSize, width - controls.pianoMarkerBorder * 2);
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
       <View
         accessible
         accessibilityRole="button"

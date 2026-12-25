@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { FigureId, noteItem, restItem, RhythmItem } from '@/domain/rhythm';
+import { barUnitsOf, FigureId, FOUR_FOUR, noteItem, restItem, RhythmItem } from '@/domain/rhythm';
 import { spacing } from '@/shared/theme';
 
 import { useRhythmDemos } from '../../hooks/useRhythmDemos';
@@ -13,26 +13,27 @@ import { RhythmDemoRow } from './RhythmDemo';
 import { RichText, TheoryHeading } from './RichText';
 import { TheoryChecklist } from './TheoryChecklist';
 
-/** Tres formas de ocupar lo mismo que una blanca, que suenan distinto. */
-const CAPACITY = 8;
+/** Tres formas de llenar un compás de 4/4, que suenan distinto. */
+const CAPACITY = barUnitsOf(FOUR_FOUR);
+const QUARTER_AND_REST = [noteItem('quarter'), restItem('quarter')];
 const SAME_LENGTH: readonly { tag: string; label: string; items: readonly RhythmItem[] }[] = [
-  { tag: 'half', label: 'la blanca', items: [noteItem('half')] },
+  { tag: 'halves', label: 'las dos blancas', items: [noteItem('half'), noteItem('half')] },
   {
     tag: 'quarters',
-    label: 'las dos negras',
-    items: [noteItem('quarter'), noteItem('quarter')],
+    label: 'las cuatro negras',
+    items: Array.from({ length: 4 }, () => noteItem('quarter')),
   },
   {
     tag: 'quarter-rest',
-    label: 'la negra y el silencio de negra',
-    items: [noteItem('quarter'), restItem('quarter')],
+    label: 'las negras con silencios de negra',
+    items: [...QUARTER_AND_REST, ...QUARTER_AND_REST],
   },
 ];
 
 /**
  * Módulo 5 · Página 2: cada figura tiene su silencio, que dura lo mismo. La
- * tabla de figuras con su silencio al lado y, debajo, tres formas de ocupar
- * lo mismo que suenan distinto.
+ * tabla de figuras con su silencio al lado y, debajo, tres formas de llenar
+ * un compás de 4/4 que suenan distinto.
  */
 export function RestsListPage() {
   const [selected, setSelected] = useState<FigureId | null>(null);
@@ -82,11 +83,13 @@ export function RestsListPage() {
             tag={tag}
             items={items}
             capacity={CAPACITY}
+            meter={FOUR_FOUR}
+            showTimeSignature
             label={label}
           />
         ))}
       </View>
-      <RichText segments={['Todas duran 2 pulsos, pero suenan diferentes.']} />
+      <RichText segments={['Todas llenan un compás de 4 pulsos, pero suenan diferentes.']} />
     </View>
   );
 }

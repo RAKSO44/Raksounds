@@ -104,6 +104,24 @@ export interface ThemeColors {
   accentAltTint: string;
   accentAltText: string;
 
+  /** Más acentos, uno por etapa de la ruta: índigo, cacao, mandarina y cian. */
+  accentIndigo: string;
+  accentIndigoShadow: string;
+  accentIndigoTint: string;
+  accentIndigoText: string;
+  accentCocoa: string;
+  accentCocoaShadow: string;
+  accentCocoaTint: string;
+  accentCocoaText: string;
+  accentTangerine: string;
+  accentTangerineShadow: string;
+  accentTangerineTint: string;
+  accentTangerineText: string;
+  accentCyan: string;
+  accentCyanShadow: string;
+  accentCyanTint: string;
+  accentCyanText: string;
+
   /** Aviso (amarillo). Dificultad intermedia. */
   warning: string;
   warningShadow: string;
@@ -175,14 +193,33 @@ export interface ThemeColors {
   metronomeBrass: string;
   metronomeSteelDark: string;
 
+  /** Medalla de la experiencia (`XpMedal`). Igual en los dos temas: es un objeto. */
+  xpMedalRim: string;
+  xpMedalFace: string;
+  xpMedalLip: string;
+  xpMedalShine: string;
+  xpMedalNote: string;
+  /** Dorado de la experiencia sobre el morado de marca (cifras y destellos). */
+  xpOnBrand: string;
+  /** El mismo dorado como texto sobre el fondo de la pantalla. */
+  xpText: string;
+
+  /** Tonos de los íconos propios (`AppIcons`) que no son de ningún otro rol. */
+  iconOrange: string;
+  iconOrangeShade: string;
+  iconSteel: string;
+  iconSteelShade: string;
+
   /** Velo oscuro tras un diálogo modal. */
   scrim: string;
 
   /** Barra de navegación inferior. */
   tabBar: string;
   tabBarBorder: string;
-  tabActive: string;
   tabInactive: string;
+  /** Recuadro de la pestaña elegida: su velo y su borde. */
+  tabSelected: string;
+  tabSelectedBorder: string;
 }
 
 export const lightColors: ThemeColors = {
@@ -253,6 +290,26 @@ export const lightColors: ThemeColors = {
   accentAltTint: palette.tealTintLight,
   accentAltText: palette.tealTextLight,
 
+  accentIndigo: palette.stageIndigo,
+  accentIndigoShadow: palette.stageIndigoShadow,
+  accentIndigoTint: palette.stageIndigoTintLight,
+  accentIndigoText: palette.stageIndigoTextLight,
+
+  accentCocoa: palette.stageCocoa,
+  accentCocoaShadow: palette.stageCocoaShadow,
+  accentCocoaTint: palette.stageCocoaTintLight,
+  accentCocoaText: palette.stageCocoaTextLight,
+
+  accentTangerine: palette.stageTangerine,
+  accentTangerineShadow: palette.stageTangerineShadow,
+  accentTangerineTint: palette.stageTangerineTintLight,
+  accentTangerineText: palette.stageTangerineTextLight,
+
+  accentCyan: palette.stageCyan,
+  accentCyanShadow: palette.stageCyanShadow,
+  accentCyanTint: palette.stageCyanTintLight,
+  accentCyanText: palette.stageCyanTextLight,
+
   warning: palette.yellow,
   warningShadow: palette.yellowShadow,
   warningTint: palette.yellowTintLight,
@@ -292,12 +349,26 @@ export const lightColors: ThemeColors = {
   metronomeBrass: palette.brass,
   metronomeSteelDark: palette.steelDark,
 
+  xpMedalRim: palette.goldRim,
+  xpMedalFace: palette.goldFace,
+  xpMedalLip: palette.goldLip,
+  xpMedalShine: palette.goldShine,
+  xpMedalNote: palette.white,
+  xpOnBrand: palette.goldRim,
+  xpText: palette.goldText,
+
+  iconOrange: palette.orange,
+  iconOrangeShade: palette.orangeShadow,
+  iconSteel: palette.steelLight,
+  iconSteelShade: palette.steelLightShadow,
+
   scrim: palette.scrim,
 
   tabBar: palette.white,
   tabBarBorder: palette.swan,
-  tabActive: palette.purple,
   tabInactive: palette.hare,
+  tabSelected: palette.purpleTintLight,
+  tabSelectedBorder: palette.purpleEdgeLight,
 };
 
 export const darkColors: ThemeColors = {
@@ -371,6 +442,26 @@ export const darkColors: ThemeColors = {
   accentAltTint: palette.tealTintDark,
   accentAltText: palette.tealTextDark,
 
+  accentIndigo: palette.stageIndigo,
+  accentIndigoShadow: palette.stageIndigoShadow,
+  accentIndigoTint: palette.stageIndigoTintDark,
+  accentIndigoText: palette.stageIndigoTextDark,
+
+  accentCocoa: palette.stageCocoa,
+  accentCocoaShadow: palette.stageCocoaShadow,
+  accentCocoaTint: palette.stageCocoaTintDark,
+  accentCocoaText: palette.stageCocoaTextDark,
+
+  accentTangerine: palette.stageTangerine,
+  accentTangerineShadow: palette.stageTangerineShadow,
+  accentTangerineTint: palette.stageTangerineTintDark,
+  accentTangerineText: palette.stageTangerineTextDark,
+
+  accentCyan: palette.stageCyan,
+  accentCyanShadow: palette.stageCyanShadow,
+  accentCyanTint: palette.stageCyanTintDark,
+  accentCyanText: palette.stageCyanTextDark,
+
   warning: palette.yellow,
   warningShadow: palette.yellowShadow,
   warningTint: palette.yellowTintDark,
@@ -410,10 +501,24 @@ export const darkColors: ThemeColors = {
   metronomeBrass: palette.brass,
   metronomeSteelDark: palette.steelDark,
 
+  xpMedalRim: palette.goldRim,
+  xpMedalFace: palette.goldFace,
+  xpMedalLip: palette.goldLip,
+  xpMedalShine: palette.goldShine,
+  xpMedalNote: palette.white,
+  xpOnBrand: palette.goldRim,
+  xpText: palette.goldRim,
+
+  iconOrange: palette.orange,
+  iconOrangeShade: palette.orangeShadow,
+  iconSteel: palette.steelLight,
+  iconSteelShade: palette.steelLightShadow,
+
   scrim: palette.scrim,
 
   tabBar: palette.midnight,
   tabBarBorder: palette.steel,
-  tabActive: palette.purple,
   tabInactive: palette.dim,
+  tabSelected: palette.purpleTintDark,
+  tabSelectedBorder: palette.purpleEdgeDark,
 };

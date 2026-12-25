@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Header } from '@/shared/design-system';
+import { BookIcon, Header } from '@/shared/design-system';
 import { useSettingsAction } from '@/shared/navigation';
 import { useRevealScroll } from '@/shared/scroll';
 import { useSettingsStore } from '@/shared/settings';
@@ -41,7 +41,7 @@ export function LibraryScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title="Librería" action={settings} />
+      <Header icon={<BookIcon />} title="Librería" action={settings} />
 
       <ScrollView
         ref={scrollRef}

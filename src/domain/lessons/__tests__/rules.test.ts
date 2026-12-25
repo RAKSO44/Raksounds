@@ -1,7 +1,17 @@
 import { RandomSource } from '../../ear-training';
-import { figureById, figureDurationMs, FigureId, FIGURES, noteItem, restItem } from '../../rhythm';
+import {
+  figureById,
+  figureDurationMs,
+  FigureId,
+  FIGURES,
+  noteItem,
+  pulseStrengths,
+  restItem,
+} from '../../rhythm';
 import { clipDurationMs } from '../clip';
 import {
+  EXERCISE_PULSE,
+  exerciseClip,
   FIGURE_DEMO_BPM,
   FIGURE_DEMO_MIDI,
   figureClip,
@@ -28,6 +38,10 @@ import {
   practicePassScore,
   recordPractice,
   recordRetry,
+  recordSet,
+  lessonCompletion,
+  isSetCompleted,
+  nextPracticeSet,
 } from '../progress';
 import { seededRandom, shuffleUnordered } from '../random';
 import { LESSON_MODULES, moduleById, STAGES } from '../stages';
@@ -270,14 +284,17 @@ describe('progreso', () => {
 });
 
 describe('etapas de la ruta', () => {
-  it('las etapas 0–4 tienen los módulos 1–26, numerados seguidos', () => {
-    expect(STAGES.map((stage) => stage.number)).toEqual([0, 1, 2, 3, 4]);
+  it('las etapas 0–7 tienen los módulos 1–40, numerados seguidos', () => {
+    expect(STAGES.map((stage) => stage.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(STAGES.map((stage) => stage.modules.map((module) => module.number))).toEqual([
       [1, 2],
-      [3, 4, 5, 6, 7, 8],
-      [9, 10, 11, 12, 13, 14, 15, 16],
-      [17, 18, 19],
-      [20, 21, 22, 23, 24, 25, 26],
+      [3, 4, 5, 6],
+      [7, 8, 9, 10],
+      [11, 12, 13, 14, 15],
+      [16, 17, 18, 19],
+      [20, 21, 22, 23, 24],
+      [25, 26, 27, 28, 29, 30, 31],
+      [32, 33, 34, 35, 36, 37, 38, 39, 40],
     ]);
   });
 
@@ -411,9 +428,9 @@ describe('sonido de silencios, puntillo y ligadura (Módulos 5 y 6)', () => {
   });
 
   it('el puntillo alarga la nota y la ligadura no vuelve a tocar la segunda', () => {
-    expect(itemsClip([noteItem('whole')], { pulse: true })).not.toHaveProperty('accentFirstPulse');
-    expect(itemsClip([noteItem('whole')], { pulse: true, accentFirstPulse: true })).toMatchObject({
-      accentFirstPulse: true,
+    expect(itemsClip([noteItem('whole')], { pulse: true })).not.toHaveProperty('beatsPerBar');
+    expect(itemsClip([noteItem('whole')], { pulse: true, beatsPerBar: 4 })).toMatchObject({
+      beatsPerBar: 4,
     });
     expect(notesOf(itemsClip([noteItem('half', { dotted: true })], at60))).toEqual([[0, 3 * beat]]);
     expect(
@@ -421,10 +438,105 @@ describe('sonido de silencios, puntillo y ligadura (Módulos 5 y 6)', () => {
     ).toEqual([[0, 2.5 * beat]]);
   });
 
+  it('con la corchea de pulso (6/8), cada corchea dura un golpe', () => {
+    const sixEighths = Array.from({ length: 6 }, () => noteItem('eighth'));
+    const clip = itemsClip(sixEighths, { ...at60, pulseUnits: 2, beatsPerBar: 6 });
+    if (clip.kind !== 'rhythm') throw new Error('clip de ritmo');
+    expect(clip.pulseOnsetsMs).toEqual([0, 1, 2, 3, 4, 5].map((n) => n * beat));
+    expect(notesOf(clip)).toEqual([0, 1, 2, 3, 4, 5].map((n) => [n * beat, beat]));
+  });
+
   it('una línea más larga que lo escrito suena entera (con pulso) hasta el final', () => {
     const clip = itemsClip([noteItem('half')], { ...at60, lengthUnits: 16 });
     if (clip.kind !== 'rhythm') throw new Error('clip de ritmo');
     expect(clip.pulseOnsetsMs).toHaveLength(4);
     expect(clipDurationMs(clip)).toBe(4 * beat);
+  });
+});
+
+describe('pulso de los ejercicios con figuras', () => {
+  const beat = 60000 / FIGURE_DEMO_BPM;
+  const rhythm = (clip: ReturnType<typeof exerciseClip>) => {
+    if (clip.kind !== 'rhythm') throw new Error('clip de ritmo');
+    return clip;
+  };
+  /** Los golpes, contados en pulsos desde el inicio. */
+  const beatsOf = (clip: ReturnType<typeof exerciseClip>) =>
+    (rhythm(clip).pulseOnsetsMs ?? []).map((ms) => Math.round((ms / beat) * 1000) / 1000);
+
+  it('de oído: un compás completo solo y el ritmo en el primer pulso del siguiente', () => {
+    const clip = rhythm(exerciseClip(['half', 'quarter', 'quarter'], { countIn: true }));
+    expect(beatsOf(clip)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(clip.notes[0].atMs).toBeCloseTo(4 * beat);
+    // Se acaba con la última nota: nada suena después.
+    const last = clip.notes[clip.notes.length - 1];
+    expect(last.atMs + last.durationMs).toBeCloseTo(8 * beat);
+    expect(clipDurationMs(clip)).toBeCloseTo(8 * beat);
+    const strengths = pulseStrengths(8, clip.beatsPerBar ?? 0);
+    expect([0, 4].map((index) => strengths[index])).toEqual(['strong', 'strong']);
+  });
+
+  it('un ritmo que acaba a mitad de un pulso no añade otro', () => {
+    const clip = exerciseClip(['eighth', 'eighth', 'sixteenth', 'sixteenth'], { countIn: true });
+    expect(beatsOf(clip)).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  it('una figura tocada suena al instante, sin compás previo', () => {
+    const eighth = rhythm(exerciseClip(['eighth']));
+    expect(eighth.notes[0].atMs).toBe(0);
+    expect(beatsOf(eighth)).toEqual([0]);
+    expect(beatsOf(exerciseClip(['whole']))).toEqual([0, 1, 2, 3]);
+  });
+
+  it('el compás previo dura lo que diga el compás: en 3/4, tres pulsos', () => {
+    const clip = itemsClip([noteItem('quarter')], {
+      ...EXERCISE_PULSE,
+      beatsPerBar: 3,
+      countIn: true,
+    });
+    expect(beatsOf(clip)).toEqual([0, 1, 2, 3]);
+    expect(rhythm(clip).notes[0].atMs).toBeCloseTo(3 * beat);
+  });
+});
+
+describe('progreso por lecciones (Módulo 3)', () => {
+  const at = '2026-12-22T10:00:00.000Z';
+
+  it('propone la primera pendiente y, con las tres hechas, completa y pasa a la mixta', () => {
+    let progress = EMPTY_PROGRESS;
+    expect(nextPracticeSet(progress, 'figures')).toBe('lesson1');
+    progress = recordSet(progress, 'figures', 'lesson1', at);
+    expect(nextPracticeSet(progress, 'figures')).toBe('lesson2');
+    progress = recordSet(progress, 'figures', 'lesson2', at);
+    expect(progress.practiceCompleted).toBe(false);
+    progress = recordSet(progress, 'figures', 'lesson3', at);
+    expect(progress).toMatchObject({ practiceCompleted: true, practiceCompletedAt: at });
+    expect(nextPracticeSet(progress, 'figures')).toBe('mixed');
+  });
+
+  it('se pueden hacer en cualquier orden: consta CUÁL se hizo, y repetirla no marca otra', () => {
+    let progress = recordSet(EMPTY_PROGRESS, 'figures', 'lesson2', at);
+    progress = recordSet(progress, 'figures', 'lesson2', at);
+    expect(lessonCompletion(progress, 'figures')).toEqual([false, true, false]);
+    expect(progress.attempts).toBe(2);
+    expect(nextPracticeSet(progress, 'figures')).toBe('lesson1');
+  });
+
+  it('la práctica mixta no completa nada por sí sola', () => {
+    const progress = recordSet(EMPTY_PROGRESS, 'figures', 'mixed', at);
+    expect(progress.practiceCompleted).toBe(false);
+    expect(lessonCompletion(progress, 'figures')).toEqual([false, false, false]);
+    expect(isSetCompleted(progress, 'mixed')).toBe(false);
+  });
+
+  it('quien completó la práctica antes de dividirla conserva las tres hechas', () => {
+    const { completedSets: _none, ...old } = recordPractice(EMPTY_PROGRESS, 17, 17, at);
+    expect(lessonCompletion(old, 'figures')).toEqual([true, true, true]);
+    expect(nextPracticeSet(old, 'figures')).toBe('mixed');
+  });
+
+  it('un módulo sin dividir no tiene lecciones', () => {
+    expect(nextPracticeSet(EMPTY_PROGRESS, 'notes')).toBeNull();
+    expect(lessonCompletion(EMPTY_PROGRESS, 'notes')).toEqual([]);
   });
 });

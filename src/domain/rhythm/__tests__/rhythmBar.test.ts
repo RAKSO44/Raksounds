@@ -1,17 +1,17 @@
 import { FigureId } from '../figures';
 import {
   barItems,
+  dropIndex,
   emptyBar,
   figureSpans,
   fits,
   insertFigure,
-  insertionIndex,
   isFull,
+  lockedBar,
   moveFigure,
   remainingUnits,
   removeFigure,
   RhythmBar,
-  stickyInsertionIndex,
   toggleDot,
   toggleTie,
   usedUnits,
@@ -71,28 +71,45 @@ describe('barra rítmica', () => {
     expect(ids(moveFigure(bar, 999, 0))).toEqual(ids(bar));
   });
 
-  it('sabe dónde entra algo soltado', () => {
+  it('al arrastrar entra en el sitio cuyo comienzo queda más cerca', () => {
     const bar = barOf('half', 'quarter');
-    expect(insertionIndex(bar, 1)).toBe(0);
-    expect(insertionIndex(bar, 5)).toBe(1);
-    expect(insertionIndex(bar, 11)).toBe(2);
-    expect(insertionIndex(bar, 15)).toBe(2);
+    expect([0, 3, 5, 9, 11, 16].map((start) => dropIndex(bar, start, null, 0))).toEqual([
+      0, 0, 1, 1, 2, 2,
+    ]);
   });
 
-  it('mientras se arrastra, no cambia de sitio hasta pasar la frontera con margen', () => {
-    // Fronteras: mitad de la blanca (4) y mitad de la negra (10).
+  it('cualquier figura llega a cualquier sitio, también delante de la primera', () => {
+    const bar = barOf('quarter', 'eighth', 'half', 'eighth');
+    for (const span of figureSpans(bar)) {
+      const base = removeFigure(bar, span.key);
+      const spans = figureSpans(base);
+      const starts = [...spans.map(({ start }) => start), usedUnits(base)];
+      starts.forEach((start, index) => {
+        // Nunca pide salirse de la barra: el borde derecho también cabe.
+        expect(start + span.units).toBeLessThanOrEqual(bar.capacity);
+        expect(dropIndex(base, start, null, 0.25)).toBe(index);
+      });
+    }
+  });
+
+  it('cuesta lo mismo hacia los dos lados: la mitad de la figura vecina', () => {
+    const bar = barOf('quarter', 'quarter', 'quarter');
+    const middle = figureSpans(bar)[1];
+    const base = removeFigure(bar, middle.key);
+    const at = (moved: number) => dropIndex(base, middle.start + moved, 1, 0.25);
+    expect([-2.5, -2, 2, 2.5].map(at)).toEqual([0, 1, 1, 2]);
+  });
+
+  it('en una frontera se queda donde estaba; un sitio que ya no existe se descarta', () => {
     const bar = barOf('half', 'quarter');
-    expect(stickyInsertionIndex(bar, 3, null, 1)).toBe(0);
-    // Justo pasada la frontera, se queda donde estaba…
-    expect(stickyInsertionIndex(bar, 4.5, 0, 1)).toBe(0);
-    expect(stickyInsertionIndex(bar, 3.5, 1, 1)).toBe(1);
-    // …y la cruza al pasar el margen.
-    expect(stickyInsertionIndex(bar, 5.5, 0, 1)).toBe(1);
-    expect(stickyInsertionIndex(bar, 2.5, 1, 1)).toBe(0);
-    expect(stickyInsertionIndex(bar, 10.5, 2, 1)).toBe(2);
-    expect(stickyInsertionIndex(bar, 8.5, 2, 1)).toBe(1);
-    // Un sitio que ya no existe en la barra se descarta.
-    expect(stickyInsertionIndex(bar, 1, 5, 1)).toBe(0);
+    expect(dropIndex(bar, 4.2, 0, 0.25)).toBe(0);
+    expect(dropIndex(bar, 3.8, 1, 0.25)).toBe(1);
+    expect(dropIndex(bar, 1, 5, 0.25)).toBe(0);
+  });
+
+  it('nada entra delante de las figuras fijas', () => {
+    const bar = insertFigure(lockedBar(16, ['quarter']), 'half', 1)!;
+    expect(dropIndex(bar, 0, null, 0.25)).toBe(1);
   });
 });
 

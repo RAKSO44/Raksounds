@@ -7,7 +7,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-import { motion } from '@/shared/theme';
+import { easeOut, motion } from '@/shared/theme';
 
 /** Lo que el nodo de un módulo muestra de su progreso. */
 export interface NodeStatus {
@@ -56,7 +56,7 @@ export function useStatusTransition(status: NodeStatus, visible: boolean): Statu
     progress.value = 0;
     progress.value = withDelay(
       motion.enter,
-      withTiming(1, { duration: motion.statusChange, easing: Easing.out(Easing.cubic) }),
+      withTiming(1, { duration: motion.statusChange, easing: easeOut }),
     );
     shine.value = 0;
     shine.value = withDelay(

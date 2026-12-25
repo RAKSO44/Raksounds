@@ -2,7 +2,7 @@ import { AudioBuffer, AudioContext, GainNode } from 'react-native-audio-api';
 
 import { AudioTimeMs, IAudioPlayer, NO_VOICE, VoiceHandle } from '@/domain/audio';
 
-import { PIANO_SAMPLES, sampleFor } from './pianoSampleMap';
+import { PIANO_SAMPLES, PianoSample } from './pianoSampleMap';
 
 /**
  * Motor de piano por muestras, construido sobre react-native-audio-api
@@ -119,8 +119,9 @@ const PANIC_RELEASE_S = 0.08;
 
 /**
  * Apagado de una nota de duración exacta (`playTimed`): el apagador de un
- * piano, no el pedal. Corto para que la duración se oiga tal cual (una
- * semicorchea a 80 BPM dura 190 ms) y lo justo para que no haga click.
+ * piano, no el pedal. Va DENTRO de lo que dura la nota: cuando empieza la
+ * siguiente, esta ya calló. Si el apagado se monta sobre el ataque que sigue,
+ * varias semicorcheas de la misma altura se funden en un solo sonido.
  */
 const DAMPER_S = 0.06;
 
@@ -139,9 +140,13 @@ interface Voice {
 /**
  * El piano suena en el contexto que comparte con el metrónomo
  * (`audioEngine.ts`): se recibe en vez de crearlo para que una figura y su
- * pulso se programen en el MISMO reloj.
+ * pulso se programen en el MISMO reloj. `bank` son sus muestras: el piano, o
+ * el sonido de las figuras (`figurePlayer.ts`).
  */
-export function createPianoSamplerPlayer(getContext: () => AudioContext): IAudioPlayer {
+export function createPianoSamplerPlayer(
+  getContext: () => AudioContext,
+  bank: readonly PianoSample[] = PIANO_SAMPLES,
+): IAudioPlayer {
   let context: AudioContext | undefined;
   let master: GainNode | undefined;
   let limiter: { disconnect(): void } | undefined;
@@ -214,7 +219,7 @@ export function createPianoSamplerPlayer(getContext: () => AudioContext): IAudio
     const ctx = context;
     const bus = master;
     const sample = samples.get(midi);
-    if (!ctx || !bus || !sample || !sampleFor(midi)) return null;
+    if (!ctx || !bus || !sample) return null;
 
     // Cada archivo del banco empieza en su ataque (lo recorta
     // `scripts/build-piano-samples.mjs`), así que arrancar en `at` ES sonar en
@@ -234,7 +239,8 @@ export function createPianoSamplerPlayer(getContext: () => AudioContext): IAudio
 
     const handle = nextHandle;
     nextHandle += 1;
-    const endsAt = durationSeconds === undefined ? Infinity : at + Math.max(0, durationSeconds);
+    const endsAt =
+      durationSeconds === undefined ? Infinity : at + Math.max(0, durationSeconds - DAMPER_S);
     const voice: Voice = {
       source,
       envelope,
@@ -261,8 +267,8 @@ export function createPianoSamplerPlayer(getContext: () => AudioContext): IAudio
     // como esto corre dentro de un gesto, la app se cerraba.
     source.start(at);
     if (endsAt !== Infinity) {
-      // Todo queda programado de una vez: el apagador baja justo al acabar la
-      // duración y el nodo se detiene cuando ya no suena.
+      // Todo queda programado de una vez: el apagador baja al final de la
+      // nota y el nodo se detiene cuando ya no suena.
       envelope.gain.setValueAtTime(1, endsAt);
       envelope.gain.exponentialRampToValueAtTime(SILENCE, endsAt + DAMPER_S);
       source.stop(endsAt + DAMPER_S);
@@ -289,9 +295,9 @@ export function createPianoSamplerPlayer(getContext: () => AudioContext): IAudio
         bus.gain.value = MASTER_GAIN / LIMIT_RANGE;
         bus.connect(shaper);
 
-        // En paralelo: 25 muestras cortas decodifican en cientos de ms.
+        // En paralelo: las 25 muestras del piano decodifican en cientos de ms.
         await Promise.all(
-          PIANO_SAMPLES.map(async (sample) => {
+          bank.map(async (sample) => {
             samples.set(sample.midi, await ctx.decodeAudioData(sample.source));
           }),
         );

@@ -32,13 +32,13 @@ export function NotationTile({
   accessibilityLabel,
 }: NotationTileProps) {
   const { colors } = useTheme();
-  const { gesture, pressed } = useFigureGesture({ onPressIn });
+  const { gesture, touchAction, pressed } = useFigureGesture({ onPressIn });
   const faceStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: pressed.value * elevation.buttonLip }],
   }));
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={touchAction}>
       <View
         accessible
         accessibilityRole="button"

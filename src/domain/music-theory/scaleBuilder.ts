@@ -9,6 +9,8 @@ export interface ScaleDegree {
   readonly midi: number;
   /** Posición dentro de la fórmula (0 = tónica). */
   readonly degreeIndex: number;
+  /** Número del grado respecto a la tónica: un arpegio es 1-3-5-8, no 1-2-3-4. */
+  readonly degreeNumber: number;
 }
 
 export interface Scale {
@@ -41,7 +43,12 @@ export function buildScale(root: NoteName, rootOctave: number, type: ScaleType):
       );
     }
 
-    return { note, midi: rootMidi + semitones, degreeIndex };
+    return {
+      note,
+      midi: rootMidi + semitones,
+      degreeIndex,
+      degreeNumber: formula.letterSteps[degreeIndex] + 1,
+    };
   });
 
   return { root: rootNote, type, degrees };

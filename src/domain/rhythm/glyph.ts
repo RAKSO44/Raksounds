@@ -374,8 +374,11 @@ export function restGlyph(figure: RhythmFigure, { ledger = false }: RestGlyphOpt
   return assemble(restDraft(figure, ledger));
 }
 
-/** El puntillo: radio y lo que se separa de la figura. */
-const DOT = { radius: 0.2, gap: 0.35 } as const;
+/**
+ * El puntillo: radio y lo que se separa de la figura. Más grueso que el de
+ * imprenta: a tamaño de pantalla, uno fino casi no se notaba.
+ */
+const DOT = { radius: 0.3, gap: 0.35 } as const;
 
 /**
  * Agrega el puntillo como MARCA (aparte de la tinta de la figura). Va a la

@@ -1,3 +1,4 @@
+import type { BeatStrength } from '../rhythm';
 import { AudioTimeMs } from './IAudioClock';
 
 /**
@@ -20,6 +21,8 @@ export interface PulseLoopOptions {
   bpm: number;
   /** Decide qué golpes son fuertes (la regla vive en `domain/lessons`). */
   isAccent: (index: number) => boolean;
+  /** La fuerza de cada golpe, si el pulso va por compases. Manda sobre `isAccent`. */
+  strengthOf?: (index: number) => BeatStrength;
   /**
    * El golpe acaba de PROGRAMARSE (suena en `beat.atMs`, unas décimas de
    * segundo después). Es el momento de programar lo que deba sonar con él:
@@ -59,13 +62,17 @@ export interface IMetronome {
    * Programa un golpe en cada instante de `onsetsMs` (ms desde el inicio) y
    * cancela lo que hubiera programado antes.
    *
-   * Con `accentFirst`, el primero suena acentuado y el resto débiles (el
-   * tiempo fuerte de un compás); sin él, todos con el mismo golpe.
+   * Con `strengths` (uno por golpe, ver `pulseStrengths` en `domain/rhythm`),
+   * cada golpe suena según su fuerza: el fuerte más agudo y a pleno, el
+   * semifuerte en medio y el débil más suave. Sin él, todos con el mismo golpe.
    *
    * Devuelve cuándo sonará el instante 0 en los dos relojes, o `null` si el
    * motor no está listo (no suena nada).
    */
-  play(onsetsMs: readonly number[], options?: { accentFirst?: boolean }): PulseStart | null;
+  play(
+    onsetsMs: readonly number[],
+    options?: { strengths?: readonly BeatStrength[] },
+  ): PulseStart | null;
 
   /**
    * Arranca un pulso continuo (el corazón de la teoría, los metrónomos de la

@@ -12,7 +12,9 @@ import Animated, {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, elevation, motion, radii, spacing, useTheme } from '@/shared/theme';
+import { controls, easeOut, elevation, motion, radii, spacing, useTheme } from '@/shared/theme';
+
+import { SCROLL_TOUCH_ACTION } from './pressGesture';
 
 /**
  * - `idle`: cuadrado azul con el ícono del micrófono. Tocarlo empieza a escuchar.
@@ -103,7 +105,7 @@ export function MicButton({ state, level, onPress, accessibilityLabel }: MicButt
         motion.micContent,
         withTiming(widthOf(state), {
           duration: motion.micResize,
-          easing: Easing.out(Easing.cubic),
+          easing: easeOut,
         }),
       );
       resizeEndsAt.current = now + motion.micContent + motion.micResize;
@@ -161,7 +163,7 @@ export function MicButton({ state, level, onPress, accessibilityLabel }: MicButt
   const contentColor = disabled ? colors.disabledText : colors.textOnBrand;
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
       <Animated.View
         accessible
         accessibilityRole="button"

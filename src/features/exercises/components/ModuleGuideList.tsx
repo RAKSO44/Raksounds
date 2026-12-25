@@ -1,0 +1,119 @@
+import { StyleSheet, Text, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+
+import { exerciseModules, isLearned, PathModule, PracticeKind, STAGES } from '@/domain/lessons';
+import {
+  BottomSheetControls,
+  PushButton,
+  resolveTone,
+  useBottomSheet,
+} from '@/shared/design-system';
+import { stageTone, useLessonProgressStore } from '@/shared/lesson-progress';
+import { controls, elevation, spacing, typography, useTheme } from '@/shared/theme';
+
+import { moduleLevelsLabel } from '../labels';
+
+interface ModuleGuideListProps {
+  mode: PracticeKind;
+  /** Se tocó un módulo: hay que llevar a la ruta y quitar el panel. */
+  onOpen: (module: PathModule, sheet: BottomSheetControls) => void;
+}
+
+/**
+ * Los módulos de la ruta que usa un ejercicio y desde qué nivel, agrupados por
+ * etapa, cada uno con el círculo y el color
+ * que tiene allí (dorado con ✓ si ya se completó). Va dentro de un panel, y
+ * tocar uno lleva a verlo.
+ */
+export function ModuleGuideList({ mode, onOpen }: ModuleGuideListProps) {
+  const { colors } = useTheme();
+  const sheet = useBottomSheet();
+  const progress = useLessonProgressStore((state) => state.modules);
+
+  const modules = exerciseModules(mode);
+
+  return STAGES.map((stage) => {
+    const entries = modules.filter(({ module }) =>
+      stage.modules.some(({ id }) => id === module.id),
+    );
+    if (entries.length === 0) return null;
+    const tone = resolveTone(stageTone(stage.number), colors);
+    return (
+      <View key={stage.number} style={styles.stage}>
+        <Text style={[styles.stageLabel, { color: tone.text }]}>
+          Etapa {stage.number}: {stage.title}
+        </Text>
+        {entries.map(({ module, levels }) => {
+          const learned = isLearned(module, progress);
+          const facts = [
+            moduleLevelsLabel(mode, levels),
+            learned ? 'Completado' : module.lessonId === null ? 'Próximamente' : undefined,
+          ].filter((fact) => fact !== undefined);
+          return (
+            <PushButton
+              key={module.id}
+              variant="selectable"
+              size="compact"
+              fullWidth
+              yieldsToScroll
+              iconPlacement="start"
+              glyph={() => (
+                <View
+                  style={[
+                    styles.badge,
+                    learned
+                      ? { backgroundColor: colors.warning, borderBottomColor: colors.warningShadow }
+                      : { backgroundColor: tone.face, borderBottomColor: tone.lip },
+                  ]}
+                >
+                  {learned ? (
+                    <MaterialCommunityIcons
+                      name="check-bold"
+                      size={22}
+                      color={colors.textOnBrand}
+                    />
+                  ) : (
+                    <Text style={[styles.number, { color: tone.onFace }]}>{module.number}</Text>
+                  )}
+                </View>
+              )}
+              label={module.title}
+              labelStyle={styles.title}
+              sublabel={facts.join(' · ')}
+              trailing={(color) => (
+                <MaterialCommunityIcons name="chevron-right" size={26} color={color} />
+              )}
+              accessibilityLabel={`Ver el módulo ${module.number}: ${[module.title, ...facts].join('. ')}`}
+              onPress={() => onOpen(module, sheet)}
+            />
+          );
+        })}
+      </View>
+    );
+  });
+}
+
+const styles = StyleSheet.create({
+  stage: {
+    gap: spacing.sm,
+    paddingBottom: spacing.sm,
+  },
+  stageLabel: {
+    ...typography.sectionLabel,
+    flexShrink: 0,
+  },
+  title: {
+    textAlign: 'left',
+  },
+  badge: {
+    width: controls.guideBadgeSize,
+    height: controls.guideBadgeSize + elevation.buttonLip,
+    borderRadius: controls.guideBadgeSize / 2,
+    borderBottomWidth: elevation.buttonLip,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  number: {
+    ...typography.note,
+  },
+});

@@ -37,9 +37,24 @@ describe('createIntervalSingingRound', () => {
     }
   });
 
+  it('"solo este nivel" pide únicamente lo que el nivel añade', () => {
+    for (const level of EXERCISE_LEVELS) {
+      const round = createSingingRound({
+        kind: 'singInterval',
+        levelNumber: level.number,
+        scope: 'own',
+        random: seededRandom(level.number),
+        count: 40,
+      });
+      expect(new Set(round.map((e) => e.kind === 'singInterval' && e.interval))).toEqual(
+        new Set(level.added),
+      );
+    }
+  });
+
   it('no repite el mismo intervalo dos veces seguidas cuando hay alternativa', () => {
     const round = createIntervalSingingRound({
-      level: EXERCISE_LEVELS[6],
+      level: EXERCISE_LEVELS[5],
       random: seededRandom(3),
       count: 50,
     });

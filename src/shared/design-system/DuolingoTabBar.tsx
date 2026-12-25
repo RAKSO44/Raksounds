@@ -1,19 +1,17 @@
-import { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { hapticPressIn } from '@/shared/haptics';
-import { navigation, spacing, useIsWideScreen, useTheme } from '@/shared/theme';
+import { controls, navigation, radii, spacing, useIsWideScreen, useTheme } from '@/shared/theme';
 
-type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
+import { AppIcon, BookIcon, HeadphonesIcon, MapIcon } from './icons/AppIcons';
 
-/** Icono por ruta. Íconos redondeados y "juguetones" (MaterialCommunityIcons). */
-const TAB_ICONS: Record<string, IconName> = {
-  index: 'home',
-  library: 'music-circle',
-  exercises: 'headphones',
-  profile: 'account-circle',
+/** Ícono propio de cada pestaña. Perfil tendrá el suyo cuando exista. */
+const TAB_ICONS: Record<string, AppIcon | undefined> = {
+  index: MapIcon,
+  library: BookIcon,
+  exercises: HeadphonesIcon,
 };
 
 /**
@@ -36,7 +34,8 @@ export interface TabBarProps {
 }
 
 /**
- * Barra de navegación estilo Duolingo: solo íconos, sin texto. Por debajo del
+ * Barra de navegación estilo Duolingo: solo íconos, sin texto, siempre a color;
+ * la elegida se distingue por su recuadro, no por apagar las demás. Por debajo del
  * breakpoint ancho es el tab bar inferior de siempre (también en web — un
  * celular no debe ver nada distinto de la app); a partir de ahí se convierte
  * en un riel fijo a la izquierda. `tabBarPosition: 'left'` (fijado en
@@ -75,10 +74,9 @@ export function DuolingoTabBar({ state, descriptors, navigation }: TabBarProps) 
       {visibleRoutes.map((route) => {
         const focused = state.routes[state.index]?.key === route.key;
         const label = descriptors[route.key]?.options.title ?? route.name;
-        const color = focused ? colors.tabActive : colors.tabInactive;
+        const Icon = TAB_ICONS[route.name];
 
         const onPress = () => {
-          hapticPressIn();
           const event = navigation.emit({
             type: 'tabPress',
             target: route.key,
@@ -95,14 +93,34 @@ export function DuolingoTabBar({ state, descriptors, navigation }: TabBarProps) 
             accessibilityRole="button"
             accessibilityState={{ selected: focused }}
             accessibilityLabel={label}
+            // Vibra al tocar, no al soltar: así se siente como un botón.
+            onPressIn={hapticPressIn}
             onPress={onPress}
             style={isWide ? styles.railItem : styles.item}
           >
-            <MaterialCommunityIcons
-              name={TAB_ICONS[route.name] ?? 'circle'}
-              size={30}
-              color={color}
-            />
+            {({ pressed }) => (
+              <View
+                style={[
+                  styles.box,
+                  focused && {
+                    backgroundColor: colors.tabSelected,
+                    borderColor: colors.tabSelectedBorder,
+                  },
+                ]}
+              >
+                <View style={pressed && styles.pressed}>
+                  {Icon === undefined ? (
+                    <MaterialCommunityIcons
+                      name="account-circle"
+                      size={controls.appIconSize}
+                      color={colors.tabInactive}
+                    />
+                  ) : (
+                    <Icon />
+                  )}
+                </View>
+              </View>
+            )}
           </Pressable>
         );
       })}
@@ -118,10 +136,20 @@ const styles = StyleSheet.create({
   },
   item: {
     flex: 1,
-    // Aire arriba y abajo del ícono: una barra apretada se siente baja.
-    paddingVertical: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  box: {
+    width: controls.tabBoxWidth,
+    height: controls.tabBoxHeight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.md,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  pressed: {
+    transform: [{ translateY: controls.iconPressDrop }],
   },
   rail: {
     width: navigation.railWidth,
@@ -130,7 +158,7 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   railItem: {
-    paddingVertical: spacing.md,
+    paddingVertical: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },

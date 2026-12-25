@@ -2,10 +2,11 @@ import { ReactNode } from 'react';
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native';
 
 import {
+  exerciseClip,
+  FIGURE_DEMO_MIDI,
   generatePractice,
   LessonExercise,
   PickExercise,
-  rhythmClip,
   SequenceExercise,
 } from '@/domain/lessons';
 import { figureById, FigureId } from '@/domain/rhythm';
@@ -256,22 +257,23 @@ describe('ejercicios del Módulo 2', () => {
 });
 
 describe('ejercicios del Módulo 3', () => {
-  const figuresAt = (position: number) => generatePractice('figures', 2024)[position - 1];
+  const figuresAt = (position: number) => generatePractice('figures', 2024, 'mixed')[position - 1];
   /** Lo que dura una semicorchea al tempo del módulo (72 BPM). */
   const sixteenth = 60000 / 72 / 4;
   /** Lo que se oye de una figura: una nota que dura justo lo que vale, sobre el pulso. */
-  const soundOf = (id: FigureId) => rhythmClip([id], { pulse: true });
+  const soundOf = (id: FigureId) => exerciseClip([id]);
 
-  it('las figuras suenan sobre el pulso: un golpe por negra', () => {
+  it('tocar una figura suena al instante sobre el pulso, sin golpes de más', () => {
     const whole = soundOf('whole');
     if (whole.kind !== 'rhythm') throw new Error();
-    expect(whole.notes).toEqual([{ midi: 60, atMs: 0, durationMs: 16 * sixteenth }]);
+    expect(whole.notes).toEqual([{ midi: FIGURE_DEMO_MIDI, atMs: 0, durationMs: 16 * sixteenth }]);
     expect(whole.pulseOnsetsMs).toHaveLength(4);
+    expect(whole.beatsPerBar).toBe(4);
   });
 
   it('opciones con figuras: cada una suena lo que dura al tocarla y se elige', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(2);
+    const exercise = figuresAt(3);
     if (exercise.mechanic !== 'choice') throw new Error();
     const { onAnswer } = await show(exercise);
     for (const option of exercise.options) {
@@ -283,7 +285,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('de oído: las opciones no suenan hasta corregir', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(10);
+    const exercise = figuresAt(7);
     if (exercise.mechanic !== 'choice') throw new Error();
     const [option] = exercise.options;
     const { onAnswer } = await show(exercise);
@@ -295,7 +297,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('de oído: al corregir aparece la segunda nota y las opciones ya suenan', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(10);
+    const exercise = figuresAt(7);
     if (exercise.mechanic !== 'choice') throw new Error();
     const [option] = exercise.options;
     await show(exercise, true);
@@ -304,9 +306,9 @@ describe('ejercicios del Módulo 3', () => {
     expect(player.play).toHaveBeenLastCalledWith(soundOf(option.id as FigureId));
   });
 
-  it('referencia: "Escucha" hace sonar la negra y la segunda nota, pegadas', async () => {
+  it('referencia: "Escucha" hace sonar un compás solo y luego la negra y la segunda nota, pegadas', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(10);
+    const exercise = figuresAt(7);
     if (exercise.mechanic !== 'choice' || exercise.stimulus?.kind !== 'reference') {
       throw new Error();
     }
@@ -317,8 +319,8 @@ describe('ejercicios del Módulo 3', () => {
       expect.objectContaining({
         kind: 'rhythm',
         notes: [
-          { midi: 60, atMs: 0, durationMs: 4 * sixteenth },
-          { midi: 60, atMs: 4 * sixteenth, durationMs: hidden },
+          { midi: FIGURE_DEMO_MIDI, atMs: 16 * sixteenth, durationMs: 4 * sixteenth },
+          { midi: FIGURE_DEMO_MIDI, atMs: 20 * sixteenth, durationMs: hidden },
         ],
       }),
     );
@@ -327,7 +329,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('equivalencia: la figura grande suena y cada fila de figuras se puede elegir', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(8);
+    const exercise = figuresAt(5);
     if (exercise.mechanic !== 'choice') throw new Error();
     const { onAnswer } = await show(exercise);
     expect(screen.queryByText('Recuerda que la duración es referencial')).toBeNull();
@@ -339,7 +341,7 @@ describe('ejercicios del Módulo 3', () => {
 
   it('completar la barra: con la barra llena entrega todas sus figuras', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(9);
+    const exercise = figuresAt(8);
     if (exercise.mechanic !== 'fill-bar') throw new Error();
     const { onAnswer } = await show(exercise);
     expect(onAnswer).toHaveBeenLastCalledWith(null);
@@ -353,7 +355,7 @@ describe('ejercicios del Módulo 3', () => {
   });
 
   it('completar la barra: si al corregir no estaba bien, muestra una forma correcta', async () => {
-    const exercise = figuresAt(9);
+    const exercise = figuresAt(8);
     await show(exercise, true);
     expect(screen.getByText('Una forma correcta:')).toBeTruthy();
     expect(screen.queryByLabelText(/Toca para ponerla en la barra/)).toBeNull();
@@ -361,13 +363,13 @@ describe('ejercicios del Módulo 3', () => {
 
   it('dictado: el parlante toca el ritmo entero y escribirlo bien lo entrega', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(16);
+    const exercise = figuresAt(14);
     if (exercise.mechanic !== 'fill-bar' || exercise.rule.kind !== 'dictation') throw new Error();
     const { figures } = exercise.rule;
     const { onAnswer } = await show(exercise);
     expect(screen.getByLabelText('La barra dura una redonda')).toBeTruthy();
     await user.press(screen.getByLabelText('El ritmo: escuchar'));
-    expect(player.play).toHaveBeenLastCalledWith(rhythmClip(figures, { pulse: true }));
+    expect(player.play).toHaveBeenLastCalledWith(exerciseClip(figures, { countIn: true }));
     for (const id of figures) {
       await user.press(
         screen.getByLabelText(`${figureById(id).name}. Toca para ponerla en la barra`),
@@ -376,14 +378,44 @@ describe('ejercicios del Módulo 3', () => {
     expect(onAnswer).toHaveBeenLastCalledWith({ kind: 'bar', figures });
   });
 
+  it('la barra a medias se puede escuchar: un compás solo, lo puesto y el resto en silencio', async () => {
+    const user = userEvent.setup();
+    const exercise = figuresAt(11);
+    if (exercise.mechanic !== 'fill-bar') throw new Error();
+    await show(exercise);
+    expect(screen.getByLabelText('Escuchar la barra')).toBeDisabled();
+
+    await user.press(screen.getByLabelText('Negra. Toca para ponerla en la barra'));
+    await user.press(screen.getByLabelText('Escuchar la barra'));
+
+    const clip = player.play.mock.calls.at(-1)?.[0];
+    expect(clip.notes).toEqual([
+      { midi: FIGURE_DEMO_MIDI, atMs: 16 * sixteenth, durationMs: 4 * sixteenth },
+    ]);
+    // Compás previo (4), la barra entera aunque falten figuras (4).
+    expect(clip.pulseOnsetsMs).toHaveLength(8);
+    expect(clip.beatsPerBar).toBe(4);
+  });
+
+  it('poner otra figura mientras suena la barra la corta', async () => {
+    const user = userEvent.setup();
+    await show(figuresAt(11));
+    await user.press(screen.getByLabelText('Negra. Toca para ponerla en la barra'));
+    await user.press(screen.getByLabelText('Escuchar la barra'));
+    expect(screen.getByLabelText('Detener')).toBeTruthy();
+    await user.press(screen.getByLabelText('Negra. Toca para ponerla en la barra'));
+    expect(screen.queryByLabelText('Detener')).toBeNull();
+    expect(screen.getByLabelText('Escuchar la barra')).toBeEnabled();
+  });
+
   it('dictado: al fallar muestra lo que sonó', async () => {
-    await show(figuresAt(13), true);
+    await show(figuresAt(10), true);
     expect(screen.getByText('Lo que sonó:')).toBeTruthy();
   });
 
   it('ordenar figuras: las fichas NO suenan (se ordenan leyendo) y se colocan', async () => {
     const user = userEvent.setup();
-    const exercise = figuresAt(17);
+    const exercise = figuresAt(6);
     if (exercise.mechanic !== 'sequence') throw new Error();
     const { onAnswer } = await show(exercise);
     for (const id of exercise.answer) {

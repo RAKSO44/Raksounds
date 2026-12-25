@@ -2,9 +2,13 @@ import { ReactNode } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 
-import { generatePractice, noteMidi } from '@/domain/lessons';
+import { generatePractice, generateVariant, LessonExercise, noteMidi } from '@/domain/lessons';
+import { figureById, FigureId } from '@/domain/rhythm';
+import { EMPTY_DATABASE, totalXp } from '@/domain/experience';
+import { useExperienceStore } from '@/shared/experience';
 import { ThemeProvider } from '@/shared/theme';
 
+import { useLessonProgressStore } from '@/shared/lesson-progress';
 import { PracticeScreen } from '../PracticeScreen';
 
 function Providers({ children }: { children: ReactNode }) {
@@ -21,9 +25,10 @@ function Providers({ children }: { children: ReactNode }) {
 }
 
 const mockBack = jest.fn();
+const mockReplace = jest.fn();
 let mockModule = 'notes';
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: jest.fn(), back: mockBack, replace: jest.fn() }),
+  useRouter: () => ({ push: jest.fn(), back: mockBack, replace: mockReplace }),
   useLocalSearchParams: () => ({ module: mockModule }),
 }));
 
@@ -32,6 +37,7 @@ jest.mock('@/infrastructure/audio/PianoSamplerPlayer', () => ({
   createPianoSamplerPlayer: () => ({
     load: jest.fn().mockResolvedValue(undefined),
     noteOn: (midi: number) => mockNoteOn(midi),
+    playTimed: jest.fn(() => 1),
     noteOff: jest.fn(),
     stopAll: jest.fn(),
     unload: jest.fn().mockResolvedValue(undefined),
@@ -50,10 +56,12 @@ const RIGHT = first.answer;
 const WRONG = first.options.find((option) => option.id !== RIGHT)!.label;
 
 beforeEach(() => {
+  useExperienceStore.setState({ database: EMPTY_DATABASE });
   mockModule = 'notes';
   jest.spyOn(Date, 'now').mockReturnValue(SEED);
   mockSoundEffects.play.mockClear();
   mockBack.mockClear();
+  mockReplace.mockClear();
   mockNoteOn.mockClear();
 });
 
@@ -143,4 +151,58 @@ describe('PracticeScreen', () => {
     await user.press(screen.getByText('Salir'));
     expect(mockBack).toHaveBeenCalled();
   });
+
+  it('una lección: el fallo vuelve al final tras un aviso, y al terminar queda completada', async () => {
+    mockModule = 'figures';
+    useLessonProgressStore.setState({ modules: {} });
+    const user = userEvent.setup();
+    await renderScreen();
+    const lesson = generatePractice('figures', SEED, 'lesson1');
+    const [failed] = lesson;
+    if (failed.mechanic !== 'choice') throw new Error();
+    const press = (name: string) => user.press(screen.getByRole('button', { name }));
+    const solve = async (exercise: LessonExercise) => {
+      for (const label of rightLabels(exercise)) await user.press(screen.getByLabelText(label));
+      await press('Comprobar');
+      expect(screen.getByText('¡Bien hecho!')).toBeTruthy();
+      await press('Continuar');
+    };
+
+    await press('Continuar'); // la introducción
+    const wrong = failed.options.find((option) => option.id !== failed.answer)!;
+    await user.press(screen.getByLabelText(wrong.label));
+    await press('Comprobar');
+    await press('Continuar');
+    for (const exercise of lesson.slice(1)) await solve(exercise);
+
+    expect(screen.getByText(/Repasemos/)).toBeTruthy();
+    expect(mockReplace).not.toHaveBeenCalled();
+    await press('Continuar');
+    await solve(generateVariant('figures', 'lesson1', failed, SEED + 1000));
+
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/lesson/result',
+      params: { module: 'figures', set: 'lesson1', score: '11', activity: expect.any(String) },
+    });
+    expect(useLessonProgressStore.getState().modules.figures?.completedSets).toEqual(['lesson1']);
+    // 15 por la lección nueva, 3 por sus aciertos y 1 por corregir el fallo.
+    expect(totalXp(useExperienceStore.getState().database)).toBe(19);
+  }, 30_000);
 });
+
+/** Lo que hay que tocar, en orden, para responder bien un ejercicio de figuras. */
+function rightLabels(exercise: LessonExercise): string[] {
+  const nameOf = (id: string) => figureById(id as FigureId).name;
+  switch (exercise.mechanic) {
+    case 'choice':
+      return [exercise.options.find((option) => option.id === exercise.answer)!.label];
+    case 'sequence':
+      return exercise.answer.map(nameOf);
+    case 'fill-bar':
+      return exercise.example
+        .slice(exercise.given.length)
+        .map((id) => `${nameOf(id)}. Toca para ponerla en la barra`);
+    default:
+      throw new Error(exercise.mechanic);
+  }
+}

@@ -4,16 +4,16 @@ import { IntervalId } from './intervals';
  * Niveles de dificultad de una ronda.
  *
  * Son ACUMULATIVOS: cada nivel añade intervalos a los del anterior, de modo que
- * el nivel 7 incluye los doce. El criterio de orden es cuánto cuesta el
- * intervalo al oído, no su tamaño: octava y quinta justas son las referencias
- * más estables, las terceras y sextas definen el color mayor/menor, los
- * segundos y séptimos son los más cercanos entre sí, y el tritono cierra.
+ * el último los reúne todos. El contenido lo fijó el usuario (2026-12-23): las
+ * referencias más estables (8ª, 5ª y unísono), la 3ª mayor, 2ª y 6ª mayores,
+ * 4ª justa y 7ª mayor, la 3ª menor y, para cerrar, el tritono. La 2ª, la 6ª y
+ * la 7ª menores NO están en ningún nivel, a propósito.
  */
 
 export type LevelTier = 'easy' | 'medium' | 'hard';
 
 export interface ExerciseLevel {
-  /** Número visible del nivel (1–7). Es también su identificador en las rutas. */
+  /** Número visible del nivel (1–6). Es también su identificador en las rutas. */
   readonly number: number;
   /** Intervalos que ESTE nivel incorpora respecto al anterior. */
   readonly added: readonly IntervalId[];
@@ -24,12 +24,11 @@ export interface ExerciseLevel {
 }
 
 const LEVEL_STEPS: readonly { added: readonly IntervalId[]; tier: LevelTier }[] = [
-  { added: ['P8', 'P5'], tier: 'easy' },
-  { added: ['P4'], tier: 'easy' },
-  { added: ['M3', 'm3'], tier: 'easy' },
-  { added: ['M6', 'm6'], tier: 'medium' },
-  { added: ['M2', 'm2'], tier: 'medium' },
-  { added: ['M7', 'm7'], tier: 'hard' },
+  { added: ['P8', 'P5', 'P1'], tier: 'easy' },
+  { added: ['M3'], tier: 'easy' },
+  { added: ['M2', 'M6'], tier: 'medium' },
+  { added: ['P4', 'M7'], tier: 'medium' },
+  { added: ['m3'], tier: 'hard' },
   { added: ['TT'], tier: 'hard' },
 ];
 
@@ -52,4 +51,26 @@ export const LAST_LEVEL_NUMBER = EXERCISE_LEVELS.length;
 /** Nivel por su número, o `null` si no existe (p. ej. un parámetro de ruta inválido). */
 export function levelByNumber(levelNumber: number): ExerciseLevel | null {
   return EXERCISE_LEVELS.find((level) => level.number === levelNumber) ?? null;
+}
+
+/**
+ * Qué intervalos entran en la ronda: los del nivel y todos los anteriores
+ * (`all`), o solo los que ESE nivel añade (`own`). Lo segundo se ofrece
+ * únicamente al cantar: al identificar, un nivel de un solo intervalo tendría
+ * siempre la misma respuesta.
+ */
+export type LevelScope = 'all' | 'own';
+
+export function intervalsInScope(level: ExerciseLevel, scope: LevelScope): readonly IntervalId[] {
+  return scope === 'own' ? level.added : level.intervals;
+}
+
+/** El primer nivel no tiene anteriores: ahí los dos alcances son el mismo. */
+export function hasScopeChoice(level: ExerciseLevel): boolean {
+  return level.intervals.length > level.added.length;
+}
+
+/** Valida un alcance llegado de fuera (parámetro de ruta). */
+export function parseLevelScope(value: string | undefined): LevelScope {
+  return value === 'own' ? 'own' : 'all';
 }

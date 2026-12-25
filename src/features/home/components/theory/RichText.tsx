@@ -2,7 +2,7 @@ import { ReactNode, useId, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { beamedGlyph, figureById, FigureGlyph as Glyph, FigureId } from '@/domain/rhythm';
-import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, radii, spacing, ThemeColors, typography, useTheme } from '@/shared/theme';
 
 import { glyphOf, GlyphSvg } from '../notation/FigureGlyph';
 import { Apple } from './Apple';
@@ -13,6 +13,7 @@ import { TipIcon, useOptionalTooltip, useTooltip } from './TooltipHost';
  * - `highlight`: pintada en el color de marca (la idea que hay que quedarse).
  * - `circle`: dentro de un óvalo (el dato clave, "siete").
  * - `heart`: en el rojo del corazón del pulso (la palabra "pulso").
+ * - `secondary`: en el azul secundario (el numerador del indicador de compás).
  * - `tip`: además se puede tocar y abre su definición. Solo entonces una
  *   palabra `highlight` va subrayada: el subrayado promete una definición.
  *   `tipIcon` cierra la definición con un ícono (el corazón del pulso).
@@ -29,7 +30,7 @@ export type Segment =
   | string
   | {
       readonly text: string;
-      readonly mark: 'highlight' | 'circle' | 'heart';
+      readonly mark: 'highlight' | 'circle' | 'heart' | 'secondary';
       readonly tip?: string;
       readonly tipIcon?: TipIcon;
       readonly figure?: FigureId;
@@ -72,8 +73,16 @@ export function RichText({ segments, strong = false, centered = false }: RichTex
               {word}
             </Text>
           ))
-        ) : (
+        ) : group.mark === 'circle' || group.figure !== undefined ? (
+          // El óvalo y la figura junto al texto son una sola pieza: no se parten.
           <Mark key={index} {...group} />
+        ) : (
+          // Palabra por palabra, como el texto llano: así una marca de varias
+          // palabras envuelve donde haga falta en vez de bajar entera de línea.
+          // Todas abren la misma definición (la clave es la marca entera).
+          (group.text.match(/\S+\s*/g) ?? []).map((word, wordIndex) => (
+            <Mark key={`${index}-${wordIndex}`} {...group} text={word} tipKey={group.text} />
+          ))
         ),
       )}
     </View>
@@ -102,15 +111,24 @@ function groupSegments(
   return groups;
 }
 
+/** El color de cada marca: rojo el pulso, azul lo secundario (el numerador), morado el resto. */
+function markColor(mark: MarkProps['mark'], colors: ThemeColors): string {
+  if (mark === 'heart') return colors.heart;
+  if (mark === 'secondary') return colors.secondaryText;
+  return colors.brandText;
+}
+
 interface MarkProps {
   text: string;
-  mark: 'highlight' | 'circle' | 'heart';
+  mark: 'highlight' | 'circle' | 'heart' | 'secondary';
   tip?: string;
   tipIcon?: TipIcon;
   figure?: FigureId;
+  /** La marca entera, si esta pieza es una de sus palabras: la definición es una sola. */
+  tipKey?: string;
 }
 
-function Mark({ text, mark, tip, tipIcon, figure }: MarkProps) {
+function Mark({ text, mark, tip, tipIcon, figure, tipKey = text }: MarkProps) {
   const { colors } = useTheme();
   const tooltip = useTooltip();
   const ref = useRef<View>(null);
@@ -131,7 +149,7 @@ function Mark({ text, mark, tip, tipIcon, figure }: MarkProps) {
           styles.text,
           styles.strong,
           mark === 'highlight' && tip !== undefined && styles.underline,
-          { color: mark === 'heart' ? colors.heart : colors.brandText },
+          { color: markColor(mark, colors) },
         ]}
       >
         {text}
@@ -152,7 +170,7 @@ function Mark({ text, mark, tip, tipIcon, figure }: MarkProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityHint="Muestra su definición"
-      onPress={() => tooltip.toggle(text, ref.current, tip, tipIcon)}
+      onPress={() => tooltip.toggle(tipKey, ref.current, tip, tipIcon)}
     >
       {word}
     </Pressable>

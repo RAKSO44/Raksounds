@@ -1,6 +1,7 @@
 import { AudioBuffer, AudioContext, GainNode } from 'react-native-audio-api';
 
 import { IMetronome, PulseLoop, PulseLoopOptions, PulseStart } from '@/domain/audio';
+import type { BeatStrength } from '@/domain/rhythm';
 
 import { MASTER_GAIN } from './PianoSamplerPlayer';
 
@@ -32,12 +33,15 @@ interface ClickVoice {
 /** El golpe de los ejercicios (todos iguales). */
 const CLICK: ClickVoice = { frequencies: [1250, 2900], peak: 0.9 };
 /**
- * Pulso continuo de la teoría: el fuerte es más agudo y a pleno; los débiles,
- * el golpe de siempre más suave. La diferencia se oye sin que suene a otro
- * instrumento.
+ * Pulso por compases de la teoría: el fuerte es más agudo y a pleno; los
+ * débiles, el golpe de siempre más suave. El semifuerte (la mitad de un 4/4 o
+ * un 6/8) es un débil apenas marcado: un semitono más agudo y un poco más
+ * fuerte. Se distingue del débil sin competir con el fuerte (a medio camino
+ * entre los dos sonaba demasiado acentuado).
  */
 const ACCENT_CLICK: ClickVoice = { frequencies: [1700, 3900], peak: 0.95 };
-const WEAK_CLICK: ClickVoice = { frequencies: [1250, 2900], peak: 0.5 };
+const SEMI_STRONG_CLICK: ClickVoice = { frequencies: [1325, 3070], peak: 0.58 };
+const WEAK_CLICK: ClickVoice = { frequencies: [1250, 2900], peak: 0.45 };
 
 function clickSamples(sampleRate: number, voice: ClickVoice): Float32Array<ArrayBuffer> {
   const length = Math.round(CLICK_S * sampleRate);
@@ -67,6 +71,18 @@ function nowMs(): number {
   return performance.now();
 }
 
+interface ClickBuffers {
+  click: AudioBuffer;
+  accent: AudioBuffer;
+  semiStrong: AudioBuffer;
+  weak: AudioBuffer;
+}
+
+/** El golpe que suena según su fuerza en el compás. */
+function voiceOf(voices: ClickBuffers, strength: BeatStrength): AudioBuffer {
+  return strength === 'strong' ? voices.accent : voices[strength];
+}
+
 type Source = ReturnType<AudioContext['createBufferSource']>;
 
 /**
@@ -77,7 +93,7 @@ type Source = ReturnType<AudioContext['createBufferSource']>;
 export function createMetronomePlayer(getContext: () => AudioContext): IMetronome {
   let context: AudioContext | undefined;
   let output: GainNode | undefined;
-  let buffers: { click: AudioBuffer; accent: AudioBuffer; weak: AudioBuffer } | undefined;
+  let buffers: ClickBuffers | undefined;
   let loading: Promise<void> | undefined;
   let scheduled = new Set<Source>();
   /** Detiene el pulso continuo en marcha (sus temporizadores de JS). */
@@ -133,6 +149,7 @@ export function createMetronomePlayer(getContext: () => AudioContext): IMetronom
         output = gain;
         buffers = {
           accent: toBuffer(ACCENT_CLICK),
+          semiStrong: toBuffer(SEMI_STRONG_CLICK),
           weak: toBuffer(WEAK_CLICK),
           click: toBuffer(CLICK),
         };
@@ -143,7 +160,10 @@ export function createMetronomePlayer(getContext: () => AudioContext): IMetronom
       return loading;
     },
 
-    play(onsetsMs: readonly number[], { accentFirst = false } = {}): PulseStart | null {
+    play(
+      onsetsMs: readonly number[],
+      { strengths }: { strengths?: readonly BeatStrength[] } = {},
+    ): PulseStart | null {
       stop();
       const ctx = context;
       const gain = output;
@@ -152,13 +172,14 @@ export function createMetronomePlayer(getContext: () => AudioContext): IMetronom
 
       const startAt = ctx.currentTime + LEAD_S;
       onsetsMs.forEach((onset, index) => {
-        const voice = !accentFirst ? voices.click : index === 0 ? voices.accent : voices.weak;
+        const strength = strengths?.[index];
+        const voice = strength === undefined ? voices.click : voiceOf(voices, strength);
         hit(ctx, gain, voice, startAt + onset / 1000);
       });
       return { startMs: nowMs() + LEAD_S * 1000, atMs: startAt * 1000 };
     },
 
-    loop({ bpm, isAccent, onSchedule, onBeat }: PulseLoopOptions): PulseLoop | null {
+    loop({ bpm, isAccent, strengthOf, onSchedule, onBeat }: PulseLoopOptions): PulseLoop | null {
       stop();
       const ctx = context;
       const gain = output;
@@ -173,8 +194,9 @@ export function createMetronomePlayer(getContext: () => AudioContext): IMetronom
 
       const schedule = () => {
         while (next < ctx.currentTime + LOOP_LOOKAHEAD_S) {
-          const beat = { index, accent: isAccent(index), atMs: next * 1000 };
-          hit(ctx, gain, beat.accent ? voices.accent : voices.weak, next);
+          const strength = strengthOf?.(index) ?? (isAccent(index) ? 'strong' : 'weak');
+          const beat = { index, accent: strength === 'strong', atMs: next * 1000 };
+          hit(ctx, gain, voiceOf(voices, strength), next);
           // Lo que suene con este golpe se programa YA, en su mismo instante.
           onSchedule?.(beat);
           // La UI se entera cuando el golpe SUENA, no cuando se programa.

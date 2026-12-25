@@ -280,10 +280,10 @@ describe('createPianoSamplerPlayer', () => {
 
     player.playTimed(60, 1000, 500);
 
-    // Arranca en 1 s (el instante del golpe con el que se programó) y se
-    // apaga con el apagador al acabar su duración.
+    // Arranca en 1 s (el instante del golpe con el que se programó) y al
+    // acabar su duración ya calló: no pisa el ataque de la siguiente.
     expect(mockSources[0].startedAt).toBeCloseTo(1, 6);
-    expect(mockSources[0].stoppedAt).toBeCloseTo(1.5 + DAMPER_S, 6);
+    expect(mockSources[0].stoppedAt).toBeCloseTo(1.5, 6);
   });
 
   it('una nota de duración exacta no detiene el nodo antes de arrancarlo', async () => {
@@ -293,7 +293,7 @@ describe('createPianoSamplerPlayer', () => {
     // cada figura sobre el pulso y cerraba la app.
     expect(() => player.playTimed(60, 0, 500)).not.toThrow();
     expect(mockSources[0].startedAt).toBe(0);
-    expect(mockSources[0].stoppedAt).toBeCloseTo(0.5 + DAMPER_S, 6);
+    expect(mockSources[0].stoppedAt).toBeCloseTo(0.5, 6);
   });
 
   it('cortar una nota programada que aún no suena no la deja sonar', async () => {

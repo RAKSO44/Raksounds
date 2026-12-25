@@ -9,6 +9,9 @@ Una pantalla de exploración libre. El tipo se elige en dos niveles: familia
 - Menor: Escala natural menor · Arpegio menor · Escala armónica menor ·
   Escala melódica menor
 
+La cabecera lleva ícono, "Librería" y el engranaje de Configuración; la escala
+elegida ya no se indica ahí (pedido del usuario, 2026-12-24).
+
 Reglas de negocio clave:
 
 - **Ninguna escala/arpegio está atada a una nota fija.** El usuario elige la nota base
@@ -26,6 +29,8 @@ Reglas de negocio clave:
   - Menor melódica (solo ascendente, confirmado por el usuario): `[0,2,3,5,7,9,11]`
   - Arpegio mayor: `[0,4,7,12]`
   - Arpegio menor: `[0,3,7,12]`
+- Cada botón lleva debajo el número de su **grado**, no su posición: las escalas
+  van de 1 a 8 y los arpegios son 1, 3, 5, 8.
 
 Piano y scroll (2026-12-09):
 
@@ -41,4 +46,4 @@ Piano y scroll (2026-12-09):
 - Al elegir otro subtipo (o familia), la pantalla baja sola lo justo para
   ver todos los botones de las notas (`useRevealOnChange` + `useRevealScroll`).
 - Los botones y teclas usan `yieldsToScroll` (`Tap` en vez de `LongPress`):
-  un arrastre que empieza sobre ellos hace scroll, como en la ruta del Inicio.
+  un arrastre que empieza sobre ellos hace scroll, como en la ruta de aprendizaje.

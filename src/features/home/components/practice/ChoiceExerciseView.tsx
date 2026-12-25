@@ -1,7 +1,14 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { ChoiceExercise, LessonOption, notationFigures, rhythmClip } from '@/domain/lessons';
+import {
+  ChoiceExercise,
+  exerciseClip,
+  LessonOption,
+  meterClip,
+  notationFigures,
+} from '@/domain/lessons';
+import { FigureId } from '@/domain/rhythm';
 import { AnswerOption, answerOptionState } from '@/shared/design-system';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -50,6 +57,9 @@ export function ChoiceExerciseView({
   const inRow = notated
     ? exercise.options.every(isSingleFigure)
     : exercise.options.every((option) => option.label.length <= SHORT_LABEL);
+  const { meter } = exercise;
+  const clipOf = (figures: readonly FigureId[]) =>
+    meter === undefined ? exerciseClip(figures) : meterClip(meter, figures);
   const silent = exercise.mutedOptions === true && !revealed;
 
   const options = exercise.options.map((option, index) => {
@@ -58,7 +68,7 @@ export function ChoiceExerciseView({
       notation !== undefined
         ? silent
           ? undefined
-          : () => player.play(rhythmClip(notationFigures(notation), { pulse: true }))
+          : () => player.play(clipOf(notationFigures(notation)))
         : midi === undefined
           ? undefined
           : () => player.playNote(midi);

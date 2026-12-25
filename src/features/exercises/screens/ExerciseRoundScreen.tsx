@@ -3,7 +3,12 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { EXERCISE_LEVELS, levelByNumber, parseExerciseMode } from '@/domain/ear-training';
+import {
+  EXERCISE_KINDS,
+  EXERCISE_LEVELS,
+  levelByNumber,
+  parseExerciseKind,
+} from '@/domain/ear-training';
 import {
   AnswerFeedbackSheet,
   BottomActionBar,
@@ -11,6 +16,7 @@ import {
   ExerciseProgressBar,
   Header,
 } from '@/shared/design-system';
+import { recordActivity, useStopwatch } from '@/shared/experience';
 import { useHardwareBack } from '@/shared/navigation';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -35,11 +41,12 @@ export function ExerciseRoundScreen() {
 
   // Parámetros inválidos (enlace viejo o escrito a mano) caen en la ronda más
   // sencilla en vez de dejar la pantalla en blanco.
-  const mode = parseExerciseMode(params.mode) ?? 'mixed';
+  const kind = parseExerciseKind(params.mode) ?? EXERCISE_KINDS[0];
   const level = levelByNumber(Number(params.level)) ?? EXERCISE_LEVELS[0];
 
-  const round = useExerciseRound({ mode, level });
+  const round = useExerciseRound({ kind, level });
   const notePlayer = useNotePlayer();
+  const elapsed = useStopwatch();
 
   const [leaving, setLeaving] = useState(false);
   const [actionBarHeight, setActionBarHeight] = useState(0);
@@ -67,11 +74,21 @@ export function ExerciseRoundScreen() {
   // para que no se pueda volver a unos ejercicios ya respondidos.
   useEffect(() => {
     if (round.summary === null) return;
+    const activity = recordActivity(
+      { type: 'round', exercise: kind, level: level.number, scope: 'all' },
+      {
+        total: round.summary.total,
+        correct: round.summary.correctCount,
+        close: 0,
+        corrected: 0,
+        durationMs: elapsed(),
+      },
+    );
     router.replace({
       pathname: '/exercise/summary',
-      params: { mode, summary: encodeRoundSummary(round.summary) },
+      params: { mode: kind, summary: encodeRoundSummary(round.summary), activity },
     });
-  }, [round.summary, router, mode]);
+  }, [round.summary, router, kind, level, elapsed]);
 
   // Salir de la ronda vuelve al menú de Ejercicios, no a la elección de nivel:
   // lo que se abandona es la ronda entera.
@@ -92,7 +109,7 @@ export function ExerciseRoundScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title={MODE_LABELS[mode]} onBack={askToLeave} />
+      <Header title={MODE_LABELS[kind]} onBack={askToLeave} />
 
       <View style={styles.progress}>
         {/* La barra avanza al PASAR de ejercicio ("Continuar"), no al corregir:

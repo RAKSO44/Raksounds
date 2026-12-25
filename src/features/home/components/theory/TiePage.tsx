@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { figureById, noteItem, phraseGlyph, RhythmItem, setTiedAt } from '@/domain/rhythm';
+import {
+  barUnitsOf,
+  figureById,
+  FOUR_FOUR,
+  noteItem,
+  phraseGlyph,
+  RhythmItem,
+  setTiedAt,
+} from '@/domain/rhythm';
 import { controls, spacing } from '@/shared/theme';
 
 import { useRhythmDemos } from '../../hooks/useRhythmDemos';
@@ -11,8 +19,8 @@ import { DemoColon, DemoHint, RhythmDemo, RhythmDemoRow } from './RhythmDemo';
 import { RichText, TheoryHeading } from './RichText';
 import { ChecklistItem, TheoryChecklist } from './TheoryChecklist';
 
-/** Todas las líneas de la hoja miden una redonda. */
-const CAPACITY = 16;
+/** Todas las líneas de la hoja son un compás de 4/4. */
+const CAPACITY = barUnitsOf(FOUR_FOUR);
 
 /** Cuatro negras; la ligadura se pone entre la segunda y la tercera. */
 const FOUR_QUARTERS: readonly RhythmItem[] = Array.from({ length: 4 }, () => noteItem('quarter'));
@@ -88,6 +96,8 @@ export function TiePage() {
         tag="tie"
         items={items}
         capacity={CAPACITY}
+        meter={FOUR_FOUR}
+        showTimeSignature
         label={tied ? 'las negras con la ligadura' : 'las negras sin ligadura'}
         showDuration
         header={
@@ -123,6 +133,8 @@ export function TiePage() {
         tag="only-with-tie"
         items={ONLY_WITH_TIE}
         capacity={CAPACITY}
+        meter={FOUR_FOUR}
+        showTimeSignature
         label="la blanca ligada a una corchea"
         showDuration
       />
@@ -136,6 +148,8 @@ export function TiePage() {
             tag={tag}
             items={written}
             capacity={CAPACITY}
+            meter={FOUR_FOUR}
+            showTimeSignature
             label={label}
           />
         ))}

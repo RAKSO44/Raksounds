@@ -1,3 +1,5 @@
+import { detectPitch, frequencyToMidi } from './pitchDetection';
+
 /**
  * Una "toma": lo que el micrófono escuchó desde que el usuario tocó el botón
  * hasta que dejó de cantar. Aquí se decide CUÁNDO terminó la toma y QUÉ altura
@@ -20,8 +22,8 @@ export interface PitchFrame {
 export const TAKE_RULES = {
   /**
    * Al abrir el micrófono se trata como silencio lo que llegue en este tiempo:
-   * es la cola del piano que acaba de soltarse, no la voz del usuario. Lo
-   * aplica quien construye los cuadros (ver `useSingingTake`).
+   * es la cola del piano que acaba de soltarse, no la voz del usuario (ver
+   * `readPitchFrame`).
    */
   warmupMs: 250,
   /**
@@ -46,6 +48,23 @@ export const TAKE_RULES = {
  * - `silent`: la toma terminó sin voz suficiente (no hay nada que calificar).
  */
 export type TakeState = 'waiting' | 'singing' | 'finished' | 'silent';
+
+/**
+ * Convierte un bloque del micrófono en un cuadro de altura. `timeMs` es cuándo
+ * termina el bloque; durante el arranque (`warmupMs`) todo cuenta como silencio.
+ */
+export function readPitchFrame(
+  samples: ArrayLike<number>,
+  sampleRate: number,
+  timeMs: number,
+): PitchFrame {
+  const estimate = timeMs <= TAKE_RULES.warmupMs ? null : detectPitch(samples, sampleRate);
+  return {
+    timeMs,
+    durationMs: (samples.length / sampleRate) * 1000,
+    midi: estimate === null ? null : frequencyToMidi(estimate.frequency),
+  };
+}
 
 function voicedMs(frames: readonly PitchFrame[]): number {
   return frames.reduce((total, frame) => total + (frame.midi === null ? 0 : frame.durationMs), 0);

@@ -1,130 +1,204 @@
-import { useId } from 'react';
-import Svg, { ClipPath, Defs, G, Line, Rect } from 'react-native-svg';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
-import { QUARTER_UNITS, RhythmItem, sounds } from '@/domain/rhythm';
-import { controls, useTheme } from '@/shared/theme';
+import { figureById, isTied, itemStarts, itemUnits, RhythmItem } from '@/domain/rhythm';
+import { controls, easeOut, motion, radii, spacing, useTheme } from '@/shared/theme';
 
 const HEIGHT = controls.durationBarHeight;
-const STROKE = controls.durationBarStroke;
+const GAP = controls.durationBarSoundGap;
+const SLIDE = { duration: motion.progress, easing: easeOut };
 
 interface DurationBarProps {
   items: readonly RhythmItem[];
-  /** Lo que mide la barra, en semicorcheas (la misma que su línea rítmica). */
-  capacity: number;
   /** Ancho en píxeles. */
   width: number;
+  /** Dónde empieza el lugar de lo que empieza en `units` (el de la línea rítmica de encima). */
+  edgeOf: (units: number) => number;
 }
 
 /**
- * Cuánto dura lo que SUENA, debajo de su línea rítmica: una barra partida en
- * pulsos (una negra cada uno) donde cada sonido se raya del largo que dura.
- * Lo que vale la figura va en gris y lo que la PROLONGA (el puntillo, la nota
- * ligada) en rojo; los silencios quedan vacíos. Cada sonido empieza con una
- * raya firme: ahí se toca.
+ * Cuánto dura lo que suena, debajo de su línea rítmica: sobre una pista,
+ * una pastilla azul de color entero por cada NOTA, bajo su figura y tan larga
+ * como vale (como la barra de progreso de los ejercicios); los silencios
+ * dejan la pista vacía. Lo que prolonga va en rojo:
+ * - El puntillo alarga la pastilla de su figura (es la misma nota, más larga).
+ * - La ligadura NO reemplaza a la nota ligada: las dos pastillas azules
+ *   siguen ahí, ceden un poco de su extremo y el rojo llena todo el hueco, a
+ *   su mismo alto y ceñido a sus puntas redondas. El brillo corre seguido de
+ *   una a otra, también sobre el rojo: es una sola barra, pero se ve qué dos
+ *   figuras la forman.
+ *
+ * Todo entra y sale con una animación corta: la pastilla crece o se acorta y
+ * la unión se abre desde el centro del hueco.
  */
-export function DurationBar({ items, capacity, width }: DurationBarProps) {
+export function DurationBar({ items, width, edgeOf }: DurationBarProps) {
   const { colors } = useTheme();
-  const clipId = `duration-${useId().replace(/:/g, '')}`;
-  const unit = width / capacity;
-  const heard = sounds(items);
-  const radius = HEIGHT / 2;
+  const starts = itemStarts(items);
+  // Donde empieza y acaba la pastilla de cada nota (los silencios no tienen).
+  // Donde hay ligadura, su extremo cede sitio a la unión.
+  const left = (index: number) =>
+    edgeOf(starts[index]) + GAP / 2 + (index > 0 && isTied(items, index - 1) ? TIE_INSET : 0);
+  const right = (index: number) =>
+    edgeOf(starts[index] + itemUnits(items[index])) -
+    GAP / 2 -
+    (isTied(items, index) ? TIE_INSET : 0);
 
   return (
-    <Svg width={width} height={HEIGHT}>
-      <Defs>
-        <ClipPath id={clipId}>
-          <Rect x={0} y={0} width={width} height={HEIGHT} rx={radius} ry={radius} />
-        </ClipPath>
-      </Defs>
-      <G clipPath={`url(#${clipId})`}>
-        {heard.flatMap((sound) =>
-          sound.parts.map((part) => {
-            const x0 = part.start * unit;
-            const x1 = (part.start + part.units) * unit;
-            const ink = part.prolongation ? colors.prolongation : colors.textSecondary;
-            return (
-              <G key={`${part.start}`}>
-                <Rect
-                  x={x0}
-                  y={0}
-                  width={x1 - x0}
-                  height={HEIGHT}
-                  fill={part.prolongation ? colors.prolongationTint : colors.surfaceShadow}
-                />
-                {hatch(x0, x1).map(([ax, ay, bx, by], index) => (
-                  <Line
-                    key={index}
-                    x1={ax}
-                    y1={ay}
-                    x2={bx}
-                    y2={by}
-                    stroke={ink}
-                    strokeWidth={controls.durationBarHatchStroke}
-                  />
-                ))}
-              </G>
-            );
-          }),
-        )}
-        {/* Un pulso (una negra) por tramo. */}
-        {Array.from({ length: Math.ceil(capacity / QUARTER_UNITS) - 1 }, (_, index) => {
-          const x = (index + 1) * QUARTER_UNITS * unit;
-          return (
-            <Line
-              key={`pulse-${index}`}
-              x1={x}
-              y1={0}
-              x2={x}
-              y2={HEIGHT}
-              stroke={colors.border}
-              strokeWidth={STROKE}
-            />
-          );
-        })}
-        {heard.map((sound) => {
-          const x = Math.max(STROKE / 2, sound.start * unit);
-          return (
-            <Line
-              key={`attack-${sound.start}`}
-              x1={x}
-              y1={0}
-              x2={x}
-              y2={HEIGHT}
-              stroke={colors.textPrimary}
-              strokeWidth={STROKE}
-            />
-          );
-        })}
-      </G>
-      <Rect
-        x={STROKE / 2}
-        y={STROKE / 2}
-        width={width - STROKE}
-        height={HEIGHT - STROKE}
-        rx={radius - STROKE / 2}
-        ry={radius - STROKE / 2}
-        fill="none"
-        stroke={colors.border}
-        strokeWidth={STROKE}
-      />
-    </Svg>
+    <View
+      pointerEvents="none"
+      style={[styles.track, { width, backgroundColor: colors.progressTrack }]}
+    >
+      {/* Debajo de las pastillas: sus puntas redondas le dan la forma. */}
+      {items.map((_, index) =>
+        isTied(items, index) ? (
+          <TieJoint
+            key={`tie-${index}`}
+            from={right(index) - HEIGHT / 2}
+            to={left(index + 1) + HEIGHT / 2}
+          />
+        ) : null,
+      )}
+      {items.map((item, index) => {
+        if (item.rest) return null;
+        const plainEnd = edgeOf(starts[index] + figureById(item.figure).units) - GAP / 2;
+        return (
+          <SoundPill
+            key={index}
+            left={left(index)}
+            width={Math.max(0, right(index) - left(index))}
+            joinsBefore={index > 0 && isTied(items, index - 1)}
+            joinsAfter={isTied(items, index)}
+            plain={item.dotted ? Math.max(0, plainEnd - left(index)) : Number.MAX_SAFE_INTEGER}
+          />
+        );
+      })}
+    </View>
+  );
+}
+
+/** Lo que cede cada pastilla ligada, para que la unión se vea con cuerpo. */
+const TIE_INSET = HEIGHT / 4;
+
+/** La unión roja de una ligadura: se abre desde el centro del hueco hasta llenarlo. */
+function TieJoint({ from, to }: { from: number; to: number }) {
+  const { colors } = useTheme();
+  const center = (from + to) / 2;
+  const length = useSharedValue(0);
+
+  useEffect(() => {
+    length.value = withTiming(to - from, SLIDE);
+  }, [from, to, length]);
+
+  const style = useAnimatedStyle(() => ({
+    left: center - length.value / 2,
+    width: length.value,
+  }));
+
+  return (
+    <Animated.View
+      exiting={FadeOut.duration(motion.exit)}
+      style={[styles.joint, { backgroundColor: colors.prolongation }, style]}
+    >
+      <View style={[styles.shine, styles.jointShine, { backgroundColor: colors.progressShine }]} />
+    </Animated.View>
   );
 }
 
 /**
- * Rayas a 45° ("/") dentro del tramo [x0, x1] de la barra: cada raya va de
- * abajo a la izquierda hacia arriba a la derecha, recortada a los bordes del
- * tramo (sin máscaras: es solo recortar un segmento).
+ * Hasta dónde llega el brillo de una pastilla. Suelta, para antes de su punta;
+ * ligada, se pasa de ella (la pastilla lo recorta) y sigue en el de la unión.
  */
-function hatch(x0: number, x1: number): [number, number, number, number][] {
-  const gap = controls.durationBarHatchGap;
-  const lines: [number, number, number, number][] = [];
-  // La raya que nace abajo en `t` llega arriba en `t + HEIGHT`.
-  for (let t = Math.floor((x0 - HEIGHT) / gap) * gap; t < x1; t += gap) {
-    const from = Math.max(t, x0);
-    const to = Math.min(t + HEIGHT, x1);
-    if (to <= from) continue;
-    lines.push([from, HEIGHT - (from - t), to, HEIGHT - (to - t)]);
-  }
-  return lines;
+const shineInset = (joined: boolean) => (joined ? -HEIGHT / 2 : spacing.sm);
+
+interface SoundPillProps {
+  left: number;
+  width: number;
+  /** Ligada a la nota anterior o a la siguiente: por ese lado el brillo no se corta. */
+  joinsBefore: boolean;
+  joinsAfter: boolean;
+  /** Lo que es la figura misma (azul); lo que sigue es prolongación (rojo). */
+  plain: number;
 }
+
+/** Un sonido: azul lo que vale la figura y rojo lo que la prolonga. Cambia de largo animado. */
+function SoundPill({ left, width, joinsBefore, joinsAfter, plain }: SoundPillProps) {
+  const { colors } = useTheme();
+  const shown = Math.min(plain, width);
+  const x = useSharedValue(left);
+  const length = useSharedValue(width);
+  const figure = useSharedValue(shown);
+  const shineLeft = useSharedValue(shineInset(joinsBefore));
+  const shineRight = useSharedValue(shineInset(joinsAfter));
+
+  useEffect(() => {
+    x.value = withTiming(left, SLIDE);
+    length.value = withTiming(width, SLIDE);
+    figure.value = withTiming(shown, SLIDE);
+  }, [left, width, shown, x, length, figure]);
+  useEffect(() => {
+    shineLeft.value = withTiming(shineInset(joinsBefore), SLIDE);
+    shineRight.value = withTiming(shineInset(joinsAfter), SLIDE);
+  }, [joinsBefore, joinsAfter, shineLeft, shineRight]);
+
+  const pillStyle = useAnimatedStyle(() => ({ left: x.value, width: length.value }));
+  const figureStyle = useAnimatedStyle(() => ({ width: figure.value }));
+  const shineStyle = useAnimatedStyle(() => ({ left: shineLeft.value, right: shineRight.value }));
+
+  return (
+    <Animated.View
+      entering={FadeIn.duration(motion.progress)}
+      exiting={FadeOut.duration(motion.exit)}
+      style={[styles.pill, { backgroundColor: colors.prolongation }, pillStyle]}
+    >
+      <Animated.View style={[styles.figure, { backgroundColor: colors.secondary }, figureStyle]} />
+      <Animated.View
+        style={[styles.shine, { backgroundColor: colors.progressShine }, shineStyle]}
+      />
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  track: {
+    height: HEIGHT,
+    borderRadius: radii.pill,
+    overflow: 'hidden',
+  },
+  pill: {
+    position: 'absolute',
+    top: 0,
+    height: HEIGHT,
+    borderRadius: radii.pill,
+    overflow: 'hidden',
+  },
+  joint: {
+    position: 'absolute',
+    top: 0,
+    height: HEIGHT,
+  },
+  figure: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+  },
+  shine: {
+    position: 'absolute',
+    top: controls.progressShineInset,
+    height: controls.progressShineHeight,
+    borderRadius: radii.pill,
+  },
+  // De lado a lado y sin puntas: continúa el de las dos pastillas.
+  jointShine: {
+    left: 0,
+    right: 0,
+    borderRadius: 0,
+  },
+});

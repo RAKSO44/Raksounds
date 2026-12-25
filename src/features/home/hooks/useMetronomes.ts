@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { PulseLoop } from '@/domain/audio';
 import { isAccent } from '@/domain/lessons';
+import { beatStrength, Meter } from '@/domain/rhythm';
 // Punto de composición con el motor real del metrónomo.
 import { metronome } from '@/infrastructure/audio/metronome';
 
@@ -18,8 +19,8 @@ export interface MetronomesControls {
   beat: HeardBeat;
   /** Cuándo sonó el golpe 0 del activo (reloj de `performance.now()`), o `null`. */
   startMs: number | null;
-  /** Enciende `id` a `bpm` (apagando el que sonara). */
-  start: (id: string, bpm: number) => void;
+  /** Enciende `id` a `bpm` (apagando el que sonara). Con `meter`, se acentúa como ese compás. */
+  start: (id: string, bpm: number, meter?: Meter) => void;
   stop: () => void;
   /** Enciende `id` o, si ya sonaba, lo apaga. */
   toggle: (id: string, bpm: number) => void;
@@ -57,12 +58,13 @@ export function useMetronomes(): MetronomesControls {
     setBeat(SILENT);
   }, []);
 
-  const start = useCallback((id: string, bpm: number) => {
+  const start = useCallback((id: string, bpm: number, meter?: Meter) => {
     loop.current?.stop();
     setBeat(SILENT);
     loop.current = metronome.loop({
       bpm,
       isAccent: (index) => isAccent(index),
+      ...(meter !== undefined && { strengthOf: (index: number) => beatStrength(meter, index) }),
       onBeat: ({ accent }) => setBeat((previous) => ({ count: previous.count + 1, accent })),
     });
     const started = loop.current !== null;

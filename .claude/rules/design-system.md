@@ -29,16 +29,44 @@ suelto en un feature).
 - **`SectionCard`** — tarjeta de sección (ícono + título, control opcional a la
   altura del título y contenido debajo). Es el contenedor de Configuración y
   Créditos; vive en `shared/` porque lo usan 2+ features.
+- **`BottomSheet`** — panel que sube desde abajo para elegir algo antes de
+  empezar (las lecciones de un módulo, el alcance de un nivel): título, lista
+  de `PushButton` y una acción fija abajo. Al aceptar NO baja: la acción abre la
+  otra pantalla en el acto y esta entra tapando el panel. Por eso no es un
+  `Modal` (otra ventana, siempre delante): se pinta en el `SheetHost` de su
+  pantalla, montado una vez en `app/_layout.tsx`. También sirve para avisar o
+  recomendar algo con varias salidas (ícono propio + `subtitle` + botones): un
+  mensaje con contenido no va en un `ConfirmDialog` de puro texto. Lo de dentro
+  usa `useBottomSheet()` (`leave` si la otra pantalla lo tapa, `close` si no).
+  En un aviso, el botón principal va en celeste (`secondary`), también cuando
+  solo cierra (`dismissTone`, el "Entendido" de la brújula); neutro solo el que
+  descarta algo ("Ahora no").
 - **`ConfirmDialog`** — diálogo modal para una acción que se pierde si se hace
   sin querer (abandonar una ronda). Dos `PushButton`: el destructivo en rojo
   (`solid`) y el de quedarse como `selectable` neutro. Sin `cancelLabel` es un
-  aviso de un solo botón (el "Próximamente" de los módulos sin lección).
+  aviso de un solo botón (el "Próximamente" de la teoría o los ejercicios que
+aún no existen).
 - **`Header`** — cabecera morada que pinta el área de la status bar. Con
   `onBack` muestra una flecha de volver a la izquierda del título; con `action`,
-  un ícono a la derecha (el engranaje de Configuración en el Home).
-- **`DuolingoTabBar`** — barra inferior solo con íconos (sin texto), íconos
-  redondeados y juguetones (`MaterialCommunityIcons`): Home, Librería,
-  Ejercicios y Perfil. Configuración NO es pestaña.
+  un ícono a la derecha (el engranaje de Configuración en Librería).
+- **`AppIcons`** (`MapIcon`, `BookIcon`, `HeadphonesIcon`, `GearIcon`,
+  `CompassIcon`: la guía hacia la ruta, nunca un "?") y
+  **`XpMedal`** — íconos PROPIOS en SVG para pestañas, cabeceras, Configuración
+  y experiencia. Formas llenas y redondas, dos tonos del mismo color y un solo
+  detalle; minimalistas con carácter, ni infantiles ni recargados. Los símbolos
+  de identidad nunca salen de una librería de íconos; el resto (flechas, íconos
+  dentro de botones) sigue con `MaterialCommunityIcons`.
+- **Cabecera de una pestaña** — ícono de la sección + título, y a la derecha la
+  experiencia en Ruta y Ejercicios. Librería lleva ahí el engranaje, y nada
+  más (pedido del usuario, 2026-12-24). Un dato en la cabecera es
+  ícono + número, sin píldora ni sombra detrás.
+- **`ResultHero`** / **`ResultStat`** / **`ResultRow`** — las piezas de toda
+  pantalla de resultado: lo ganado y el titular, y debajo una tarjeta de color
+  por cifra.
+- **`DuolingoTabBar`** — barra inferior solo con íconos (sin texto), siempre a
+  color; la elegida lleva un recuadro suave. Vibra al TOCAR, no al soltar, igual
+  que el engranaje. Orden: Home, Ejercicios, Librería y Perfil (oculta).
+  Configuración NO es pestaña.
 - **`MicButton`** — el micrófono de los ejercicios de hablar de Duolingo, en el
   azul secundario: cuadrado con ícono en reposo → se ENSANCHA (cambio de
   ancho con `Easing.out`, nunca escala) a una píldora con 9 puntos mientras se
@@ -54,7 +82,13 @@ suelto en un feature).
   sobre el tipo de opción.
 - **`BottomActionBar`** acepta una acción `secondary` encima de la principal,
   con su misma forma pero neutra, como el "Revisar lección" de Duolingo
-  ("Reintentar fallos").
+  ("Reintentar fallos"). Con `tone` va a color entero: solo cuando flota sobre
+  la hoja de corrección, donde el neutro se pierde ("Oír mi voz" y
+  "Reintentar", en morado).
+- **La barra de progreso, la hoja y la barra de abajo son las MISMAS durante
+  toda la ronda** (avisos incluidos): se montan una vez y solo cambian sus
+  props. `BottomActionBar` no pinta fondo, para que la hoja baje entera por
+  detrás en vez de cortarse de golpe.
 - **`PianoKeyBody`** — cuerpo de una tecla de piano (cara + labio). Al pulsar
   la cara se ESTIRA hacia abajo tapando el labio, nunca se desplaza (si bajara
   entera asomaría una franja blanca arriba). Lo usan el teclado de la
@@ -69,7 +103,8 @@ tipo segmento donde el elegido va "a color entero"** (p. ej. el modo de
 apariencia en Configuración), no uses el estado `selected` tenue: renderiza el
 botón activo con `variant="solid"` y los inactivos con `variant="selectable"`.
 Así el seleccionado queda morado pleno con texto blanco y el resto neutros, sin
-perder el relieve 3D ni el snap instantáneo.
+perder el relieve 3D ni el snap instantáneo. `trailing` pinta algo al final de la
+fila (el chevron de un botón que lleva a otro sitio).
 
 Para un **interruptor on/off** usa el `Switch` nativo tematizado con tokens
 (`trackColor` en `colors.brand` al estar activo, `thumbColor` en
@@ -94,6 +129,11 @@ No uses dos primarios compitiendo; baja de nivel con la lista agrupada.
   sistema de responders de React Native concede el toque a un solo componente a
   la vez, así que con `Pressable` era imposible mantener dos botones pulsados
   (las notas no se podían tocar simultáneamente). No lo reviertas.
+  En pantallas que se desplazan, los botones llevan `yieldsToScroll`; un gesto
+  propio usa `createPressGesture` y `touchAction={SCROLL_TOUCH_ACTION}` en su
+  `GestureDetector` (sin eso, el navegador del celular no hace scroll). Solo se
+  omite `touchAction` en lo que se arrastra en vertical (fichas, figuras,
+  `NumberWheel`).
   **Excepción:** `Pressable` sigue siendo válido donde nunca hace falta pulsar
   dos cosas a la vez y no hay relieve 3D que hundir: los íconos de
   `DuolingoTabBar`, las filas de `GroupedOptionList` y los términos y globos de
@@ -110,7 +150,9 @@ No uses dos primarios compitiendo; baja de nivel con la lista agrupada.
   con `Easing.out`, sin muelle—. Es un latido, no una celebración; no se
   extiende a nada más.
 - Las animaciones que sí existen son cortas y con curva de salida
-  (`Easing.out`), con las duraciones de `motion` en `shared/theme/tokens.ts`.
+  (`easeOut` de `shared/theme`, nunca `Easing.out(Easing.cubic)` en un
+  `withTiming`: ver "Animaciones" en `platform-notes.md`), con las duraciones de
+  `motion` en `shared/theme/tokens.ts`.
   `withSpring` no se usa en ningún sitio: su rebote es exactamente lo que no
   queremos.
 - Tres callbacks: `onPressIn` (el dedo toca), `onPress` (tap completo, solo si

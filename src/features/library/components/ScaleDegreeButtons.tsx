@@ -45,7 +45,7 @@ export function ScaleDegreeButtons({
             <PushButton
               variant="solid"
               label={name}
-              sublabel={String(degree.degreeIndex + 1)}
+              sublabel={String(degree.degreeNumber)}
               labelStyle={typography.note}
               accessibilityLabel={`Nota ${name}`}
               disabled={disabled}

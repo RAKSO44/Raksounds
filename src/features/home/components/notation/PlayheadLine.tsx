@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
+  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -18,13 +19,19 @@ interface PlayheadLineProps {
   /** Lo que recorre, en píxeles. */
   width: number;
   height: number;
+  /**
+   * Por dónde pasa (el centro de la línea) en cada instante, de 0 a 1. Sin
+   * esto va recto de punta a punta.
+   */
+  stops?: { at: readonly number[]; x: readonly number[] };
 }
 
 /**
- * La línea roja que recorre una línea rítmica mientras suena: lineal, llega
- * al final justo cuando termina lo que suena. Es el pulso avanzando.
+ * La línea roja que recorre una línea rítmica mientras suena: llega al final
+ * justo cuando termina lo que suena. Es el pulso avanzando. Con `stops`
+ * (líneas con compases) pasa por cada nota en su pulso.
  */
-export function PlayheadLine({ playhead, width, height }: PlayheadLineProps) {
+export function PlayheadLine({ playhead, width, height, stops }: PlayheadLineProps) {
   const { colors } = useTheme();
   const progress = useSharedValue(0);
   const { take, delayMs, durationMs } = playhead;
@@ -38,8 +45,11 @@ export function PlayheadLine({ playhead, width, height }: PlayheadLineProps) {
     );
   }, [take, delayMs, durationMs, progress]);
 
+  const half = controls.durationCursorWidth / 2;
+  const at = stops?.at ?? [0, 1];
+  const x = stops?.x ?? [half, width - half];
   const style = useAnimatedStyle(() => ({
-    transform: [{ translateX: progress.value * (width - controls.durationCursorWidth) }],
+    transform: [{ translateX: interpolate(progress.value, [...at], [...x]) - half }],
   }));
 
   return (

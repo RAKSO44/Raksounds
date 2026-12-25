@@ -4,10 +4,13 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Path } from 'react-native-svg';
 
 import {
+  barUnitsOf,
+  beatUnitsOf,
   figureById,
   isTied,
   itemStarts,
   itemUnits,
+  Meter,
   RhythmItem,
   TIE_DROP,
   tieDepth,
@@ -17,9 +20,13 @@ import { controls, useTheme } from '@/shared/theme';
 
 import { Playhead } from '../../hooks/useBarPlayback';
 import { useFigureGesture } from '../../hooks/useFigureGesture';
+import { BarBraces } from './BarBraces';
+import { BeatCount } from './BeatCount';
 import { DurationBar } from './DurationBar';
 import { FIGURE_FRAME, GlyphSvg, itemGlyphOf } from './FigureGlyph';
+import { lineLayout, playheadStops } from './lineLayout';
 import { PlayheadLine } from './PlayheadLine';
+import { TimeSignature, TIME_SIGNATURE_BELOW } from './TimeSignature';
 
 const SPACE = controls.scoreLineSpace;
 const PAD = controls.scoreLinePadding;
@@ -27,6 +34,9 @@ const PAD = controls.scoreLinePadding;
 const BELOW = Math.max(FIGURE_FRAME.below, TIE_DROP + tieDepth(Infinity) + 0.3);
 const LINE_Y = PAD + FIGURE_FRAME.above * SPACE;
 const LINE_HEIGHT = LINE_Y + BELOW * SPACE + PAD;
+/** Con el indicador de compás, el denominador cuelga bajo la línea: la línea crece si hace falta. */
+const LINE_HEIGHT_WITH_METER = Math.max(LINE_HEIGHT, LINE_Y + TIME_SIGNATURE_BELOW + PAD);
+const METER_WIDTH = controls.scoreLineMeterWidth * SPACE;
 /** De la cabeza a donde nace o muere la ligadura, en espacios. */
 const TIE_INSET = 0.45;
 
@@ -34,6 +44,16 @@ interface ScoreLineProps {
   items: readonly RhythmItem[];
   /** Lo que mide la línea, en semicorcheas: cada figura ocupa su parte del ancho. */
   capacity: number;
+  /**
+   * El compás (Módulo 4): una barra de compás entre uno y otro, y lo escrito
+   * espaciado como en una partitura. Con `showTimeSignature`, su indicador
+   * al principio; con `showCount`, debajo, el número de cada pulso; con
+   * `showBarBraces`, una llave por compás con "un compás".
+   */
+  meter?: Meter;
+  showTimeSignature?: boolean;
+  showCount?: boolean;
+  showBarBraces?: boolean;
   /** Debajo, la barra de duración: cuánto dura cada sonido y qué lo prolonga. */
   showDuration?: boolean;
   /** Mientras suena, la línea roja la recorre (si es de esta línea). */
@@ -48,13 +68,18 @@ interface ScoreLineProps {
 /**
  * Una línea rítmica: la línea con sus topes y, encima, lo escrito (notas,
  * silencios, puntillos, ligaduras), cada cosa donde le toca según su
- * duración. Es la partitura mínima de los Módulos 5 y 6: se arma con cualquier
+ * duración. Con un compás, además sus barras, su indicador de compás y la
+ * cuenta de los pulsos. Es la partitura mínima de los Módulos 4 a 6: se arma con cualquier
  * secuencia, nada está dibujado a mano. Lo que prolonga un sonido (puntillo,
  * ligadura) va en rojo.
  */
 export function ScoreLine({
   items,
   capacity,
+  meter,
+  showTimeSignature = false,
+  showCount = false,
+  showBarBraces = false,
   showDuration = false,
   playhead = null,
   onPressItem,
@@ -64,10 +89,24 @@ export function ScoreLine({
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const starts = itemStarts(items);
-  const unit = width / capacity;
-  const headX = (index: number) => starts[index] * unit + controls.scoreLineHeadInset * SPACE;
+  const withSignature = meter !== undefined && showTimeSignature;
+  const withCount = meter !== undefined && showCount;
+  const withBraces = meter !== undefined && showBarBraces;
+  // Lo escrito empieza después del indicador de compás.
+  const left = withSignature ? METER_WIDTH : 0;
+  const contentWidth = width - left;
+  const layout = lineLayout(contentWidth, capacity, meter && barUnitsOf(meter));
+  const headX = (index: number) => left + layout.xOf(starts[index]);
+  const lineHeight = withSignature ? LINE_HEIGHT_WITH_METER : LINE_HEIGHT;
+  const countTop = lineHeight;
+  const bracesTop = countTop + (withCount ? controls.beatCountHeight : 0);
+  const durationTop =
+    bracesTop + (withBraces ? controls.barBracesHeight : 0) + controls.durationBarGap;
   const totalHeight =
-    LINE_HEIGHT + (showDuration ? controls.durationBarGap + controls.durationBarHeight : 0);
+    bracesTop +
+    (withBraces ? controls.barBracesHeight : 0) +
+    (showDuration ? controls.durationBarGap + controls.durationBarHeight : 0);
+  const barLines = layout.barLines.map((x) => left + x);
 
   return (
     <View
@@ -79,7 +118,21 @@ export function ScoreLine({
         <>
           <View style={[styles.line, { top: LINE_Y, backgroundColor: colors.textPrimary }]} />
           <View style={[styles.tick, styles.start, { backgroundColor: colors.textPrimary }]} />
+          {barLines.map((x) => (
+            <View
+              key={x}
+              style={[
+                styles.tick,
+                { left: x - controls.rhythmBarStroke / 2, backgroundColor: colors.textPrimary },
+              ]}
+            />
+          ))}
           <View style={[styles.tick, styles.end, { backgroundColor: colors.textPrimary }]} />
+          {withSignature && (
+            <View style={[styles.signature, { width: METER_WIDTH }]}>
+              <TimeSignature meter={meter} lineY={LINE_Y} />
+            </View>
+          )}
 
           {items.map((item, index) => {
             const glyph = itemGlyphOf(item);
@@ -109,8 +162,8 @@ export function ScoreLine({
             pointerEvents="none"
             style={styles.overlay}
             width={width}
-            height={LINE_HEIGHT}
-            viewBox={`0 0 ${width / SPACE} ${LINE_HEIGHT / SPACE}`}
+            height={lineHeight}
+            viewBox={`0 0 ${width / SPACE} ${lineHeight / SPACE}`}
           >
             {items.map((_, index) => {
               if (!isTied(items, index)) return null;
@@ -131,21 +184,52 @@ export function ScoreLine({
               <ItemTouch
                 key={index}
                 index={index}
-                left={starts[index] * unit}
-                width={itemUnits(item) * unit}
+                left={left + layout.edgeOf(starts[index])}
+                height={lineHeight}
+                width={
+                  layout.edgeOf(starts[index] + itemUnits(item)) - layout.edgeOf(starts[index])
+                }
                 label={itemLabel(item, itemHint)}
                 onPress={onPressItem}
               />
             ))}
 
+          {withCount && (
+            <View style={[styles.count, { top: countTop, left }]}>
+              <BeatCount meter={meter} capacity={capacity} width={contentWidth} xOf={layout.xOf} />
+            </View>
+          )}
+
+          {withBraces && (
+            <View style={[styles.count, { top: bracesTop, left }]}>
+              <BarBraces bars={layout.bars} width={contentWidth} />
+            </View>
+          )}
+
           {showDuration && (
-            <View style={[styles.duration, { top: LINE_HEIGHT + controls.durationBarGap }]}>
-              <DurationBar items={items} capacity={capacity} width={width} />
+            <View style={[styles.duration, { top: durationTop, left }]}>
+              <DurationBar items={items} width={contentWidth} edgeOf={layout.edgeOf} />
             </View>
           )}
 
           {playhead !== null && (
-            <PlayheadLine playhead={playhead} width={width} height={totalHeight} />
+            <View pointerEvents="none" style={[styles.playhead, { left }]}>
+              <PlayheadLine
+                playhead={playhead}
+                width={contentWidth}
+                height={totalHeight}
+                stops={
+                  meter === undefined
+                    ? undefined
+                    : playheadStops(
+                        layout,
+                        capacity,
+                        beatUnitsOf(meter),
+                        contentWidth - controls.durationCursorWidth / 2,
+                      )
+                }
+              />
+            </View>
           )}
         </>
       )}
@@ -164,21 +248,29 @@ interface ItemTouchProps {
   index: number;
   left: number;
   width: number;
+  height: number;
   label: string;
   onPress: (index: number) => void;
 }
 
 /** La zona tocable de una figura: todo el ancho que ocupa, de arriba abajo. */
-const ItemTouch = memo(function ItemTouch({ index, left, width, label, onPress }: ItemTouchProps) {
-  const { gesture } = useFigureGesture({ onPress: () => onPress(index) });
+const ItemTouch = memo(function ItemTouch({
+  index,
+  left,
+  width,
+  height,
+  label,
+  onPress,
+}: ItemTouchProps) {
+  const { gesture, touchAction } = useFigureGesture({ onPress: () => onPress(index) });
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={touchAction}>
       <View
         accessible
         accessibilityRole="button"
         accessibilityLabel={label}
         onAccessibilityTap={() => onPress(index)}
-        style={[styles.touch, { left, width }]}
+        style={[styles.touch, { left, width, height }]}
       />
     </GestureDetector>
   );
@@ -217,11 +309,25 @@ const styles = StyleSheet.create({
   touch: {
     position: 'absolute',
     top: 0,
-    height: LINE_HEIGHT,
+  },
+  signature: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+  },
+  count: {
+    position: 'absolute',
+    right: 0,
   },
   duration: {
     position: 'absolute',
-    left: 0,
     right: 0,
+  },
+  playhead: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
   },
 });

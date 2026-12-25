@@ -1,0 +1,160 @@
+import { useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  interpolate,
+  SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+
+import { hapticTick } from '@/shared/haptics';
+import { controls, easeOut, motion, typography, useTheme } from '@/shared/theme';
+
+interface NumberWheelProps {
+  values: readonly number[];
+  value: number;
+  onChange: (value: number) => void;
+  /** El color del número elegido. */
+  color: string;
+  /** Qué elige, para el lector de pantalla ("Pulsos por compás"). */
+  accessibilityLabel: string;
+}
+
+const ROW = controls.numberWheelRow;
+/** Al soltar, se asienta en su número con una salida suave (sin rebote). */
+const SETTLE = { duration: motion.enter, easing: easeOut };
+
+/**
+ * Un número del indicador de compás que gira como una rueda (la hora del
+ * iPhone): se arrastra arriba o abajo, vibra al pasar por cada número y, al
+ * soltar, se asienta en el más cercano. Se ve un solo número, como el
+ * escrito en el indicador: la ventana es de una fila y recorta a los
+ * vecinos, que solo se asoman mientras se arrastra. Nada cambia de tamaño:
+ * los números solo se desplazan.
+ */
+export function NumberWheel({
+  values,
+  value,
+  onChange,
+  color,
+  accessibilityLabel,
+}: NumberWheelProps) {
+  const { colors } = useTheme();
+  const index = Math.max(0, values.indexOf(value));
+  const last = values.length - 1;
+  // Desplazamiento de la columna, en filas: con 2, el tercer número queda en el medio.
+  const offset = useSharedValue(index);
+  // El número elegido y desde cuál empezó el arrastre: los leen los callbacks del gesto.
+  const shown = useSharedValue(index);
+  const dragFrom = useSharedValue(index);
+
+  const gesture = useMemo(() => {
+    const select = (next: number) => {
+      if (next === shown.value) return;
+      // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
+      shown.value = next;
+      hapticTick();
+      onChange(values[next]);
+    };
+    const settle = (next: number) => {
+      // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
+      offset.value = withTiming(next, SETTLE);
+      select(next);
+    };
+    return Gesture.Pan()
+      .runOnJS(true)
+      .activeOffsetY([-4, 4])
+      .onStart(() => {
+        // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
+        dragFrom.value = shown.value;
+      })
+      .onUpdate((event) => {
+        const position = Math.min(last, Math.max(0, dragFrom.value - event.translationY / ROW));
+        // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
+        offset.value = position;
+        select(Math.round(position));
+      })
+      .onEnd(() => settle(shown.value));
+  }, [last, offset, shown, dragFrom, onChange, values]);
+
+  // Con lector de pantalla: subir o bajar de a uno.
+  const step = (delta: number) => {
+    const next = Math.min(last, Math.max(0, shown.value + delta));
+    // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
+    offset.value = withTiming(next, SETTLE);
+    if (next === shown.value) return;
+    // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
+    shown.value = next;
+    onChange(values[next]);
+  };
+
+  const columnStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -offset.value * ROW }],
+  }));
+
+  return (
+    <GestureDetector gesture={gesture}>
+      <View
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityValue={{ text: String(value) }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(event) =>
+          step(event.nativeEvent.actionName === 'increment' ? 1 : -1)
+        }
+        style={styles.wheel}
+      >
+        <Animated.View style={columnStyle}>
+          {values.map((option, position) => (
+            <WheelNumber
+              key={option}
+              label={String(option)}
+              position={position}
+              offset={offset}
+              color={position === index ? color : colors.textSecondary}
+            />
+          ))}
+        </Animated.View>
+      </View>
+    </GestureDetector>
+  );
+}
+
+interface WheelNumberProps {
+  label: string;
+  position: number;
+  offset: SharedValue<number>;
+  color: string;
+}
+
+/** Un número de la rueda: entero en el medio, tenue a medida que se aleja. */
+function WheelNumber({ label, position, offset, color }: WheelNumberProps) {
+  const style = useAnimatedStyle(() => ({
+    opacity: interpolate(Math.abs(position - offset.value), [0, 1, 2], [1, 0.3, 0], 'clamp'),
+  }));
+  return (
+    <Animated.View style={[styles.row, style]}>
+      <Text style={[styles.number, { color }]}>{label}</Text>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wheel: {
+    width: controls.numberWheelWidth,
+    height: ROW,
+    overflow: 'hidden',
+  },
+  row: {
+    height: ROW,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  number: {
+    ...typography.signatureWheel,
+    flexShrink: 0,
+  },
+});

@@ -1,17 +1,17 @@
 import { useMemo } from 'react';
 import { useRouter } from 'expo-router';
 
-import { HeaderAction } from '@/shared/design-system';
+import { GearIcon, HeaderAction } from '@/shared/design-system';
 
 /**
- * El engranaje de Configuración que llevan las cabeceras de todas las
- * pestañas. Configuración no es pestaña: se abre encima, desde cualquiera.
+ * El engranaje de Configuración, a la derecha de la cabecera de Librería y
+ * de Perfil. Las demás pestañas llevan ahí la experiencia.
  */
 export function useSettingsAction(): HeaderAction {
   const router = useRouter();
   return useMemo(
     () => ({
-      icon: 'cog',
+      icon: <GearIcon />,
       accessibilityLabel: 'Configuración',
       onPress: () => router.push('/settings'),
     }),

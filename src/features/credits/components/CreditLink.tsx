@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
+import { SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticTap } from '@/shared/haptics';
 import { typography, useTheme } from '@/shared/theme';
 
@@ -31,7 +32,7 @@ export function CreditLink({ label, url }: CreditLinkProps) {
   );
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
       <View accessible accessibilityRole="link" accessibilityLabel={label}>
         <Text style={[styles.label, { color: colors.secondaryText }]}>{label}</Text>
       </View>

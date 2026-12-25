@@ -7,10 +7,19 @@ import * as SystemUI from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { SheetHost, useGhostClickGuard } from '@/shared/design-system';
 import { ThemeProvider, useTheme } from '@/shared/theme';
+
+/**
+ * Al entrar directo a una pantalla interna (recargar la página, un enlace) las
+ * pestañas quedan debajo. Sin esto era la única pantalla y "Volver" no hacía
+ * nada.
+ */
+export const unstable_settings = { anchor: '(tabs)' };
 
 function ThemedApp() {
   const { colors } = useTheme();
+  useGhostClickGuard();
 
   // Mantiene el fondo del sistema (visible en transiciones y tras la tab bar
   // bajo edge-to-edge) sincronizado con el tema activo.
@@ -21,6 +30,8 @@ function ThemedApp() {
   return (
     <>
       <Stack
+        // Los paneles se pintan dentro de su pantalla: la siguiente los tapa.
+        screenLayout={({ children }) => <SheetHost>{children}</SheetHost>}
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
@@ -28,7 +39,7 @@ function ThemedApp() {
       >
         <Stack.Screen name="(tabs)" />
         {/* Configuración y Créditos viven fuera de las tabs: se abren desde el
-            engranaje del Home (y Créditos desde Configuración) y se cierran
+            engranaje de Librería (y Créditos desde Configuración) y se cierran
             con la flecha de la cabecera. */}
         <Stack.Screen name="settings" />
         <Stack.Screen name="credits" />

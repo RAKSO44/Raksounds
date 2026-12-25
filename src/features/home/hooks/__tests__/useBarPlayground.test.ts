@@ -42,11 +42,31 @@ describe('useBarPlayground — arrastrar con vista previa', () => {
     const half = { kind: 'bar', key: result.current.bar.figures[0].key } as const;
 
     // La blanca, llevada al final: la negra se corre al principio.
-    await act(() => result.current.hover(half, 11));
+    await act(() => result.current.hover(half, 4));
     expect(ids(result.current.shown)).toEqual(['quarter', 'half']);
     await act(() => result.current.drop(half));
     expect(ids(result.current.bar)).toEqual(['quarter', 'half']);
     expect(result.current.previewing).toBe(false);
+  });
+
+  it('la segunda se intercambia con la primera, sean del tamaño que sean', async () => {
+    for (const [first, second] of [
+      ['quarter', 'quarter'],
+      ['quarter', 'half'],
+      ['half', 'quarter'],
+    ] as const) {
+      const result = await setup();
+      await act(() => result.current.add(first));
+      await act(() => result.current.add(second));
+      const [a, b] = result.current.bar.figures.map((placed) => placed.key);
+      const dragged = { kind: 'bar', key: b } as const;
+      // Se levanta en su sitio y se lleva hasta el tope izquierdo de la barra.
+      await act(() => result.current.hover(dragged, result.current.startOf(b)));
+      expect(result.current.shown.figures.map((placed) => placed.key)).toEqual([a, b]);
+      await act(() => result.current.hover(dragged, 0));
+      await act(() => result.current.drop(dragged));
+      expect(result.current.bar.figures.map((placed) => placed.key)).toEqual([b, a]);
+    }
   });
 
   it('una figura que no cabe no se muestra y, al soltarla cerca, la barra la rechaza', async () => {

@@ -2,8 +2,8 @@
 
 ## Auditivos
 
-Entrenamiento auditivo por rondas de 10 ejercicios. Dos tipos, que se pueden practicar
-sueltos o mezclados ("Mixto"):
+Entrenamiento auditivo por rondas de 10 ejercicios. Dos tipos, que se
+practican por separado (el modo "Mixto" se eliminó el 2026-12-23 a pedido del usuario):
 
 1. **Identificación de intervalo**: suenan la nota base (visible) y otra nota oculta; hay
    que decir qué intervalo forman eligiendo entre opciones que son INTERVALOS
@@ -14,8 +14,11 @@ sueltos o mezclados ("Mixto"):
 
 Reglas de negocio clave:
 
-- La dificultad se elige antes de empezar: **7 niveles acumulativos** (cada uno añade
-  intervalos a los del anterior), del 8ª/5ª justas al tritono. Viven en
+- La dificultad se elige antes de empezar: **6 niveles acumulativos** (cada uno añade
+  intervalos a los del anterior), con el orden que fijó el usuario el
+  2026-12-23: 1) 8ª, 5ª y unísono · 2) 3ª mayor · 3) 2ª y 6ª mayores · 4) 4ª
+  justa y 7ª mayor · 5) 3ª menor · 6) tritono. La 2ª, la 6ª y la 7ª menores no
+  están en ningún nivel (el usuario no las pidió). Aquí el unísono y la 8ª SÍ se distinguen. Viven en
   `domain/ear-training/levels.ts`; el color de cada franja lo decide `tier`, no la UI.
 - La nota base sale de las 12 tónicas y siempre en la octava 4, para que la nota más
   aguda posible (base + 8ª) caiga dentro del banco de muestras C4–C6.
@@ -37,10 +40,10 @@ Reglas de negocio clave:
 ## Entonación
 
 Se escucha una referencia y se CANTA la respuesta; el micrófono detecta la
-altura cantada. Dos tipos, sin modo Mixto:
+altura cantada. Dos tipos:
 
 1. **Entonación de intervalos**: suena la nota base y hay que cantar el
-   intervalo pedido, **solo ascendente**. Usa los mismos 7 niveles de
+   intervalo pedido, **solo ascendente**. Usa los mismos 6 niveles de
    `levels.ts`.
 2. **Entonación de notas**: una SOLA tecla hace sonar a la vez 1, 2, 3 o 4
    notas y hay que cantar la de la función pedida (fundamental, 3ª, 5ª, 7ª).
@@ -52,8 +55,26 @@ altura cantada. Dos tipos, sin modo Mixto:
 Reglas de negocio clave:
 
 - Se califica **sin importar la octava** (una voz grave canta una octava abajo
-  del piano C4–C6). Consecuencia aceptada: la 8ª justa se acierta repitiendo la
-  base.
+  del piano C4–C6). Consecuencia aceptada: la 8ª justa y el unísono se aciertan
+  igual, repitiendo la base.
+- **Solo este nivel** (2026-12-23): en la entonación de INTERVALOS, y solo ahí,
+  un nivel se practica con los anteriores (elegido por defecto) o solo con lo
+  que añade. Tocar el nivel solo lo marca; el panel (`LevelScopeSheet`) sube al
+  pulsar "Confirmar". El nivel 1 no lo tiene. Los auditivos son siempre acumulados, a pedido del usuario.
+- **Volver a oírse** (2026-12-23): al corregir, aciertes o no, "Oír mi voz" (en la
+  barra de abajo, junto a "Reintentar") reproduce la toma; encima se puede
+  tocar la nota pedida para comparar. Vive en memoria
+  (`domain/pitch/recording.ts`), nunca se escribe a archivo y se descarta al
+  continuar. Los dos botones van en morado entero: resalta sobre los cuatro
+  colores de la hoja (el neutro se perdía) sin confundirse con un resultado ni
+  con el azul de "Continuar".
+- **Reintento guiado** (2026-12-23): tras un fallo o un "casi", "Reintentar"
+  convierte la barra en un afinador en vivo. Se corrige al mantener la nota
+  1,5 s seguidos dentro de ±25 cents; la aguja lee la mediana de 250 ms (para
+  no castigar el vibrato), un corte de hasta 200 ms solo pausa la cuenta y a
+  los 8 s sin voz se cierra (`domain/singing/liveTuning.ts`). **No cambia la
+  nota**: el resumen lo cuenta aparte ("Corregidas al reintentar"). Mientras
+  escucha, las teclas se deshabilitan para no colarse en el micrófono.
 - ±10 cents = perfecto (hoja morada); ±25 = afinado (verde); ±50 = "casi"
   (hoja ámbar, suena a acierto y vale MEDIO punto: 2 "casi" en 10 dejan la
   ronda en 90 %, `singingScore`); más = otra nota (roja), y la corrección dice
@@ -75,10 +96,44 @@ Reglas de negocio clave:
   no deja entrar; volver a pulsar vuelve a pedirlo. El micrófono del ejercicio
   lo sigue pidiendo por si acaso.
 
-## Pendiente (más adelante)
+## Scroll
 
-- Cuando la mayoría de los módulos del Home estén construidos, cada tipo de
-  ejercicio indicará qué módulos conviene haber revisado antes (p. ej. la
-  entonación de intervalos → Módulos 11 y 15). Es una recomendación, no un
-  bloqueo: nada se bloquea, igual que en la ruta. Las dependencias salen de
-  `docs/roadmap/roadmap.md` (ruta recomendada para canto).
+Los botones de las pantallas de Ejercicios (menú, niveles, teclas y opciones)
+usan `yieldsToScroll`, como en la Librería: un arrastre que empieza sobre ellos
+hace scroll (2026-12-23). En el navegador del celular eso exige además
+`touch-action: pan-y` (`SCROLL_TOUCH_ACTION` en `pressGesture.ts`): por defecto
+gesture-handler lo pone en `none` y la página no se desplaza.
+
+## Unión con la ruta (2026-12-24)
+
+Los ejercicios dan por sabidos temas que se enseñan en el Home. **Nada se
+bloquea**, pero la app lo dice en tres sitios:
+
+- **Al entrar por primera vez** a un tipo de ejercicio sin haber visto lo que
+  usa su nivel 1, un panel ("Antes de empezar", `PracticeAdviceSheet`)
+  recomienda los módulos del ejercicio. "Practicar igual" entra y no vuelve a
+  salir. Va antes del permiso del micrófono.
+- **En la pantalla de niveles**, la brújula de la cabecera (`CompassIcon`, en
+  vez del "?", que no gustó) abre "¿Dónde se aprende?" (`LevelModulesSheet`). Las
+  filas de niveles no lo muestran (pedido del usuario).
+- **En la ruta**, al completar el módulo que faltaba: "¡Ya puedes practicarlo!",
+  con los ejercicios y niveles que se alcanzaron (`PracticeMilestoneSheet`).
+  Una sola vez por nivel. Tocar un ejercicio lleva a sus niveles.
+
+**Los dos primeros muestran la MISMA lista** (`exerciseModules`, pedido del
+usuario): todos los módulos que usa el ejercicio, con lo que hace falta antes,
+por etapa y con los niveles que lo necesitan ("Desde el nivel 2"). Antes uno
+enseñaba lo que faltaba para el nivel 1 y el otro solo lo que estrena cada
+nivel, y parecía un error. Excepción a `requires`: las cuatríadas (nivel 5 de
+entonación de notas) no piden las funciones armónicas, que la ruta explica antes
+pero no hacen falta para oír una 7ª.
+
+En ambos, cada módulo es un botón con el número y el color de su
+etapa (`ModuleGuideList`): **tocarlo lleva a la ruta, a su etapa y con ese
+módulo ya abierto**, aunque sea "Próximamente" (ahí se ve su temario). El puente
+es `openModule` de `shared/lesson-progress/stageSelection.ts`.
+
+Qué módulo enseña cada nivel está en `domain/lessons/exerciseGuide.ts`; lo que
+hace falta antes sale de `requires` en `stages.ts`. Un módulo cuenta como visto
+con su práctica completada, aunque se haya saltado la teoría. Lo ya avisado se
+guarda en `shared/lesson-progress/practiceGuideStore.ts`.

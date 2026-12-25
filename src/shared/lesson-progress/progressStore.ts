@@ -4,11 +4,13 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import {
   completeTheory,
   ModuleId,
+  PracticeSetId,
   practiceLength,
   progressOf,
   ProgressMap,
   recordPractice,
   recordRetry,
+  recordSet,
 } from '@/domain/lessons';
 import { mmkvStorage } from '@/shared/settings';
 
@@ -18,6 +20,8 @@ interface LessonProgressState {
   recordPractice: (id: ModuleId, score: number) => void;
   /** Cierra un intento con sus fallos recuperados (`score` = total). */
   recordRetry: (id: ModuleId, score: number) => void;
+  /** Una lección terminada, en los módulos cuya práctica se divide en varias. */
+  recordSet: (id: ModuleId, set: PracticeSetId) => void;
 }
 
 /**
@@ -60,6 +64,18 @@ export const useLessonProgressStore = create<LessonProgressState>()(
               progressOf(state.modules, id),
               score,
               practiceLength(id),
+              new Date().toISOString(),
+            ),
+          },
+        })),
+      recordSet: (id, practiceSet) =>
+        set((state) => ({
+          modules: {
+            ...state.modules,
+            [id]: recordSet(
+              progressOf(state.modules, id),
+              id,
+              practiceSet,
               new Date().toISOString(),
             ),
           },

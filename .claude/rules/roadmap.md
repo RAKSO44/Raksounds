@@ -1,25 +1,33 @@
-# Roadmap pedagógico (Home) — Módulos 1–3 hechos; el resto, solo cuando se pida
+# Roadmap pedagógico (Home) — Módulos 1–4 hechos; el resto, solo cuando se pida
 
 El documento fuente es `docs/roadmap/roadmap.md`: visión, metodología
 (microlecciones estilo Duolingo), las 7 etapas (de la 0 a la 6) / 35 módulos y la forma de
 trabajo. **Léelo entero antes de tocar cualquier cosa del roadmap.**
 
 Estado: implementados **Módulo 1 y Módulo 2** (Etapa 0, Introducción) y el
-**Módulo 3** (Figuras musicales, teoría y práctica de 17 ejercicios,
-`docs/roadmap/etapa-1/modulo-3.md`) y la **teoría de los Módulos 5 y 6** (Silencios, 2 hojas, y
-Prolongaciones, 3 hojas; sin práctica todavía: `docs/roadmap/etapa-1/modulo-5.md`
-y `modulo-6.md`. Hasta el 2026-11-25 eran un solo Módulo 4; ese número es
+**Módulo 3** (Figuras musicales, teoría y práctica en 3 lecciones más una mixta,
+`docs/roadmap/etapa-1/modulo-3.md`), el **Módulo 4** (Compases y métrica, con la
+misma división: `modulo-4.md`) y la **teoría de los Módulos 5 y 6** (Silencios, 2
+hojas, y Prolongaciones, 3 hojas; sin práctica todavía: `modulo-5.md` y
+`modulo-6.md`. Hasta el 2026-11-25 eran un solo Módulo 4; ese número es
 ahora "Compases y métrica")
 (`docs/roadmap/etapa-0/`: especificación de partida + `modulos-1-2.md` con
-las decisiones, que prevalecen). Los demás módulos hasta el 26 (Etapas 1
-a 4; las etapas empiezan en 0, y la 2, Lectura de charts, existe desde el
-2026-12-09) aparecen en la ruta como "Próximamente" con su título y el temario del
+las decisiones, que prevalecen). El **Módulo 16** (El compás de 6/8, teoría y
+práctica) salió del 4 el 2026-12-24: `etapa-4/modulo-16.md`. Los demás módulos
+hasta el 40 (Etapas 0 a 7) aparecen en la ruta como "Próximamente" con su título y el temario del
 roadmap (pedido por el usuario el 2026-11-17), pero SIN contenido: su teoría
-y práctica no se escriben hasta que el usuario pida trabajarlos. Excepción
-(2026-12-09): **Patrones rítmicos 1 y 2 (Módulos 7 y 8)** ya se abren como
-los construidos (tienen `ModuleId` y su tarjeta se despliega), pero su
-teoría (`THEORY_PAGES` vacío) y su práctica avisan "Próximamente". Nada en
-la ruta se bloquea.
+y práctica no se escriben hasta que el usuario pida trabajarlos. Desde el
+2026-12-09 su tarjeta se despliega para ver el temario y el aviso
+"Próximamente" sale al pulsar Teoría o Ejercicios. **Patrones rítmicos 1 y 2
+(Módulos 17 y 18)** ya tienen `ModuleId` (`THEORY_PAGES` vacío y sin
+práctica), pero salen igual que los demás "Próximamente": neutros, sin
+color. Nada en la ruta se bloquea.
+
+**Orden (2026-12-24):** ritmo básico → escala mayor → intervalos → más ritmo →
+acordes → armonía → lectura. Cada módulo declara en `stages.ts` lo que necesita
+(`requires`) y un test impide usar un tema antes de enseñarlo. Los números salen
+del orden: en código se usa el `id`, nunca el número. Un módulo o nivel nuevo de
+la sección Ejercicios se enlaza en `exerciseGuide.ts`.
 
 ## Reglas que no se negocian (resumen del documento)
 
@@ -62,7 +70,7 @@ ajustar antes de seguir. Cada módulo debe poder probarse sin los posteriores.
 - Una mecánica nueva (p. ej. `build-rhythm` para figuras) se añade como un
   tipo más de `LessonExercise` y una vista en `components/practice/`.
 - Reutilizar lo que ya existe antes de crear: generadores de
-  `domain/ear-training/` (intervalos ≈ Módulos 18 y 22), `music-theory/`
-  (escalas/arpegios ≈ Módulos 20, 23, 24, 30). `AnswerOption`,
+  `domain/ear-training/` (intervalos ≈ Módulos 7 y 11 a 13), `music-theory/`
+  (escalas/arpegios ≈ Módulos 9, 14, 15, 22). `AnswerOption`,
   `AnswerFeedbackSheet`, `ExerciseProgressBar` y `BottomActionBar` ya viven en
   `shared/design-system/`; `RoundSummaryView` sigue en Ejercicios.

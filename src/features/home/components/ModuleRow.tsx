@@ -2,7 +2,6 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing,
   Extrapolation,
   interpolate,
   interpolateColor,
@@ -13,10 +12,24 @@ import Animated, {
 } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { ModuleId, PathModule } from '@/domain/lessons';
-import { PRESS_SLOP, PushButtonTone, resolveTone } from '@/shared/design-system';
+import { ModuleProgress, PathModule } from '@/domain/lessons';
+import {
+  PRESS_SLOP,
+  PushButtonTone,
+  resolveTone,
+  SCROLL_TOUCH_ACTION,
+} from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, elevation, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
+import {
+  controls,
+  easeOut,
+  elevation,
+  motion,
+  radii,
+  spacing,
+  typography,
+  useTheme,
+} from '@/shared/theme';
 
 import { NodeStatus, useStatusTransition } from '../hooks/useStatusTransition';
 import { moduleIcon } from '../labels';
@@ -25,7 +38,7 @@ import { ModuleCardContent } from './ModuleCardContent';
 const D = controls.moduleNodeSize;
 /** Borde de la tarjeta abierta (el círculo sólido no lleva). */
 const BORDER = 2;
-const MORPH = { duration: motion.morph, easing: Easing.out(Easing.cubic) };
+const MORPH = { duration: motion.morph, easing: easeOut };
 /**
  * Un dedo que se queda apoyado sigue contando como toque (el `Tap` de
  * gesture-handler falla por defecto a los 500 ms).
@@ -48,13 +61,21 @@ export type LessonPath = '/lesson/theory' | '/lesson/practice';
 
 interface ModuleRowProps {
   module: PathModule;
+  /**
+   * Aún sin teoría ni ejercicios: el círculo sale neutro y lleva
+   * "Próximamente", pero se abre igual para ver su temario.
+   */
+  upcoming: boolean;
   /** Posición de la etapa del módulo en la ruta (se devuelve en `onToggle`). */
   stageIndex: number;
   /** Color de la etapa del módulo (círculo, etiqueta y botones). */
   tone: PushButtonTone;
   open: boolean;
-  theoryDone: boolean;
-  practiceDone: boolean;
+  /**
+   * El objeto del store tal cual (o `EMPTY_PROGRESS`), no una copia: la fila
+   * está memoizada y solo debe repintarse cuando cambia SU progreso.
+   */
+  lessonProgress: ModuleProgress;
   /** El Home está a la vista: los cambios de estado solo se animan entonces. */
   visible: boolean;
   /**
@@ -71,7 +92,8 @@ interface ModuleRowProps {
    * demás no vuelven a pintarse ni a registrar sus estilos animados.
    */
   onToggle: (module: PathModule, stageIndex: number) => void;
-  onOpenLesson: (pathname: LessonPath, id: ModuleId) => void;
+  /** Pulsar Teoría o Ejercicios: la pantalla abre la lección o avisa "Próximamente". */
+  onOpenLesson: (pathname: LessonPath, module: PathModule) => void;
 }
 
 /**
@@ -80,8 +102,8 @@ interface ModuleRowProps {
  * y las entradas de Teoría y Práctica (y al tocar el temario vuelve a círculo).
  *
  * El color del círculo cuenta el progreso: el labio se vuelve dorado al leer
- * la teoría y la cara al completar la práctica. Un módulo sin lección es
- * neutro y su toque lo decide la pantalla (el aviso de "Próximamente").
+ * la teoría y la cara al completar la práctica. Un módulo "Próximamente" es
+ * neutro, pero se abre igual: el aviso llega al pulsar Teoría o Ejercicios.
  *
  * Nada crece por escala: la forma cambia de ANCHO y ALTO (como el micrófono),
  * y el contenido nunca cambia a la vez que la forma: el ícono se va al empezar
@@ -89,11 +111,11 @@ interface ModuleRowProps {
  */
 export const ModuleRow = memo(function ModuleRow({
   module,
+  upcoming,
   stageIndex,
   tone,
   open,
-  theoryDone,
-  practiceDone,
+  lessonProgress,
   visible,
   width,
   onToggle,
@@ -101,7 +123,7 @@ export const ModuleRow = memo(function ModuleRow({
 }: ModuleRowProps) {
   const { colors } = useTheme();
   const stage = resolveTone(tone, colors);
-  const upcoming = module.lessonId === null;
+  const { theoryCompleted: theoryDone, practiceCompleted: practiceDone } = lessonProgress;
   const status = useStatusTransition({ theory: theoryDone, practice: practiceDone }, visible);
 
   const morph = useSharedValue(0);
@@ -116,10 +138,23 @@ export const ModuleRow = memo(function ModuleRow({
   // forma que se está estirando: así el texto no se reacomoda a mitad.
   const contentWidth = Math.max(0, width - BORDER * 2);
   if (open && !mounted) setMounted(true);
+  // Cerrado con el Home oculto: el temario se va ya, sin esperar al morph.
+  if (!open && !visible && mounted) {
+    setMounted(false);
+    setMeasured(false);
+  }
 
   useEffect(() => {
     if (open) {
       if (measured) morph.value = withTiming(1, MORPH);
+      return;
+    }
+    // Con el Home oculto (se entró a una lección, se cambió de pestaña) la
+    // tarjeta se cierra de golpe, sin morph: los fotogramas de una animación
+    // sobre una pantalla que ya no está en la ventana pueden no llegar a las
+    // vistas, y al volver quedaba la forma de tarjeta abierta y vacía.
+    if (!visible) {
+      morph.value = 0;
       return;
     }
     morph.value = withTiming(0, MORPH, (finished) => {
@@ -127,7 +162,7 @@ export const ModuleRow = memo(function ModuleRow({
       runOnJS(setMounted)(false);
       runOnJS(setMeasured)(false);
     });
-  }, [open, measured, morph]);
+  }, [open, measured, morph, visible]);
 
   useEffect(() => {
     rowWidth.value = width;
@@ -202,14 +237,13 @@ export const ModuleRow = memo(function ModuleRow({
   // arrastrar el ScrollView se lleva el gesto y la ruta hace scroll. La cara
   // se hunde igualmente al apoyar (`onBegin`), como un PushButton.
   const toggle = useCallback(() => onToggle(module, stageIndex), [onToggle, module, stageIndex]);
-  const lessonId = module.lessonId;
   const openTheory = useCallback(
-    () => lessonId && onOpenLesson('/lesson/theory', lessonId),
-    [onOpenLesson, lessonId],
+    () => onOpenLesson('/lesson/theory', module),
+    [onOpenLesson, module],
   );
   const openPractice = useCallback(
-    () => lessonId && onOpenLesson('/lesson/practice', lessonId),
-    [onOpenLesson, lessonId],
+    () => onOpenLesson('/lesson/practice', module),
+    [onOpenLesson, module],
   );
 
   const pressGesture = useCallback(
@@ -243,7 +277,7 @@ export const ModuleRow = memo(function ModuleRow({
     <View style={styles.row}>
       {/* Toda la franja a la derecha del círculo (de arriba abajo, no solo el
           texto) abre el módulo: es un blanco cómodo para el dedo. */}
-      <GestureDetector gesture={titleGesture}>
+      <GestureDetector gesture={titleGesture} touchAction={SCROLL_TOUCH_ACTION}>
         <Animated.View
           pointerEvents={open ? 'none' : 'auto'}
           importantForAccessibility="no-hide-descendants"
@@ -266,14 +300,14 @@ export const ModuleRow = memo(function ModuleRow({
           />
           <Animated.View pointerEvents="none" style={[styles.icon, iconFromStyle]}>
             <MaterialCommunityIcons
-              name={moduleIcon(module.number)}
+              name={moduleIcon(module.id)}
               size={34}
               color={iconColorOf(status.from)}
             />
           </Animated.View>
           <Animated.View pointerEvents="none" style={[styles.icon, iconToStyle]}>
             <MaterialCommunityIcons
-              name={moduleIcon(module.number)}
+              name={moduleIcon(module.id)}
               size={34}
               color={iconColorOf(status.to)}
             />
@@ -288,8 +322,7 @@ export const ModuleRow = memo(function ModuleRow({
               <ModuleCardContent
                 module={module}
                 tone={tone}
-                theoryDone={theoryDone}
-                practiceDone={practiceDone}
+                progress={lessonProgress}
                 onTheory={openTheory}
                 onPractice={openPractice}
               />
@@ -298,7 +331,7 @@ export const ModuleRow = memo(function ModuleRow({
 
           {/* Zona que abre y cierra: todo el círculo, o el temario si está
               abierto (los botones de la derecha quedan fuera). */}
-          <GestureDetector gesture={faceGesture}>
+          <GestureDetector gesture={faceGesture} touchAction={SCROLL_TOUCH_ACTION}>
             <View
               accessible
               accessibilityRole="button"

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { noteItem, RhythmItem, toggleRestAt } from '@/domain/rhythm';
+import { barUnitsOf, FOUR_FOUR, noteItem, RhythmItem, toggleRestAt } from '@/domain/rhythm';
 import { spacing } from '@/shared/theme';
 
 import { useRhythmDemos } from '../../hooks/useRhythmDemos';
@@ -10,8 +10,8 @@ import { DemoHint, RhythmDemo } from './RhythmDemo';
 import { RichText, TheoryHeading } from './RichText';
 import { ChecklistItem, TheoryChecklist } from './TheoryChecklist';
 
-/** La línea de la demostración: cuatro negras que llenan una redonda. */
-const CAPACITY = 16;
+/** La línea de la demostración: un compás de 4/4 con cuatro negras. */
+const CAPACITY = barUnitsOf(FOUR_FOUR);
 const START: readonly RhythmItem[] = Array.from({ length: 4 }, () => noteItem('quarter'));
 
 const NOTICE: readonly ChecklistItem[] = [
@@ -55,6 +55,8 @@ export function RestsWhatPage() {
         tag="rests"
         items={items}
         capacity={CAPACITY}
+        meter={FOUR_FOUR}
+        showTimeSignature
         label="las negras y los silencios"
         header={
           <DemoHint>

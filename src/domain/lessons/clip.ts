@@ -25,10 +25,11 @@ export type Clip =
       /** Golpes del pulso que suenan de fondo (ms desde el inicio), si los lleva. */
       readonly pulseOnsetsMs?: readonly number[];
       /**
-       * El primer golpe del pulso va acentuado y los demás débiles, como el
-       * tiempo fuerte de un compás. Sin esto, todos suenan iguales.
+       * Golpes por compás: cada golpe suena con su fuerza en el compás (el
+       * primero fuerte, el de la mitad de 4 y 6 semifuerte, el resto débiles;
+       * ver `strengthInBar`). Sin esto, todos suenan iguales.
        */
-      readonly accentFirstPulse?: boolean;
+      readonly beatsPerBar?: number;
       /**
        * Lo que dura entero, si sigue después de la última nota (un silencio al
        * final también dura). Sin esto, termina con la última nota.

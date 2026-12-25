@@ -7,7 +7,7 @@ import { Header } from '@/shared/design-system';
 import { controls, spacing, useTheme } from '@/shared/theme';
 
 import { StageRow } from '../components/StageRow';
-import { useStageSelectionStore } from '../stageSelection';
+import { useStageSelectionStore } from '@/shared/lesson-progress';
 
 /**
  * Todas las etapas del roadmap, para saltar a cualquiera. Se abre al tocar la

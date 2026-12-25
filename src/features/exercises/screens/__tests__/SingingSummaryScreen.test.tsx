@@ -20,6 +20,7 @@ const SUMMARY: SingingSummary = {
   total: 10,
   correctCount: 7,
   closeCount: 0,
+  correctedCount: 2,
   accuracy: 0.7,
   averageMs: 5200,
   averageReplays: 1,
@@ -57,8 +58,9 @@ describe('SingingSummaryScreen', () => {
 
     expect(screen.getByText('Entonación de notas')).toBeOnTheScreen();
     expect(screen.getByText('70%')).toBeOnTheScreen();
-    expect(screen.getByText('18')).toBeOnTheScreen();
-    expect(screen.getByText('cents de desvío medio')).toBeOnTheScreen();
+    expect(screen.getByText(/Corregidas al reintentar: 2/)).toBeOnTheScreen();
+    expect(screen.getByText('18 cents')).toBeOnTheScreen();
+    expect(screen.getByText('Desvío medio')).toBeOnTheScreen();
     expect(
       screen.getByText('Tu voz tiende a quedarse baja (14 cents de media).'),
     ).toBeOnTheScreen();
@@ -72,7 +74,7 @@ describe('SingingSummaryScreen', () => {
     await renderScreen();
 
     expect(screen.getByText('90%')).toBeOnTheScreen();
-    expect(screen.getByText('8 de 10 correctas · 2 casi (½ punto)')).toBeOnTheScreen();
+    expect(screen.getByText(/8 de 10 correctas · 2 casi \(½ punto\)/)).toBeOnTheScreen();
   });
 
   it('lista lo que hay que repasar por función del acorde', async () => {

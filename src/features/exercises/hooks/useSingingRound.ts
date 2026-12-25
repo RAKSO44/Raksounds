@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { countReplays } from '@/domain/ear-training';
+import { countReplays, LevelScope } from '@/domain/ear-training';
 import {
   createSingingRound,
   evaluateSinging,
@@ -41,6 +41,8 @@ export interface SingingRound {
   registerListen: (key: string) => void;
   /** Califica la altura cantada (MIDI continuo). */
   submit: (sungMidi: number) => void;
+  /** El reintento salió bien. Se anota y se celebra, pero la nota no cambia. */
+  markCorrected: () => void;
   /** Pasa al siguiente ejercicio o, si era el último, al resumen. */
   advance: () => void;
 }
@@ -48,12 +50,13 @@ export interface SingingRound {
 interface RoundOptions {
   readonly kind: SingingKind;
   readonly levelNumber: number;
+  readonly scope: LevelScope;
 }
 
-export function useSingingRound({ kind, levelNumber }: RoundOptions): SingingRound {
+export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): SingingRound {
   // Se genera UNA vez; `Math.random` entra aquí para que el dominio siga puro.
   const [exercises] = useState(() =>
-    createSingingRound({ kind, levelNumber, random: Math.random }),
+    createSingingRound({ kind, levelNumber, scope, random: Math.random }),
   );
 
   const playEffect = useSoundEffects();
@@ -88,6 +91,7 @@ export function useSingingRound({ kind, levelNumber }: RoundOptions): SingingRou
         centsOff: result.centsOff,
         elapsedMs: Date.now() - startedAt.current,
         replayCount: countReplays(listened.current),
+        corrected: false,
       });
 
       // Un "casi" suma medio punto: dio con la nota, así que suena a acierto.
@@ -104,6 +108,14 @@ export function useSingingRound({ kind, levelNumber }: RoundOptions): SingingRou
     },
     [phase, exercise, playEffect],
   );
+
+  const markCorrected = useCallback(() => {
+    const last = records.current.length - 1;
+    if (phase !== 'revealed' || last < 0) return;
+    records.current[last] = { ...records.current[last], corrected: true };
+    hapticSuccess();
+    playEffect('success');
+  }, [phase, playEffect]);
 
   const advance = useCallback(() => {
     if (phase !== 'revealed') return;
@@ -128,6 +140,7 @@ export function useSingingRound({ kind, levelNumber }: RoundOptions): SingingRou
     summary,
     registerListen,
     submit,
+    markCorrected,
     advance,
   };
 }

@@ -25,7 +25,7 @@ export interface PressGestureOptions {
    * `true`: un `Tap`, que no se gana hasta levantar el dedo. La cara se hunde
    * y la nota suena igual al apoyar (`onBegin`), pero si el dedo empieza a
    * arrastrar el ScrollView se lleva el gesto y la pantalla hace scroll. Es el
-   * arreglo de los módulos del Inicio, para pantallas que se desplazan y están
+   * arreglo de los módulos de la ruta, para pantallas que se desplazan y están
    * llenas de botones (la Librería).
    */
   yieldsToScroll?: boolean;
@@ -36,6 +36,15 @@ export interface PressGestureOptions {
   /** Siempre: al soltar o al cancelarse (una nota nunca se queda colgada). */
   onPressOut: () => void;
 }
+
+/**
+ * `touchAction` del `GestureDetector` de todo lo que se toca dentro de una
+ * pantalla que se desplaza (también los deslizadores horizontales). Solo cuenta
+ * en web: por defecto gesture-handler pone `touch-action: none` en la vista y
+ * el navegador del celular ya no desplaza la página si el dedo empieza encima,
+ * aunque el gesto sea un `Tap`. Lo que se arrastra en vertical no lo lleva.
+ */
+export const SCROLL_TOUCH_ACTION = 'pan-y' as const;
 
 /**
  * El gesto de pulsación de los botones con relieve (`PushButton`, teclas de

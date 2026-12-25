@@ -11,7 +11,7 @@ import Animated, {
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { beatIntervalMs, metronomeWeightPosition } from '@/domain/lessons';
-import { PRESS_SLOP } from '@/shared/design-system';
+import { PRESS_SLOP, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, motion, typography, useTheme } from '@/shared/theme';
 
@@ -324,7 +324,11 @@ export function Metronome({
   );
 
   if (onToggle === undefined) return body;
-  return <GestureDetector gesture={gesture}>{body}</GestureDetector>;
+  return (
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
+      {body}
+    </GestureDetector>
+  );
 }
 
 /** La placa del BPM (el texto va encima, centrado). */

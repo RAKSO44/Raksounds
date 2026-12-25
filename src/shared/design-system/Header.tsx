@@ -1,27 +1,30 @@
-import { ComponentProps, useMemo } from 'react';
+import { ReactNode, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { hapticTap } from '@/shared/haptics';
+import { hapticPressIn, hapticTap } from '@/shared/haptics';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
-
-type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 /** Botón de ícono en el extremo derecho de la cabecera (p. ej. ajustes). */
 export interface HeaderAction {
-  icon: IconName;
+  icon: ReactNode;
   accessibilityLabel: string;
   onPress: () => void;
 }
 
 interface HeaderProps {
+  /** Ícono propio de la sección, junto al título. Solo en las pestañas. */
+  icon?: ReactNode;
   title: string;
   /** Si se pasa, la cabecera muestra una flecha de volver a su izquierda. */
   onBack?: () => void;
   /** Acción opcional pegada a la derecha. */
   action?: HeaderAction;
+  /** Lo propio de la pantalla (la experiencia): tras el título. */
+  children?: ReactNode;
 }
 
 /**
@@ -29,9 +32,13 @@ interface HeaderProps {
  * (inset superior) para que el sistema operativo no "choque" con el contenido
  * y la status bar quede del mismo color que la cabecera.
  */
-export function Header({ title, onBack, action }: HeaderProps) {
+export function Header({ icon, title, onBack, action, children }: HeaderProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const pressed = useSharedValue(0);
+  const actionStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: pressed.value * controls.iconPressDrop }],
+  }));
 
   // Como en el resto de controles, el gesto va con gesture-handler y no con
   // Pressable (ver PushButton).
@@ -50,11 +57,18 @@ export function Header({ title, onBack, action }: HeaderProps) {
     () =>
       Gesture.Tap()
         .runOnJS(true)
-        .onEnd(() => {
-          hapticTap();
-          action?.onPress();
+        // Vibra al tocar, no al soltar: así se siente como un botón.
+        .onBegin(() => {
+          // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
+          pressed.value = 1;
+          hapticPressIn();
+        })
+        .onEnd(() => action?.onPress())
+        .onFinalize(() => {
+          // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
+          pressed.value = 0;
         }),
-    [action],
+    [action, pressed],
   );
 
   return (
@@ -67,17 +81,19 @@ export function Header({ title, onBack, action }: HeaderProps) {
             </View>
           </GestureDetector>
         )}
+        {icon}
         <Text style={[styles.title, { color: colors.textOnBrand }]}>{title}</Text>
+        {children}
         {action != null && (
           <GestureDetector gesture={actionGesture}>
-            <View
+            <Animated.View
               accessible
               accessibilityRole="button"
               accessibilityLabel={action.accessibilityLabel}
-              style={styles.action}
+              style={[styles.action, actionStyle]}
             >
-              <MaterialCommunityIcons name={action.icon} size={28} color={colors.textOnBrand} />
-            </View>
+              {action.icon}
+            </Animated.View>
           </GestureDetector>
         )}
       </View>

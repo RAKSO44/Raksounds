@@ -84,6 +84,11 @@ jest.mock('@/infrastructure/audio/audioEngine', () => ({
   audioClock: { now: () => 0 },
 }));
 
+// Volver a oír lo cantado: usa ese mismo contexto nativo.
+jest.mock('@/infrastructure/audio/voicePlayback', () => ({
+  voicePlayback: { play: jest.fn(() => true), stop: jest.fn() },
+}));
+
 jest.mock('@/infrastructure/audio/soundEffects', () => ({
   soundEffects: {
     load: jest.fn().mockResolvedValue(undefined),

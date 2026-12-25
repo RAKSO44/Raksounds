@@ -25,13 +25,13 @@ export default function TabsLayout() {
       >
         {/* El Home (la ruta de aprendizaje) es `index`: la app abre en `/`,
           así que es la pestaña inicial, como en Duolingo. */}
-        <Tabs.Screen name="index" options={{ title: 'Home' }} />
-        <Tabs.Screen name="library" options={{ title: 'Librería' }} />
+        <Tabs.Screen name="index" options={{ title: 'Ruta de aprendizaje' }} />
         <Tabs.Screen name="exercises" options={{ title: 'Ejercicios' }} />
+        <Tabs.Screen name="library" options={{ title: 'Librería' }} />
         {/* Perfil es un placeholder ("Próximamente"), oculto por ahora a
           pedido del usuario (2026-12-09): la ruta sigue existiendo para que la
           arquitectura lo contemple, pero no tiene pestaña. Configuración
-          tampoco es pestaña: se abre desde el engranaje del Home. */}
+          tampoco es pestaña: se abre desde el engranaje de Librería. */}
         <Tabs.Screen name="profile" options={{ title: 'Perfil', href: null }} />
       </Tabs>
     </>

@@ -2,12 +2,15 @@
 
 Este archivo es la **única** fuente de créditos del proyecto: no debe haber
 `CREDITS.md` sueltos en `assets/` ni en ninguna otra carpeta. La pantalla de
-Créditos de la app (`src/features/credits/`) muestra esta misma información.
+Créditos de la app (`src/features/credits/`) muestra esta misma información,
+salvo lo marcado como "solo aquí".
 
 ## Creación de la app
 
 Oscar Alonso Cruzalegui Castillo
 oscarcruzaleguicastillo@gmail.com
+
+(Solo aquí, en docs: no se muestra en la pantalla de Créditos de la app.)
 
 ## Colaborador clave
 
@@ -64,6 +67,20 @@ generan con `scripts/build-piano-samples.mjs` a partir de los de
    tarde respecto del metrónomo.
 
 Resultado: **cromático C4–C6** (MIDI 60–84), 25 archivos, uno por semitono.
+
+### Sonido de las figuras — piano + órgano
+
+`assets/audio/figure/G4.flac` es una mezcla generada con
+`scripts/build-figure-tone.mjs`: el SOL4 del piano de arriba (Salamander,
+CC BY 3.0) y un órgano de **Versilian Community Sample Library** (Versilian
+Studios), Renaissance Organ 8', `RenOrgan_8foot_Room_F#3_rr1.wav`, subido un
+semitono.
+
+- Licencia del órgano: **CC0 1.0**
+  (<https://creativecommons.org/publicdomain/zero/1.0/>). No exige atribución;
+  se acredita igual por transparencia.
+- Fuente: <https://github.com/sgossner/VCSL>
+- Muestra usada: `assets/audio/organ/Fs4.flac`
 
 ### Efectos de los ejercicios — Pixabay
 

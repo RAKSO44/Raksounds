@@ -29,6 +29,8 @@ export interface SingingRecord {
   readonly elapsedMs: number;
   /** Veces que se repitió un sonido ya oído (ver `countReplays`). */
   readonly replayCount: number;
+  /** Se falló (o "casi"), pero se afinó en el reintento. No cambia la nota. */
+  readonly corrected: boolean;
 }
 
 export interface SingingSummary {
@@ -37,6 +39,8 @@ export interface SingingSummary {
   readonly correctCount: number;
   /** Tomas "casi": la nota pedida, desafinada. Suman medio punto cada una. */
   readonly closeCount: number;
+  /** Tomas corregidas en el reintento. Informativo: no suma puntos. */
+  readonly correctedCount: number;
   /**
    * Puntos obtenidos sobre el total, en [0, 1] (ver `singingScore`): un "casi"
    * suma la mitad de un acierto. Con 0 respuestas es 0.
@@ -98,6 +102,7 @@ export function summarizeSingingRound(records: readonly SingingRecord[]): Singin
     total,
     correctCount,
     closeCount,
+    correctedCount: records.filter((record) => record.corrected).length,
     accuracy: total === 0 ? 0 : points / total,
     averageMs: mean(records.map((record) => record.elapsedMs)) ?? 0,
     averageReplays: mean(records.map((record) => record.replayCount)) ?? 0,

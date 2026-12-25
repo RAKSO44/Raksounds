@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
+import { useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { motion } from '@/shared/theme';
+import { easeOut, motion } from '@/shared/theme';
 
-export const STAGE_CHANGE = { duration: motion.stageColor, easing: Easing.out(Easing.cubic) };
+export const STAGE_CHANGE = { duration: motion.stageColor, easing: easeOut };
 
 /**
  * El paso de una etapa a otra en la tarjeta: sus colores se funden de los de

@@ -9,9 +9,9 @@ import {
 } from '../intervals';
 
 describe('INTERVALS', () => {
-  it('lista los doce intervalos ascendentes de la octava, sin repetir distancia', () => {
+  it('lista el unísono y los doce intervalos de la octava, sin repetir distancia', () => {
     const semitones = ALL_INTERVAL_IDS.map(semitonesOf);
-    expect(semitones).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(semitones).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   });
 
   it('cada entrada del catálogo se indexa por su propio id', () => {
@@ -29,6 +29,7 @@ describe('noteAtInterval', () => {
   it('sube el intervalo sobre la nota base', () => {
     expect(formatNote(noteAtInterval(C, 4, 'P5')!)).toBe('G4');
     expect(formatNote(noteAtInterval(C, 4, 'M3')!)).toBe('E4');
+    expect(formatNote(noteAtInterval(Eb, 4, 'P1')!)).toBe('E♭4');
   });
 
   it('la octava justa cambia de octava científica, no de letra', () => {
@@ -64,11 +65,11 @@ describe('intervalBySemitones', () => {
   it('encuentra cada intervalo por su tamaño', () => {
     expect(intervalBySemitones(7)).toBe('P5');
     expect(intervalBySemitones(6)).toBe('TT');
+    expect(intervalBySemitones(0)).toBe('P1');
     expect(intervalBySemitones(12)).toBe('P8');
   });
 
-  it('null fuera del catálogo (unísono o más de una octava)', () => {
-    expect(intervalBySemitones(0)).toBeNull();
+  it('null fuera del catálogo (más de una octava)', () => {
     expect(intervalBySemitones(13)).toBeNull();
   });
 });

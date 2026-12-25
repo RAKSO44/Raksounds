@@ -1,10 +1,12 @@
 import { ReactNode } from 'react';
+import { BackHandler } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
+import { FIGURE_DEMO_MIDI } from '@/domain/lessons';
 import { ThemeProvider } from '@/shared/theme';
 
-import { useLessonProgressStore } from '../../progressStore';
+import { useLessonProgressStore } from '@/shared/lesson-progress';
 import { TheoryScreen } from '../TheoryScreen';
 
 function Providers({ children }: { children: ReactNode }) {
@@ -27,6 +29,23 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
 }));
 
+// Sin contenedor de navegación en el test: el bloqueo de salida no hace nada
+// y el gesto de "atrás" se prueba con el BackHandler de Android.
+jest.mock('expo-router/react-navigation', () => ({ usePreventRemove: jest.fn() }));
+
+/** Los manejadores de "atrás" vigentes, en el orden en que se registraron. */
+let backHandlers: (() => boolean)[] = [];
+
+/**
+ * Simula el gesto de "atrás" de Android como lo hace `BackHandler`: corre los
+ * manejadores vigentes del más reciente al más antiguo hasta que uno lo consume.
+ */
+async function pressHardwareBack() {
+  await act(async () => {
+    [...backHandlers].reverse().some((handler) => handler());
+  });
+}
+
 const mockNoteOn = jest.fn<number, [number]>(() => 1);
 const mockPlayTimed = jest.fn<number, [number, number, number]>(() => 1);
 const mockNoteOff = jest.fn();
@@ -43,6 +62,12 @@ jest.mock('@/infrastructure/audio/PianoSamplerPlayer', () => ({
 }));
 
 beforeEach(() => {
+  backHandlers = [];
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+    const consume = () => handler({ type: 'hardwareBackPress', timeStamp: 0 }) === true;
+    backHandlers.push(consume);
+    return { remove: () => (backHandlers = backHandlers.filter((h) => h !== consume)) };
+  });
   jest.useFakeTimers();
   mockBack.mockClear();
   mockNoteOn.mockClear();
@@ -53,9 +78,16 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers();
+  jest.mocked(BackHandler.addEventListener).mockRestore();
 });
 
 const renderScreen = () => render(<TheoryScreen />, { wrapper: Providers });
+
+/** Dos compases: fuerte, débil, semifuerte, débil (4/4) y la mitad de 6/8 semifuerte. */
+const FOUR_FOUR_BAR = ['strong', 'weak', 'semiStrong', 'weak'];
+const FOUR_FOUR_STRENGTHS = [...FOUR_FOUR_BAR, ...FOUR_FOUR_BAR];
+const SIX_EIGHT_BAR = ['strong', 'weak', 'weak', 'semiStrong', 'weak', 'weak'];
+const SIX_EIGHT_STRENGTHS = [...SIX_EIGHT_BAR, ...SIX_EIGHT_BAR];
 const setupUser = () => userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
 describe('TheoryScreen (Módulo 1)', () => {
@@ -77,6 +109,40 @@ describe('TheoryScreen (Módulo 1)', () => {
     expect(useLessonProgressStore.getState().modules.notes).toBeUndefined();
     await user.press(screen.getByLabelText('Terminar teoría'));
     expect(useLessonProgressStore.getState().modules.notes?.theoryCompleted).toBe(true);
+    expect(mockBack).toHaveBeenCalled();
+  });
+
+  it('el gesto de "atrás" pasa a la hoja anterior y en la primera pregunta si salir', async () => {
+    const user = setupUser();
+    await renderScreen();
+
+    await user.press(screen.getByLabelText('Página siguiente'));
+    await user.press(screen.getByLabelText('Página siguiente'));
+    expect(screen.getByLabelText('Página 3 de 3')).toBeTruthy();
+
+    await pressHardwareBack();
+    expect(screen.getByLabelText('Página 2 de 3')).toBeTruthy();
+    await pressHardwareBack();
+    expect(screen.getByLabelText('Página 1 de 3')).toBeTruthy();
+    expect(screen.queryByText('¿Salir del módulo?')).toBeNull();
+
+    await pressHardwareBack();
+    expect(screen.getByText('¿Salir del módulo?')).toBeTruthy();
+    await user.press(screen.getByText('Seguir'));
+    expect(screen.queryByText('¿Salir del módulo?')).toBeNull();
+    expect(mockBack).not.toHaveBeenCalled();
+  });
+
+  it('la flecha de la cabecera pregunta desde cualquier hoja', async () => {
+    const user = setupUser();
+    await renderScreen();
+
+    await user.press(screen.getByLabelText('Página siguiente'));
+    await user.press(screen.getByLabelText('Volver'));
+    expect(screen.getByText('¿Salir del módulo?')).toBeTruthy();
+    expect(screen.getByLabelText('Página 2 de 3')).toBeTruthy();
+
+    await user.press(screen.getByText('Salir'));
     expect(mockBack).toHaveBeenCalled();
   });
 
@@ -115,8 +181,10 @@ describe('TheoryScreen (Módulo 1)', () => {
       ['notes', 3],
       ['pulse', 2],
       ['figures', 4],
+      ['meter', 3],
       ['rests', 2],
       ['prolongations', 3],
+      ['sixEight', 1],
     ] as const) {
       mockParams = { module };
       const { unmount } = await renderScreen();
@@ -214,10 +282,11 @@ describe('TheoryScreen (Módulo 3)', () => {
     await user.press(screen.getByLabelText('Escuchar blanca'));
     await act(() => jest.advanceTimersByTimeAsync(10));
     // La blanca suena justo lo que vale: dos pulsos a 72 BPM, ni un ms más.
-    expect(mockPlayTimed).toHaveBeenCalledWith(60, 0, (2 * 60000) / 72);
+    expect(mockPlayTimed).toHaveBeenCalledWith(FIGURE_DEMO_MIDI, 0, (2 * 60000) / 72);
 
     // "duración de los sonidos" ya no abre definición: solo va resaltada.
-    await user.press(screen.getByText('duración de los sonidos'));
+    // Una marca de varias palabras va palabra por palabra (envuelve como el texto).
+    await user.press(screen.getByText('sonidos'));
     expect(screen.queryByText('Tiempo que permanece sonando una nota')).toBeNull();
     expect(screen.getByText('doble ')).toBeTruthy();
     // Cada figura del texto dice su nombre al tocarla.
@@ -264,7 +333,8 @@ describe('TheoryScreen (Módulo 3)', () => {
     expect(screen.queryByLabelText('2 corcheas unidas')).toBeNull();
 
     await user.press(screen.getByLabelText('Ver redonda'));
-    expect(screen.getByText('"unidad entera"')).toBeTruthy();
+    expect(screen.getByText('"unidad ')).toBeTruthy();
+    expect(screen.getByText('entera"')).toBeTruthy();
     expect(screen.getByLabelText('Una pizza entera')).toBeTruthy();
 
     await user.press(screen.getByLabelText('Ver negra'));
@@ -418,7 +488,8 @@ describe('TheoryScreen (Módulo 3)', () => {
     await user.press(screen.getByLabelText('Página siguiente'));
     await user.press(screen.getByLabelText('Página siguiente'));
     expect(screen.getByText('¡Experimenta un poco!')).toBeTruthy();
-    expect(screen.getByText('Mantén presionadas')).toBeTruthy();
+    expect(screen.getByText('Mantén ')).toBeTruthy();
+    expect(screen.getByText('presionadas')).toBeTruthy();
     expect(screen.getByText('Llena por completo la barra para escuchar cómo suena.')).toBeTruthy();
 
     // Tocar una figura de abajo la pone al final; no se acaban.
@@ -531,7 +602,7 @@ describe('TheoryScreen (Módulo 5)', () => {
     expect(screen.getByLabelText('Escuchar las negras y los silencios')).toBeTruthy();
   });
 
-  it('la hoja 2 muestra cada silencio y tres formas de ocupar lo mismo', async () => {
+  it('la hoja 2 muestra cada silencio y tres formas de llenar un compás de 4/4', async () => {
     const user = setupUser();
     await renderScreen();
     await act(() => jest.advanceTimersByTimeAsync(0));
@@ -542,9 +613,13 @@ describe('TheoryScreen (Módulo 5)', () => {
     expect(screen.getByText('sentado')).toBeTruthy();
 
     mockPlayTimed.mockClear();
-    await user.press(screen.getByLabelText('Escuchar la negra y el silencio de negra'));
-    expect(mockPlayTimed).toHaveBeenCalledTimes(1);
-    expect(metronome.play.mock.calls[0][0]).toHaveLength(2);
+    // Las tres líneas llevan escrito su 4/4.
+    for (const tag of ['halves', 'quarters', 'quarter-rest']) await layout(tag);
+    expect(screen.getAllByLabelText('Compás de cuatro cuartos')).toHaveLength(3);
+    await user.press(screen.getByLabelText('Escuchar las negras con silencios de negra'));
+    // Negra, silencio, negra, silencio: suenan dos, sobre los cuatro pulsos del compás.
+    expect(mockPlayTimed).toHaveBeenCalledTimes(2);
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(4);
   });
 
   it('la hoja 2 cierra la teoría de los silencios', async () => {
@@ -622,14 +697,20 @@ describe('TheoryScreen (Módulo 6)', () => {
     await act(() => jest.advanceTimersByTimeAsync(0));
     await nextPage(user, 2);
     expect(screen.getByText('¡Experimenta un poco!')).toBeTruthy();
+    // El compás lleva su 4/4 y la ayuda de una línea dice qué hacer.
+    expect(screen.getByLabelText('Compás de cuatro cuartos')).toBeTruthy();
+    expect(screen.getByText(/^Toca o arrastra para llenar el compás/)).toBeTruthy();
 
     await user.press(screen.getByLabelText('Blanca. Toca para ponerla en la barra'));
     await user.press(screen.getByLabelText('Negra. Toca para ponerla en la barra'));
     await user.press(screen.getByLabelText(/^Silencio de negra\. Toca para ponerlo/));
     expect(screen.getByLabelText(/^Silencio de negra\. Mantenla/)).toBeTruthy();
 
-    // Ligar la blanca con la negra.
+    // Ligar la blanca con la negra: la ayuda explica la herramienta encendida.
     await user.press(screen.getByLabelText(/^Ligadura:/));
+    expect(
+      screen.getByText('Toca una nota del compás para ligarla con la siguiente.'),
+    ).toBeTruthy();
     await user.press(screen.getByLabelText(/^Blanca\. Mantenla/));
 
     // Con la barra llena, el puntillo no cabe: la blanca sigue igual.
@@ -645,5 +726,134 @@ describe('TheoryScreen (Módulo 6)', () => {
 
     await user.press(screen.getByLabelText('Terminar teoría'));
     expect(useLessonProgressStore.getState().modules.prolongations?.theoryCompleted).toBe(true);
+  });
+});
+
+describe('TheoryScreen (Módulo 4)', () => {
+  const { metronome } = jest.requireMock<{
+    metronome: { play: jest.Mock };
+  }>('@/infrastructure/audio/metronome');
+
+  beforeEach(() => {
+    mockParams = { module: 'meter' };
+    metronome.play.mockClear();
+  });
+
+  const layout = (tag: string) =>
+    fireEvent(screen.getByTestId(`score-${tag}`), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 160 } },
+    });
+  const nextPage = async (user: ReturnType<typeof setupUser>, times: number) => {
+    for (let i = 0; i < times; i += 1) await user.press(screen.getByLabelText('Página siguiente'));
+  };
+
+  it('la hoja 1 dice qué es un compás, lo señala con llaves y acentúa su primer pulso', async () => {
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    expect(screen.getByText('¿Qué es un compás?')).toBeTruthy();
+    expect(screen.queryByText('Nota que:')).toBeNull();
+    await layout('bars');
+    // Dos compases de 4: la cuenta vuelve a 1 en cada uno, y cada uno lleva su
+    // llave. (El tercer "1" es el del texto: "vuelve a 1".)
+    expect(screen.getAllByText('1')).toHaveLength(3);
+    expect(screen.getAllByText('4')).toHaveLength(2);
+    expect(screen.getAllByText('un compás')).toHaveLength(2);
+
+    await user.press(screen.getByLabelText('Escuchar dos compases de cuatro pulsos'));
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(8);
+    expect(metronome.play.mock.calls[0][1]).toEqual({ strengths: FOUR_FOUR_STRENGTHS });
+  });
+
+  it('la hoja 2 cambia el indicador con las ruedas: la frase y la lectura lo siguen', async () => {
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    await nextPage(user, 1);
+    expect(screen.getByText('El indicador de compás')).toBeTruthy();
+    expect(screen.getByText('"cuatro cuartos"')).toBeTruthy();
+    expect(screen.getByText('cuatro')).toBeTruthy();
+
+    const turn = (label: string, actionName: 'increment' | 'decrement') =>
+      act(() => {
+        fireEvent(screen.getByLabelText(label), 'accessibilityAction', {
+          nativeEvent: { actionName },
+        });
+      });
+    await turn('Numerador: pulsos por compás', 'increment');
+    await turn('Numerador: pulsos por compás', 'increment');
+    await turn('Denominador: la figura que vale un pulso', 'increment');
+    expect(screen.getByText('"seis octavos"')).toBeTruthy();
+    expect(screen.getByText('seis')).toBeTruthy();
+    expect(screen.getByText('corchea')).toBeTruthy();
+
+    // La rueda no pasa de sus extremos: el denominador acaba en 16.
+    for (let i = 0; i < 3; i += 1)
+      await turn('Denominador: la figura que vale un pulso', 'increment');
+    expect(screen.getByText('"seis dieciseisavos"')).toBeTruthy();
+
+    await layout('four-four');
+    expect(screen.getByLabelText('Compás de cuatro cuartos')).toBeTruthy();
+    await user.press(screen.getByLabelText('Escuchar dos compases de cuatro cuartos'));
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(8);
+    expect(metronome.play.mock.calls[0][1]).toEqual({ strengths: FOUR_FOUR_STRENGTHS });
+  });
+
+  it('la hoja 2 hace oír los pulsos: con un 8 abajo van el doble de rápido', async () => {
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    await nextPage(user, 1);
+
+    await user.press(screen.getByLabelText('Escuchar los pulsos'));
+    const quarters = metronome.play.mock.calls[0][0] as number[];
+    expect(quarters).toHaveLength(8);
+    expect(metronome.play.mock.calls[0][1]).toEqual({ strengths: FOUR_FOUR_STRENGTHS });
+
+    // Cambiar el denominador corta lo que suena; al volver a escuchar, ya en 4/8.
+    await act(() => {
+      fireEvent(
+        screen.getByLabelText('Denominador: la figura que vale un pulso'),
+        'accessibilityAction',
+        {
+          nativeEvent: { actionName: 'increment' },
+        },
+      );
+    });
+    expect(screen.getByLabelText('Escuchar los pulsos')).toBeTruthy();
+    await user.press(screen.getByLabelText('Escuchar los pulsos'));
+    const eighths = metronome.play.mock.calls[1][0] as number[];
+    expect(eighths[1] - eighths[0]).toBeCloseTo((quarters[1] - quarters[0]) / 2);
+  });
+
+  it('la hoja 3 nombra la métrica y hace oír 3/4 y 4/4, sin el 6/8', async () => {
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    await nextPage(user, 2);
+    expect(screen.getByText('La métrica')).toBeTruthy();
+    expect(screen.getByText('Fuerte – débil – semifuerte – débil')).toBeTruthy();
+    expect(screen.queryByLabelText('Compás de dos cuartos')).toBeNull();
+
+    await user.press(screen.getByLabelText('Compás de tres cuartos'));
+    expect(screen.getByText('Fuerte – débil – débil')).toBeTruthy();
+
+    expect(screen.queryByLabelText('Compás de seis octavos')).toBeNull();
+
+    await user.press(screen.getByLabelText('Terminar teoría'));
+    expect(useLessonProgressStore.getState().modules.meter?.theoryCompleted).toBe(true);
+  });
+
+  it('el 6/8 tiene su propio módulo, con la corchea como pulso', async () => {
+    mockParams = { module: 'sixEight' };
+    const user = setupUser();
+    await renderScreen();
+    await act(() => jest.advanceTimersByTimeAsync(0));
+    expect(screen.getByText('Fuerte – débil – débil – semifuerte – débil – débil')).toBeTruthy();
+    await layout('meter-6/8');
+    await user.press(screen.getByLabelText('Escuchar dos compases de seis octavos'));
+    // Un golpe por corchea: seis por compás.
+    expect(metronome.play.mock.calls[0][0]).toHaveLength(12);
+    expect(metronome.play.mock.calls[0][1]).toEqual({ strengths: SIX_EIGHT_STRENGTHS });
   });
 });

@@ -5,7 +5,9 @@ import {
   EXERCISES_PER_ROUND,
   ExerciseLevel,
   IntervalId,
+  intervalsInScope,
   levelByNumber,
+  LevelScope,
   noteAtInterval,
   RandomSource,
 } from '../ear-training';
@@ -80,23 +82,27 @@ function rootMidiOf(root: NoteName): number {
 
 interface IntervalRoundOptions {
   readonly level: ExerciseLevel;
+  /** Con los niveles anteriores (por defecto) o solo lo que añade este. */
+  readonly scope?: LevelScope;
   readonly random: RandomSource;
   readonly count?: number;
 }
 
-/** Ronda de entonación de intervalos. Usa los mismos 7 niveles que la identificación. */
+/** Ronda de entonación de intervalos. Usa los mismos niveles que la identificación. */
 export function createIntervalSingingRound({
   level,
+  scope = 'all',
   random,
   count = EXERCISES_PER_ROUND,
 }: IntervalRoundOptions): readonly IntervalSingingExercise[] {
+  const intervals = intervalsInScope(level, scope);
   const exercises: IntervalSingingExercise[] = [];
   for (let i = 0; i < count; i += 1) {
     const previous = exercises[i - 1]?.interval;
     const interval =
-      level.intervals.length > 2
-        ? pickAvoiding(level.intervals, random, (id) => id === previous)
-        : pick(level.intervals, random);
+      intervals.length > 2
+        ? pickAvoiding(intervals, random, (id) => id === previous)
+        : pick(intervals, random);
     const root = pick(CHROMATIC_ROOTS, random);
     const target = noteAtInterval(root, EXERCISE_ROOT_OCTAVE, interval);
     // Con las 12 tónicas de la app el deletreo siempre existe (ver intervals.ts).
@@ -174,24 +180,27 @@ interface SingingRoundOptions {
   readonly kind: SingingKind;
   /** Número de nivel; uno inexistente cae en el nivel 1 en vez de fallar. */
   readonly levelNumber: number;
+  /** Solo cuenta al cantar intervalos: los niveles de acordes no se acumulan. */
+  readonly scope?: LevelScope;
   readonly random: RandomSource;
   readonly count?: number;
 }
 
 /**
  * Ronda de cualquiera de los dos tipos. Cada tipo tiene su propia escala de
- * niveles: los 7 de intervalos para cantar intervalos, los 5 de acordes para
+ * niveles: los de intervalos para cantar intervalos, los 5 de acordes para
  * cantar notas.
  */
 export function createSingingRound({
   kind,
   levelNumber,
+  scope,
   random,
   count,
 }: SingingRoundOptions): readonly SingingExercise[] {
   if (kind === 'singInterval') {
     const level = levelByNumber(levelNumber) ?? EXERCISE_LEVELS[0];
-    return createIntervalSingingRound({ level, random, count });
+    return createIntervalSingingRound({ level, scope, random, count });
   }
   const level = chordLevelByNumber(levelNumber) ?? CHORD_LEVELS[0];
   return createChordSingingRound({ level, random, count });

@@ -1,15 +1,16 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { PathModule } from '@/domain/lessons';
+import { lessonCompletion, ModuleProgress, PathModule } from '@/domain/lessons';
 import { PushButton, PushButtonTone, resolveTone } from '@/shared/design-system';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
+
+import { LessonSegments } from './LessonSegments';
 
 interface ModuleCardContentProps {
   module: PathModule;
   /** Color de la etapa: etiqueta "Módulo N" y botones sin completar. */
   tone: PushButtonTone;
-  theoryDone: boolean;
-  practiceDone: boolean;
+  progress: ModuleProgress;
   onTheory: () => void;
   onPractice: () => void;
 }
@@ -23,13 +24,20 @@ interface ModuleCardContentProps {
 export function ModuleCardContent({
   module,
   tone,
-  theoryDone,
-  practiceDone,
+  progress,
   onTheory,
   onPractice,
 }: ModuleCardContentProps) {
   const { colors } = useTheme();
   const stage = resolveTone(tone, colors);
+  const { theoryCompleted: theoryDone, practiceCompleted: practiceDone } = progress;
+  // Vacío si la práctica es una sola: sin rayitas.
+  const lessons = module.lessonId === null ? [] : lessonCompletion(progress, module.lessonId);
+  const practiceLabel = practiceDone
+    ? 'Ejercicios (completados)'
+    : lessons.length > 0
+      ? `Ejercicios (${lessons.filter(Boolean).length} de ${lessons.length} ${lessons.length === 1 ? 'lección' : 'lecciones'})`
+      : 'Ejercicios';
 
   return (
     <View style={styles.row}>
@@ -59,9 +67,10 @@ export function ModuleCardContent({
         <PushButton
           variant="solid"
           tone={practiceDone ? 'warning' : tone}
-          icon="play"
+          icon="dumbbell"
+          glyph={lessons.length > 0 ? () => <LessonSegments lessons={lessons} /> : undefined}
           fillHeight
-          accessibilityLabel={practiceDone ? 'Ejercicios (completados)' : 'Ejercicios'}
+          accessibilityLabel={practiceLabel}
           style={styles.action}
           onPress={onPractice}
         />

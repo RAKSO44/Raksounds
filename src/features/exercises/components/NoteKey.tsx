@@ -56,6 +56,7 @@ export function NoteKey({
           labelStyle={typography.noteLarge}
           minWidth={controls.noteTileSize}
           disabled={disabled}
+          yieldsToScroll
           accessibilityLabel={accessibilityLabel}
           onPressIn={onPress}
           onPressOut={onRelease}

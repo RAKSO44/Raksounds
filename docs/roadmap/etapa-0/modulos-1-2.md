@@ -9,14 +9,15 @@ decisiones prevalecen.
 - Solo **Módulo 1 (Las notas musicales)** y **Módulo 2 (Pulso y tempo)** tienen
   lección. Desde el 2026-11-17 la ruta muestra también los Módulos 3–16
   (Etapas 2 a 4) como "Próximamente" (título + temario del roadmap); al
-  tocarlos solo sale un aviso.
+  tocarlos solo sale un aviso. (Desde el 2026-12-09 se abren para ver su
+  temario y el aviso sale al pulsar Teoría o Ejercicios: `docs/features/home.md`.)
 - Cada módulo tiene dos entradas independientes desde su tarjeta: **Teoría**
   (3 pantallas) y **Práctica** (15 ejercicios).
 
 ## Progreso (sin desbloqueos)
 
 - Se guarda en el dispositivo (MMKV, como los ajustes), no en Supabase:
-  `features/home/progressStore.ts`. Las reglas viven en
+  `shared/lesson-progress/progressStore.ts`. Las reglas viven en
   `domain/lessons/progress.ts`.
 - **Nada se bloquea** (decisión del 2026-11-17, reemplaza a la anterior): se
   entra a cualquier módulo, a su teoría o a su práctica, en cualquier orden.

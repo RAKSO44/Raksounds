@@ -46,10 +46,6 @@ export const controls = {
   compactButtonPaddingY: 10,
   /** Diámetro del disco con el icono de la hoja de corrección. */
   feedbackBadgeSize: 36,
-  /** Separación entre el icono de una estadística del resumen y su cifra. */
-  statIconGap: 12,
-  /** Ancho de la columna vertical del modo mixto en el menú de Ejercicios. */
-  verticalOptionWidth: 56,
   /** Lado del botón de micrófono en reposo (cuadrado, como en Duolingo). */
   micButtonSize: 88,
   /** Ancho del botón de micrófono al escuchar (se ensancha a una píldora). */
@@ -79,12 +75,35 @@ export const controls = {
   gaugeMarkerHeight: 32,
   /** Raya fina que marca el centro exacto (0 cents). */
   gaugeTickWidth: 2,
+  /** Íconos propios en la barra de pestañas y en las cabeceras. */
+  appIconSize: 34,
+  /** Tope del total y del "+N" de experiencia de la cabecera: nunca se parten en dos líneas. */
+  xpTextMaxWidth: 120,
+  /** Recuadro de la pestaña elegida. */
+  tabBoxWidth: 56,
+  tabBoxHeight: 48,
+  /** Cuánto baja un ícono de pestaña o de cabecera mientras se pulsa. */
+  iconPressDrop: 2,
+  /** Medalla de un resultado: tamaño, caída y las notas que salen al posarse. */
+  rewardMedalSize: 104,
+  rewardDropHeight: 120,
+  rewardNoteSize: 24,
+  rewardNoteReach: 120,
+  /** Borde de color de la tarjeta de una cifra del resultado. */
+  resultStatBorder: 3,
   /** Alto de la barra de la cabecera (sin contar la status bar). */
   headerHeight: 64,
   /** Ruta del Home: diámetro de un nodo de módulo. */
   moduleNodeSize: 76,
+  /** Círculo con el número de un módulo en los paneles que llevan a la ruta. */
+  guideBadgeSize: 44,
+  /** Ícono propio que encabeza un panel. */
+  sheetIconSize: 52,
   /** Ancho de cada botón (Teoría, Práctica) de la tarjeta de un módulo. */
   moduleCardButtonWidth: 64,
+  /** Rayitas del botón de Ejercicios: una por lección (caben tres bajo el ícono). */
+  lessonSegmentWidth: 8,
+  lessonSegmentHeight: 5,
   /** Grosor de la línea que separa dos etapas en la ruta. */
   stageDividerStroke: 2,
   /** Ancho máximo de la columna de la ruta en pantallas anchas. */
@@ -104,8 +123,18 @@ export const controls = {
   noteCellSize: 60,
   /** Ancho mínimo de un botón de escuchar que es solo el parlante. */
   listenButtonMinWidth: 96,
-  /** Marcas de los toques bajo el metrónomo (una por toque). */
-  beatMarkSize: 14,
+  /** Rayitas de los toques bajo el metrónomo (una por toque). */
+  beatMarkWidth: 36,
+  beatMarkHeight: 8,
+  /**
+   * El compás que suena mientras se toca TAP: alto de la marca de cada pulso
+   * según su fuerza, su grosor y el sitio de cada una (seis caben a lo ancho).
+   */
+  tapMarkStrong: 44,
+  tapMarkSemiStrong: 32,
+  tapMarkWeak: 20,
+  tapMarkStroke: 8,
+  tapMarkStep: 48,
   /** Ancho mínimo del botón TAP: un botón cómodo, no una franja de lado a lado. */
   tapButtonMinWidth: 200,
   /**
@@ -222,13 +251,52 @@ export const controls = {
   scoreLineSpace: 9,
   scoreLinePadding: 4,
   scoreLineHeadInset: 1.4,
+  /**
+   * Compases sobre la línea (Módulo 4): ancho reservado al indicador de
+   * compás y aire tras cada barra antes de lo escrito (los dos en espacios),
+   * y alto de la fila que cuenta los pulsos.
+   */
+  scoreLineMeterWidth: 3.2,
+  scoreLineBarLead: 2.2,
+  beatCountHeight: 24,
+  /**
+   * Llaves de "un compás" bajo la línea: lo que baja cada mitad de la llave,
+   * lo que se aparta de cada barra, alto del texto y alto total de la fila.
+   */
+  barBraceDepth: 6,
+  barBraceInset: 6,
+  barBraceLabelHeight: 22,
+  barBracesHeight: 34,
+  /**
+   * Línea de pulsos del selector del indicador: alto de la marca del pulso
+   * fuerte, del semifuerte y de los débiles, y su grosor.
+   */
+  pulseMarkStrong: 30,
+  pulseMarkSemiStrong: 22,
+  pulseMarkWeak: 16,
+  pulseMarkStroke: 3,
+  /**
+   * Poner barras de compás: grosor de la barra puesta, y el punto
+   * que señala cada sitio donde se puede poner una.
+   */
+  placedBarStroke: 4,
+  barSlotSize: 6,
+  /**
+   * Selector del indicador de compás, escrito como uno de verdad: ancho y
+   * alto de cada número (lo que hay que arrastrar para pasar al siguiente)
+   * y grosor de la barra que los separa.
+   */
+  numberWheelWidth: 88,
+  numberWheelRow: 64,
+  signatureBarHeight: 5,
   /** Lo que cubre la zona tocable de cada figura sobre la línea, hacia arriba y abajo. */
   scoreLineTouchSlop: 8,
-  /** Barra de duración bajo la línea: alto, grosor del borde y separación del rayado. */
-  durationBarHeight: 22,
-  durationBarStroke: 2,
-  durationBarHatchGap: 7,
-  durationBarHatchStroke: 1.5,
+  /**
+   * Barra de duración bajo la línea: del alto de la barra de progreso de los
+   * ejercicios, y el aire entre la pastilla de un sonido y la siguiente.
+   */
+  durationBarHeight: 16,
+  durationBarSoundGap: 4,
   /** Separación entre la línea rítmica y su barra de duración. */
   durationBarGap: 10,
 } as const;
@@ -252,6 +320,13 @@ export const motion = {
   portion: 380,
   /** Subida/bajada de la hoja inferior de corrección. */
   sheet: 220,
+  /** Un panel sube desde abajo (o baja) mientras el fondo se oscurece (o se aclara). */
+  panel: 300,
+  /**
+   * Lo que tarda una pantalla nueva en tapar a la anterior: lo que cambie
+   * detrás espera a esto, o se vería saltar durante la transición.
+   */
+  screenCover: 350,
   /** Ensanchado del micrófono de cuadrado a píldora (y vuelta). */
   micResize: 180,
   /** Fundido del contenido del micrófono (ícono, puntos) antes/después de ensancharse. */
@@ -287,6 +362,17 @@ export const motion = {
   stageColor: 220,
   /** Las figuras de la barra se corren a su nuevo sitio (insertar, quitar, mover). */
   figureShift: 200,
+  /** El total de experiencia sube en la cabecera, y cuánto se queda el "+N" al lado. */
+  xpRoll: 900,
+  xpGainHold: 2600,
+  /** El "+N" se recoge y la medalla vuelve a su sitio. */
+  xpGainExit: 320,
+  /** Resultado: caída de la medalla, vuelo de las notas y subida de los puntos. */
+  rewardDrop: 340,
+  rewardBurst: 900,
+  rewardRoll: 700,
+  /** Retardo entre las tarjetas de un resultado: se leen una a una. */
+  resultStagger: 110,
 } as const;
 
 /**
@@ -338,6 +424,10 @@ export const typography = {
   noteLarge: { fontSize: 32, fontFamily: fonts.extrabold },
   /** Enunciado de un ejercicio ("¿Cuál de estas es su 5ª justa?"). */
   question: { fontSize: 17, fontFamily: fonts.bold },
+  /** Cada número de la cifra indicadora del compás ("3" sobre "4"). */
+  timeSignature: { fontSize: 22, lineHeight: 24, fontFamily: fonts.extrabold },
+  /** Los números grandes del selector del indicador de compás, juntos como un 3/4 escrito. */
+  signatureWheel: { fontSize: 58, lineHeight: 64, fontFamily: fonts.extrabold },
   /** Cifra destacada de una estadística del resumen. */
   stat: { fontSize: 24, fontFamily: fonts.extrabold },
   /** Cifra principal del resumen de una ronda (el porcentaje de aciertos). */

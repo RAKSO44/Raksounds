@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
-  Easing,
   FadeIn,
   FadeInUp,
   useAnimatedStyle,
@@ -14,9 +13,14 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { buildKeyboard, KeyboardKey, keyboardRangeFor } from '@/domain/music-theory';
 import { ChordSingingExercise, chordSymbol } from '@/domain/singing';
-import { PianoKeyBody, PushButton } from '@/shared/design-system';
+import {
+  createPressGesture,
+  PianoKeyBody,
+  PushButton,
+  SCROLL_TOUCH_ACTION,
+} from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { CHORD_FUNCTION_LABELS } from '../labels';
 import { useNoteFormatter } from '../hooks/useNoteFormatter';
@@ -28,9 +32,6 @@ import { NotePlayer } from '../hooks/useNotePlayer';
  * acordes caben y el teclado no cambia de tamaño de un ejercicio a otro.
  */
 const MIN_WHITE_KEYS = 10;
-
-/** Mismo margen de arrastre que `PushButton`: más allá, el gesto se cancela. */
-const PRESS_SLOP = 20;
 
 type KeyRole = 'off' | 'chord' | 'target';
 
@@ -203,7 +204,7 @@ function PianoKey({
     if (!interactive) return;
     tint.value = withDelay(
       motion.enter + Math.max(0, order) * motion.stagger,
-      withTiming(1, { duration: motion.enter, easing: Easing.out(Easing.cubic) }),
+      withTiming(1, { duration: motion.enter, easing: easeOut }),
     );
   }, [interactive, order, tint]);
 
@@ -222,13 +223,12 @@ function PianoKey({
 
   const gesture = useMemo(
     () =>
-      Gesture.LongPress()
-        .minDuration(0)
-        .maxDistance(PRESS_SLOP)
-        .enabled(interactive && !disabled)
-        .runOnJS(true)
-        .onStart(handlePressIn)
-        .onFinalize(handlePressOut),
+      createPressGesture({
+        yieldsToScroll: true,
+        enabled: interactive && !disabled,
+        onPressIn: handlePressIn,
+        onPressOut: handlePressOut,
+      }),
     [interactive, disabled, handlePressIn, handlePressOut],
   );
 
@@ -279,7 +279,13 @@ function PianoKey({
     </View>
   );
 
-  return interactive ? <GestureDetector gesture={gesture}>{key}</GestureDetector> : key;
+  return interactive ? (
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
+      {key}
+    </GestureDetector>
+  ) : (
+    key
+  );
 }
 
 const styles = StyleSheet.create({

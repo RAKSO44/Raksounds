@@ -9,12 +9,12 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Stage } from '@/domain/lessons';
-import { PRESS_SLOP, resolveTone } from '@/shared/design-system';
+import { PRESS_SLOP, resolveTone, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, elevation, radii, spacing, useTheme } from '@/shared/theme';
 
 import { STAGE_CHANGE, useStageChange } from '../hooks/useStageChange';
-import { stageTone } from '../stageTone';
+import { stageTone } from '@/shared/lesson-progress';
 import { StageCardHeader } from './StageCardHeader';
 
 /** Aire de la franja que rodea la tarjeta (arriba y abajo). */
@@ -47,6 +47,8 @@ export function StageBanner({ stages, current, onOpen, onHeight }: StageBannerPr
 
   const onHeaderLayout = (event: LayoutChangeEvent) => {
     const height = event.nativeEvent.layout.height;
+    // En web, una pestaña que todavía no se ve mide 0: no es un alto de verdad.
+    if (height === 0) return;
     // La primera medida se fija; las siguientes (un título que ocupa otra
     // cantidad de líneas) se animan, para que la tarjeta no salte de alto.
     headerHeight.value = headerHeight.value > 0 ? withTiming(height, STAGE_CHANGE) : height;
@@ -85,7 +87,7 @@ export function StageBanner({ stages, current, onOpen, onHeight }: StageBannerPr
 
   return (
     <View style={[styles.strip, { backgroundColor: colors.background }]}>
-      <GestureDetector gesture={gesture}>
+      <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
         <View
           accessible
           accessibilityRole="button"

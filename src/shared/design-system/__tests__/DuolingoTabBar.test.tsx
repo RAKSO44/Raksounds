@@ -1,10 +1,13 @@
 import { Dimensions } from 'react-native';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { hapticPressIn } from '@/shared/haptics';
 import { ThemeProvider } from '@/shared/theme';
 
 import { DuolingoTabBar, TabBarProps } from '../DuolingoTabBar';
+
+jest.mock('@/shared/haptics', () => ({ hapticPressIn: jest.fn(), hapticTap: jest.fn() }));
 
 function setWindowWidth(width: number) {
   Dimensions.set({
@@ -72,5 +75,12 @@ describe('DuolingoTabBar', () => {
 
     expect(screen.getByRole('button', { name: 'Librería' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Configuración' })).toBeOnTheScreen();
+  });
+
+  it('vibra al tocar la pestaña, sin esperar a soltarla', async () => {
+    await renderTabBar();
+    await fireEvent(screen.getByRole('button', { name: 'Configuración' }), 'pressIn');
+    expect(hapticPressIn).toHaveBeenCalledTimes(1);
+    expect(tabBarProps.navigation.navigate).not.toHaveBeenCalled();
   });
 });

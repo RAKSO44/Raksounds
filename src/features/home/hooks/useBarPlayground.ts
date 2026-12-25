@@ -2,7 +2,9 @@ import { useCallback, useRef, useState } from 'react';
 import { useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import {
+  dropIndex,
   FigureId,
+  figureSpans,
   fits,
   insertFigure,
   isFull,
@@ -10,7 +12,6 @@ import {
   moveFigure,
   removeFigure,
   RhythmBar,
-  stickyInsertionIndex,
   toggleDot,
   toggleTie,
 } from '@/domain/rhythm';
@@ -35,11 +36,11 @@ export interface DraggedLook {
 }
 
 /**
- * Lo que el dedo tiene que pasar la mitad de una figura (en semicorcheas)
- * para que la vista previa cambie de sitio: con el dedo quieto en una
- * frontera, la barra no tiembla de un lado a otro.
+ * Lo que hay que pasar una frontera entre dos sitios (en semicorcheas) para
+ * que la vista previa cambie: con el dedo quieto justo en ella, la barra no
+ * tiembla de un lado a otro.
  */
-const PREVIEW_MARGIN = 0.5;
+const PREVIEW_MARGIN = 0.25;
 
 /** Lo arrastrado mostrado en su sitio, antes de soltarlo. */
 interface Preview {
@@ -157,9 +158,9 @@ export function useBarPlayground(capacity: number, given: readonly FigureId[] = 
   );
 
   /**
-   * Lo arrastrado está sobre el punto `position` de la barra (semicorcheas
-   * desde su inicio), o lejos de ella con `null`: muestra dónde caería, o
-   * vuelve la barra a como estaba.
+   * Lo arrastrado tiene su borde izquierdo en `position` (semicorcheas desde
+   * el inicio de la barra), o está lejos de ella con `null`: muestra dónde
+   * caería, o vuelve la barra a como estaba.
    */
   const hover = useCallback(
     (source: DragSource, position: number | null) => {
@@ -173,13 +174,18 @@ export function useBarPlayground(capacity: number, given: readonly FigureId[] = 
         hapticTick();
         return;
       }
-      const previous = previewRef.current?.index ?? null;
-      const index = stickyInsertionIndex(baseOf(now, source), position, previous, PREVIEW_MARGIN);
-      if (index === previous) return;
+      const shownAt = previewRef.current?.index ?? null;
+      // Una colocada empieza en su propio sitio: moverla cuenta desde ahí.
+      const own =
+        source.kind === 'bar' ? now.figures.findIndex(({ key }) => key === source.key) : null;
+      const previous = shownAt ?? own;
+      const index = dropIndex(baseOf(now, source), position, previous, PREVIEW_MARGIN);
+      if (index === shownAt) return;
       const next = placeAt(now, source, index);
       setPreview(next === null ? null : { index, bar: next });
       // Encaja en un sitio nuevo y las demás se corren: se siente en el dedo.
-      hapticTick();
+      // Levantarla sin haberla movido de sitio, no.
+      if (index !== previous) hapticTick();
     },
     [setPreview],
   );
@@ -215,6 +221,12 @@ export function useBarPlayground(capacity: number, given: readonly FigureId[] = 
       : { figure: placed.figure, rest: placed.rest === true, dotted: placed.dotted === true };
   }, []);
 
+  /** Dónde empieza una figura colocada, en semicorcheas. */
+  const startOf = useCallback(
+    (key: number) => figureSpans(current.current).find((span) => span.key === key)?.start ?? 0,
+    [],
+  );
+
   return {
     bar,
     /** La barra a dibujar: con lo arrastrado ya en su sitio, si está cerca. */
@@ -228,5 +240,6 @@ export function useBarPlayground(capacity: number, given: readonly FigureId[] = 
     hover,
     drop,
     lookOf,
+    startOf,
   };
 }

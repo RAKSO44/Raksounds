@@ -91,6 +91,34 @@ export const palette = {
   tealTintDark: '#183A33',
   tealTextDark: '#5EE6C5',
 
+  // Más colores de etapa: ninguna repite el de otra ni se acerca al morado de
+  // marca o al dorado del progreso. El mandarina va entre el rojo de error y el
+  // naranja de los íconos.
+  stageIndigo: '#5C6BE8',
+  stageIndigoShadow: '#4552BF',
+  stageIndigoTintLight: '#F0F2FE',
+  stageIndigoTextLight: '#4552BF',
+  stageIndigoTintDark: '#262C52',
+  stageIndigoTextDark: '#A9B3F7',
+  stageCocoa: '#B0764F',
+  stageCocoaShadow: '#8C5A39',
+  stageCocoaTintLight: '#FBF4EF',
+  stageCocoaTextLight: '#8C5A39',
+  stageCocoaTintDark: '#3A2B22',
+  stageCocoaTextDark: '#DDB195',
+  stageTangerine: '#FF7F2A',
+  stageTangerineShadow: '#D65F12',
+  stageTangerineTintLight: '#FFF4EC',
+  stageTangerineTextLight: '#C4540C',
+  stageTangerineTintDark: '#40291B',
+  stageTangerineTextDark: '#FF9A55',
+  stageCyan: '#12B9CC',
+  stageCyanShadow: '#0B93A3',
+  stageCyanTintLight: '#E8F9FB',
+  stageCyanTextLight: '#0A7F8D',
+  stageCyanTintDark: '#15363D',
+  stageCyanTextDark: '#6FDDE9',
+
   /** Fondo del panel de "perfecto": velo del morado de marca. */
   purplePanel: '#F0E2FD',
 
@@ -136,6 +164,20 @@ export const palette = {
   creamShade: '#EAD5AB',
   brass: '#E8BE60',
   steelDark: '#9CA8B0',
+
+  // Medalla de la experiencia: borde, cara, labio y reflejo dorados.
+  goldRim: '#FFD84D',
+  goldFace: '#FFB020',
+  goldLip: '#C97A00',
+  /** El dorado como texto sobre blanco: más hondo para leerse, sin llegar a marrón. */
+  goldText: '#E59400',
+  goldShine: 'rgba(255, 255, 255, 0.28)',
+
+  // Íconos propios: el libro naranja (Fox) y el engranaje de acero.
+  orange: '#FF9600',
+  orangeShadow: '#D97A00',
+  steelLight: '#D3DEE6',
+  steelLightShadow: '#8FA3B0',
 
   // Neutros del modo oscuro de Duolingo
   midnight: '#131F24',

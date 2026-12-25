@@ -132,6 +132,7 @@ describe('summarizeSingingRound', () => {
     centsOff: 0,
     elapsedMs: 1000,
     replayCount: 0,
+    corrected: false,
     ...overrides,
   });
 
@@ -176,6 +177,17 @@ describe('summarizeSingingRound', () => {
     expect(summary.correctCount).toBe(8);
     expect(summary.closeCount).toBe(2);
     expect(summary.accuracy).toBeCloseTo(0.9);
+  });
+
+  it('corregir en el reintento se cuenta aparte y no cambia la nota', () => {
+    const summary = summarizeSingingRound([
+      record({}),
+      record({ verdict: 'wrong', centsOff: 300, corrected: true }),
+    ]);
+    expect(summary.correctedCount).toBe(1);
+    expect(summary.correctCount).toBe(1);
+    expect(summary.accuracy).toBe(0.5);
+    expect(summary.missedTargets).toHaveLength(1);
   });
 
   it('agrupa los fallos por función de acorde', () => {

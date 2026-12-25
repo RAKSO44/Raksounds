@@ -5,7 +5,6 @@ import {
   EXERCISE_LEVELS,
   ExerciseKind,
   ExerciseLevel,
-  ExerciseMode,
   intervalBySemitones,
   INTERVALS,
   IntervalId,
@@ -16,6 +15,7 @@ import { formatNoteName, Note } from '@/domain/music-theory';
 import {
   CHORD_LEVELS,
   ChordFunction,
+  LiveTuningCue,
   SingingEvaluation,
   SingingExercise,
   SingingKind,
@@ -25,6 +25,7 @@ import {
   sungNoteName,
 } from '@/domain/singing';
 import { PushButtonTone } from '@/shared/design-system';
+import { PRACTICE_ICONS, PRACTICE_NAMES } from '@/shared/lesson-progress';
 
 /** Etiquetas de UI en español. Las claves de dominio permanecen en inglés. */
 
@@ -44,11 +45,13 @@ export function intervalNumberLabel(id: IntervalId): string {
 
 /** Calidad del intervalo: "justa", "menor". */
 export function intervalQualityLabel(id: IntervalId): string {
+  if (id === 'P1') return 'unísono';
   return QUALITY_LABELS[INTERVALS[id].quality];
 }
 
-/** Nombre completo: "5ª justa", "3ª menor". */
+/** Nombre completo: "5ª justa", "3ª menor", "unísono". */
 export function intervalLabel(id: IntervalId): string {
+  if (id === 'P1') return 'unísono';
   return `${intervalNumberLabel(id)} ${intervalQualityLabel(id)}`;
 }
 
@@ -57,6 +60,7 @@ export function intervalLabel(id: IntervalId): string {
  * El tritono se nombra con sus dos lecturas porque así se estudia.
  */
 export const INTERVAL_COMPACT_LABELS: Record<IntervalId, string> = {
+  P1: 'unísono',
   m2: '2ªm',
   M2: '2ªM',
   m3: '3ªm',
@@ -71,45 +75,47 @@ export const INTERVAL_COMPACT_LABELS: Record<IntervalId, string> = {
   P8: '8ªJ',
 };
 
+/** "a, b y c". */
+function joinList(items: readonly string[]): string {
+  return items.length < 2
+    ? items.join('')
+    : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+}
+
+/** Lo que añade un nivel de intervalos: "2ªM y 6ªM". */
+export function addedIntervalsLabel(level: ExerciseLevel): string {
+  return joinList(level.added.map((interval) => INTERVAL_COMPACT_LABELS[interval]));
+}
+
 /**
  * Resumen de un nivel de intervalos. A partir del segundo es incremental
- * ("+ 3ªM y 3ªm"): lo que importa al elegir es qué se suma, no repetir toda la
+ * ("+ 4ªJ y 7ªM"): lo que importa al elegir es qué se suma, no repetir toda la
  * lista acumulada.
  */
 export function intervalLevelSummary(level: ExerciseLevel): string {
-  const added = level.added.map((interval) => INTERVAL_COMPACT_LABELS[interval]).join(' y ');
+  const added = addedIntervalsLabel(level);
   return level.number === 1 ? added : `+ ${added}`;
 }
 
-export const MODE_LABELS: Record<ExerciseMode, string> = {
-  mixed: 'Mixto',
-  interval: 'Identificación de intervalo',
-  note: 'Identificación de nota',
+export const MODE_LABELS: Record<ExerciseKind, string> = {
+  interval: PRACTICE_NAMES.interval,
+  note: PRACTICE_NAMES.note,
 };
 
-export const MODE_DESCRIPTIONS: Record<ExerciseMode, string> = {
-  mixed: 'Los dos tipos, mezclados',
+export const MODE_DESCRIPTIONS: Record<ExerciseKind, string> = {
   interval: 'Suenan dos notas: di qué intervalo forman',
   note: 'Encuentra la nota que está al intervalo pedido',
 };
 
-/**
- * El modo mezclado se pinta como una columna a la derecha de los dos tipos
- * sueltos, así que su nombre va letra a letra en vertical.
- */
-export const MIXED_VERTICAL_LABEL = MODE_LABELS.mixed.toUpperCase().split('').join('\n');
-
-export const MODE_ICONS: Record<ExerciseMode, IconName> = {
-  mixed: 'shuffle-variant',
-  interval: 'ruler',
-  note: 'music-note',
+export const MODE_ICONS: Record<ExerciseKind, IconName> = {
+  interval: PRACTICE_ICONS.interval,
+  note: PRACTICE_ICONS.note,
 };
 
 /**
  * Color de cada franja de dificultad, expresado como tono del design system.
  * Es el color con el que se ve un nivel SELECCIONADO (en reposo todos son
- * neutros): verde los tres primeros, amarillo los dos intermedios y rojo los
- * dos últimos.
+ * neutros): verde los fáciles, amarillo los intermedios y rojo los difíciles.
  */
 export const TIER_TONES: Record<LevelTier, PushButtonTone> = {
   easy: 'success',
@@ -140,7 +146,7 @@ export function feedbackDetailLabel({
   answer,
   chosen,
 }: FeedbackDetailInput): string {
-  if (correct) return intervalLabel(answer);
+  if (correct) return answer === 'P1' ? 'Unísono' : intervalLabel(answer);
   if (kind === 'note') return `Marcaste ${intervalLabel(chosen)}`;
   return `Era ${intervalLabel(answer)}`;
 }
@@ -163,8 +169,8 @@ export function optionLetter(index: number): string {
 // ── Entonación ──────────────────────────────────────────────────────────────
 
 export const SINGING_LABELS: Record<SingingKind, string> = {
-  singInterval: 'Entonación de intervalos',
-  singNote: 'Entonación de notas',
+  singInterval: PRACTICE_NAMES.singInterval,
+  singNote: PRACTICE_NAMES.singNote,
 };
 
 export const SINGING_DESCRIPTIONS: Record<SingingKind, string> = {
@@ -173,8 +179,8 @@ export const SINGING_DESCRIPTIONS: Record<SingingKind, string> = {
 };
 
 export const SINGING_ICONS: Record<SingingKind, IconName> = {
-  singInterval: 'stairs-up',
-  singNote: 'microphone-variant',
+  singInterval: PRACTICE_ICONS.singInterval,
+  singNote: PRACTICE_ICONS.singNote,
 };
 
 /**
@@ -198,6 +204,8 @@ export const CHORD_FUNCTION_LABELS: Record<ChordFunction, string> = {
 
 /** Enunciado de un ejercicio de entonación. */
 export function singingQuestionLabel(exercise: SingingExercise): string {
+  if (exercise.kind === 'singInterval' && exercise.interval === 'P1')
+    return 'Canta el unísono: la misma nota';
   if (exercise.kind === 'singInterval')
     return `Canta una ${intervalLabel(exercise.interval)} ascendente`;
   if (exercise.tones.length === 1) return 'Canta la misma nota';
@@ -247,7 +255,10 @@ export function singingDetailLabel(
 
   if (exercise.kind === 'singInterval') {
     const sungInterval = intervalBySemitones(evaluation.sungOffset);
-    const sung = sungInterval === null ? 'la nota base' : `una ${intervalLabel(sungInterval)}`;
+    const sung =
+      sungInterval === null || sungInterval === 'P1'
+        ? 'la nota base'
+        : `una ${intervalLabel(sungInterval)}`;
     return `Cantaste ${sung}; era ${target}`;
   }
 
@@ -257,6 +268,23 @@ export function singingDetailLabel(
       ? formatNoteName(sungNoteName(exercise, evaluation))
       : `la ${CHORD_FUNCTION_LABELS[fn]}`;
   return `Cantaste ${sung}; era ${target}`;
+}
+
+const LIVE_CUES: Record<LiveTuningCue, string> = {
+  sing: 'Canta y mantén la nota',
+  higher: 'Más agudo ↑',
+  lower: 'Más grave ↓',
+  hold: '¡Ahí! Mantenla…',
+};
+
+/** Segunda línea de la hoja mientras se reintenta: qué hacer con la voz ahora. */
+export function liveTuningDetailLabel(
+  status: 'starting' | 'listening' | 'done',
+  cue: LiveTuningCue,
+): string {
+  if (status === 'starting') return 'Abriendo el micrófono…';
+  if (status === 'done') return 'Mantuviste la nota afinada';
+  return LIVE_CUES[cue];
 }
 
 /** Etiqueta corta de un objetivo fallado, para el resumen ("5ªJ", "3ª"). */
@@ -306,10 +334,10 @@ export interface LevelRow {
 }
 
 /**
- * Niveles que se ofrecen para un modo: los 7 de intervalos para todo lo que
+ * Niveles que se ofrecen para un modo: los de intervalos para todo lo que
  * trabaja intervalos (identificar o cantar), los 5 de acordes para cantar notas.
  */
-export function levelRowsFor(mode: ExerciseMode | SingingKind): readonly LevelRow[] {
+export function levelRowsFor(mode: ExerciseKind | SingingKind): readonly LevelRow[] {
   if (mode === 'singNote') {
     return CHORD_LEVELS.map((level) => ({
       number: level.number,
@@ -322,4 +350,16 @@ export function levelRowsFor(mode: ExerciseMode | SingingKind): readonly LevelRo
     tier: level.tier,
     summary: intervalLevelSummary(level),
   }));
+}
+
+/** Qué niveles usan un módulo: "Todos los niveles", "Desde el nivel 2", "Nivel 4". */
+export function moduleLevelsLabel(
+  mode: ExerciseKind | SingingKind,
+  levels: readonly number[],
+): string {
+  const all = levelRowsFor(mode).map(({ number }) => number);
+  if (levels.length === all.length) return 'Todos los niveles';
+  if (levels.length === 1) return `Nivel ${levels[0]}`;
+  const untilTheEnd = all.slice(all.indexOf(levels[0])).length === levels.length;
+  return untilTheEnd ? `Desde el nivel ${levels[0]}` : `Niveles ${joinList(levels.map(String))}`;
 }

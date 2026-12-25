@@ -24,14 +24,19 @@ describe('buildScale — escalas', () => {
   });
 
   it('E♭ mayor se deletrea con bemoles (B♭, no A♯)', () => {
-    expect(names(E_FLAT, 4, 'major')).toEqual([
-      'E♭4', 'F4', 'G4', 'A♭4', 'B♭4', 'C5', 'D5', 'E♭5',
-    ]);
+    expect(names(E_FLAT, 4, 'major')).toEqual(['E♭4', 'F4', 'G4', 'A♭4', 'B♭4', 'C5', 'D5', 'E♭5']);
   });
 
   it('C♯ mayor produce E♯ y B♯ (cada letra una vez) y cierra en C♯5', () => {
     expect(names(C_SHARP, 4, 'major')).toEqual([
-      'C♯4', 'D♯4', 'E♯4', 'F♯4', 'G♯4', 'A♯4', 'B♯4', 'C♯5',
+      'C♯4',
+      'D♯4',
+      'E♯4',
+      'F♯4',
+      'G♯4',
+      'A♯4',
+      'B♯4',
+      'C♯5',
     ]);
     // B♯4 se escribe en la octava 4 pero suena una octava sobre la tónica menos un semitono
     expect(midis(C_SHARP, 4, 'major')).toEqual([61, 63, 65, 66, 68, 70, 72, 73]);
@@ -72,7 +77,14 @@ describe('buildScale — escalas', () => {
 
   it('G♯ menor melódica requiere doble sostenido (F♯♯)', () => {
     expect(names(G_SHARP, 3, 'melodicMinor')).toEqual([
-      'G♯3', 'A♯3', 'B3', 'C♯4', 'D♯4', 'E♯4', 'F♯♯4', 'G♯4',
+      'G♯3',
+      'A♯3',
+      'B3',
+      'C♯4',
+      'D♯4',
+      'E♯4',
+      'F♯♯4',
+      'G♯4',
     ]);
   });
 
@@ -118,5 +130,17 @@ describe('buildScale — invariantes', () => {
       const letters = scale.degrees.map((d) => d.note.name.letter);
       expect(new Set(letters).size).toBe(7);
     }
+  });
+});
+
+describe('número de grado', () => {
+  it.each(['majorArpeggio', 'minorArpeggio'] as const)('%s es 1-3-5-8', (type) => {
+    const { degrees } = buildScale({ letter: 'C', accidental: 0 }, 4, type);
+    expect(degrees.map((degree) => degree.degreeNumber)).toEqual([1, 3, 5, 8]);
+  });
+
+  it('una escala va del 1 al 8', () => {
+    const { degrees } = buildScale({ letter: 'C', accidental: 0 }, 4, 'major');
+    expect(degrees.map((degree) => degree.degreeNumber)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 });

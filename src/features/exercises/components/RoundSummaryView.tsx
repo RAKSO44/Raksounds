@@ -1,64 +1,70 @@
 import { StyleSheet, View } from 'react-native';
 
-import { RoundSummary } from '@/domain/ear-training';
-import { SectionCard } from '@/shared/design-system';
+import { RoundSummary, roundOutcome } from '@/domain/ear-training';
+import { XpAward } from '@/domain/experience';
+import {
+  ResultHero,
+  ResultRow,
+  ResultStat,
+  ResultStats,
+  SectionCard,
+} from '@/shared/design-system';
 import { spacing } from '@/shared/theme';
 
 import { INTERVAL_COMPACT_LABELS } from '../labels';
 import {
+  ACCURACY_TONES,
+  formatAccuracy,
   formatSeconds,
+  ROUND_TITLES,
   SummaryChip,
   SummaryChips,
   SummaryDetail,
-  SummaryHero,
-  SummaryRow,
-  SummaryStat,
-  SummaryStats,
 } from './SummaryParts';
 
 interface RoundSummaryViewProps {
   summary: RoundSummary;
+  /** La experiencia que dio la ronda. */
+  awards: readonly XpAward[];
 }
 
 /**
  * Resumen de una ronda de identificación.
  *
- * La jerarquía es la de un recuento de fin de lección: primero el dato que
- * resume todo (el porcentaje), después las dos medidas de "cómo" se respondió y
- * por último el detalle por intervalo. Las tarjetas entran escalonadas de
- * arriba abajo, en el mismo orden en que se leen.
+ * Primero lo que te llevas (la experiencia) y cómo fue; después las cifras, una
+ * por tarjeta, y al final el detalle por intervalo. Entran en ese orden.
  */
-export function RoundSummaryView({ summary }: RoundSummaryViewProps) {
+export function RoundSummaryView({ summary, awards }: RoundSummaryViewProps) {
+  const outcome = roundOutcome(summary.accuracy);
   return (
     <View style={styles.container}>
-      <SummaryRow index={0}>
-        <SummaryHero
-          accuracy={summary.accuracy}
-          correctCount={summary.correctCount}
-          total={summary.total}
-        />
-      </SummaryRow>
+      <ResultHero
+        awards={awards}
+        title={ROUND_TITLES[outcome]}
+        caption={`${summary.correctCount} de ${summary.total} correctas`}
+      />
 
-      <SummaryRow index={1}>
-        <SummaryStats>
-          <SummaryStat
-            icon="timer-outline"
+      <ResultRow index={0}>
+        <ResultStats>
+          <ResultStat
+            tone={ACCURACY_TONES[outcome]}
+            label="Precisión"
+            value={formatAccuracy(summary.accuracy)}
+          />
+          <ResultStat
+            tone="secondary"
+            label="Por pregunta"
             value={formatSeconds(summary.averageMs)}
-            label="por pregunta"
+            unit="s"
           />
-          <SummaryStat
-            icon="replay"
-            // Repeticiones: cuántas veces, de media, hubo que volver a oír una
-            // nota YA escuchada en la misma pregunta. Con un decimal (como su
-            // vecina de tiempo): redondear a entero escondía justo lo que mide
-            // —repetir en tres preguntas de diez se leía como "0".
-            value={summary.averageReplays.toFixed(1)}
-            label="repeticiones por pregunta"
-          />
-        </SummaryStats>
-      </SummaryRow>
+          {/* Cuántas veces, de media, hubo que volver a oír una nota YA escuchada
+              en la misma pregunta. Con un decimal: redondear escondía justo lo
+              que mide (repetir en tres de diez se leía como "0"). */}
+          <ResultStat tone="brand" label="Repeticiones" value={summary.averageReplays.toFixed(1)} />
+        </ResultStats>
+      </ResultRow>
 
-      <SummaryRow index={2}>
+      <ResultRow index={1}>
         <SectionCard icon="flash" title="Tu acierto más rápido">
           {summary.fastestInterval === null || summary.fastestMs === null ? (
             <SummaryDetail>Esta vez no hubo aciertos: vuelve a intentarlo.</SummaryDetail>
@@ -68,13 +74,13 @@ export function RoundSummaryView({ summary }: RoundSummaryViewProps) {
                 label={INTERVAL_COMPACT_LABELS[summary.fastestInterval]}
                 tone="success"
               />
-              <SummaryDetail>en {formatSeconds(summary.fastestMs)}</SummaryDetail>
+              <SummaryDetail>en {formatSeconds(summary.fastestMs)} s</SummaryDetail>
             </SummaryChips>
           )}
         </SectionCard>
-      </SummaryRow>
+      </ResultRow>
 
-      <SummaryRow index={3}>
+      <ResultRow index={2}>
         <SectionCard icon="ear-hearing" title="Para repasar">
           {summary.missedIntervals.length === 0 ? (
             <SummaryDetail>Ningún intervalo se te resistió. ¡Sube de nivel!</SummaryDetail>
@@ -90,7 +96,7 @@ export function RoundSummaryView({ summary }: RoundSummaryViewProps) {
             </SummaryChips>
           )}
         </SectionCard>
-      </SummaryRow>
+      </ResultRow>
     </View>
   );
 }

@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { spacing, typography, useTheme } from '@/shared/theme';
 
-import { PushButton } from './PushButton';
+import { PushButton, PushButtonTone } from './PushButton';
 
 /**
  * Una segunda acción, encima de la principal y con su misma forma, pero
@@ -12,18 +12,29 @@ import { PushButton } from './PushButton';
  */
 export interface SecondaryAction {
   label: string;
+  /**
+   * A color entero con este tono, en vez de neutra. Para cuando flota sobre
+   * la hoja de corrección: ahí una cara neutra se pierde (blanca) o parece
+   * apagada (en oscuro).
+   */
+  tone?: PushButtonTone;
+  disabled?: boolean;
+  accessibilityLabel?: string;
   onPress: () => void;
 }
 
 interface BottomActionBarProps {
   label: string;
-  /** Acción adicional sobre la principal (p. ej. "Reintentar fallos"). */
-  secondary?: SecondaryAction;
+  /**
+   * Acciones adicionales sobre la principal (p. ej. "Reintentar fallos"). Si
+   * son varias comparten fila, a partes iguales: sus textos deben ser cortos.
+   */
+  secondary?: readonly SecondaryAction[];
   disabled?: boolean;
   onPress: () => void;
   /**
-   * Deja pasar lo que haya detrás (la hoja de corrección): sin fondo ni borde,
-   * el botón queda flotando sobre el color de la hoja.
+   * La hoja de corrección está detrás: sin borde, el botón queda flotando sobre
+   * el color de la hoja.
    */
   transparent?: boolean;
   /** Alto medido de la barra, para reservarle sitio a lo que quede debajo. */
@@ -39,13 +50,14 @@ interface BottomActionBarProps {
  * "Continuar" solo cambia el texto. Al habilitarse NO hace nada: no crece ni
  * rebota — habilitarse ya se ve por el cambio de color.
  *
- * Mientras la hoja de corrección está arriba la barra se vuelve `transparent`:
- * el color de la hoja llega hasta el borde inferior de la pantalla y el botón
- * flota encima, en vez de quedar metido en un pie aparte.
+ * La barra NUNCA pinta fondo (detrás solo está el de la pantalla): la hoja de
+ * corrección llega hasta el borde inferior y el botón flota encima. Si lo
+ * pintara al bajar la hoja, taparía de golpe su mitad inferior mientras la otra
+ * aún se desliza. Con la hoja arriba (`transparent`) solo se va el borde.
  */
 export function BottomActionBar({
   label,
-  secondary,
+  secondary = [],
   disabled = false,
   transparent = false,
   onPress,
@@ -64,20 +76,26 @@ export function BottomActionBar({
       style={[
         styles.bar,
         { paddingBottom: insets.bottom + spacing.md },
-        transparent
-          ? styles.barTransparent
-          : { backgroundColor: colors.background, borderTopColor: colors.border },
+        !transparent && { borderTopColor: colors.border },
       ]}
     >
-      {secondary !== undefined && (
-        <PushButton
-          variant="selectable"
-          size="compact"
-          label={secondary.label}
-          labelStyle={typography.headerTitle}
-          fullWidth
-          onPress={secondary.onPress}
-        />
+      {secondary.length > 0 && (
+        <View style={styles.secondaryRow}>
+          {secondary.map((action, index) => (
+            <PushButton
+              key={index}
+              variant={action.tone === undefined ? 'selectable' : 'solid'}
+              tone={action.tone}
+              size="compact"
+              label={action.label}
+              labelStyle={secondary.length > 1 ? typography.note : typography.headerTitle}
+              disabled={action.disabled}
+              accessibilityLabel={action.accessibilityLabel}
+              style={styles.secondaryAction}
+              onPress={action.onPress}
+            />
+          ))}
+        </View>
       )}
       <PushButton
         variant="solid"
@@ -102,7 +120,11 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.sm,
   },
-  barTransparent: {
-    backgroundColor: 'transparent',
+  secondaryRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  secondaryAction: {
+    flex: 1,
   },
 });

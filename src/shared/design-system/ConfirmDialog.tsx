@@ -1,7 +1,10 @@
+import { useCallback } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { radii, spacing, typography, useTheme } from '@/shared/theme';
+// Por archivo y no por el barrel: `shared/navigation` usa este componente.
+import { useHardwareBack } from '@/shared/navigation/useHardwareBack';
+import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { PushButton, PushButtonTone } from './PushButton';
 
@@ -24,6 +27,11 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   /** Cancelar o pedir cerrar el diálogo (backdrop, botón atrás del sistema). */
   onCancel: () => void;
+  /**
+   * "Atrás" del sistema, cuando el botón neutro hace algo más que cerrar (p.
+   * ej. ir a otra pantalla). Por defecto, lo mismo que `onCancel`.
+   */
+  onDismiss?: () => void;
 }
 
 /**
@@ -44,8 +52,17 @@ export function ConfirmDialog({
   cancelLabel,
   onConfirm,
   onCancel,
+  onDismiss = onCancel,
 }: ConfirmDialogProps) {
   const { colors } = useTheme();
+  // En Android el "atrás" ya llega por `onRequestClose`; en web, por aquí.
+  useHardwareBack(
+    useCallback(() => {
+      onDismiss();
+      return true;
+    }, [onDismiss]),
+    visible,
+  );
 
   return (
     <Modal
@@ -53,7 +70,7 @@ export function ConfirmDialog({
       transparent
       statusBarTranslucent
       animationType="fade"
-      onRequestClose={onCancel}
+      onRequestClose={onDismiss}
     >
       {/* El Modal se dibuja en su propia ventana nativa, fuera del árbol de la
           app: los gestos de `PushButton` necesitan aquí su propia raíz. */}
@@ -95,7 +112,9 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   card: {
-    alignSelf: 'stretch',
+    // En pantallas anchas, el mismo tope que la columna de la ruta.
+    width: '100%',
+    maxWidth: controls.pathMaxWidth,
     gap: spacing.sm,
     padding: spacing.lg,
     borderRadius: radii.lg,

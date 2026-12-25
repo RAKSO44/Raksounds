@@ -28,8 +28,8 @@ function stageAt(tops: readonly number[], line: number): number {
 
 /**
  * El scroll de la ruta del Home, por etapas: sabe qué etapa está bajo la
- * tarjeta fija (que tapa `topInset` px del ScrollView) y lleva a cualquiera de
- * ellas. Cada etapa reporta dónde empieza con `onSectionLayout(i)`.
+ * tarjeta fija (que tapa `topInset` px del ScrollView) y lleva a cualquier
+ * punto de la ruta. Cada etapa reporta dónde empieza con `onSectionLayout(i)`.
  */
 export function useStageScroll(stageCount: number, topInset: number) {
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
@@ -40,12 +40,8 @@ export function useStageScroll(stageCount: number, topInset: number) {
     Array.from({ length: stageCount }, (_, index) => (index === 0 ? 0 : Number.MAX_SAFE_INTEGER)),
   );
   const inset = useSharedValue(topInset);
-  // Copia en JS para que `scrollToStage` sea estable: el Home lo usa al
-  // recuperar el foco y no debe re-ejecutar ese efecto si la tarjeta cambia de alto.
-  const insetRef = useRef(topInset);
   useEffect(() => {
     inset.value = topInset;
-    insetRef.current = topInset;
   }, [inset, topInset]);
   const [current, setCurrent] = useState(0);
   // Todas las etapas medidas al menos una vez: hasta entonces no hay adónde
@@ -73,7 +69,10 @@ export function useStageScroll(stageCount: number, topInset: number) {
 
   const onSectionLayout = useCallback(
     (index: number) => (event: LayoutChangeEvent) => {
-      sectionTops.current[index] = event.nativeEvent.layout.y;
+      const { y, height } = event.nativeEvent.layout;
+      // En web, una pestaña que todavía no se ve mide todo 0.
+      if (height === 0) return;
+      sectionTops.current[index] = y;
       // Mientras un módulo se abre o se cierra, TODAS las etapas de debajo se
       // mueven y mandan una medición por fotograma: se agrupan y se publica
       // una sola vez por fotograma, no una por etapa.
@@ -100,16 +99,15 @@ export function useStageScroll(stageCount: number, topInset: number) {
   );
 
   /**
-   * Deja la etapa justo bajo la tarjeta, sin animar: el salto ocurre mientras
-   * la pantalla de etapas se cierra, que al irse ya descubre la ruta en su sitio.
+   * Deja justo bajo la tarjeta lo que esté `y` px por debajo del inicio de la
+   * ruta (que con el scroll en 0 ya queda ahí). Sin animar: el salto ocurre
+   * mientras la pantalla de la que se viene se cierra, que al irse ya descubre
+   * la ruta en su sitio.
    */
-  const scrollToStage = useCallback(
-    (index: number) => {
-      const target = Math.max(0, (sectionTops.current[index] ?? 0) - insetRef.current);
-      scrollRef.current?.scrollTo({ y: target, animated: false });
-    },
+  const scrollToOffset = useCallback(
+    (y: number) => scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: false }),
     [scrollRef],
   );
 
-  return { scrollRef, onScroll, onSectionLayout, scrollToStage, current, measured };
+  return { scrollRef, onScroll, onSectionLayout, scrollToOffset, current, measured };
 }

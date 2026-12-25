@@ -7,6 +7,8 @@ import { FiguresListPage } from './FiguresListPage';
 import { FiguresPlayPage } from './FiguresPlayPage';
 import { FiguresPulsePage } from './FiguresPulsePage';
 import { FiguresWhatPage } from './FiguresWhatPage';
+import { MetersPage } from './MetersPage';
+import { MeterWhatPage } from './MeterWhatPage';
 import { NotesOctavePage } from './NotesOctavePage';
 import { NotesOrderPage } from './NotesOrderPage';
 import { NotesWhatPage } from './NotesWhatPage';
@@ -14,7 +16,9 @@ import { PulseWhatPage } from './PulseWhatPage';
 import { RestsListPage } from './RestsListPage';
 import { RestsPlayPage } from './RestsPlayPage';
 import { RestsWhatPage } from './RestsWhatPage';
+import { SixEightPage } from './SixEightPage';
 import { TempoWhatPage } from './TempoWhatPage';
+import { TimeSignaturePage } from './TimeSignaturePage';
 import { TiePage } from './TiePage';
 
 /**
@@ -26,8 +30,10 @@ export const THEORY_PAGES: Record<ModuleId, readonly ComponentType[]> = {
   notes: [NotesWhatPage, NotesOrderPage, NotesOctavePage],
   pulse: [PulseWhatPage, TempoWhatPage],
   figures: [FiguresWhatPage, FiguresListPage, FiguresPulsePage, FiguresPlayPage],
+  meter: [MeterWhatPage, TimeSignaturePage, MetersPage],
   rests: [RestsWhatPage, RestsListPage],
   prolongations: [DotPage, TiePage, RestsPlayPage],
+  sixEight: [SixEightPage],
   rhythmPatterns1: [],
   rhythmPatterns2: [],
 };

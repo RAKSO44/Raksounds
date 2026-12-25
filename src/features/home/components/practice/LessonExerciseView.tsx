@@ -4,6 +4,7 @@ import { ChoiceExerciseView } from './ChoiceExerciseView';
 import { ClipChoiceExerciseView } from './ClipChoiceExerciseView';
 import { FillBarExerciseView } from './FillBarExerciseView';
 import { PickExerciseView } from './PickExerciseView';
+import { PlaceBarsExerciseView } from './PlaceBarsExerciseView';
 import { SequenceExerciseView } from './SequenceExerciseView';
 import { TapExerciseView } from './TapExerciseView';
 import { TempoChoiceExerciseView } from './TempoChoiceExerciseView';
@@ -29,5 +30,7 @@ export function LessonExerciseView({ exercise, ...rest }: ExerciseViewProps<Less
       return <PickExerciseView exercise={exercise} {...rest} />;
     case 'fill-bar':
       return <FillBarExerciseView exercise={exercise} {...rest} />;
+    case 'place-bars':
+      return <PlaceBarsExerciseView exercise={exercise} {...rest} />;
   }
 }

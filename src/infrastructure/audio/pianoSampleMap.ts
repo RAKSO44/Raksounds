@@ -66,12 +66,3 @@ export const PIANO_SAMPLES: readonly PianoSample[] = [
 /** Rango reproducible: coincide con el banco, porque no hay transposición. */
 export const MIN_PLAYABLE_MIDI = PIANO_SAMPLES[0].midi;
 export const MAX_PLAYABLE_MIDI = PIANO_SAMPLES[PIANO_SAMPLES.length - 1].midi;
-
-/**
- * Muestra exacta de una altura MIDI, o `undefined` si está fuera del banco.
- * No hay "muestra más cercana": si la nota no existe, no se reproduce nada
- * (preferible a sonar desafinada).
- */
-export function sampleFor(midi: number): PianoSample | undefined {
-  return PIANO_SAMPLES.find((sample) => sample.midi === midi);
-}

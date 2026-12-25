@@ -11,23 +11,23 @@ llegar a lo complejo.
 
 ## Alcance ACTUAL (MVP) — léelo con atención
 
-Hay cuatro secciones construidas: **Home** ("Inicio": ruta de aprendizaje,
-con lección en los Módulos 1, 2 y 3, y teoría del 5 y el 6), **Librería**, **Ejercicios**
+Hay cuatro secciones construidas: **Home** ("Ruta de aprendizaje",
+con lección en los Módulos 1, 2, 3, 4 y 16 (6/8), y teoría del 5 y el 6), **Librería**, **Ejercicios**
 (auditivos y de entonación) y **Configuración** (ya no es pestaña: se abre
-desde el engranaje de la cabecera del Home, ruta `/settings`).
+desde el engranaje de la cabecera de Librería, ruta `/settings`).
 NO implementes todavía:
 
 - Autenticación ni base de datos (llegará después, probablemente con Supabase)
 - Contenido de los módulos del Home más allá de lo ya construido: se trabajan de uno en uno y
   solo cuando el usuario lo pida (`.claude/rules/roadmap.md`). En la ruta ya
-  aparecen los demás Módulos hasta el 26 (Etapas 1 a 4; la Introducción es la Etapa 0) como "Próximamente", solo con su
+  aparecen los demás Módulos hasta el 40 (Etapas 0 a 7) como "Próximamente" (neutros; su tarjeta se abre y el aviso sale al pulsar Teoría o Ejercicios), solo con su
   título y temario
 - La sección "Perfil" (logros, diamantes, desbloqueables)
-- Persistencia del progreso de los Ejercicios (rachas, historial de rondas):
-  hoy el resultado de una ronda se muestra y se descarta. El progreso de los
-  módulos del Home SÍ se guarda, en el dispositivo (MMKV)
-- Grabación de la voz a archivo (la entonación solo ESCUCHA en vivo: los
-  bloques del micrófono se analizan y se descartan)
+- Rachas, logros, ligas y pantallas de historial. La experiencia (XP) y cada
+  actividad terminada SÍ se guardan, en el dispositivo (MMKV), igual que el
+  progreso de los módulos del Home
+- Grabación de la voz a archivo (la última toma se guarda solo en MEMORIA,
+  para volver a oírla al corregir, y se descarta al continuar)
 
 Perfil existe como **placeholder** ("Próximamente"), solo para que la
 arquitectura ya lo contemple. Desde el 2026-12-09 su pestaña está **oculta**
@@ -42,10 +42,13 @@ tocarla y actualízalo cuando se tome una decisión nueva:
   que se estira hasta una tarjeta con Teoría y Ejercicios. **Nada se bloquea**:
   el progreso solo se indica en dorado. Decisiones pedagógicas en
   `docs/roadmap/etapa-0/modulos-1-2.md`.
+- **Experiencia** (`docs/features/experience.md`): cuánta XP da cada actividad y
+  de dónde viene. Base local con forma relacional, lista para Supabase
+  (`docs/base-de-datos/experiencia.md`).
 - **Librería** (`docs/features/library.md`): escalas y arpegios desde
   cualquiera de las 12 notas; cada nota es un botón que suena con piano real.
 - **Ejercicios** (`docs/features/exercises.md`): rondas auditivas (intervalo y
-  nota, 7 niveles) y de entonación (se canta y el micrófono califica sin
+  nota, 6 niveles) y de entonación (se canta y el micrófono califica sin
   importar la octava).
 
 ## Arquitectura — REGLA DE ORO
@@ -57,6 +60,7 @@ escalas) y debe ser 100% testeable con Jest sin emulador ni dispositivo.
 ```
 src/
   domain/          # TS puro: music-theory, ear-training, pitch, singing, lessons,
+                   #   experience (XP y sus tablas),
                    #   audio (solo interfaces)
   infrastructure/  # implementaciones nativas (audio, micrófono; .web.ts donde hace falta)
   features/        # home, library, exercises, settings, credits, profile (placeholder)

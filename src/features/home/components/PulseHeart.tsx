@@ -10,9 +10,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { PRESS_SLOP } from '@/shared/design-system';
+import { PRESS_SLOP, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, motion, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import { HeardBeat } from '../hooks/usePulseLoop';
 
@@ -83,7 +83,7 @@ export function PulseHeart({
     const peak = beat.accent ? controls.heartAccentScale : controls.heartBeatScale;
     scale.value = withSequence(
       withTiming(peak, { duration: motion.heartRise, easing: Easing.out(Easing.quad) }),
-      withTiming(1, { duration: motion.heartFall, easing: Easing.out(Easing.cubic) }),
+      withTiming(1, { duration: motion.heartFall, easing: easeOut }),
     );
   }, [beat, scale]);
 
@@ -110,7 +110,7 @@ export function PulseHeart({
       {bums.map((bum) => (
         <BumText key={bum.id} bum={bum} color={colors.heart} />
       ))}
-      <GestureDetector gesture={gesture}>
+      <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
         <Animated.View
           accessible
           accessibilityRole="button"
@@ -136,7 +136,7 @@ function BumText({ bum, color }: { bum: Bum; color: string }) {
   const progress = useSharedValue(0);
 
   useEffect(() => {
-    progress.value = withTiming(1, { duration: motion.bum, easing: Easing.out(Easing.cubic) });
+    progress.value = withTiming(1, { duration: motion.bum, easing: easeOut });
   }, [progress]);
 
   const style = useAnimatedStyle(() => ({

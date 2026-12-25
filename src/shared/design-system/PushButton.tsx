@@ -6,7 +6,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { hapticPressIn } from '@/shared/haptics';
 
-import { createPressGesture } from './pressGesture';
+import { createPressGesture, SCROLL_TOUCH_ACTION } from './pressGesture';
 import {
   controls,
   elevation,
@@ -25,7 +25,17 @@ export type PushButtonVariant = 'solid' | 'selectable';
  * el celeste secundario. El tono NO cambia la forma del botón, solo su color.
  */
 export type PushButtonTone =
-  'brand' | 'secondary' | 'success' | 'danger' | 'warning' | 'accent' | 'accentAlt';
+  | 'brand'
+  | 'secondary'
+  | 'success'
+  | 'danger'
+  | 'warning'
+  | 'accent'
+  | 'accentAlt'
+  | 'accentIndigo'
+  | 'accentCocoa'
+  | 'accentTangerine'
+  | 'accentCyan';
 
 /** Colores que aporta cada tono, resueltos desde el tema activo. */
 export interface ToneColors {
@@ -60,6 +70,8 @@ interface PushButtonProps {
    * que tendría el texto: así cambia con el estado igual que una etiqueta.
    */
   glyph?: (color: string) => ReactNode;
+  /** Algo al final de la fila (una flecha), con el color del texto secundario. */
+  trailing?: (color: string) => ReactNode;
   /** Se dispara al SOLTAR, solo si el gesto no se canceló (tap completo). */
   onPress?: () => void;
   /**
@@ -148,6 +160,7 @@ export function PushButton({
   sublabel,
   icon,
   glyph,
+  trailing,
   onPress,
   onPressIn,
   onPressOut,
@@ -247,7 +260,7 @@ export function PushButton({
         : colors.border;
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={gesture} touchAction={SCROLL_TOUCH_ACTION}>
       <View
         accessible
         accessibilityRole="button"
@@ -324,6 +337,7 @@ export function PushButton({
               )}
             </View>
           )}
+          {trailing?.(sublabelColor)}
         </Animated.View>
       </View>
     </GestureDetector>
@@ -368,6 +382,34 @@ const TONES: Record<PushButtonTone, (colors: ThemeColors) => ToneColors> = {
     lip: colors.accentShadow,
     tint: colors.accentTint,
     text: colors.accentText,
+    onFace: colors.textOnBrand,
+  }),
+  accentIndigo: (colors) => ({
+    face: colors.accentIndigo,
+    lip: colors.accentIndigoShadow,
+    tint: colors.accentIndigoTint,
+    text: colors.accentIndigoText,
+    onFace: colors.textOnBrand,
+  }),
+  accentCocoa: (colors) => ({
+    face: colors.accentCocoa,
+    lip: colors.accentCocoaShadow,
+    tint: colors.accentCocoaTint,
+    text: colors.accentCocoaText,
+    onFace: colors.textOnBrand,
+  }),
+  accentTangerine: (colors) => ({
+    face: colors.accentTangerine,
+    lip: colors.accentTangerineShadow,
+    tint: colors.accentTangerineTint,
+    text: colors.accentTangerineText,
+    onFace: colors.textOnBrand,
+  }),
+  accentCyan: (colors) => ({
+    face: colors.accentCyan,
+    lip: colors.accentCyanShadow,
+    tint: colors.accentCyanTint,
+    text: colors.accentCyanText,
     onFace: colors.textOnBrand,
   }),
   accentAlt: (colors) => ({

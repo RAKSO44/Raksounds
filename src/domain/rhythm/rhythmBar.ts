@@ -195,34 +195,33 @@ export function moveFigure(bar: RhythmBar, key: number, index: number): RhythmBa
 }
 
 /**
- * Dónde entra algo soltado en el punto `position` (en semicorcheas): delante
- * de la primera figura cuya mitad queda a la derecha del punto. Así soltar
- * sobre la primera mitad de una figura la empuja, y sobre la segunda entra
- * detrás de ella.
+ * Dónde entra algo cuyo borde izquierdo está en `start` (semicorcheas): el
+ * sitio cuyo comienzo queda más cerca. Así hace falta moverlo lo mismo hacia
+ * los dos lados (la mitad de la figura vecina) y el primer sitio siempre se
+ * alcanza. Medido con su centro, algo más largo que la primera figura nunca
+ * llegaba a ponerse delante de ella.
+ *
+ * Si ya se mostraba un sitio (`previous`), se queda en él hasta que otro esté
+ * más cerca por más de `margin` semicorcheas: con el dedo quieto en una
+ * frontera, la vista previa no salta de un lado a otro. Lo que venía fijo al
+ * principio de la barra no se corre: nada entra delante.
  */
-export function insertionIndex(bar: RhythmBar, position: number): number {
-  const spans = figureSpans(bar);
-  const index = spans.findIndex((span) => position < span.start + span.units / 2);
-  return index < 0 ? spans.length : index;
-}
-
-/**
- * Como `insertionIndex`, pero mientras se arrastra: si ya se mostraba un
- * sitio (`previous`), se queda en él hasta que el punto pase la mitad de la
- * figura vecina por más de `margin` semicorcheas. Así, con el dedo quieto
- * justo en una frontera, la vista previa no salta de un lado a otro.
- */
-export function stickyInsertionIndex(
+export function dropIndex(
   bar: RhythmBar,
-  position: number,
+  start: number,
   previous: number | null,
   margin: number,
 ): number {
-  const fresh = insertionIndex(bar, position);
   const spans = figureSpans(bar);
-  if (previous === null || previous === fresh || previous > spans.length) return fresh;
-  const middle = (index: number) => spans[index].start + spans[index].units / 2;
-  const low = previous === 0 ? -Infinity : middle(previous - 1) - margin;
-  const high = previous === spans.length ? Infinity : middle(previous) + margin;
-  return position >= low && position < high ? previous : fresh;
+  const starts = [...spans.map((span) => span.start), usedUnits(bar)];
+  const free = spans.findIndex((span) => !span.locked);
+  const first = free < 0 ? spans.length : free;
+  const distance = (index: number) => Math.abs(start - starts[index]);
+  let nearest = first;
+  for (let index = first + 1; index < starts.length; index += 1) {
+    if (distance(index) < distance(nearest)) nearest = index;
+  }
+  if (previous === null || previous < first || previous >= starts.length) return nearest;
+  // Pasar la frontera por `margin` acerca a un sitio y aleja del otro.
+  return distance(previous) - distance(nearest) <= 2 * margin ? previous : nearest;
 }

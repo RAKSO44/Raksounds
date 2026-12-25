@@ -21,18 +21,6 @@ export function CreditsScreen() {
       <Header title="Créditos" onBack={() => router.back()} />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <SectionCard icon="account-music" title="Creación de la app">
-          <View style={styles.block}>
-            <CreditLink
-              label="Oscar Alonso Cruzalegui Castillo"
-              url="mailto:oscarcruzaleguicastillo@gmail.com"
-            />
-            <Text style={[styles.body, { color: colors.textSecondary }]}>
-              Diseño, desarrollo y dirección musical de Raksound.
-            </Text>
-          </View>
-        </SectionCard>
-
         <SectionCard icon="message-text" title="Mensaje del autor">
           <View style={styles.block}>
             <Text style={[styles.body, { color: colors.textPrimary }]}>
@@ -62,6 +50,11 @@ export function CreditsScreen() {
               Las muestras fueron modificadas: se completó la escala cromática por resampleo, se
               subió su ganancia y se recortó su duración.
             </Text>
+            <Text style={[styles.body, { color: colors.textPrimary }]}>
+              Órgano que sostiene las figuras rítmicas, mezclado con el piano: Versilian Community
+              Sample Library, de Versilian Studios (CC0).
+            </Text>
+            <CreditLink label="Fuente original del órgano" url="https://github.com/sgossner/VCSL" />
             <Text style={[styles.body, { color: colors.textPrimary }]}>
               Efectos de sonido de los ejercicios: Pixabay.
             </Text>
