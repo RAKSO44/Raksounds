@@ -20,6 +20,7 @@ jest.mock('expo-router', () => ({
 const SUMMARY: RoundSummary = {
   total: 10,
   correctCount: 8,
+  correctedCount: 0,
   accuracy: 0.8,
   averageMs: 2400,
   averageReplays: 2.6,

@@ -26,7 +26,7 @@ export interface SecondaryAction {
 interface BottomActionBarProps {
   label: string;
   /**
-   * Acciones adicionales sobre la principal (p. ej. "Reintentar fallos"). Si
+   * Acciones adicionales sobre la principal (p. ej. "Repasar fallos"). Si
    * son varias comparten fila, a partes iguales: sus textos deben ser cortos.
    */
   secondary?: readonly SecondaryAction[];

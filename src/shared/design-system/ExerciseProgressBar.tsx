@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { controls, easeOut, motion, radii, spacing, useTheme } from '@/shared/theme';
 
 interface ExerciseProgressBarProps {
-  /** Ejercicios ya respondidos. */
+  /** Ejercicios ya superados (`useRoundProgress`). */
   completed: number;
   total: number;
 }
@@ -36,6 +36,7 @@ export function ExerciseProgressBar({ completed, total }: ExerciseProgressBarPro
 
   return (
     <View
+      accessible
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: total, now: completed }}
       style={[styles.track, { backgroundColor: colors.progressTrack }]}

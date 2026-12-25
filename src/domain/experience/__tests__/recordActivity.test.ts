@@ -75,24 +75,45 @@ describe('puntos de la ruta', () => {
   });
 });
 
-describe('práctica única y "Reintentar fallos"', () => {
+describe('práctica y "Repasar fallos"', () => {
   it('sin aprobar da 5; al aprobar en el reintento se completa hasta 15 más correcciones', () => {
     const user = player();
     expect(user.do(notes, score(9, 15))).toEqual({ Base: 5 });
-    expect(user.do(notes, score(2, 6, { retry: { passed: false } }))).toEqual({ Correccion: 2 });
-    expect(user.do(notes, score(4, 4, { retry: { passed: true } }))).toEqual({
+    expect(user.do(notes, score(2, 6, { retry: { passed: false, recovered: 2 } }))).toEqual({
+      Correccion: 2,
+    });
+    expect(user.do(notes, score(4, 4, { retry: { passed: true, recovered: 4 } }))).toEqual({
       PrimeraVez: 10,
       Correccion: 2,
     });
     // Ya completada: un intento nuevo es un repaso, y su reintento no paga.
     expect(user.do(notes, score(14, 15))).toEqual({ Base: 5 });
-    expect(user.do(notes, score(1, 1, { retry: { passed: true } }))).toEqual({});
+    expect(user.do(notes, score(1, 1, { retry: { passed: true, recovered: 1 } }))).toEqual({});
+  });
+
+  it('una lección con muchos fallos sin resolver no cobra la primera vez hasta su repaso', () => {
+    const user = player();
+    expect(user.do(lesson1, score(6, 12, { corrected: 1 }))).toEqual({ Base: 5, Correccion: 1 });
+    expect(user.do(lesson1, score(5, 6, { retry: { passed: true, recovered: 5 } }))).toEqual({
+      PrimeraVez: 10,
+      Correccion: 3,
+    });
+  });
+
+  it('repasar la mixta solo paga las correcciones: no tiene primera vez', () => {
+    const user = player();
+    user.do(mixed, score(12, 15));
+    expect(user.do(mixed, score(3, 3, { retry: { passed: true, recovered: 3 } }))).toEqual({
+      Correccion: 1,
+    });
   });
 
   it('aprobada a la primera, el reintento solo paga la corrección que cabe en el tope', () => {
     const user = player();
     expect(user.do(notes, score(12, 15))).toEqual({ Base: 5, PrimeraVez: 10, Precision: 3 });
-    expect(user.do(notes, score(3, 3, { retry: { passed: true } }))).toEqual({ Correccion: 1 });
+    expect(user.do(notes, score(3, 3, { retry: { passed: true, recovered: 3 } }))).toEqual({
+      Correccion: 1,
+    });
   });
 });
 

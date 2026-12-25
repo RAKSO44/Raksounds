@@ -9,19 +9,21 @@ import {
   progressOf,
   ProgressMap,
   recordPractice,
-  recordRetry,
+  recordReview,
   recordSet,
+  SetAttempt,
 } from '@/domain/lessons';
 import { mmkvStorage } from '@/shared/settings';
 
 interface LessonProgressState {
   modules: ProgressMap;
   completeTheory: (id: ModuleId) => void;
-  recordPractice: (id: ModuleId, score: number) => void;
-  /** Cierra un intento con sus fallos recuperados (`score` = total). */
-  recordRetry: (id: ModuleId, score: number) => void;
+  /** `score`: aciertos a la primera; `solved`: con los corregidos. */
+  recordPractice: (id: ModuleId, score: number, solved: number) => void;
+  /** Suma a un intento lo resuelto al repasar sus fallos (`solved` = total). */
+  recordReview: (id: ModuleId, solved: number) => void;
   /** Una lección terminada, en los módulos cuya práctica se divide en varias. */
-  recordSet: (id: ModuleId, set: PracticeSetId) => void;
+  recordSet: (id: ModuleId, set: PracticeSetId, attempt: SetAttempt) => void;
 }
 
 /**
@@ -44,7 +46,7 @@ export const useLessonProgressStore = create<LessonProgressState>()(
             [id]: completeTheory(progressOf(state.modules, id), new Date().toISOString()),
           },
         })),
-      recordPractice: (id, score) =>
+      recordPractice: (id, score, solved) =>
         set((state) => ({
           modules: {
             ...state.modules,
@@ -53,22 +55,23 @@ export const useLessonProgressStore = create<LessonProgressState>()(
               score,
               practiceLength(id),
               new Date().toISOString(),
+              solved,
             ),
           },
         })),
-      recordRetry: (id, score) =>
+      recordReview: (id, solved) =>
         set((state) => ({
           modules: {
             ...state.modules,
-            [id]: recordRetry(
+            [id]: recordReview(
               progressOf(state.modules, id),
-              score,
+              solved,
               practiceLength(id),
               new Date().toISOString(),
             ),
           },
         })),
-      recordSet: (id, practiceSet) =>
+      recordSet: (id, practiceSet, attempt) =>
         set((state) => ({
           modules: {
             ...state.modules,
@@ -77,6 +80,7 @@ export const useLessonProgressStore = create<LessonProgressState>()(
               id,
               practiceSet,
               new Date().toISOString(),
+              attempt,
             ),
           },
         })),

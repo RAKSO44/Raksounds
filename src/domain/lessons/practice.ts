@@ -47,19 +47,6 @@ export function hasPractice(id: ModuleId): boolean {
   return practiceLength(id) > 0;
 }
 
-/**
- * "Reintentar fallos": solo las posiciones que se fallaron, pero NUEVAS (otra
- * semilla da otra nota marcada, otra fila…). Se repite el tipo de ejercicio,
- * no la respuesta que ya se vio en la corrección.
- */
-export function generateRetry(
-  id: ModuleId,
-  seed: number,
-  positions: readonly number[],
-): LessonExercise[] {
-  return generatePractice(id, seed).filter((exercise) => positions.includes(exercise.position));
-}
-
 /** Lo que distingue a un ejercicio de otro, sin contar el orden de sus opciones. */
 function exerciseKey(exercise: LessonExercise): string {
   return JSON.stringify([
@@ -80,13 +67,13 @@ function exerciseKey(exercise: LessonExercise): string {
 const VARIANT_TRIES = 20;
 
 /**
- * Otra versión de un ejercicio fallado, para repetirlo al final de la lección:
- * misma posición y misma mecánica, con otra pregunta siempre que la haya
- * (alguno, como "¿Cuál de estas es la negra?", solo tiene una).
+ * Otra versión de un ejercicio fallado, para el repaso del final: misma posición
+ * y misma mecánica, con otra pregunta siempre que la haya (alguno, como "¿Cuál de
+ * estas es la negra?", solo tiene una).
  */
 export function generateVariant(
   id: ModuleId,
-  set: PracticeSetId,
+  set: PracticeSetId | null,
   failed: LessonExercise,
   seed: number,
 ): LessonExercise {
@@ -96,6 +83,35 @@ export function generateVariant(
     if (exerciseKey(variant) !== exerciseKey(failed)) break;
   }
   return variant;
+}
+
+/** Separa las semillas de dos ejercicios del repaso (cada una prueba varias seguidas). */
+const REVIEW_SEED_STEP = 1000;
+
+export interface ReviewOptions {
+  readonly id: ModuleId;
+  readonly set: PracticeSetId | null;
+  /** La semilla del intento que se repasa. */
+  readonly from: number;
+  /** Las posiciones que se fallaron. */
+  readonly positions: readonly number[];
+  readonly seed: number;
+}
+
+/**
+ * "Repasar fallos": solo las posiciones que se fallaron, pero NUEVAS. Se repite
+ * el tipo de ejercicio, no la respuesta que ya se vio en la corrección.
+ */
+export function generateReview({
+  id,
+  set,
+  from,
+  positions,
+  seed,
+}: ReviewOptions): LessonExercise[] {
+  return generatePractice(id, from, set)
+    .filter(({ position }) => positions.includes(position))
+    .map((failed) => generateVariant(id, set, failed, seed + failed.position * REVIEW_SEED_STEP));
 }
 
 /**

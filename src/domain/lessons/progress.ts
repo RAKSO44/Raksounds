@@ -14,7 +14,11 @@ import { ModuleId } from './stages';
  */
 export const PRACTICE_PASS_RATIO = 0.8;
 
-/** Aciertos mínimos para completar una práctica de `total` ejercicios. */
+/**
+ * Ejercicios que hay que resolver para completar una práctica o una lección de
+ * `total`. Cuenta lo acertado a la primera y lo corregido, en el momento o en el
+ * repaso final (2026-12-25).
+ */
 export function practicePassScore(total: number): number {
   return Math.ceil(total * PRACTICE_PASS_RATIO);
 }
@@ -51,8 +55,8 @@ export function progressOf(map: ProgressMap, id: ModuleId): ModuleProgress {
   return map[id] ?? EMPTY_PROGRESS;
 }
 
-export function isPracticePassed(score: number, total: number): boolean {
-  return score >= practicePassScore(total);
+export function isPracticePassed(solved: number, total: number): boolean {
+  return solved >= practicePassScore(total);
 }
 
 /** Marca la teoría como completada. Repasarla conserva la fecha original. */
@@ -62,21 +66,19 @@ export function completeTheory(progress: ModuleProgress, at: string): ModuleProg
 }
 
 /**
- * Registra un "Reintentar fallos": NO es un intento nuevo, es terminar el
- * mismo. `score` ya es el total del intento (aciertos de antes + los
- * recuperados), así que puede completar la práctica.
+ * Registra un "Repasar fallos": NO es un intento nuevo, es terminar el mismo.
+ * `solved` son todos los resueltos del intento, con los del repaso, así que
+ * puede completar la práctica. Los aciertos a la primera no cambian.
  */
-export function recordRetry(
+export function recordReview(
   progress: ModuleProgress,
-  score: number,
+  solved: number,
   total: number,
   at: string,
 ): ModuleProgress {
-  const passed = isPracticePassed(score, total);
+  const passed = isPracticePassed(solved, total);
   return {
     ...progress,
-    lastScore: score,
-    bestScore: Math.max(progress.bestScore ?? 0, score),
     practiceCompleted: progress.practiceCompleted || passed,
     practiceCompletedAt: progress.practiceCompletedAt ?? (passed ? at : null),
   };
@@ -84,15 +86,17 @@ export function recordRetry(
 
 /**
  * Registra un intento terminado. Un intento peor que uno anterior NUNCA quita
- * el completado: repetir es para practicar, no un riesgo.
+ * el completado: repetir es para practicar, no un riesgo. `score` son los
+ * aciertos a la primera; `solved` suma los corregidos, y es lo que completa.
  */
 export function recordPractice(
   progress: ModuleProgress,
   score: number,
   total: number,
   at: string,
+  solved = score,
 ): ModuleProgress {
-  const passed = isPracticePassed(score, total);
+  const passed = isPracticePassed(solved, total);
   return {
     ...progress,
     attempts: progress.attempts + 1,
@@ -125,19 +129,26 @@ export function nextPracticeSet(progress: ModuleProgress, id: ModuleId): Practic
   return practiceSets(id).find((set) => !isSetCompleted(progress, set.id))?.id ?? null;
 }
 
+export interface SetAttempt {
+  /** Se resolvió lo necesario para completarla (`isPracticePassed`). */
+  readonly passed: boolean;
+  /** Es el repaso de los fallos de un intento, no uno nuevo. */
+  readonly review: boolean;
+}
+
 /**
- * Registra una lección terminada. No hay nota mínima: los fallos se repiten
- * hasta acertarlos, así que terminarla es completarla. Con la última, se
- * completa la práctica del módulo.
+ * Registra una lección terminada. Con la última que se completa, queda
+ * completada la práctica del módulo. La mixta no completa nada.
  */
 export function recordSet(
   progress: ModuleProgress,
   id: ModuleId,
   set: PracticeSetId,
   at: string,
+  { passed, review }: SetAttempt = { passed: true, review: false },
 ): ModuleProgress {
-  const attempts = progress.attempts + 1;
-  if (set === 'mixed') return { ...progress, attempts };
+  const attempts = progress.attempts + (review ? 0 : 1);
+  if (set === 'mixed' || !passed) return { ...progress, attempts };
   const completedSets = [...new Set([...(progress.completedSets ?? []), set])];
   const all = practiceLessons(id).every((lesson) => completedSets.includes(lesson.id));
   return {

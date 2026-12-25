@@ -21,7 +21,7 @@ import {
   rhythmClip,
 } from '../figureTheory';
 import { firstSequenceError, isAnswerCorrect } from '../exercise';
-import { generatePractice, generateRetry } from '../practice';
+import { generatePractice, generateReview } from '../practice';
 import {
   nextNoteIndex,
   NOTE_LETTERS,
@@ -37,7 +37,7 @@ import {
   EMPTY_PROGRESS,
   practicePassScore,
   recordPractice,
-  recordRetry,
+  recordReview,
   recordSet,
   lessonCompletion,
   isSetCompleted,
@@ -248,22 +248,36 @@ describe('progreso', () => {
     });
   });
 
-  it('reintentar fallos termina el mismo intento: no suma intentos y puede completar', () => {
+  it('repasar fallos termina el mismo intento: no suma intentos y puede completar', () => {
     const first = recordPractice(EMPTY_PROGRESS, 10, 15, at);
-    const retried = recordRetry(first, 15, 15, later);
-    expect(retried).toMatchObject({
+    const reviewed = recordReview(first, 15, 15, later);
+    expect(reviewed).toMatchObject({
       attempts: 1,
-      lastScore: 15,
-      bestScore: 15,
+      // Lo repasado no cambia los aciertos a la primera.
+      lastScore: 10,
+      bestScore: 10,
       practiceCompleted: true,
       practiceCompletedAt: later,
     });
   });
 
-  it('reintentar fallos genera solo esas posiciones, con ejercicios nuevos', () => {
-    const retry = generateRetry('notes', 99, [2, 9, 15]);
-    expect(retry.map((exercise) => exercise.position)).toEqual([2, 9, 15]);
-    expect(retry.map((exercise) => exercise.mechanic)).toEqual(['choice', 'sequence', 'pick']);
+  it('lo corregido en el momento cuenta para completar, pero no como acierto', () => {
+    const progress = recordPractice(EMPTY_PROGRESS, 9, 15, at, 12);
+    expect(progress).toMatchObject({ practiceCompleted: true, bestScore: 9 });
+  });
+
+  it('repasar fallos trae solo esas posiciones, con otras preguntas', () => {
+    for (let from = 1; from <= 40; from += 1) {
+      const original = generatePractice('figures', from, 'mixed');
+      const positions = [2, 9, 13];
+      const review = generateReview({ id: 'figures', set: 'mixed', from, positions, seed: from });
+      expect(review.map((exercise) => exercise.position)).toEqual(positions);
+      for (const exercise of review) {
+        const failed = original[exercise.position - 1];
+        expect(exercise.mechanic).toBe(failed.mechanic);
+        expect(exercise).not.toEqual(failed);
+      }
+    }
   });
 
   it('11/15 no completa la práctica; 12/15 sí', () => {
@@ -520,6 +534,18 @@ describe('progreso por lecciones (Módulo 3)', () => {
     expect(lessonCompletion(progress, 'figures')).toEqual([false, true, false]);
     expect(progress.attempts).toBe(2);
     expect(nextPracticeSet(progress, 'figures')).toBe('lesson1');
+  });
+
+  it('una lección con demasiados fallos sin resolver no se completa; su repaso sí puede', () => {
+    const first = recordSet(EMPTY_PROGRESS, 'figures', 'lesson1', at, {
+      passed: false,
+      review: false,
+    });
+    expect(isSetCompleted(first, 'lesson1')).toBe(false);
+    expect(first.attempts).toBe(1);
+    const reviewed = recordSet(first, 'figures', 'lesson1', at, { passed: true, review: true });
+    expect(isSetCompleted(reviewed, 'lesson1')).toBe(true);
+    expect(reviewed.attempts).toBe(1);
   });
 
   it('la práctica mixta no completa nada por sí sola', () => {

@@ -36,30 +36,31 @@ const renderScreen = (params: Record<string, string>) => {
 };
 
 describe('PracticeResultScreen', () => {
-  it('con fallos ofrece reintentarlos: solo esas posiciones, sumando a lo que ya tenía', async () => {
+  it('repasar trae todos los fallos, también los ya corregidos', async () => {
     const user = userEvent.setup();
-    await renderScreen({ module: 'notes', score: '12', failed: '2,9,15' });
+    const params = { module: 'notes', score: '12', failed: '2,9,15', pending: '9', from: '77' };
+    await renderScreen(params);
 
-    expect(screen.getByText('12/15')).toBeTruthy();
-    expect(screen.queryByLabelText('Volver a practicar')).toBeNull();
-    await user.press(screen.getByRole('button', { name: 'Reintentar fallos' }));
+    expect(screen.getByText('14/15')).toBeTruthy();
+    expect(screen.getByText('Resueltos')).toBeTruthy();
+    await user.press(screen.getByRole('button', { name: 'Repasar 3 fallos' }));
 
     expect(mockReplace).toHaveBeenCalledWith({
       pathname: '/lesson/practice',
-      params: { module: 'notes', retry: '2,9,15', base: '12' },
+      params: { module: 'notes', review: '2,9,15', pending: '9', score: '12', from: '77' },
     });
   });
 
-  it('sin fallos no hay nada que reintentar', async () => {
-    await renderScreen({ module: 'notes', score: '15', failed: '' });
-    expect(screen.queryByRole('button', { name: 'Reintentar fallos' })).toBeNull();
+  it('sin fallos no hay nada que repasar', async () => {
+    await renderScreen({ module: 'notes', score: '15', failed: '', pending: '' });
+    expect(screen.queryByRole('button', { name: /^Repasar/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeTruthy();
   });
 
-  it('al volver del reintento suma lo recuperado: +3 y sube de 12 a 15', async () => {
+  it('al volver del repaso suma lo recuperado: +3 y sube de 12 a 15', async () => {
     jest.useFakeTimers();
     try {
-      await renderScreen({ module: 'notes', score: '15', gained: '3', failed: '' });
+      await renderScreen({ module: 'notes', score: '12', gained: '3', failed: '', pending: '' });
       expect(screen.getByText('+3')).toBeTruthy();
       expect(screen.getByText('12/15')).toBeTruthy();
       await act(async () => {
@@ -71,12 +72,20 @@ describe('PracticeResultScreen', () => {
     }
   });
 
-  it('una lección siempre queda completada: aciertos a la primera y sin reintento', async () => {
-    await renderScreen({ module: 'figures', set: 'lesson2', score: '5' });
-    expect(screen.getByText('5/12')).toBeTruthy();
-    expect(screen.getByText('A la primera')).toBeTruthy();
+  it('una lección corregida queda completada, y su repaso vuelve a la misma lección', async () => {
+    const user = userEvent.setup();
+    await renderScreen({ module: 'figures', set: 'lesson2', score: '10', failed: '3,4' });
+    expect(screen.getByText('12/12')).toBeTruthy();
     expect(screen.getByText('¡Lección 2 completada!')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Reintentar fallos' })).toBeNull();
+    await user.press(screen.getByRole('button', { name: 'Repasar 2 fallos' }));
+    expect(mockReplace.mock.calls[0][0].params).toMatchObject({ set: 'lesson2', review: '3,4' });
+  });
+
+  it('una lección con muchos fallos sin resolver dice cuánto falta', async () => {
+    const pending = '1,2,3,4,5';
+    await renderScreen({ module: 'figures', set: 'lesson2', score: '7', failed: pending, pending });
+    expect(screen.getByText('Sigue practicando')).toBeTruthy();
+    expect(screen.getByText(/^Resuelve 10 de 12 para completar la lección/)).toBeTruthy();
   });
 
   it('muestra la experiencia de esa actividad junto a las cifras', async () => {

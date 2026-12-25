@@ -7,7 +7,7 @@ function record(
   elapsedMs: number,
   replayCount = 0,
 ): AnswerRecord {
-  return { kind: 'interval', answer, chosen, elapsedMs, replayCount };
+  return { kind: 'interval', answer, chosen, elapsedMs, replayCount, corrected: false };
 }
 
 describe('countReplays', () => {
@@ -38,6 +38,14 @@ describe('summarizeRound', () => {
     expect(summary.correctCount).toBe(2);
     expect(summary.accuracy).toBeCloseTo(2 / 3);
     expect(summary.averageMs).toBe(2000);
+  });
+
+  it('lo corregido al reintentar se cuenta aparte y no cambia la nota', () => {
+    const summary = summarizeRound([
+      { ...record('M3', 'm3', 1000), corrected: true },
+      record('P5', 'P5', 1000),
+    ]);
+    expect(summary).toMatchObject({ correctCount: 1, correctedCount: 1, accuracy: 0.5 });
   });
 
   it('lista los intervalos fallados sin repetir y en orden de aparición', () => {

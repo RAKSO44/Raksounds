@@ -13,6 +13,7 @@ import {
   SingingSummary,
   summarizeSingingRound,
 } from '@/domain/singing';
+import { useRoundProgress } from '@/shared/design-system';
 import { hapticError, hapticSuccess } from '@/shared/haptics';
 
 import { useSoundEffects } from './useSoundEffects';
@@ -32,6 +33,8 @@ export interface SingingRound {
   exercise: SingingExercise | null;
   index: number;
   total: number;
+  /** Ejercicios ya superados, para la barra. */
+  completed: number;
   phase: SingingPhase;
   /** Solo tiene valor en `revealed`. */
   evaluation: SingingEvaluation | null;
@@ -64,6 +67,7 @@ export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): Sin
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<SingingPhase>('answering');
   const [evaluation, setEvaluation] = useState<SingingEvaluation | null>(null);
+  const [corrected, setCorrected] = useState(false);
   const [summary, setSummary] = useState<SingingSummary | null>(null);
 
   const records = useRef<SingingRecord[]>([]);
@@ -75,6 +79,12 @@ export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): Sin
   }, [index]);
 
   const exercise = exercises[index] ?? null;
+  // Un "casi" también mueve la barra: dio con la nota y suena a acierto.
+  const { completed, finish } = useRoundProgress({
+    index,
+    total: exercises.length,
+    solved: corrected || (evaluation !== null && singingScore(evaluation.verdict) > 0),
+  });
 
   const registerListen = useCallback((key: string) => {
     listened.current.push(key);
@@ -113,6 +123,7 @@ export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): Sin
     const last = records.current.length - 1;
     if (phase !== 'revealed' || last < 0) return;
     records.current[last] = { ...records.current[last], corrected: true };
+    setCorrected(true);
     hapticSuccess();
     playEffect('success');
   }, [phase, playEffect]);
@@ -121,20 +132,24 @@ export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): Sin
     if (phase !== 'revealed') return;
 
     if (index + 1 >= exercises.length) {
-      setSummary(summarizeSingingRound(records.current));
-      setPhase('summary');
+      finish(() => {
+        setSummary(summarizeSingingRound(records.current));
+        setPhase('summary');
+      });
       return;
     }
 
     setIndex(index + 1);
     setEvaluation(null);
+    setCorrected(false);
     setPhase('answering');
-  }, [phase, index, exercises.length]);
+  }, [phase, index, exercises.length, finish]);
 
   return {
     exercise: phase === 'summary' ? null : exercise,
     index,
     total: exercises.length,
+    completed,
     phase,
     evaluation,
     summary,

@@ -11,6 +11,7 @@ import {
   RoundSummary,
   summarizeRound,
 } from '@/domain/ear-training';
+import { useRoundProgress, useSkipGuard } from '@/shared/design-system';
 import { hapticError, hapticSuccess } from '@/shared/haptics';
 
 import { useSoundEffects } from './useSoundEffects';
@@ -33,6 +34,10 @@ export interface ExerciseRound {
   phase: RoundPhase;
   /** Opción marcada por el usuario; `null` mientras no elija ninguna. */
   selected: IntervalId | null;
+  /** Vez que se intenta el ejercicio en curso (0 = la primera). */
+  attempt: number;
+  /** Ejercicios ya superados, para la barra. */
+  completed: number;
   /** Solo tiene valor en `revealed`. */
   isCorrect: boolean | null;
   /** Solo tiene valor en `summary`. */
@@ -46,7 +51,9 @@ export interface ExerciseRound {
   registerListen: (key: string) => void;
   /** Corrige la respuesta elegida. No hace nada sin selección. */
   confirm: () => void;
-  /** Pasa al siguiente ejercicio o, si era el último, al resumen. */
+  /** Vuelve a intentar el fallado, sin límite. No cambia la nota. */
+  retry: () => void;
+  /** Pasa al siguiente (también a mitad de un reintento) o, si era el último, al resumen. */
   advance: () => void;
 }
 
@@ -60,9 +67,11 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
   // por un repintado. `Math.random` entra aquí, en la capa de composición, para
   // que el generador del dominio siga siendo puro.
   const [exercises] = useState(() => createRound({ kind, level, random: Math.random }));
+  const skipGuard = useSkipGuard();
   const playEffect = useSoundEffects();
 
   const [index, setIndex] = useState(0);
+  const [attempt, setAttempt] = useState(0);
   const [phase, setPhase] = useState<RoundPhase>('answering');
   const [selected, setSelected] = useState<IntervalId | null>(null);
   const [summary, setSummary] = useState<RoundSummary | null>(null);
@@ -85,6 +94,11 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
 
   const exercise = exercises[index] ?? null;
   const isCorrect = phase === 'revealed' && exercise !== null ? selected === exercise.answer : null;
+  const { completed, ending, finish } = useRoundProgress({
+    index,
+    total: exercises.length,
+    solved: isCorrect === true,
+  });
 
   const select = useCallback(
     (interval: IntervalId) => {
@@ -100,15 +114,22 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
   }, []);
 
   const confirm = useCallback(() => {
-    if (phase !== 'answering' || selected === null || exercise === null) return;
+    if (phase !== 'answering' || selected === null || exercise === null || ending) return;
 
-    answers.current.push({
-      kind: exercise.kind,
-      answer: exercise.answer,
-      chosen: selected,
-      elapsedMs: Date.now() - startedAt.current,
-      replayCount: countReplays(listened.current),
-    });
+    // La nota, el tiempo y las repeticiones son los del primer intento.
+    if (attempt === 0) {
+      answers.current.push({
+        kind: exercise.kind,
+        answer: exercise.answer,
+        chosen: selected,
+        elapsedMs: Date.now() - startedAt.current,
+        replayCount: countReplays(listened.current),
+        corrected: false,
+      });
+    } else if (selected === exercise.answer) {
+      const last = answers.current.length - 1;
+      answers.current[last] = { ...answers.current[last], corrected: true };
+    }
 
     if (selected === exercise.answer) {
       hapticSuccess();
@@ -119,26 +140,45 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
     }
 
     setPhase('revealed');
-  }, [phase, selected, exercise, playEffect]);
+  }, [phase, selected, exercise, attempt, ending, playEffect]);
+
+  const retry = useCallback(() => {
+    if (isCorrect !== false || ending) return;
+    skipGuard.arm();
+    setAttempt(attempt + 1);
+    setSelected(null);
+    setPhase('answering');
+  }, [isCorrect, ending, attempt, skipGuard]);
 
   const advance = useCallback(() => {
-    if (phase !== 'revealed') return;
+    // Sin responder solo se puede dejar atrás un reintento.
+    if (
+      ending ||
+      phase === 'summary' ||
+      (phase === 'answering' && (attempt === 0 || skipGuard.isArmed()))
+    )
+      return;
 
     if (index + 1 >= exercises.length) {
-      setSummary(summarizeRound(answers.current));
-      setPhase('summary');
+      finish(() => {
+        setSummary(summarizeRound(answers.current));
+        setPhase('summary');
+      });
       return;
     }
 
     setIndex(index + 1);
+    setAttempt(0);
     setSelected(null);
     setPhase('answering');
-  }, [phase, index, exercises.length]);
+  }, [phase, ending, attempt, index, exercises.length, finish, skipGuard]);
 
   return {
     exercise: phase === 'summary' ? null : exercise,
     index,
     total: exercises.length,
+    attempt,
+    completed,
     phase,
     selected,
     isCorrect,
@@ -146,6 +186,7 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
     select,
     registerListen,
     confirm,
+    retry,
     advance,
   };
 }

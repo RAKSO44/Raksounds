@@ -49,7 +49,7 @@ export interface ActividadRealizadaRow extends Auditoria {
   /** UUID creado en el dispositivo: evita duplicar la fila al sincronizarla. */
   readonly IdentificadorLocal: string;
   readonly IdActividad: number;
-  /** "Reintentar fallos": continúa el intento anterior, no es uno nuevo. */
+  /** "Repasar fallos": continúa el intento anterior, no es uno nuevo. */
   readonly EsReintento: boolean;
   readonly TotalEjercicio: number;
   /** Aciertos a la primera (en un reintento, los fallos recuperados). */

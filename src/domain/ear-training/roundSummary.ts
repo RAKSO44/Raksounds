@@ -20,11 +20,16 @@ export interface AnswerRecord {
    * mide este número es cuánto hubo que insistir.
    */
   readonly replayCount: number;
+  /** Se falló y se acertó al reintentar. No cambia la nota. */
+  readonly corrected: boolean;
 }
 
 export interface RoundSummary {
   readonly total: number;
+  /** Aciertos a la primera. */
   readonly correctCount: number;
+  /** Fallos acertados al reintentar. */
+  readonly correctedCount: number;
   /** Proporción de aciertos en [0, 1]. Con 0 respuestas es 0. */
   readonly accuracy: number;
   /** Tiempo medio por pregunta en ms. Con 0 respuestas es 0. */
@@ -87,6 +92,7 @@ export function summarizeRound(answers: readonly AnswerRecord[]): RoundSummary {
   return {
     total,
     correctCount,
+    correctedCount: answers.filter((record) => record.corrected).length,
     accuracy: total === 0 ? 0 : correctCount / total,
     averageMs: total === 0 ? 0 : totalMs / total,
     averageReplays: total === 0 ? 0 : totalReplays / total,

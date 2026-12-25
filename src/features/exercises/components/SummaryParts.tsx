@@ -81,3 +81,8 @@ const styles = StyleSheet.create({
     ...typography.chip,
   },
 });
+
+/** Lo corregido al reintentar, en su propia línea: no cambia la nota. */
+export function correctedLabel(count: number): string {
+  return count > 0 ? `\nCorregidas al reintentar: ${count}` : '';
+}

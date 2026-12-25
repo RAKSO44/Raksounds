@@ -315,6 +315,10 @@ export const motion = {
   shake: 50,
   /** Avance de la barra de progreso de la ronda. */
   progress: 260,
+  /** Cuánto se ve la barra ya llena antes de pasar al resultado. */
+  progressHold: 160,
+  /** Un segundo toque antes de esto es un doble toque, no otra decisión. */
+  doubleTap: 350,
   /**
    * El detalle de una figura cambia a otra: la porción de la pizza gira hasta
    * su tamaño nuevo, la barra se acomoda y el recuadro cambia de alto.
@@ -356,7 +360,7 @@ export const motion = {
   statusChange: 520,
   /** Destello que cruza el nodo tras ese cambio. */
   shine: 700,
-  /** Pausa antes de que el resultado sume lo recuperado en "Reintentar fallos". */
+  /** Pausa antes de que el resultado sume lo recuperado en "Repasar fallos". */
   scoreGainDelay: 600,
   /** Cada paso del contador del resultado al sumar lo recuperado (+1). */
   scoreTick: 140,

@@ -7,10 +7,11 @@ import { ActividadRealizadaRow, ExperienceDatabase } from './tables';
 export interface ActivityResult extends AttemptScore {
   readonly durationMs: number;
   /**
-   * Solo en "Reintentar fallos": si, sumando lo recuperado, la práctica queda
-   * completada. Los demás campos son los del reintento.
+   * Solo en "Repasar fallos": si, sumando lo recuperado, la práctica queda
+   * completada, y cuántos fallos sin corregir se resolvieron. Los demás campos
+   * son los del repaso.
    */
-  readonly retry?: { readonly passed: boolean };
+  readonly retry?: { readonly passed: boolean; readonly recovered: number };
 }
 
 /** Lo que no puede salir del dominio: el reloj y el identificador al azar. */
@@ -63,8 +64,9 @@ function awardsFor(
     previous.findLastIndex((row) => !row.EsReintento),
   );
   return xpForRetry({
-    recovered: result.correct,
-    passed: result.retry.passed,
+    recovered: result.retry.recovered,
+    // La mixta no se completa: no tiene primera vez.
+    passed: result.retry.passed && !(ref.type === 'practice' && ref.set === 'mixed'),
     wasReview: paidPoints(database, previous.slice(0, start), ['PrimeraVez']) > 0,
     firstTimePaid,
     bonusPaid: paidPoints(database, previous.slice(start), ['Precision', 'Correccion']),

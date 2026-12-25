@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { render, screen, userEvent } from '@testing-library/react-native';
+import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useSettingsStore } from '@/shared/settings';
@@ -157,6 +157,61 @@ describe('ExerciseRoundScreen — identificación de intervalo', () => {
     expect(screen.getByText('Continuar')).toBeOnTheScreen();
   });
 
+  it('un fallo se puede reintentar ahí mismo, y la barra avanza al acertar', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    const bar = () => screen.getByRole('progressbar').props.accessibilityValue;
+
+    await user.press(screen.getByText(WRONG));
+    await user.press(screen.getByText('Confirmar'));
+    expect(bar()).toMatchObject({ now: 0, max: 10 });
+    await user.press(screen.getByText('Reintentar'));
+    // Vuelve a estar oculto lo que había que adivinar.
+    expect(screen.getByText('?')).toBeOnTheScreen();
+    expect(screen.getByText('Saltar')).toBeOnTheScreen();
+
+    await user.press(screen.getByText(ANSWER));
+    await user.press(screen.getByText('Confirmar'));
+    expect(screen.getByText('¡Correcto!')).toBeOnTheScreen();
+    expect(screen.queryByText('Reintentar')).toBeNull();
+    expect(bar()).toMatchObject({ now: 1 });
+  });
+
+  it('un reintento se puede saltar', async () => {
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByText(WRONG));
+    await user.press(screen.getByText('Confirmar'));
+    await user.press(screen.getByText('Reintentar'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 400)));
+    await user.press(screen.getByText('Saltar'));
+    expect(screen.queryByText('Saltar')).toBeNull();
+    expect(screen.getByRole('progressbar').props.accessibilityValue).toMatchObject({ now: 1 });
+  });
+
+  it(
+    'corregir no cambia la nota: se cuenta aparte',
+    async () => {
+      mockParams = { mode: 'interval', level: '1' };
+      const user = userEvent.setup();
+      await renderScreen();
+      for (let i = 0; i < 10; i += 1) {
+        const right = i % 2 === 0 ? ANSWER : '5ª';
+        if (i === 0) {
+          await user.press(screen.getByText('5ª'));
+          await user.press(screen.getByText('Confirmar'));
+          await user.press(screen.getByText('Reintentar'));
+        }
+        await user.press(screen.getByText(right));
+        await user.press(screen.getByText('Confirmar'));
+        await user.press(screen.getByText('Continuar'));
+      }
+      const summary = decodeRoundSummary(mockReplace.mock.calls[0][0].params.summary);
+      expect(summary).toMatchObject({ total: 10, correctCount: 9, correctedCount: 1 });
+    },
+    LONG_ROUND_TIMEOUT_MS,
+  );
+
   it(
     'tras diez ejercicios salta a la pantalla de resultados con el resumen',
     async () => {
@@ -206,8 +261,8 @@ describe('ExerciseRoundScreen — identificación de intervalo', () => {
       await renderScreen();
 
       for (let i = 0; i < 10; i += 1) {
-        // El primer ejercicio se falla a propósito: la 5ª justa es el otro
-        // intervalo del nivel 1.
+        // El primer ejercicio se falla y se deja atrás: la 5ª justa es el
+        // otro intervalo del nivel 1.
         await user.press(screen.getByText(i === 0 || i % 2 === 1 ? '5ª' : ANSWER));
         await user.press(screen.getByText('Confirmar'));
         await user.press(screen.getByText('Continuar'));

@@ -188,7 +188,7 @@ export function SingingRoundScreen() {
       <Header title={SINGING_LABELS[kind]} onBack={askToLeave} />
 
       <View style={styles.progress}>
-        <ExerciseProgressBar completed={round.index} total={Math.max(1, round.total - 1)} />
+        <ExerciseProgressBar completed={round.completed} total={round.total} />
       </View>
 
       <ScrollView
