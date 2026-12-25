@@ -91,6 +91,20 @@
   que dispara los mismos callbacks: el reconocimiento real es nativo y nunca
   se activaría en Node.
 
+## Animaciones y medidas (nativo)
+
+- **`withTiming` puede empezar hacia atrás**: arranca con la hora actual y el
+  fotograma siguiente trae la del refresco de pantalla, algo anterior, así que el
+  tiempo sale negativo. Con `Easing.out(Easing.cubic)` la hoja de corrección subía
+  antes de bajar y la barra de progreso retrocedía en cada ejercicio (desde 0, un
+  ancho negativo). Se usa `easeOut` (`shared/theme/easing.ts`), que lo recorta.
+- **`measureLayout` exige un ANCESTRO** como referencia: con una vista hermana
+  falla en Android sin avisar (solo llama al segundo callback) y en web sí
+  funciona. Por eso la ruta no saltaba a la etapa pedida. En Jest responde
+  siempre: solo se ve en el dispositivo.
+- Un texto que cambia mientras se anima el layout (la XP al subir) necesita su
+  ancho reservado: si no, tiembla lo de al lado y puede cortarse un dígito.
+
 ## Navegador (web)
 
 - **Una pestaña que aún no se ve mide todo 0**, y `onLayout` avisa de cambios

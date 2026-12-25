@@ -38,6 +38,9 @@ suelto en un feature).
   recomendar algo con varias salidas (ícono propio + `subtitle` + botones): un
   mensaje con contenido no va en un `ConfirmDialog` de puro texto. Lo de dentro
   usa `useBottomSheet()` (`leave` si la otra pantalla lo tapa, `close` si no).
+  En un aviso, el botón principal va en celeste (`secondary`), también cuando
+  solo cierra (`dismissTone`, el "Entendido" de la brújula); neutro solo el que
+  descarta algo ("Ahora no").
 - **`ConfirmDialog`** — diálogo modal para una acción que se pierde si se hace
   sin querer (abandonar una ronda). Dos `PushButton`: el destructivo en rojo
   (`solid`) y el de quedarse como `selectable` neutro. Sin `cancelLabel` es un
@@ -82,6 +85,10 @@ aún no existen).
   ("Reintentar fallos"). Con `tone` va a color entero: solo cuando flota sobre
   la hoja de corrección, donde el neutro se pierde ("Oír mi voz" y
   "Reintentar", en morado).
+- **La barra de progreso, la hoja y la barra de abajo son las MISMAS durante
+  toda la ronda** (avisos incluidos): se montan una vez y solo cambian sus
+  props. `BottomActionBar` no pinta fondo, para que la hoja baje entera por
+  detrás en vez de cortarse de golpe.
 - **`PianoKeyBody`** — cuerpo de una tecla de piano (cara + labio). Al pulsar
   la cara se ESTIRA hacia abajo tapando el labio, nunca se desplaza (si bajara
   entera asomaría una franja blanca arriba). Lo usan el teclado de la
@@ -143,7 +150,9 @@ No uses dos primarios compitiendo; baja de nivel con la lista agrupada.
   con `Easing.out`, sin muelle—. Es un latido, no una celebración; no se
   extiende a nada más.
 - Las animaciones que sí existen son cortas y con curva de salida
-  (`Easing.out`), con las duraciones de `motion` en `shared/theme/tokens.ts`.
+  (`easeOut` de `shared/theme`, nunca `Easing.out(Easing.cubic)` en un
+  `withTiming`: ver "Animaciones" en `platform-notes.md`), con las duraciones de
+  `motion` en `shared/theme/tokens.ts`.
   `withSpring` no se usa en ningún sitio: su rebote es exactamente lo que no
   queremos.
 - Tres callbacks: `onPressIn` (el dedo toca), `onPress` (tap completo, solo si
