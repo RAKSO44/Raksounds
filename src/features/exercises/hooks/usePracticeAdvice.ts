@@ -1,16 +1,16 @@
 import { useCallback, useState } from 'react';
 
-import { PathModule, pendingModules, PracticeKind } from '@/domain/lessons';
+import { pendingModules, PracticeKind } from '@/domain/lessons';
 import { useLessonProgressStore, usePracticeGuideStore } from '@/shared/lesson-progress';
 
 interface Advice {
-  readonly pending: readonly PathModule[];
+  readonly kind: PracticeKind;
   readonly proceed: () => void;
 }
 
 export interface PracticeAdvice {
-  /** Módulos que conviene ver antes, o `null` si no hay aviso a la vista. */
-  pending: readonly PathModule[] | null;
+  /** El ejercicio del que se avisa, o `null` si no hay aviso a la vista. */
+  kind: PracticeKind | null;
   /** Entra al ejercicio; la primera vez, si falta algo de la ruta, avisa antes. */
   adviseThen: (kind: PracticeKind, proceed: () => void) => void;
   /** Practicar de todos modos. */
@@ -22,11 +22,11 @@ export interface PracticeAdvice {
 /**
  * La recomendación de ver antes ciertos módulos de la ruta. No bloquea: sale
  * una sola vez por tipo de ejercicio, y quien decide practicar igual no la
- * vuelve a ver. Mira el nivel 1, que es por donde se empieza; lo de los demás
- * lo dice cada nivel en su pantalla.
+ * vuelve a ver. Sale si falta algo para el nivel 1, que es por donde se empieza,
+ * y entonces enseña lo de todos los niveles.
  */
 export function usePracticeAdvice(): PracticeAdvice {
-  const [advice, setAdvice] = useState<(Advice & { kind: PracticeKind }) | null>(null);
+  const [advice, setAdvice] = useState<Advice | null>(null);
 
   const adviseThen = useCallback((kind: PracticeKind, proceed: () => void) => {
     const progress = useLessonProgressStore.getState().modules;
@@ -35,17 +35,17 @@ export function usePracticeAdvice(): PracticeAdvice {
       proceed();
       return;
     }
-    setAdvice({ kind, pending, proceed });
+    setAdvice({ kind, proceed });
   }, []);
 
   const proceed = useCallback(() => {
     if (advice === null) return;
     usePracticeGuideStore.getState().advise(advice.kind);
-    setAdvice(null);
+    // El aviso sigue puesto: la pantalla que se abre lo tapa y entonces se cierra.
     advice.proceed();
   }, [advice]);
 
   const dismiss = useCallback(() => setAdvice(null), []);
 
-  return { pending: advice?.pending ?? null, adviseThen, proceed, dismiss };
+  return { kind: advice?.kind ?? null, adviseThen, proceed, dismiss };
 }

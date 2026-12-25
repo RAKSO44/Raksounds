@@ -1,6 +1,7 @@
 import { EXERCISE_LEVELS } from '../../ear-training';
 import { CHORD_LEVELS } from '../../singing';
 import {
+  exerciseModules,
   moduleOfLevel,
   pendingModules,
   PRACTICE_KINDS,
@@ -67,6 +68,27 @@ describe('qué ver antes de cada ejercicio', () => {
       'degrees',
       'intervals1',
     ]);
+  });
+
+  it('cantar notas de un acorde usa también los intervalos, y dice desde qué nivel', () => {
+    const levels = Object.fromEntries(
+      exerciseModules('singNote').map((item) => [item.module.id, item.levels]),
+    );
+    expect(levels).toEqual({
+      notes: [1, 2, 3, 4, 5],
+      steps: [2, 3, 4, 5],
+      accidentals: [2, 3, 4, 5],
+      majorScale: [2, 3, 4, 5],
+      degrees: [2, 3, 4, 5],
+      intervals1: [2, 3, 4, 5],
+      intervals2: [2, 3, 4, 5],
+      intervals3: [2, 3, 4, 5],
+      chords: [2, 3, 4, 5],
+      majorMinorChords: [3, 4, 5],
+      inversions: [4],
+      // Sin las funciones armónicas: para oír una 7ª no hacen falta.
+      seventhChords: [5],
+    });
   });
 
   it('con la práctica del Módulo 1 ya se puede cantar una nota igual, y nada más', () => {

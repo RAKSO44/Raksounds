@@ -47,6 +47,8 @@ export function StageBanner({ stages, current, onOpen, onHeight }: StageBannerPr
 
   const onHeaderLayout = (event: LayoutChangeEvent) => {
     const height = event.nativeEvent.layout.height;
+    // En web, una pestaña que todavía no se ve mide 0: no es un alto de verdad.
+    if (height === 0) return;
     // La primera medida se fija; las siguientes (un título que ocupa otra
     // cantidad de líneas) se animan, para que la tarjeta no salte de alto.
     headerHeight.value = headerHeight.value > 0 ? withTiming(height, STAGE_CHANGE) : height;

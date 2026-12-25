@@ -70,23 +70,57 @@ export function withPrerequisites(id: PathModuleId): PathModule[] {
  * ¿Ya sabe lo de ese módulo? Lo prueba su práctica, aunque se haya saltado la
  * teoría; si el módulo aún no tiene práctica, basta la teoría.
  */
-function isLearned({ lessonId }: PathModule, progress: ProgressMap): boolean {
+export function isLearned({ lessonId }: PathModule, progress: ProgressMap): boolean {
   if (lessonId === null) return false;
   const { practiceCompleted, theoryCompleted } = progressOf(progress, lessonId);
   return hasPractice(lessonId) ? practiceCompleted : theoryCompleted;
 }
 
+/**
+ * Módulos que se ven más tarde en la ruta de lo que el ejercicio exige: para
+ * cantar la 7ª de un acorde hacen falta las tríadas, no las funciones armónicas
+ * que la ruta explica antes de las cuatríadas.
+ */
+const EXERCISE_BASE: Partial<Record<PathModuleId, PathModuleId>> = {
+  seventhChords: 'majorMinorChords',
+};
+
+/** Todo lo que usa un nivel, en el orden de la ruta. */
+export function neededModules(level: PracticeLevel): PathModule[] {
+  const own = moduleOfLevel(level);
+  const base = EXERCISE_BASE[own.id];
+  return base === undefined ? withPrerequisites(own.id) : [...withPrerequisites(base), own];
+}
+
 /** Los módulos que faltan para llegar preparado a un nivel (vacío: ya está listo). */
 export function pendingModules(progress: ProgressMap, level: PracticeLevel): PathModule[] {
-  return withPrerequisites(moduleOfLevel(level).id).filter(
-    (module) => !isLearned(module, progress),
-  );
+  return neededModules(level).filter((module) => !isLearned(module, progress));
+}
+
+const levelsOf = (kind: PracticeKind) => (kind === 'singNote' ? CHORD_LEVELS : EXERCISE_LEVELS);
+
+/** Un módulo de la ruta y los niveles de un ejercicio que lo usan. */
+export interface ExerciseModule {
+  readonly module: PathModule;
+  readonly levels: readonly number[];
+}
+
+/** Todos los módulos que usa un ejercicio, en el orden de la ruta. */
+export function exerciseModules(kind: PracticeKind): ExerciseModule[] {
+  const needs = levelsOf(kind).map(({ number }) => ({
+    number,
+    ids: new Set(neededModules({ kind, level: number }).map(({ id }) => id)),
+  }));
+  return PATH_MODULES.map((module) => ({
+    module,
+    levels: needs.filter(({ ids }) => ids.has(module.id)).map(({ number }) => number),
+  })).filter(({ levels }) => levels.length > 0);
 }
 
 /** Todos los niveles para los que ya se sabe lo necesario. */
 export function readyLevels(progress: ProgressMap): PracticeLevel[] {
   return PRACTICE_KINDS.flatMap((kind) =>
-    (kind === 'singNote' ? CHORD_LEVELS : EXERCISE_LEVELS)
+    levelsOf(kind)
       .map(({ number }) => ({ kind, level: number }))
       .filter((level) => pendingModules(progress, level).length === 0),
   );

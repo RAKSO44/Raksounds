@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import {
   EXERCISE_KINDS,
@@ -11,24 +10,25 @@ import {
   parseExerciseKind,
 } from '@/domain/ear-training';
 import { parseSingingKind } from '@/domain/singing';
-import { BottomActionBar, ConfirmDialog, Header } from '@/shared/design-system';
+import { BottomActionBar, CompassIcon, Header } from '@/shared/design-system';
+import { useStageSelectionStore } from '@/shared/lesson-progress';
 import { spacing, useTheme } from '@/shared/theme';
 
 import {
   addedIntervalsLabel,
-  levelModuleLines,
   levelRowsFor,
   MODE_LABELS,
   SINGING_LABELS,
   TIER_TONES,
 } from '../labels';
-import { LevelOption, LevelScopeSheet } from '../components';
+import { LevelModulesSheet, LevelOption, LevelScopeSheet } from '../components';
 
 /**
  * Elección de dificultad, común a los ejercicios auditivos y a los de
  * entonación: cada modo trae su propia escala de niveles (`levelRowsFor`).
  *
- * El "?" de la cabecera dice en qué módulo de la ruta se aprende cada nivel.
+ * La brújula de la cabecera dice en qué módulo de la ruta se aprende cada nivel
+ * y lleva a verlo.
  *
  * El botón de empezar sigue deshabilitado (gris, sin gesto) hasta que hay un
  * nivel elegido: es el mismo contrato del "Continuar" de una lección.
@@ -80,7 +80,7 @@ export function LevelSelectScreen() {
         title={title}
         onBack={() => router.back()}
         action={{
-          icon: <MaterialCommunityIcons name="help-circle" size={26} color={colors.textOnBrand} />,
+          icon: <CompassIcon />,
           accessibilityLabel: 'En qué módulo se ve cada nivel',
           onPress: () => setShowingModules(true),
         }}
@@ -101,15 +101,16 @@ export function LevelSelectScreen() {
 
       <BottomActionBar label="Confirmar" disabled={selected === null} onPress={confirm} />
 
-      <ConfirmDialog
-        visible={showingModules}
-        title="Dónde se aprende"
-        message={levelModuleLines(singingKind ?? exerciseKind).join('\n')}
-        confirmLabel="Entendido"
-        confirmTone="secondary"
-        onConfirm={() => setShowingModules(false)}
-        onCancel={() => setShowingModules(false)}
-      />
+      {showingModules && (
+        <LevelModulesSheet
+          mode={singingKind ?? exerciseKind}
+          onOpenModule={({ id }) => {
+            useStageSelectionStore.getState().openModule(id);
+            router.dismissTo('/');
+          }}
+          onClose={() => setShowingModules(false)}
+        />
+      )}
 
       {scopeLevel !== null && (
         <LevelScopeSheet

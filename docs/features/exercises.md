@@ -110,15 +110,28 @@ Los ejercicios dan por sabidos temas que se enseñan en el Home. **Nada se
 bloquea**, pero la app lo dice en tres sitios:
 
 - **Al entrar por primera vez** a un tipo de ejercicio sin haber visto lo que
-  usa su nivel 1, un diálogo recomienda qué módulos ver antes
-  (`PracticeAdviceDialog`). "Practicar" entra y no vuelve a salir; "Ver la ruta"
-  solo aparece si alguno de esos módulos ya existe. Va antes del permiso del
-  micrófono.
-- **En la pantalla de niveles**, el "?" de la cabecera dice en qué módulo se
-  aprende cada nivel. Las filas no lo muestran (pedido del usuario).
+  usa su nivel 1, un panel ("Antes de empezar", `PracticeAdviceSheet`)
+  recomienda los módulos del ejercicio. "Practicar igual" entra y no vuelve a
+  salir. Va antes del permiso del micrófono.
+- **En la pantalla de niveles**, la brújula de la cabecera (`CompassIcon`, en
+  vez del "?", que no gustó) abre "¿Dónde se aprende?" (`LevelModulesSheet`). Las
+  filas de niveles no lo muestran (pedido del usuario).
 - **En la ruta**, al completar el módulo que faltaba: "¡Ya puedes practicarlo!",
-  con los ejercicios y niveles que se alcanzaron (`PracticeMilestoneDialog`).
-  Una sola vez por nivel.
+  con los ejercicios y niveles que se alcanzaron (`PracticeMilestoneSheet`).
+  Una sola vez por nivel. Tocar un ejercicio lleva a sus niveles.
+
+**Los dos primeros muestran la MISMA lista** (`exerciseModules`, pedido del
+usuario): todos los módulos que usa el ejercicio, con lo que hace falta antes,
+por etapa y con los niveles que lo necesitan ("Desde el nivel 2"). Antes uno
+enseñaba lo que faltaba para el nivel 1 y el otro solo lo que estrena cada
+nivel, y parecía un error. Excepción a `requires`: las cuatríadas (nivel 5 de
+entonación de notas) no piden las funciones armónicas, que la ruta explica antes
+pero no hacen falta para oír una 7ª.
+
+En ambos, cada módulo es un botón con el número y el color de su
+etapa (`ModuleGuideList`): **tocarlo lleva a la ruta, a su etapa y con ese
+módulo ya abierto**, aunque sea "Próximamente" (ahí se ve su temario). El puente
+es `openModule` de `shared/lesson-progress/stageSelection.ts`.
 
 Qué módulo enseña cada nivel está en `domain/lessons/exerciseGuide.ts`; lo que
 hace falta antes sale de `requires` en `stages.ts`. Un módulo cuenta como visto

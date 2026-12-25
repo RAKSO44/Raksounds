@@ -7,6 +7,7 @@ import { EXERCISE_KINDS, ExerciseKind } from '@/domain/ear-training';
 import { SINGING_KINDS, SingingKind } from '@/domain/singing';
 import { Header, HeadphonesIcon, PushButton } from '@/shared/design-system';
 import { XpTotal } from '@/shared/experience';
+import { useStageSelectionStore } from '@/shared/lesson-progress';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import {
@@ -17,7 +18,7 @@ import {
   SINGING_ICONS,
   SINGING_LABELS,
 } from '../labels';
-import { MicPermissionDialog, PracticeAdviceDialog } from '../components';
+import { MicPermissionDialog, PracticeAdviceSheet } from '../components';
 import { useMicrophoneGate } from '../hooks/useMicrophoneGate';
 import { usePracticeAdvice } from '../hooks/usePracticeAdvice';
 
@@ -105,16 +106,23 @@ export function ExercisesScreen() {
         ))}
       </ScrollView>
 
-      <PracticeAdviceDialog
-        pending={advice.pending}
+      <PracticeAdviceSheet
+        // Sin micrófono no se entra: el aviso del permiso toma su lugar.
+        mode={micGate.denied ? null : advice.kind}
         onPractice={advice.proceed}
-        onOpenPath={() => {
-          advice.dismiss();
+        onOpenModule={({ id }) => {
+          useStageSelectionStore.getState().openModule(id);
           router.navigate('/');
         }}
         onClose={advice.dismiss}
       />
-      <MicPermissionDialog visible={micGate.denied} onClose={micGate.dismiss} />
+      <MicPermissionDialog
+        visible={micGate.denied}
+        onClose={() => {
+          advice.dismiss();
+          micGate.dismiss();
+        }}
+      />
     </View>
   );
 }

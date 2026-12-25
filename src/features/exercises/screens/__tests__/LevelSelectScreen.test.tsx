@@ -2,18 +2,20 @@ import { ReactNode } from 'react';
 import { act, render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useStageSelectionStore } from '@/shared/lesson-progress';
 import { ThemeProvider } from '@/shared/theme';
 
 import { LevelSelectScreen } from '../LevelSelectScreen';
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
+const mockDismissTo = jest.fn();
 /** Volver a la pantalla: el panel aceptado se cierra. */
 let mockRefocus: () => void;
 let mockParams: { mode?: string } = { mode: 'interval' };
 
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, back: mockBack, dismissAll: jest.fn() }),
+  useRouter: () => ({ push: mockPush, back: mockBack, dismissTo: mockDismissTo }),
   useLocalSearchParams: () => mockParams,
   useFocusEffect: (effect: () => void) => {
     mockRefocus = effect;
@@ -59,15 +61,34 @@ describe('LevelSelectScreen', () => {
     expect(screen.getByText('+ 2ªM y 6ªM')).toBeOnTheScreen();
   });
 
-  it('el botón de la cabecera dice en qué módulo se aprende cada nivel', async () => {
+  it('la brújula dice qué módulos usa cada nivel y lleva a verlo', async () => {
     const user = userEvent.setup();
     await renderScreen();
-    expect(screen.queryByText(/Módulo/)).toBeNull();
+    expect(screen.queryByText('Intervalos 2')).toBeNull();
 
     await user.press(screen.getByLabelText('En qué módulo se ve cada nivel'));
-    expect(screen.getByText(/Niveles 3 y 4: Módulo 12, Intervalos 2/)).toBeOnTheScreen();
-    await user.press(screen.getByText('Entendido'));
-    expect(screen.queryByText(/Módulo/)).toBeNull();
+    expect(screen.getByText('Etapa 3: Intervalos y escalas')).toBeOnTheScreen();
+    expect(screen.getByText('Entendido')).toBeOnTheScreen();
+    await user.press(
+      screen.getByLabelText('Ver el módulo 12: Intervalos 2. Desde el nivel 3. Próximamente'),
+    );
+    expect(mockDismissTo).toHaveBeenCalledWith('/');
+    expect(useStageSelectionStore.getState()).toMatchObject({
+      pending: 3,
+      pendingModule: 'intervals2',
+      last: 3,
+    });
+  });
+
+  it('agrupa por etapa los módulos de un ejercicio que recorre varias', async () => {
+    mockParams = { mode: 'singNote' };
+    const user = userEvent.setup();
+    await renderScreen();
+
+    await user.press(screen.getByLabelText('En qué módulo se ve cada nivel'));
+    expect(screen.getByText('Etapa 0: Introducción')).toBeOnTheScreen();
+    expect(screen.getByText('Etapa 5: Acordes y arpegios')).toBeOnTheScreen();
+    expect(screen.getByText('Etapa 6: Armonía')).toBeOnTheScreen();
   });
 
   it('el título es el del modo elegido', async () => {

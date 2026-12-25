@@ -509,6 +509,13 @@ export const STAGES: readonly Stage[] = STAGE_SEEDS.map((stage, index) => {
 
 export const PATH_MODULES: readonly PathModule[] = STAGES.flatMap((stage) => stage.modules);
 
+/** La etapa a la que pertenece un módulo. */
+export function stageOfModule(id: PathModuleId): Stage {
+  const stage = STAGES.find(({ modules }) => modules.some((module) => module.id === id));
+  if (stage === undefined) throw new RangeError(`Módulo fuera de la ruta: ${id}`);
+  return stage;
+}
+
 export const LESSON_MODULES: readonly LessonModule[] = PATH_MODULES.flatMap(
   ({ lessonId, number, title }) => (lessonId === null ? [] : [{ id: lessonId, number, title }]),
 );

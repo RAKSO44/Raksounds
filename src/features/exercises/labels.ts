@@ -11,7 +11,6 @@ import {
   IntervalQuality,
   LevelTier,
 } from '@/domain/ear-training';
-import { moduleOfLevel, PathModule } from '@/domain/lessons';
 import { formatNoteName, Note } from '@/domain/music-theory';
 import {
   CHORD_LEVELS,
@@ -26,7 +25,7 @@ import {
   sungNoteName,
 } from '@/domain/singing';
 import { PushButtonTone } from '@/shared/design-system';
-import { PRACTICE_NAMES } from '@/shared/lesson-progress';
+import { PRACTICE_ICONS, PRACTICE_NAMES } from '@/shared/lesson-progress';
 
 /** Etiquetas de UI en español. Las claves de dominio permanecen en inglés. */
 
@@ -83,20 +82,6 @@ function joinList(items: readonly string[]): string {
     : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
 }
 
-/** Módulos por su número, con los seguidos agrupados: "los Módulos 1 y 7 al 11". */
-export function moduleNumbersLabel(modules: readonly PathModule[]): string {
-  const runs: [number, number][] = [];
-  for (const { number } of modules) {
-    const run = runs[runs.length - 1];
-    if (run !== undefined && number === run[1] + 1) run[1] = number;
-    else runs.push([number, number]);
-  }
-  const parts = runs.flatMap(([from, to]) =>
-    to - from > 1 ? [`${from} al ${to}`] : from === to ? [`${from}`] : [`${from}`, `${to}`],
-  );
-  return `${modules.length === 1 ? 'el Módulo' : 'los Módulos'} ${joinList(parts)}`;
-}
-
 /** Lo que añade un nivel de intervalos: "2ªM y 6ªM". */
 export function addedIntervalsLabel(level: ExerciseLevel): string {
   return joinList(level.added.map((interval) => INTERVAL_COMPACT_LABELS[interval]));
@@ -123,8 +108,8 @@ export const MODE_DESCRIPTIONS: Record<ExerciseKind, string> = {
 };
 
 export const MODE_ICONS: Record<ExerciseKind, IconName> = {
-  interval: 'ruler',
-  note: 'music-note',
+  interval: PRACTICE_ICONS.interval,
+  note: PRACTICE_ICONS.note,
 };
 
 /**
@@ -194,8 +179,8 @@ export const SINGING_DESCRIPTIONS: Record<SingingKind, string> = {
 };
 
 export const SINGING_ICONS: Record<SingingKind, IconName> = {
-  singInterval: 'stairs-up',
-  singNote: 'microphone-variant',
+  singInterval: PRACTICE_ICONS.singInterval,
+  singNote: PRACTICE_ICONS.singNote,
 };
 
 /**
@@ -367,17 +352,14 @@ export function levelRowsFor(mode: ExerciseKind | SingingKind): readonly LevelRo
   }));
 }
 
-/** Qué módulo de la ruta enseña cada nivel: "Niveles 1 y 2: Módulo 11, Intervalos 1". */
-export function levelModuleLines(mode: ExerciseKind | SingingKind): string[] {
-  const groups: { module: PathModule; levels: number[] }[] = [];
-  for (const { number } of levelRowsFor(mode)) {
-    const module = moduleOfLevel({ kind: mode, level: number });
-    const group = groups.find((item) => item.module.id === module.id);
-    if (group === undefined) groups.push({ module, levels: [number] });
-    else group.levels.push(number);
-  }
-  return groups.map(
-    ({ module, levels }) =>
-      `${levels.length === 1 ? 'Nivel' : 'Niveles'} ${joinList(levels.map(String))}: Módulo ${module.number}, ${module.title}`,
-  );
+/** Qué niveles usan un módulo: "Todos los niveles", "Desde el nivel 2", "Nivel 4". */
+export function moduleLevelsLabel(
+  mode: ExerciseKind | SingingKind,
+  levels: readonly number[],
+): string {
+  const all = levelRowsFor(mode).map(({ number }) => number);
+  if (levels.length === all.length) return 'Todos los niveles';
+  if (levels.length === 1) return `Nivel ${levels[0]}`;
+  const untilTheEnd = all.slice(all.indexOf(levels[0])).length === levels.length;
+  return untilTheEnd ? `Desde el nivel ${levels[0]}` : `Niveles ${joinList(levels.map(String))}`;
 }

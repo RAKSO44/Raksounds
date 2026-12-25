@@ -3,8 +3,12 @@ import { render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { MicrophonePermission } from '@/domain/audio';
-import { EMPTY_PROGRESS, PRACTICE_KINDS } from '@/domain/lessons';
-import { useLessonProgressStore, usePracticeGuideStore } from '@/shared/lesson-progress';
+import { EMPTY_PROGRESS, exerciseModules, PRACTICE_KINDS } from '@/domain/lessons';
+import {
+  useLessonProgressStore,
+  usePracticeGuideStore,
+  useStageSelectionStore,
+} from '@/shared/lesson-progress';
 import { ThemeProvider } from '@/shared/theme';
 
 import { ExercisesScreen } from '../ExercisesScreen';
@@ -124,41 +128,70 @@ describe('consejo de ver antes la ruta', () => {
   const LEARNED = { ...EMPTY_PROGRESS, theoryCompleted: true, practiceCompleted: true };
   beforeEach(() => usePracticeGuideStore.setState({ advised: [] }));
 
-  it('la primera vez recomienda los módulos que faltan y deja practicar igual', async () => {
+  it('la primera vez recomienda los módulos del ejercicio y deja practicar igual', async () => {
     const user = userEvent.setup();
     await render(<ExercisesScreen />, { wrapper: Providers });
 
     await user.press(screen.getByText('Identificación de intervalo'));
-    expect(screen.getByText(/los Módulos 1 y 7 al 11 de la ruta/)).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Ver el módulo 1: /)).toBeOnTheScreen();
+    expect(screen.getAllByLabelText(/^Ver el módulo (7|8|9|10|11): /)).toHaveLength(5);
     expect(mockPush).not.toHaveBeenCalled();
 
-    await user.press(screen.getByText('Practicar'));
+    await user.press(screen.getByText('Practicar igual'));
     expect(mockPush).toHaveBeenCalledTimes(1);
-
-    await user.press(screen.getByText('Identificación de intervalo'));
-    expect(mockPush).toHaveBeenCalledTimes(2);
+    // Ya avisado: la próxima vez entra directo.
+    expect(usePracticeGuideStore.getState().advised).toEqual(['interval']);
   });
 
-  it('puede llevar a la ruta, y entonces el consejo vuelve a salir', async () => {
+  it('tocar un módulo lleva a verlo en la ruta, y entonces el consejo vuelve a salir', async () => {
     const user = userEvent.setup();
     await render(<ExercisesScreen />, { wrapper: Providers });
 
     await user.press(screen.getByText('Entonación de notas'));
-    expect(screen.getByText(/ver primero el Módulo 1 de la ruta/)).toBeOnTheScreen();
-    await user.press(screen.getByText('Ver la ruta'));
+    await user.press(screen.getByLabelText(/^Ver el módulo 1: Las notas musicales/));
+    expect(useStageSelectionStore.getState().pendingModule).toBe('notes');
     expect(mockNavigate).toHaveBeenCalledWith('/');
     expect(mockRequestPermission).not.toHaveBeenCalled();
     expect(usePracticeGuideStore.getState().advised).toEqual([]);
   });
 
-  it('si lo que falta aún no existe, no ofrece ir a la ruta', async () => {
+  it('en entonación de notas recomienda lo de todos los niveles, no solo lo del 1', async () => {
+    const user = userEvent.setup();
+    await render(<ExercisesScreen />, { wrapper: Providers });
+
+    await user.press(screen.getByText('Entonación de notas'));
+    const shown = screen
+      .getAllByLabelText(/^Ver el módulo/)
+      .map((row) => Number(/\d+/.exec(String(row.props.accessibilityLabel))?.[0]));
+    // La misma lista que abre la brújula en la pantalla de niveles.
+    expect(shown).toEqual(exerciseModules('singNote').map(({ module }) => module.number));
+  });
+
+  it('marca lo ya completado, y dice si algo aún no está listo', async () => {
     useLessonProgressStore.setState({ modules: { notes: LEARNED } });
     const user = userEvent.setup();
     await render(<ExercisesScreen />, { wrapper: Providers });
 
     await user.press(screen.getByText('Identificación de nota'));
-    expect(screen.getByText(/los Módulos 7 al 11 de la ruta/)).toBeOnTheScreen();
-    expect(screen.queryByText('Ver la ruta')).toBeNull();
+    expect(
+      screen.getByLabelText('Ver el módulo 1: Las notas musicales. Todos los niveles. Completado'),
+    ).toBeOnTheScreen();
+    expect(
+      screen.getByLabelText('Ver el módulo 11: Intervalos 1. Todos los niveles. Próximamente'),
+    ).toBeOnTheScreen();
+  });
+
+  it('sin micrófono, el aviso del permiso toma el lugar del consejo', async () => {
+    mockPermission = 'denied';
+    const user = userEvent.setup();
+    await render(<ExercisesScreen />, { wrapper: Providers });
+
+    await user.press(screen.getByText('Entonación de notas'));
+    await user.press(screen.getByText('Practicar igual'));
+    expect(await screen.findByText('Activa el micrófono')).toBeOnTheScreen();
+    expect(screen.queryByText('Antes de empezar')).toBeNull();
+    await user.press(screen.getByText('Ahora no'));
+    expect(screen.queryByText('Antes de empezar')).toBeNull();
   });
 
   it('con lo necesario visto, entra directo', async () => {

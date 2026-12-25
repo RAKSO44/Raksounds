@@ -8,6 +8,7 @@ import {
   hasPractice,
   ModuleId,
   PathModule,
+  PathModuleId,
   PracticeSetId,
   practiceSets,
   progressOf,
@@ -19,16 +20,18 @@ import { useHardwareBack } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { LessonPath, ModuleRow } from '../components/ModuleRow';
-import { PracticeMilestoneDialog } from '../components/PracticeMilestoneDialog';
+import { PracticeMilestoneSheet } from '../components/PracticeMilestoneSheet';
 import { PracticeSetSheet } from '../components/PracticeSetSheet';
 import { StageBanner } from '../components/StageBanner';
 import { hasTheory } from '../components/theory/theoryPages';
 import { StageDivider } from '../components/StageDivider';
 import { usePracticeMilestone } from '../hooks/usePracticeMilestone';
 import { useStageScroll } from '../hooks/useStageScroll';
-import { useLessonProgressStore } from '@/shared/lesson-progress';
-import { useStageSelectionStore } from '@/shared/lesson-progress';
-import { stageTone } from '@/shared/lesson-progress';
+import {
+  stageTone,
+  useLessonProgressStore,
+  useStageSelectionStore,
+} from '@/shared/lesson-progress';
 
 /**
  * El Home ("Ruta de aprendizaje"): las etapas del roadmap, una tras otra, separadas por una
@@ -73,45 +76,79 @@ export function HomeScreen() {
   }, []);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   const viewportHeight = viewport.height;
-  const { scrollRef, onScroll, onSectionLayout, scrollToStage, current, measured } = useStageScroll(
-    STAGES.length,
-    stageLine,
+  const { scrollRef, onScroll, onSectionLayout, scrollToOffset, current, measured } =
+    useStageScroll(STAGES.length, stageLine);
+
+  // Las filas de los módulos, para medir UNA al saltar a ella. Con un
+  // `onLayout` en cada una, abrir un módulo mandaba un evento por fila y
+  // fotograma y la animación perdía fluidez.
+  const moduleRows = useRef(new Map<PathModuleId, View>());
+  const stageSections = useRef(new Map<number, View>());
+  /**
+   * Coloca la ruta en una etapa o, si se pide, en uno de sus módulos. Se mide en
+   * el momento: en web, `onLayout` avisa de lo que cambia de tamaño y no de lo
+   * que solo se mueve, así que una posición guardada puede ser vieja.
+   */
+  const showInPath = useCallback(
+    (stageIndex: number, moduleId: PathModuleId | null) => {
+      const start = stageSections.current.get(0);
+      if (stageIndex === 0 || !start) scrollToOffset(0);
+      if (!start) return;
+      // El primer módulo de una etapa ya queda a la vista, con el título encima.
+      const row =
+        moduleId === null || moduleId === STAGES[stageIndex].modules[0].id
+          ? undefined
+          : moduleRows.current.get(moduleId);
+      if (row) row.measureLayout(start, (_x, y) => scrollToOffset(y - spacing.md));
+      else if (stageIndex > 0) {
+        stageSections.current.get(stageIndex)?.measureLayout(start, (_x, y) => scrollToOffset(y));
+      }
+    },
+    [scrollToOffset],
   );
+  // La ruta ya se colocó por primera vez: antes no hay medidas a las que saltar.
+  const restored = useRef(false);
+  /** El módulo pedido antes de eso, para la primera colocación. */
+  const firstModule = useRef<PathModuleId | null>(null);
 
   // Al salir (a una lección, a otra pestaña) se cierra lo abierto, pero recién
   // cuando la pantalla nueva ya lo tapa: cerrarlo antes hacía saltar toda la
-  // ruta a la vista, detrás de la lección que entraba. Y mientras no se ve, los nodos no animan sus cambios de estado. Al volver de la
-  // pantalla de etapas, se salta a la elegida.
+  // ruta a la vista, detrás de la lección que entraba. Y mientras no se ve, los
+  // nodos no animan sus cambios de estado. Al volver de la pantalla de etapas se
+  // salta a la elegida, y al venir de Ejercicios, al módulo pedido, ya abierto.
   const closing = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(closing.current), []);
   useFocusEffect(
     useCallback(() => {
       clearTimeout(closing.current);
       setVisible(true);
-      const { pending, clear } = useStageSelectionStore.getState();
+      const { pending, pendingModule, clear } = useStageSelectionStore.getState();
       if (pending !== null) {
         clear();
-        scrollToStage(pending);
+        const module = STAGES[pending].modules.find(({ id }) => id === pendingModule);
+        setOpenNumber(module?.number ?? null);
+        if (restored.current) showInPath(pending, pendingModule);
+        else firstModule.current = pendingModule;
       }
       return () => {
         setVisible(false);
         closing.current = setTimeout(() => setOpenNumber(null), motion.screenCover);
       };
-    }, [scrollToStage]),
+    }, [showInPath]),
   );
 
   // Una sola vez, cuando ya están medidas la tarjeta, la ventana y las etapas
   // (antes, el desplazamiento no tendría adónde llegar): se coloca la ruta en
   // la última etapa guardada.
-  const restored = useRef(false);
   useEffect(() => {
     if (restored.current || bannerHeight === 0 || viewportHeight === 0 || !measured) return;
     restored.current = true;
     const { last } = useStageSelectionStore.getState();
-    if (last <= 0 || last >= STAGES.length) return;
-    // Un fotograma después, cuando el relleno final ya está aplicado.
-    requestAnimationFrame(() => scrollToStage(last));
-  }, [bannerHeight, viewportHeight, measured, scrollToStage]);
+    if (last < 0 || last >= STAGES.length) return;
+    // Dos fotogramas después: el relleno final y el ancho de las filas (que
+    // cambia dónde parten sus títulos) ya están aplicados y medidos.
+    requestAnimationFrame(() => requestAnimationFrame(() => showInPath(last, firstModule.current)));
+  }, [bannerHeight, viewportHeight, measured, showInPath]);
 
   useHardwareBack(
     useCallback(() => {
@@ -184,6 +221,9 @@ export function HomeScreen() {
           {STAGES.map((stage, index) => (
             <View
               key={stage.number}
+              ref={(section) => {
+                if (section !== null) stageSections.current.set(index, section);
+              }}
               onLayout={onSectionLayout(index)}
               style={[styles.column, index === STAGES.length - 1 && { minHeight: lastMinHeight }]}
             >
@@ -191,23 +231,30 @@ export function HomeScreen() {
               <View style={styles.modules}>
                 {stage.modules.map((module) => {
                   return (
-                    <ModuleRow
+                    <View
                       key={module.number}
-                      module={module}
-                      upcoming={isUpcoming(module.lessonId)}
-                      stageIndex={index}
-                      tone={stageTone(stage.number)}
-                      open={openNumber === module.number}
-                      lessonProgress={
-                        module.lessonId === null
-                          ? EMPTY_PROGRESS
-                          : progressOf(progress, module.lessonId)
-                      }
-                      visible={visible}
-                      width={rowWidth}
-                      onToggle={toggle}
-                      onOpenLesson={openLesson}
-                    />
+                      collapsable={false}
+                      ref={(row) => {
+                        if (row !== null) moduleRows.current.set(module.id, row);
+                      }}
+                    >
+                      <ModuleRow
+                        module={module}
+                        upcoming={isUpcoming(module.lessonId)}
+                        stageIndex={index}
+                        tone={stageTone(stage.number)}
+                        open={openNumber === module.number}
+                        lessonProgress={
+                          module.lessonId === null
+                            ? EMPTY_PROGRESS
+                            : progressOf(progress, module.lessonId)
+                        }
+                        visible={visible}
+                        width={rowWidth}
+                        onToggle={toggle}
+                        onOpenLesson={openLesson}
+                      />
+                    </View>
                   );
                 })}
               </View>
@@ -251,12 +298,9 @@ export function HomeScreen() {
         onCancel={() => setSoon(null)}
       />
 
-      <PracticeMilestoneDialog
+      <PracticeMilestoneSheet
         levels={milestone.levels}
-        onPractice={() => {
-          milestone.dismiss();
-          router.navigate('/exercises');
-        }}
+        onPractice={(kind) => router.push({ pathname: '/exercise/levels', params: { mode: kind } })}
         onClose={milestone.dismiss}
       />
     </View>

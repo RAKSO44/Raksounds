@@ -5,8 +5,11 @@ import { act, fireEvent, render, screen, userEvent } from '@testing-library/reac
 import { completeTheory, EMPTY_PROGRESS, recordPractice, recordSet } from '@/domain/lessons';
 import { ThemeProvider } from '@/shared/theme';
 
-import { useLessonProgressStore, usePracticeGuideStore } from '@/shared/lesson-progress';
-import { useStageSelectionStore } from '@/shared/lesson-progress';
+import {
+  useLessonProgressStore,
+  usePracticeGuideStore,
+  useStageSelectionStore,
+} from '@/shared/lesson-progress';
 import { HomeScreen } from '../HomeScreen';
 
 function Providers({ children }: { children: ReactNode }) {
@@ -23,12 +26,10 @@ function Providers({ children }: { children: ReactNode }) {
 }
 
 const mockPush = jest.fn();
-const mockNavigate = jest.fn();
 const mockUseEffect = useEffect;
 jest.mock('expo-router', () => ({
   useRouter: () => ({
     push: mockPush,
-    navigate: mockNavigate,
     back: jest.fn(),
     replace: jest.fn(),
   }),
@@ -41,10 +42,9 @@ const DONE = recordPractice(completeTheory(EMPTY_PROGRESS, AT), 14, 15, AT);
 
 beforeEach(() => {
   mockPush.mockClear();
-  mockNavigate.mockClear();
   usePracticeGuideStore.setState({ announced: [], advised: [] });
   useLessonProgressStore.setState({ modules: {} });
-  useStageSelectionStore.setState({ pending: null, last: 0 });
+  useStageSelectionStore.setState({ pending: null, pendingModule: null, last: 0 });
 });
 
 const renderScreen = () => render(<HomeScreen />, { wrapper: Providers });
@@ -242,6 +242,13 @@ describe('HomeScreen', () => {
     expect(screen.queryByLabelText('Configuración')).toBeNull();
   });
 
+  it('al venir de Ejercicios abre el módulo pedido, una sola vez', async () => {
+    useStageSelectionStore.getState().openModule('intervals2');
+    await renderScreen();
+    expect(screen.getByLabelText('Cerrar módulo 12')).toBeTruthy();
+    expect(useStageSelectionStore.getState()).toMatchObject({ pending: null, pendingModule: null });
+  });
+
   it('tocar un módulo guarda su etapa como la última usada', async () => {
     const user = userEvent.setup();
     await renderScreen();
@@ -254,10 +261,13 @@ describe('HomeScreen', () => {
     const user = userEvent.setup();
     const first = await renderScreen();
     await act(async () => useLessonProgressStore.setState({ modules: { notes: DONE } }));
-    expect(await screen.findByText(/Entonación de notas \(nivel 1\)/, {}, WAIT)).toBeTruthy();
-    await user.press(screen.getByText('Practicar'));
-    expect(mockNavigate).toHaveBeenCalledWith('/exercises');
-    expect(screen.queryByText('¡Ya puedes practicarlo!')).toBeNull();
+    await user.press(
+      await screen.findByLabelText('Practicar Entonación de notas: Nivel 1', {}, WAIT),
+    );
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/exercise/levels',
+      params: { mode: 'singNote' },
+    });
     await first.unmount();
 
     await renderScreen();
