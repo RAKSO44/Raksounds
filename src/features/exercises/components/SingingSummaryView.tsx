@@ -18,16 +18,18 @@ import {
   correctedLabel,
   formatAccuracy,
   formatSeconds,
-  ROUND_TITLES,
   SummaryChip,
   SummaryChips,
   SummaryDetail,
+  summaryTitle,
 } from './SummaryParts';
 
 interface SingingSummaryViewProps {
   summary: SingingSummary;
   /** La experiencia que dio la ronda. */
   awards: readonly XpAward[];
+  /** Es el repaso de los fallos de una ronda, no una ronda entera. */
+  reviewed?: boolean;
 }
 
 /**
@@ -36,11 +38,16 @@ interface SingingSummaryViewProps {
  * cuántos cents, de media, se separó la voz de la nota cuando dio con ella, y
  * hacia dónde tiende a irse.
  */
-export function SingingSummaryView({ summary, awards }: SingingSummaryViewProps) {
+export function SingingSummaryView({ summary, awards, reviewed = false }: SingingSummaryViewProps) {
   const outcome = roundOutcome(summary.accuracy);
   return (
     <View style={styles.container}>
-      <ResultHero awards={awards} title={ROUND_TITLES[outcome]} caption={hitsLabel(summary)} />
+      <ResultHero
+        awards={awards}
+        title={summaryTitle(summary, outcome, reviewed)}
+        firstTimeLabel="Nivel superado"
+        caption={hitsLabel(summary)}
+      />
 
       <ResultRow index={0}>
         <ResultStats>
@@ -75,7 +82,7 @@ export function SingingSummaryView({ summary, awards }: SingingSummaryViewProps)
       <ResultRow index={2}>
         <SectionCard icon="ear-hearing" title="Para repasar">
           {summary.missedTargets.length === 0 ? (
-            <SummaryDetail>Todo afinado. ¡Sube de nivel!</SummaryDetail>
+            <SummaryDetail>Todo afinado.{reviewed ? '' : ' ¡Sube de nivel!'}</SummaryDetail>
           ) : (
             <SummaryChips>
               {summary.missedTargets.map((target) => {

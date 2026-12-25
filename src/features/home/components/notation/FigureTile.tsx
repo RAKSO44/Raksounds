@@ -3,7 +3,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { figureById, FigureId } from '@/domain/rhythm';
-import { elevation, radii, spacing, useTheme } from '@/shared/theme';
+import { borders, elevation, radii, spacing, useTheme } from '@/shared/theme';
 
 import { FigureDrag, useFigureGesture } from '../../hooks/useFigureGesture';
 import { FigureGlyph, FramedFigureGlyph, FramedItemGlyph } from './FigureGlyph';
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
     borderRadius: radii.md,
-    borderWidth: 2,
+    borderWidth: borders.regular,
     alignItems: 'center',
     justifyContent: 'center',
   },

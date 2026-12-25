@@ -17,7 +17,7 @@ T_Seccion ──< T_ActividadGrupo ──< T_Actividad ──< T_ActividadRealiz
 | `T_ActividadTipo` | Clase de actividad | Teoria, Leccion, PracticaMixta, Nivel |
 | `T_Actividad` | Lo concreto que se hace | FigurasMusicalesLeccion1 |
 | `T_ActividadRealizada` | Cada vez que se terminó algo | 12 ejercicios, 11 aciertos, 1 corregido |
-| `T_ExperienciaConcepto` | Por qué se ganan puntos | Base, PrimeraVez, Precision, Correccion |
+| `T_ExperienciaConcepto` | Por qué se ganan puntos | Base, PrimeraVez, Precision, Correccion, Repaso |
 | `T_Experiencia` | Puntos de una actividad por un concepto | 10 por PrimeraVez |
 
 - `T_ActividadRealizada` y `T_Experiencia` solo crecen: no se editan ni se borran.

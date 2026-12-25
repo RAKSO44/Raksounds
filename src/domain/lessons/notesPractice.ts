@@ -1,4 +1,4 @@
-import { RandomSource } from '../ear-training';
+import { pickOne, randomInt, RandomSource, shuffle, shuffleUnordered } from '../random';
 import { melodyClip } from './clip';
 import {
   ChoiceExercise,
@@ -21,7 +21,6 @@ import {
   runMidis,
   wrapIndex,
 } from './noteNames';
-import { pickOne, randomInt, shuffle, shuffleUnordered } from './random';
 
 /**
  * Práctica del Módulo 1 (las notas musicales). Plantilla fija de 15 posiciones
@@ -129,7 +128,7 @@ function freshIndex(min: number, max: number, avoid: number, random: RandomSourc
   }
 }
 
-export function generateModule1Practice(random: RandomSource): LessonExercise[] {
+export function generateNotesPractice(random: RandomSource): LessonExercise[] {
   // 01 — nombre de la nota marcada en la escala. Las opciones suenan.
   const marked = randomInt(1, NOTE_COUNT - 1, random);
   const p01: ChoiceExercise = {

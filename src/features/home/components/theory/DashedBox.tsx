@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { radii, spacing, useTheme } from '@/shared/theme';
+import { borders, radii, spacing, useTheme } from '@/shared/theme';
 
 /** Recuadro de borde discontinuo: algo que hay que tener a mano en la hoja. */
 export function DashedBox({ children }: { children: ReactNode }) {
@@ -11,7 +11,7 @@ export function DashedBox({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   box: {
-    borderWidth: 2,
+    borderWidth: borders.regular,
     borderStyle: 'dashed',
     borderRadius: radii.lg,
     padding: spacing.md,

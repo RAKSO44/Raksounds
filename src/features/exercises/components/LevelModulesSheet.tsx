@@ -19,7 +19,7 @@ export function LevelModulesSheet({ mode, onOpenModule, onClose }: LevelModulesS
     <BottomSheet
       icon={<CompassIcon size={controls.sheetIconSize} />}
       title="¿Dónde se aprende?"
-      subtitle="Lo que usa cada nivel. Toca un módulo para verlo en la ruta."
+      subtitle="Lo que usa cada nivel."
       dismissLabel="Entendido"
       dismissTone="secondary"
       onClose={onClose}

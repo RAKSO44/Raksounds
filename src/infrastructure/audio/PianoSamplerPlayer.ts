@@ -305,7 +305,12 @@ export function createPianoSamplerPlayer(
         context = ctx;
         master = bus;
         limiter = shaper;
-      })();
+      })().catch((error: unknown) => {
+        // La siguiente carga lo reintenta en vez de heredar esta promesa
+        // rechazada, que dejaría el piano mudo hasta reiniciar la app.
+        loading = undefined;
+        throw error;
+      });
       return loading;
     },
 

@@ -71,11 +71,6 @@ export function midiOctave(midi: number): number {
   return Math.floor(midi / 12) - 1;
 }
 
-/** Transposición en semitonos sobre la altura canónica. */
-export function transpose(midi: number, semitones: number): number {
-  return midi + semitones;
-}
-
 const ACCIDENTAL_SYMBOLS: Record<Accidental, string> = {
   [-2]: '♭♭',
   [-1]: '♭',

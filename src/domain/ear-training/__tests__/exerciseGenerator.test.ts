@@ -7,8 +7,8 @@ import {
   midiAtInterval,
   OPTIONS_PER_EXERCISE,
   parseExerciseKind,
-  RandomSource,
 } from '../exerciseGenerator';
+import { RandomSource, seededRandom } from '../../random';
 import { semitonesOf } from '../intervals';
 import { EXERCISE_LEVELS, levelByNumber } from '../levels';
 
@@ -22,15 +22,6 @@ function cyclicRandom(values: readonly number[]): RandomSource {
     const value = values[index % values.length];
     index += 1;
     return value;
-  };
-}
-
-/** Fuente "real" pero reproducible (LCG), para las pruebas estadísticas. */
-function seededRandom(seed: number): RandomSource {
-  let state = seed;
-  return () => {
-    state = (state * 1664525 + 1013904223) % 4294967296;
-    return state / 4294967296;
   };
 }
 

@@ -55,7 +55,7 @@ Todo con una animación corta de salida (`motion.progress`): la pastilla
 crece o se acorta y la unión se abre desde el centro del hueco. Sigue el espaciado de la línea
 (`LineLayout.edgeOf`), con o sin compás.
 
-## Práctica (`domain/lessons/module6Practice.ts`)
+## Práctica (`domain/lessons/prolongationsPractice.ts`)
 
 Rehecha el 2026-12-24. La primera versión copiaba la plantilla del Módulo 5
 (reconocer, nombrar, ordenar, qué figura falta, poner la barra…) y el usuario la
@@ -141,6 +141,9 @@ Del usuario (2026-12-24):
 
 Otras reglas:
 
+- **Todo compás dice cuál es** (2026-12-25, ver
+  [`modulo-4.md`](modulo-4.md#decisiones)): también el del TAP y "¿Cuál de estos
+  compases de 4/4 suena?".
 - **Sin síncopas**: la negra con puntillo va en el pulso y antes de su corchea.
   Única excepción a no cruzar el tercer pulso: ligar la 2.ª y la 3.ª negra, que
   es el ejemplo de la hoja 2. Sin saltillo (Patrones rítmicos 3).

@@ -9,7 +9,7 @@ import {
   useBottomSheet,
 } from '@/shared/design-system';
 import { stageTone, useLessonProgressStore } from '@/shared/lesson-progress';
-import { controls, elevation, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, elevation, iconSizes, spacing, typography, useTheme } from '@/shared/theme';
 
 import { moduleLevelsLabel } from '../labels';
 
@@ -44,10 +44,9 @@ export function ModuleGuideList({ mode, modules, onOpen }: ModuleGuideListProps)
         </Text>
         {entries.map(({ module, levels }) => {
           const learned = isLearned(module, progress);
-          const facts = [
-            levels.length === 0 ? undefined : moduleLevelsLabel(mode, levels),
-            learned ? 'Completado' : module.lessonId === null ? 'Próximamente' : undefined,
-          ].filter((fact) => fact !== undefined);
+          const levelsLabel = levels.length === 0 ? undefined : moduleLevelsLabel(mode, levels);
+          // El ✓ se ve, pero un lector de pantalla no lo dice.
+          const spoken = [module.title, levelsLabel, learned ? 'Completado' : undefined];
           return (
             <PushButton
               key={module.id}
@@ -57,32 +56,42 @@ export function ModuleGuideList({ mode, modules, onOpen }: ModuleGuideListProps)
               yieldsToScroll
               iconPlacement="start"
               glyph={() => (
-                <View
-                  style={[
-                    styles.badge,
-                    learned
-                      ? { backgroundColor: colors.warning, borderBottomColor: colors.warningShadow }
-                      : { backgroundColor: tone.face, borderBottomColor: tone.lip },
-                  ]}
-                >
-                  {learned ? (
-                    <MaterialCommunityIcons
-                      name="check-bold"
-                      size={22}
-                      color={colors.textOnBrand}
-                    />
-                  ) : (
-                    <Text style={[styles.number, { color: tone.onFace }]}>{module.number}</Text>
-                  )}
+                // Dos círculos iguales, uno asomando bajo el otro: un borde
+                // inferior deformaba el círculo.
+                <View>
+                  <View
+                    style={[
+                      styles.circle,
+                      styles.lip,
+                      { backgroundColor: learned ? colors.warningShadow : tone.lip },
+                    ]}
+                  />
+                  <View
+                    style={[
+                      styles.circle,
+                      styles.face,
+                      { backgroundColor: learned ? colors.warning : tone.face },
+                    ]}
+                  >
+                    {learned ? (
+                      <MaterialCommunityIcons
+                        name="check-bold"
+                        size={iconSizes.md}
+                        color={colors.textOnBrand}
+                      />
+                    ) : (
+                      <Text style={[styles.number, { color: tone.onFace }]}>{module.number}</Text>
+                    )}
+                  </View>
                 </View>
               )}
               label={module.title}
               labelStyle={styles.title}
-              sublabel={facts.join(' · ')}
+              sublabel={levelsLabel}
               trailing={(color) => (
-                <MaterialCommunityIcons name="chevron-right" size={26} color={color} />
+                <MaterialCommunityIcons name="chevron-right" size={iconSizes.lg} color={color} />
               )}
-              accessibilityLabel={`Ver el módulo ${module.number}: ${[module.title, ...facts].join('. ')}`}
+              accessibilityLabel={`Ver el módulo ${module.number}: ${spoken.filter((part) => part !== undefined).join('. ')}`}
               onPress={() => onOpen(module, sheet)}
             />
           );
@@ -104,15 +113,27 @@ const styles = StyleSheet.create({
   title: {
     textAlign: 'left',
   },
-  badge: {
+  circle: {
     width: controls.guideBadgeSize,
-    height: controls.guideBadgeSize + elevation.buttonLip,
+    height: controls.guideBadgeSize,
     borderRadius: controls.guideBadgeSize / 2,
-    borderBottomWidth: elevation.buttonLip,
+  },
+  lip: {
+    position: 'absolute',
+    top: elevation.buttonLip,
+  },
+  face: {
+    // Reserva el alto del labio, como en `PushButton`.
+    marginBottom: elevation.buttonLip,
     alignItems: 'center',
     justifyContent: 'center',
   },
   number: {
     ...typography.note,
+    // Poppins reserva más espacio debajo que encima y el número quedaba alto:
+    // la línea mide lo que el círculo y se quita el relleno de Android.
+    lineHeight: controls.guideBadgeSize,
+    includeFontPadding: false,
+    textAlign: 'center',
   },
 });

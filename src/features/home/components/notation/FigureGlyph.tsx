@@ -48,12 +48,6 @@ export function itemGlyphOf({ figure, rest = false, dotted = false }: ItemLook, 
   return glyph;
 }
 
-/** Tamaño en píxeles de una figura dibujada a `space` píxeles por espacio. */
-export function glyphSize(id: FigureId, space: number): { width: number; height: number } {
-  const glyph = glyphOf(id);
-  return { width: glyph.width * space, height: glyph.height * space };
-}
-
 /**
  * El marco común a las cinco figuras, en espacios: lo que suben sobre el
  * centro de su cabeza, lo que bajan y su ancho máximo. Dibujadas dentro de

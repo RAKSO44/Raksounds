@@ -13,18 +13,19 @@ export interface Meter {
   readonly beatFigure: FigureId;
 }
 
-/** Los compases más comunes, los que el módulo hace oír: 3/4, 4/4 y 6/8. */
-export const METERS = [
-  { beats: 3, beatFigure: 'quarter' },
-  { beats: 4, beatFigure: 'quarter' },
-  { beats: 6, beatFigure: 'eighth' },
-] as const satisfies readonly Meter[];
-
+export const THREE_FOUR: Meter = { beats: 3, beatFigure: 'quarter' };
 /**
  * El 4/4: desde el Módulo 4 toda línea rítmica de la teoría lo lleva escrito
  * (ya se sabe leer el indicador de compás).
  */
-export const FOUR_FOUR: Meter = METERS[1];
+export const FOUR_FOUR: Meter = { beats: 4, beatFigure: 'quarter' };
+export const SIX_EIGHT: Meter = { beats: 6, beatFigure: 'eighth' };
+
+/** Los dos con pulso de negra. */
+export const QUARTER_METERS: readonly Meter[] = [THREE_FOUR, FOUR_FOUR];
+
+/** Los compases más comunes, los que la app hace oír. */
+export const METERS: readonly Meter[] = [...QUARTER_METERS, SIX_EIGHT];
 
 /** Lo que el numerador puede valer en el selector del indicador de compás. */
 export const MIN_BEATS = 1;

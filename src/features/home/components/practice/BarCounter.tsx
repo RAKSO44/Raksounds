@@ -3,12 +3,17 @@ import { StyleSheet, Text, View } from 'react-native';
 import { beatStrength, BeatStrength, Meter } from '@/domain/rhythm';
 import { controls, typography, useTheme } from '@/shared/theme';
 
+import { TIME_SIGNATURE_WIDTH } from '../notation/TimeSignature';
+import { CounterLine } from './CounterLine';
+
 interface BarCounterProps {
   meter: Meter;
   /** Los pulsos que hay que tocar: el 1 y, desde ahí, uno cada `every`. */
   every: number;
   /** Cuántos golpes sonaron desde que arrancó el pulso. */
   heard: number;
+  /** Su indicador de compás al principio. */
+  showTimeSignature: boolean;
 }
 
 const HEIGHT: Record<BeatStrength, number> = {
@@ -24,19 +29,17 @@ const LINE_Y = controls.tapMarkStrong / 2;
  * La marca del pulso que suena se enciende con el golpe: en rojo las que hay
  * que tocar, cuyo número también va en rojo. Cambia solo de color.
  */
-export function BarCounter({ meter, every, heard }: BarCounterProps) {
+export function BarCounter({ meter, every, heard, showTimeSignature }: BarCounterProps) {
   const { colors } = useTheme();
   const now = heard === 0 ? -1 : (heard - 1) % meter.beats;
-  const ink = { backgroundColor: colors.textPrimary };
+  const left = showTimeSignature ? TIME_SIGNATURE_WIDTH : 0;
   return (
     <View
-      style={[styles.root, { width: meter.beats * controls.tapMarkStep }]}
+      style={[styles.root, { width: left + meter.beats * controls.tapMarkStep, paddingLeft: left }]}
       accessible
       accessibilityLabel={`La cuenta: compases de ${meter.beats} pulsos`}
     >
-      <View style={[styles.line, ink]} />
-      <View style={[styles.bar, styles.start, ink]} />
-      <View style={[styles.bar, styles.end, ink]} />
+      <CounterLine lineY={LINE_Y} signature={showTimeSignature ? meter : null} />
       {Array.from({ length: meter.beats }, (_, beat) => {
         const target = beat % every === 0;
         const height = HEIGHT[beatStrength(meter, beat)];
@@ -68,25 +71,6 @@ const styles = StyleSheet.create({
     height: controls.tapMarkStrong + controls.beatCountHeight,
     flexDirection: 'row',
     alignSelf: 'center',
-  },
-  line: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: LINE_Y - controls.rhythmBarStroke / 2,
-    height: controls.rhythmBarStroke,
-  },
-  bar: {
-    position: 'absolute',
-    top: LINE_Y - controls.rhythmBarTickHeight / 2,
-    width: controls.rhythmBarStroke,
-    height: controls.rhythmBarTickHeight,
-  },
-  start: {
-    left: 0,
-  },
-  end: {
-    right: 0,
   },
   beat: {
     width: controls.tapMarkStep,

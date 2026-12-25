@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import {
   AnswerRecord,
-  countReplays,
   createRound,
   Exercise,
   ExerciseLevel,
@@ -11,10 +10,12 @@ import {
   RoundSummary,
   summarizeRound,
 } from '@/domain/ear-training';
-import { useRoundProgress, useSkipGuard } from '@/shared/design-system';
-import { hapticError, hapticSuccess } from '@/shared/haptics';
+import { seededRandom } from '@/domain/random';
+import { roundItems, RoundReview } from '@/domain/review';
+import { useOncePerKey, useRoundProgress, useSkipGuard } from '@/shared/round';
 
-import { useSoundEffects } from './useSoundEffects';
+import { useExerciseMeter } from './useExerciseMeter';
+import { useAnswerFeedback } from './useSoundEffects';
 
 /**
  * Estado de una ronda de ejercicios.
@@ -42,6 +43,8 @@ export interface ExerciseRound {
   isCorrect: boolean | null;
   /** Solo tiene valor en `summary`. */
   summary: RoundSummary | null;
+  /** Posiciones falladas a la primera, se corrigieran o no: lo que se puede repasar. */
+  failed: readonly number[];
   select: (interval: IntervalId) => void;
   /**
    * Registra que SONÓ una nota del ejercicio en curso, identificada por la
@@ -60,39 +63,40 @@ export interface ExerciseRound {
 interface RoundOptions {
   readonly kind: ExerciseKind;
   readonly level: ExerciseLevel;
+  /** La misma semilla da la misma ronda: así se repasan los mismos ejercicios. */
+  readonly seed: number;
+  /** Solo los fallos de una ronda anterior, en vez de una entera. */
+  readonly review?: RoundReview | null;
 }
 
-export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
+export function useExerciseRound({
+  kind,
+  level,
+  seed,
+  review = null,
+}: RoundOptions): ExerciseRound {
   // La ronda se genera UNA vez: el usuario no debe ver cambiar las preguntas
-  // por un repintado. `Math.random` entra aquí, en la capa de composición, para
-  // que el generador del dominio siga siendo puro.
-  const [exercises] = useState(() => createRound({ kind, level, random: Math.random }));
+  // por un repintado.
+  const [exercises] = useState(() =>
+    roundItems(createRound({ kind, level, random: seededRandom(review?.from ?? seed) }), review),
+  );
   const skipGuard = useSkipGuard();
-  const playEffect = useSoundEffects();
+  const giveFeedback = useAnswerFeedback();
+  const checkOnce = useOncePerKey();
 
   const [index, setIndex] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [phase, setPhase] = useState<RoundPhase>('answering');
   const [selected, setSelected] = useState<IntervalId | null>(null);
   const [summary, setSummary] = useState<RoundSummary | null>(null);
+  const [failed, setFailed] = useState<readonly number[]>([]);
 
   // Las respuestas no se pintan hasta el resumen, así que viven en un ref.
   const answers = useRef<AnswerRecord[]>([]);
-  // Cuándo apareció el ejercicio actual. Se sella en un efecto (no durante el
-  // render) porque leer el reloj al renderizar daría un tiempo distinto en cada
-  // repintado; además así el cronómetro se reinicia solo al cambiar de
-  // ejercicio, incluido el primero.
-  const startedAt = useRef(0);
-  // Teclas que han sonado en el ejercicio en curso, en orden. Es un ref por lo
-  // mismo que las respuestas: sonar una nota no repinta nada. Cuántas de esas
-  // escuchas son repeticiones lo decide el dominio, no este hook.
-  const listened = useRef<string[]>([]);
-  useEffect(() => {
-    startedAt.current = Date.now();
-    listened.current = [];
-  }, [index]);
+  const { registerListen, read } = useExerciseMeter(index);
 
-  const exercise = exercises[index] ?? null;
+  const item = exercises[index];
+  const exercise = item?.exercise ?? null;
   const isCorrect = phase === 'revealed' && exercise !== null ? selected === exercise.answer : null;
   const { completed, ending, finish } = useRoundProgress({
     index,
@@ -109,12 +113,10 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
     [phase],
   );
 
-  const registerListen = useCallback((key: string) => {
-    listened.current.push(key);
-  }, []);
-
   const confirm = useCallback(() => {
     if (phase !== 'answering' || selected === null || exercise === null || ending) return;
+    if (!checkOnce(`${index}-${attempt}`)) return;
+    const hit = selected === exercise.answer;
 
     // La nota, el tiempo y las repeticiones son los del primer intento.
     if (attempt === 0) {
@@ -122,25 +124,18 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
         kind: exercise.kind,
         answer: exercise.answer,
         chosen: selected,
-        elapsedMs: Date.now() - startedAt.current,
-        replayCount: countReplays(listened.current),
+        ...read(),
         corrected: false,
       });
-    } else if (selected === exercise.answer) {
+      if (!hit) setFailed((previous) => [...previous, item.position]);
+    } else if (hit) {
       const last = answers.current.length - 1;
       answers.current[last] = { ...answers.current[last], corrected: true };
     }
 
-    if (selected === exercise.answer) {
-      hapticSuccess();
-      playEffect('success');
-    } else {
-      hapticError();
-      playEffect('error');
-    }
-
+    giveFeedback(hit);
     setPhase('revealed');
-  }, [phase, selected, exercise, attempt, ending, playEffect]);
+  }, [phase, selected, exercise, item, index, attempt, ending, giveFeedback, checkOnce, read]);
 
   const retry = useCallback(() => {
     if (isCorrect !== false || ending) return;
@@ -183,6 +178,7 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
     selected,
     isCorrect,
     summary,
+    failed,
     select,
     registerListen,
     confirm,

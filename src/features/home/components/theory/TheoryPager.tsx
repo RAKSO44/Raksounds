@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PushButton } from '@/shared/design-system';
-import { controls, spacing, typography, useTheme } from '@/shared/theme';
+import { borders, controls, spacing, typography, useTheme } from '@/shared/theme';
 
 interface TheoryPagerProps {
   /** Página actual, desde 0. */
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderTopWidth: 2,
+    borderTopWidth: borders.regular,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.sm,
   },

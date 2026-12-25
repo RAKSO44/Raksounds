@@ -32,7 +32,7 @@ Implementación real del contrato `IAudioPlayer` (definido en `src/domain/audio/
   `performance.now()`: con un contexto cada uno, la figura y el golpe se
   desalineaban de oído (dos flujos de salida, dos relojes que derivan). Los
   motores reciben el contexto por parámetro (`createPianoSamplerPlayer(
-  sharedAudioContext)`), y en los tests, uno simulado.
+sharedAudioContext)`), y en los tests, uno simulado.
 
 Esta es la única capa que conoce react-native-audio-api. Si cambiamos de motor,
 solo se toca esta carpeta.

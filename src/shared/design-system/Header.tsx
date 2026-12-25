@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { hapticPressIn, hapticTap } from '@/shared/haptics';
-import { controls, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, iconSizes, spacing, typography, useTheme } from '@/shared/theme';
 
 /** Botón de ícono en el extremo derecho de la cabecera (p. ej. ajustes). */
 export interface HeaderAction {
@@ -77,7 +77,11 @@ export function Header({ icon, title, onBack, action, children }: HeaderProps) {
         {onBack != null && (
           <GestureDetector gesture={backGesture}>
             <View accessible accessibilityRole="button" accessibilityLabel="Volver">
-              <MaterialCommunityIcons name="arrow-left" size={26} color={colors.textOnBrand} />
+              <MaterialCommunityIcons
+                name="arrow-left"
+                size={iconSizes.lg}
+                color={colors.textOnBrand}
+              />
             </View>
           </GestureDetector>
         )}

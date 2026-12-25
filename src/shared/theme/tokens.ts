@@ -22,6 +22,22 @@ export const radii = {
   pill: 999,
 } as const;
 
+/** Grosor de los bordes de tarjetas, botones y tablas. */
+export const borders = {
+  thin: 1,
+  regular: 2,
+} as const;
+
+/** Lado de los íconos. */
+export const iconSizes = {
+  xs: 16,
+  sm: 20,
+  md: 22,
+  lg: 26,
+  xl: 34,
+  mic: 40,
+} as const;
+
 /** Relieve (labio inferior) de los botones estilo Duolingo. */
 export const elevation = {
   /** Alto del labio en reposo; al presionar se colapsa a 0. */
@@ -135,8 +151,8 @@ export const controls = {
   tapMarkWeak: 20,
   tapMarkStroke: 8,
   tapMarkStep: 48,
-  /** De un pulso a su mitad, cuando el ritmo lleva corcheas. */
-  tapHalfStep: 36,
+  /** De un pulso a su mitad, cuando el ritmo lleva corcheas (un 4/4 con su indicador cabe en 360 dp). */
+  tapHalfStep: 35,
   /** Ancho mínimo del botón TAP: un botón cómodo, no una franja de lado a lado. */
   tapButtonMinWidth: 200,
   /**
@@ -377,6 +393,10 @@ export const motion = {
   rewardDrop: 340,
   rewardBurst: 900,
   rewardRoll: 700,
+  /** Cada bonus: aparece su línea, y al momento el total lo suma; luego, el siguiente. */
+  bonusLead: 180,
+  bonusRoll: 320,
+  bonusStep: 620,
   /** Retardo entre las tarjetas de un resultado: se leen una a una. */
   resultStagger: 110,
 } as const;

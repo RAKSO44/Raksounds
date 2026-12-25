@@ -1,13 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { denominatorOf, Meter, meterReading } from '@/domain/rhythm';
-import { typography, useTheme } from '@/shared/theme';
+import { controls, typography, useTheme } from '@/shared/theme';
 
 /** Aire entre la línea y cada número. */
 const GAP = 1;
 const NUMBER_HEIGHT = typography.timeSignature.lineHeight;
 /** Lo que el denominador cuelga bajo la línea, en píxeles. */
 export const TIME_SIGNATURE_BELOW = NUMBER_HEIGHT + GAP;
+/** El ancho que se le reserva al principio de un compás, en píxeles. */
+export const TIME_SIGNATURE_WIDTH = controls.scoreLineMeterWidth * controls.scoreLineSpace;
 
 interface TimeSignatureProps {
   meter: Meter;

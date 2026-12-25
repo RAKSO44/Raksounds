@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { NO_VOICE, VoiceHandle } from '@/domain/audio';
 import { Clip, CLIP_NOTE_MS, clipDurationMs, clipEventTimes } from '@/domain/lessons';
@@ -9,6 +9,12 @@ import { audioClock } from '@/infrastructure/audio/audioEngine';
 import { figurePlayer } from '@/infrastructure/audio/figurePlayer';
 import { metronome } from '@/infrastructure/audio/metronome';
 import { pianoPlayer } from '@/infrastructure/audio/pianoPlayer';
+import { useLoaded } from '@/shared/sound';
+
+/** Un clip puede necesitar cualquiera de los tres: está listo con todos. */
+const ENGINES = {
+  load: () => Promise.all([pianoPlayer.load(), figurePlayer.load(), metronome.load()]),
+};
 
 export interface ClipHandlers {
   /** Se llama en cada evento del clip (nota o golpe), con su índice. */
@@ -45,22 +51,12 @@ export interface ClipPlayer {
  * Las notas sueltas (`playNote`) son la excepción: son teclas y se suman.
  */
 export function useClipPlayer(): ClipPlayer {
-  const [ready, setReady] = useState(false);
+  const ready = useLoaded(ENGINES);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   /** Las voces del clip; cada una sabe callarse en el motor que la hizo sonar. */
   const voices = useRef<(() => void)[]>([]);
   const keys = useRef(new Set<VoiceHandle>());
   const keyTimers = useRef(new Set<ReturnType<typeof setTimeout>>());
-
-  useEffect(() => {
-    let mounted = true;
-    Promise.all([pianoPlayer.load(), figurePlayer.load(), metronome.load()]).then(() => {
-      if (mounted) setReady(true);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const stop = useCallback(() => {
     timers.current.forEach(clearTimeout);

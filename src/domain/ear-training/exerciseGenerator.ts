@@ -1,4 +1,5 @@
 import { CHROMATIC_ROOTS, NoteName, noteToMidi } from '../music-theory';
+import { pickOne, RandomSource, shuffle } from '../random';
 import { IntervalId, semitonesOf } from './intervals';
 import { ExerciseLevel } from './levels';
 
@@ -17,9 +18,6 @@ export type ExerciseKind =
 
 /** Los tipos, en el orden en que se aprenden. */
 export const EXERCISE_KINDS: readonly ExerciseKind[] = ['interval', 'note'];
-
-/** Devuelve un número en [0, 1), como `Math.random`. */
-export type RandomSource = () => number;
 
 /**
  * Octava de la nota base. La tónica vive en C4–B4, así que la nota más aguda
@@ -52,25 +50,6 @@ export function midiAtInterval(exercise: Exercise, interval: IntervalId): number
   return exercise.rootMidi + semitonesOf(interval);
 }
 
-function pickIndex(length: number, random: RandomSource): number {
-  // Math.min protege del caso límite random() === 1 de una fuente mal portada.
-  return Math.min(length - 1, Math.floor(random() * length));
-}
-
-function pick<T>(items: readonly T[], random: RandomSource): T {
-  return items[pickIndex(items.length, random)];
-}
-
-/** Fisher-Yates sobre una copia: la entrada nunca se muta. */
-function shuffle<T>(items: readonly T[], random: RandomSource): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i -= 1) {
-    const j = pickIndex(i + 1, random);
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
 interface ExerciseOptions {
   readonly level: ExerciseLevel;
   readonly kind: ExerciseKind;
@@ -84,14 +63,14 @@ export function createExercise({ level, kind, random, avoid }: ExerciseOptions):
   // intervalos y forzar la variedad haría la ronda predecible (A B A B...),
   // así que ahí se permite repetir.
   const candidates = level.intervals.filter((id) => id !== avoid);
-  const answer = pick(candidates.length > 1 ? candidates : level.intervals, random);
+  const answer = pickOne(candidates.length > 1 ? candidates : level.intervals, random);
 
   const distractors = shuffle(
     level.intervals.filter((id) => id !== answer),
     random,
   ).slice(0, OPTIONS_PER_EXERCISE - 1);
 
-  const root = pick(CHROMATIC_ROOTS, random);
+  const root = pickOne(CHROMATIC_ROOTS, random);
 
   return {
     kind,

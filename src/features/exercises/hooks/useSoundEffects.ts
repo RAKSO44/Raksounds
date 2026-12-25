@@ -1,26 +1,25 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-import { SoundEffect } from '@/domain/audio';
 import { isRoundCleared } from '@/domain/ear-training';
 // Punto de composición con la implementación real de los efectos.
 import { soundEffects } from '@/infrastructure/audio/soundEffects';
-import { useSettingsStore } from '@/shared/settings';
+import { hapticError, hapticSuccess } from '@/shared/haptics';
+import { useSoundTrigger } from '@/shared/sound';
 
-/**
- * Efectos de sonido de los ejercicios. Precarga al montar (memoizado en el
- * motor, así que cada pantalla puede llamarlo) y devuelve el disparador.
- * Respeta el ajuste "Efectos de sonido": se lee al disparar (no al montar),
- * igual que la háptica, para que el disparador no cambie de identidad.
- */
-export function useSoundEffects(): (effect: SoundEffect) => void {
-  useEffect(() => {
-    soundEffects.load();
-  }, []);
+/** Efectos de sonido de los ejercicios. */
+const useSoundEffects = () => useSoundTrigger(soundEffects);
 
-  return useCallback((effect: SoundEffect) => {
-    if (!useSettingsStore.getState().soundEffectsEnabled) return;
-    soundEffects.play(effect);
-  }, []);
+/** Lo que se oye y se siente al corregir una respuesta. */
+export function useAnswerFeedback(): (hit: boolean) => void {
+  const play = useSoundEffects();
+  return useCallback(
+    (hit: boolean) => {
+      if (hit) hapticSuccess();
+      else hapticError();
+      play(hit ? 'success' : 'error');
+    },
+    [play],
+  );
 }
 
 /**

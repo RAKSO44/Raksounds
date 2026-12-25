@@ -16,6 +16,7 @@ import {
   FigureSpan,
   isFull,
   lockedBar,
+  Meter,
   Prolongation,
   RhythmBar,
   WrittenId,
@@ -26,7 +27,9 @@ import { motion, spacing, typography, useTheme } from '@/shared/theme';
 import { useBarPlayback } from '../../hooks/useBarPlayback';
 import { BarPlayer } from '../BarPlayer';
 import { ListenButton } from '../ListenButton';
+import { BAR_HEIGHT, BAR_LINE_Y } from '../notation/FigureBox';
 import { RhythmBarView } from '../notation/RhythmBarView';
+import { TimeSignature, TIME_SIGNATURE_WIDTH } from '../notation/TimeSignature';
 import { FigurePlayground } from '../theory/FigurePlayground';
 import { RichText } from '../theory/RichText';
 import { ExercisePrompt } from './ExercisePrompt';
@@ -157,6 +160,7 @@ export function FillBarExerciseView({
           <ExampleBar
             capacity={exercise.capacity}
             figures={exercise.example}
+            meter={meter}
             onPlay={(written) => {
               stop();
               player.play(clipOf([written]));
@@ -182,21 +186,33 @@ function toolsHint(tools: readonly Prolongation[]): string {
 interface ExampleBarProps {
   capacity: number;
   figures: readonly WrittenId[];
+  /** El compás de la barra: su indicador va a la izquierda, como en la que se llena. */
+  meter?: Meter;
   /** Tocar una figura: suena sola, cortando lo demás. */
   onPlay: (written: WrittenId) => void;
 }
 
 /** Una barra ya llena que solo se mira y se escucha (cada figura suena al tocarla). */
-function ExampleBar({ capacity, figures, onPlay }: ExampleBarProps) {
+function ExampleBar({ capacity, figures, meter, onPlay }: ExampleBarProps) {
   const [width, setWidth] = useState(0);
   const [bar] = useState(() => lockedBar(capacity, figures));
   return (
-    <View onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-      <RhythmBarView
-        bar={bar}
-        width={width}
-        onPress={(span: FigureSpan) => onPlay(writtenIdOf(span))}
-      />
+    <View style={styles.exampleBar}>
+      {meter !== undefined && (
+        <View style={styles.signature}>
+          <TimeSignature meter={meter} lineY={BAR_LINE_Y} />
+        </View>
+      )}
+      <View
+        style={styles.exampleFigures}
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      >
+        <RhythmBarView
+          bar={bar}
+          width={width}
+          onPress={(span: FigureSpan) => onPlay(writtenIdOf(span))}
+        />
+      </View>
     </View>
   );
 }
@@ -218,6 +234,16 @@ const styles = StyleSheet.create({
   },
   example: {
     gap: spacing.sm,
+  },
+  exampleBar: {
+    flexDirection: 'row',
+  },
+  exampleFigures: {
+    flex: 1,
+  },
+  signature: {
+    width: TIME_SIGNATURE_WIDTH,
+    height: BAR_HEIGHT,
   },
   exampleLabel: {
     ...typography.sectionLabel,

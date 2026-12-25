@@ -18,7 +18,7 @@ import {
   stimulusClips,
 } from '../exercise';
 import { FIGURE_DEMO_BPM } from '../figureTheory';
-import { TAPS_PER_EXERCISE } from '../module2Practice';
+import { TAPS_PER_EXERCISE } from '../pulsePractice';
 import {
   generatePractice,
   generateVariant,

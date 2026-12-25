@@ -24,6 +24,7 @@ import {
   controls,
   easeOut,
   elevation,
+  iconSizes,
   motion,
   radii,
   spacing,
@@ -301,14 +302,14 @@ export const ModuleRow = memo(function ModuleRow({
           <Animated.View pointerEvents="none" style={[styles.icon, iconFromStyle]}>
             <MaterialCommunityIcons
               name={moduleIcon(module.id)}
-              size={34}
+              size={iconSizes.xl}
               color={iconColorOf(status.from)}
             />
           </Animated.View>
           <Animated.View pointerEvents="none" style={[styles.icon, iconToStyle]}>
             <MaterialCommunityIcons
               name={moduleIcon(module.id)}
-              size={34}
+              size={iconSizes.xl}
               color={iconColorOf(status.to)}
             />
           </Animated.View>

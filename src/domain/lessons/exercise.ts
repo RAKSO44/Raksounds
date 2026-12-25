@@ -2,15 +2,16 @@ import {
   beatUnitsOf,
   FigureId,
   isRestId,
+  itemStarts,
   Meter,
   Prolongation,
+  rhythmUnits,
   sounds,
   soundsAlike,
   totalUnits,
   WrittenId,
   writtenIdOf,
   writtenItem,
-  writtenUnits,
 } from '../rhythm';
 import { Clip } from './clip';
 
@@ -120,6 +121,8 @@ export type Stimulus =
       readonly hiddenBeat?: number;
       /** Todas las marcas iguales: cuál es el fuerte solo se oye. */
       readonly flat?: boolean;
+      /** Con su indicador de compás: siempre, salvo antes de enseñarlo. */
+      readonly showSignature?: boolean;
     }
   /**
    * Compases con figuras. Lo que se pregunta sale recién al corregir: su
@@ -220,6 +223,8 @@ export interface TapAccents {
   readonly every: number;
   /** La cuenta se ve y avanza con el pulso; sin ella, se sigue solo de oído. */
   readonly showCount: boolean;
+  /** Con la cuenta, su indicador de compás: siempre, salvo antes de enseñarlo. */
+  readonly showSignature: boolean;
 }
 
 /** Un compás que se repite. Todo lo escrito empieza en un pulso o en su mitad. */
@@ -402,6 +407,11 @@ export type LessonAnswer =
   /** Qué notas se ligaron a su siguiente (su posición), sin orden. */
   | { readonly kind: 'tied'; readonly at: readonly number[] };
 
+/** ¿Se marcó justo lo que se pedía, en cualquier orden? */
+function sameItems<T>(expected: readonly T[], given: readonly T[]): boolean {
+  return given.length === expected.length && expected.every((item) => given.includes(item));
+}
+
 export function isAnswerCorrect(exercise: LessonExercise, answer: LessonAnswer): boolean {
   switch (exercise.mechanic) {
     case 'choice':
@@ -417,41 +427,22 @@ export function isAnswerCorrect(exercise: LessonExercise, answer: LessonAnswer):
     case 'tap':
       return answer.kind === 'tap' && answer.passed;
     case 'pick':
-      return (
-        answer.kind === 'set' &&
-        answer.ids.length === exercise.answer.length &&
-        exercise.answer.every((id) => answer.ids.includes(id))
-      );
+      return answer.kind === 'set' && sameItems(exercise.answer, answer.ids);
     case 'fill-bar':
       return answer.kind === 'bar' && judgeFilledBar(exercise, answer.figures);
     case 'place-bars':
-      return (
-        answer.kind === 'bar-lines' &&
-        answer.at.length === exercise.answer.length &&
-        exercise.answer.every((at) => answer.at.includes(at))
-      );
+      return answer.kind === 'bar-lines' && sameItems(exercise.answer, answer.at);
     case 'silence':
-      return (
-        answer.kind === 'silenced' &&
-        answer.at.length === exercise.answer.length &&
-        exercise.answer.every((at) => answer.at.includes(at))
-      );
+      return answer.kind === 'silenced' && sameItems(exercise.answer, answer.at);
     case 'tie':
-      return (
-        answer.kind === 'tied' &&
-        answer.at.length === exercise.answer.length &&
-        exercise.answer.every((at) => answer.at.includes(at))
-      );
+      return answer.kind === 'tied' && sameItems(exercise.answer, answer.at);
   }
 }
 
 /** Dónde empieza cada pulso o figura de un ejercicio de poner barras, en semicorcheas. */
 export function placeBarsStarts({ figures, meter, bars }: PlaceBarsExercise): number[] {
-  const units =
-    figures === null
-      ? Array.from({ length: bars * meter.beats }, () => beatUnitsOf(meter))
-      : figures.map(writtenUnits);
-  return units.map((_, index) => units.slice(0, index).reduce((sum, value) => sum + value, 0));
+  if (figures !== null) return itemStarts(figures.map(writtenItem));
+  return Array.from({ length: bars * meter.beats }, (_, beat) => beat * beatUnitsOf(meter));
 }
 
 /** ¿Se puede poner? Está en la paleta y sus marcas salen de las herramientas. */
@@ -469,8 +460,7 @@ function isAllowed({ palette, tools = [] }: FillBarExercise, id: WrittenId): boo
  * por las que ya traía, lo añadido sale de la paleta y se cumple la regla.
  */
 export function judgeFilledBar(exercise: FillBarExercise, figures: readonly WrittenId[]): boolean {
-  const total = figures.reduce((sum, id) => sum + writtenUnits(id), 0);
-  if (total !== exercise.capacity) return false;
+  if (rhythmUnits(figures) !== exercise.capacity) return false;
   const added = [...figures];
   for (const id of exercise.given) {
     const at = added.indexOf(id);

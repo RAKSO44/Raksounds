@@ -11,6 +11,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import {
   controls,
   easeOut,
+  iconSizes,
   motion,
   radii,
   spacing,
@@ -149,7 +150,7 @@ export function AnswerFeedbackSheet({
         <View style={[styles.badge, { backgroundColor: foreground }]}>
           <MaterialCommunityIcons
             name={RESULT_ICONS[displayed.result]}
-            size={22}
+            size={iconSizes.md}
             color={colors.textOnBrand}
           />
         </View>

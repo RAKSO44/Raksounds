@@ -12,7 +12,10 @@ import { ExerciseRoundScreen } from '../ExerciseRoundScreen';
 
 const mockDismissAll = jest.fn();
 const mockReplace = jest.fn();
-let mockParams: { mode?: string; level?: string } = { mode: 'interval', level: '3' };
+let mockParams: { mode?: string; level?: string; review?: string; from?: string } = {
+  mode: 'interval',
+  level: '3',
+};
 
 jest.mock('expo-router', () => ({
   useNavigation: () => ({ isFocused: () => true }),
@@ -24,6 +27,17 @@ jest.mock('expo-router', () => ({
   }),
   useLocalSearchParams: () => mockParams,
 }));
+
+// La ronda sale de una semilla: con el azar fijo en 0 es siempre la misma. La
+// semilla 0 es la de medir las lecciones (`practiceLength`), que sí la necesitan.
+jest.mock('@/domain/random/random', () => {
+  const actual =
+    jest.requireActual<typeof import('@/domain/random/random')>('@/domain/random/random');
+  return {
+    ...actual,
+    seededRandom: (seed: number) => (seed === 0 ? actual.seededRandom(seed) : () => 0),
+  };
+});
 
 // Se mockea solo la frontera nativa: el flujo UI → dominio → IAudioPlayer es real.
 const mockNoteOn = jest.fn<number, [number]>();
@@ -272,9 +286,35 @@ describe('ExerciseRoundScreen — identificación de intervalo', () => {
       const summary = decodeRoundSummary(mockReplace.mock.calls[0][0].params.summary);
       expect(summary?.correctCount).toBe(9);
       expect(summary?.missedIntervals).toEqual(['P8']);
+      expect(mockReplace.mock.calls[0][0].params).toMatchObject({ level: '1', failed: '1' });
     },
     LONG_ROUND_TIMEOUT_MS,
   );
+
+  it('repasar trae solo los fallados y conserva su posición y su semilla', async () => {
+    // La 2 y la 4 del nivel 1 son la 5ª justa.
+    mockParams = { mode: 'interval', level: '1', review: '2,4', from: '77' };
+    const user = userEvent.setup();
+    await renderScreen();
+    expect(screen.getByText('Repaso de fallos')).toBeOnTheScreen();
+    expect(screen.getByRole('progressbar').props.accessibilityValue).toMatchObject({ max: 2 });
+
+    await user.press(screen.getByText('5ª'));
+    await user.press(screen.getByText('Confirmar'));
+    await user.press(screen.getByText('Continuar'));
+    await user.press(screen.getByText(ANSWER));
+    await user.press(screen.getByText('Confirmar'));
+    await user.press(screen.getByText('Reintentar'));
+    await user.press(screen.getByText('5ª'));
+    await user.press(screen.getByText('Confirmar'));
+    await user.press(screen.getByText('Continuar'));
+
+    expect(mockReplace.mock.calls[0][0].params).toMatchObject({
+      failed: '4',
+      from: '77',
+      reviewed: '1',
+    });
+  });
 });
 
 describe('ExerciseRoundScreen — salir de la ronda', () => {

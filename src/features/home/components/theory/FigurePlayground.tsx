@@ -42,7 +42,7 @@ import { FigureTile } from '../notation/FigureTile';
 import { GlyphToggle } from '../notation/GlyphToggle';
 import { PlayheadLine } from '../notation/PlayheadLine';
 import { RhythmBarView } from '../notation/RhythmBarView';
-import { TimeSignature } from '../notation/TimeSignature';
+import { TimeSignature, TIME_SIGNATURE_WIDTH } from '../notation/TimeSignature';
 
 interface Rect {
   x: number;
@@ -58,9 +58,6 @@ const widthOf = (look: DraggedLook, barWidth: number, capacity: number) =>
 const ALL_FIGURES: readonly WrittenId[] = FIGURES.map((figure) => figure.id);
 const NONE: readonly WrittenId[] = [];
 const PULSE: ItemsClipOptions = { pulse: true };
-
-/** Lo que ocupa el indicador de compás a la izquierda de la barra (el mismo que en las líneas). */
-const SIGNATURE_WIDTH = controls.scoreLineMeterWidth * controls.scoreLineSpace;
 
 const NO_TOOLS: readonly Prolongation[] = [];
 
@@ -165,7 +162,7 @@ export function FigurePlayground({
     onToolChange?.(tool);
   }, [tool, onToolChange]);
   // La barra empieza después del indicador de compás.
-  const inset = meter === undefined ? 0 : SIGNATURE_WIDTH;
+  const inset = meter === undefined ? 0 : TIME_SIGNATURE_WIDTH;
 
   useEffect(() => {
     onChange?.(bar);

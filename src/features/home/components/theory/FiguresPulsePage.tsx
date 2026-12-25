@@ -36,7 +36,12 @@ export function FiguresPulsePage() {
       />
       <DashedBox>
         <RichText
-          segments={['Un ', { text: 'pulso', mark: 'heart' }, ' = una negra ', { figure: 'quarter' }]}
+          segments={[
+            'Un ',
+            { text: 'pulso', mark: 'heart' },
+            ' = una negra ',
+            { figure: 'quarter' },
+          ]}
           strong
           centered
         />

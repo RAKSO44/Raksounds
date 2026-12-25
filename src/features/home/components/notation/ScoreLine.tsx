@@ -27,7 +27,7 @@ import { DurationBar } from './DurationBar';
 import { FIGURE_FRAME, GlyphSvg, itemGlyphOf } from './FigureGlyph';
 import { lineLayout, playheadStops } from './lineLayout';
 import { PlayheadLine } from './PlayheadLine';
-import { TimeSignature, TIME_SIGNATURE_BELOW } from './TimeSignature';
+import { TimeSignature, TIME_SIGNATURE_BELOW, TIME_SIGNATURE_WIDTH } from './TimeSignature';
 
 const SPACE = controls.scoreLineSpace;
 const PAD = controls.scoreLinePadding;
@@ -37,7 +37,6 @@ const LINE_Y = PAD + FIGURE_FRAME.above * SPACE;
 const LINE_HEIGHT = LINE_Y + BELOW * SPACE + PAD;
 /** Con el indicador de compás, el denominador cuelga bajo la línea: la línea crece si hace falta. */
 const LINE_HEIGHT_WITH_METER = Math.max(LINE_HEIGHT, LINE_Y + TIME_SIGNATURE_BELOW + PAD);
-const METER_WIDTH = controls.scoreLineMeterWidth * SPACE;
 
 interface ScoreLineProps {
   items: readonly RhythmItem[];
@@ -98,7 +97,7 @@ export function ScoreLine({
   const withCount = meter !== undefined && showCount;
   const withBraces = meter !== undefined && showBarBraces;
   // Lo escrito empieza después del indicador de compás.
-  const left = withSignature ? METER_WIDTH : 0;
+  const left = withSignature ? TIME_SIGNATURE_WIDTH : 0;
   const contentWidth = width - left;
   const layout = lineLayout(contentWidth, capacity, meter && barUnitsOf(meter));
   const headX = (index: number) => left + layout.xOf(starts[index]);
@@ -134,7 +133,7 @@ export function ScoreLine({
           ))}
           <View style={[styles.tick, styles.end, { backgroundColor: colors.textPrimary }]} />
           {withSignature && (
-            <View style={[styles.signature, { width: METER_WIDTH }]}>
+            <View style={[styles.signature, { width: TIME_SIGNATURE_WIDTH }]}>
               <TimeSignature meter={meter} lineY={LINE_Y} />
             </View>
           )}

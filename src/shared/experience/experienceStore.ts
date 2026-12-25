@@ -13,7 +13,7 @@ import {
   XpAward,
   xpOfActivity,
 } from '@/domain/experience';
-import { mmkvStorage } from '@/shared/settings';
+import { mmkvStorage } from '@/shared/storage';
 
 interface ExperienceState {
   database: ExperienceDatabase;

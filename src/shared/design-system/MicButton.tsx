@@ -12,7 +12,16 @@ import Animated, {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, easeOut, elevation, motion, radii, spacing, useTheme } from '@/shared/theme';
+import {
+  controls,
+  easeOut,
+  elevation,
+  iconSizes,
+  motion,
+  radii,
+  spacing,
+  useTheme,
+} from '@/shared/theme';
 
 import { SCROLL_TOUCH_ACTION } from './pressGesture';
 
@@ -179,7 +188,7 @@ export function MicButton({ state, level, onPress, accessibilityLabel }: MicButt
           {/* Las tres capas están siempre montadas, una encima de otra, y solo
               cambia su opacidad: así una puede desvanecerse mientras otra entra. */}
           <Animated.View style={[styles.layer, iconStyle]}>
-            <MaterialCommunityIcons name="microphone" size={40} color={contentColor} />
+            <MaterialCommunityIcons name="microphone" size={iconSizes.mic} color={contentColor} />
           </Animated.View>
           <Animated.View style={[styles.layer, dotsStyle]}>
             <Dots color={contentColor} />

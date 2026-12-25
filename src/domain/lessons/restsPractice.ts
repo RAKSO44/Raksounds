@@ -1,4 +1,4 @@
-import { RandomSource } from '../ear-training';
+import { pickOne, RandomSource, shuffle, shuffleUnordered } from '../random';
 import {
   barUnitsOf,
   FigureId,
@@ -7,10 +7,10 @@ import {
   isRestId,
   Meter,
   meterLabel,
-  METERS,
+  QUARTER_METERS,
   QUARTER_UNITS,
   restIdOf,
-  WrittenId,
+  THREE_FOUR,
   writtenName,
   writtenUnits,
 } from '../rhythm';
@@ -19,16 +19,24 @@ import {
   ClipChoiceExercise,
   FillBarExercise,
   LessonExercise,
-  LessonOption,
   PlaceBarsExercise,
   SequenceExercise,
   silencedFigures,
   SilenceExercise,
   TapExercise,
 } from './exercise';
-import { meterClip } from './meterTheory';
+import {
+  arrangements,
+  capitalize,
+  Cell,
+  countedClip,
+  listNames,
+  numberOption,
+  OPTION_LETTERS,
+  Rhythm,
+  writtenOption,
+} from './practiceParts';
 import { PracticeSetId } from './practiceSets';
-import { pickOne, shuffle, shuffleUnordered } from './random';
 
 /**
  * Práctica del Módulo 5 (silencios), en dos lecciones y una mixta. Un silencio
@@ -41,18 +49,14 @@ import { pickOne, shuffle, shuffleUnordered } from './random';
  *   callar en el pulso y sonar entre dos es el contratiempo, y tiene su módulo.
  *   Por lo mismo, nunca negra-blanca-negra (síncopa).
  * - La semicorchea y su silencio solo se leen; de oído, hasta la corchea.
+ * - Todo compás que suena dice cuál es: sin eso, contar sus pulsos es adivinar.
  * - En 3/4 no se escribe el silencio de blanca: se usan dos de negra.
  */
-
-const THREE_FOUR: Meter = METERS[0];
-const QUARTER_METERS: readonly Meter[] = [THREE_FOUR, FOUR_FOUR];
 
 const ORDER: readonly FigureId[] = FIGURES.map((figure) => figure.id);
 /** Lo que entra en cada lección, de la que más dura a la que menos. */
 const LONG = ORDER.slice(0, 3);
 const SHORT = ORDER.slice(2);
-
-type Rhythm = readonly WrittenId[];
 
 const H = 'half';
 const Q = 'quarter';
@@ -61,16 +65,6 @@ const S = 'sixteenth';
 const RH = restIdOf(H);
 const RQ = restIdOf(Q);
 const RE = restIdOf(E);
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const listNames = (written: Rhythm) => written.map(writtenName).join(', ');
-
-const numberOption = (value: number): LessonOption => ({ id: String(value), label: String(value) });
-const writtenOption = (written: Rhythm): LessonOption => ({
-  id: written.join('-'),
-  label: capitalize(listNames(written)),
-  notation: { kind: 'figures', figures: written },
-});
 
 // ---------------------------------------------------------------------------
 // Reconocer
@@ -383,8 +377,6 @@ function fillWithCount(position: number, meter: Meter, random: RandomSource): Fi
 // Oír el silencio
 // ---------------------------------------------------------------------------
 
-const heard = (meter: Meter, written: Rhythm) => meterClip(meter, written, { countIn: true });
-
 interface RestContrast {
   readonly meter: Meter;
   readonly withRest: Rhythm;
@@ -430,8 +422,6 @@ const SHORT_CONTRASTS: readonly RestContrast[] = [
   },
 ];
 
-const LETTERS = ['A', 'B', 'C'] as const;
-
 /** "¿En cuál hay silencios?" entre tres ritmos que se escuchan. */
 function whichHasRest(
   position: number,
@@ -442,12 +432,12 @@ function whichHasRest(
   return {
     position,
     mechanic: 'clip-choice',
-    prompt: '¿En cuál hay silencio?',
+    prompt: `¿En cuál de estos compases de ${meterLabel(meter)} hay silencio?`,
     explanation: 'En ese, entre una nota y otra solo queda el pulso.',
     options: shuffle([withRest, ...without], random).map((written, index) => ({
       id: written.join('-'),
-      label: LETTERS[index],
-      clip: heard(meter, written),
+      label: OPTION_LETTERS[index],
+      clip: countedClip(meter, written),
       reveal: written === withRest ? 'Hay' : 'No hay',
     })),
     answer,
@@ -460,14 +450,14 @@ function whichBeat(position: number, meter: Meter, beat: number): ChoiceExercise
   return {
     position,
     mechanic: 'choice',
-    prompt: 'Escucha: ¿en qué pulso está el silencio?',
+    prompt: `Escucha este compás de ${meterLabel(meter)}: ¿en qué pulso está el silencio?`,
     explanation: `En el pulso ${beat} no sonó ninguna nota: ahí está el silencio.`,
     stimulus: {
       kind: 'clips',
       clips: [
         {
           name: 'El ritmo',
-          clip: heard(
+          clip: countedClip(
             meter,
             beats.map((number) => (number === beat ? RQ : Q)),
           ),
@@ -534,9 +524,12 @@ function patternByEar(
   return {
     position,
     mechanic: 'choice',
-    prompt: 'Escucha y elige cómo se escribe',
+    prompt: `Escucha este compás de ${meterLabel(FOUR_FOUR)} y elige cómo se escribe`,
     explanation: `Sonó: ${listNames(answer)}.`,
-    stimulus: { kind: 'clips', clips: [{ name: 'El ritmo', clip: heard(FOUR_FOUR, answer) }] },
+    stimulus: {
+      kind: 'clips',
+      clips: [{ name: 'El ritmo', clip: countedClip(FOUR_FOUR, answer) }],
+    },
     options: options.map(writtenOption),
     answer: answer.join('-'),
     mutedOptions: true,
@@ -553,21 +546,10 @@ const LONG_RHYTHMS: readonly Rhythm[] = [
   [Q, RQ, Q, RQ],
 ];
 
-type Cell = readonly WrittenId[];
 const QUARTER: Cell = [Q];
 const REST: Cell = [RQ];
 const EIGHTHS: Cell = [E, E];
 const CUT: Cell = [E, RE];
-
-/** Todas las formas distintas de ordenar unos trozos de un pulso, ya como lo escrito. */
-function arrangements(cells: readonly Cell[]): Cell[][] {
-  if (cells.length === 0) return [[]];
-  return [...new Set(cells)].flatMap((first) => {
-    const rest = [...cells];
-    rest.splice(cells.indexOf(first), 1);
-    return arrangements(rest).map((tail) => [first, ...tail]);
-  });
-}
 
 const CUT_ORDERS = arrangements([QUARTER, QUARTER, EIGHTHS, CUT]);
 const CUT_RHYTHMS: readonly Rhythm[] = CUT_ORDERS.map((cells) => cells.flat());

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
+import { parsePositions } from '@/domain/review';
+import { reviewAction } from '@/shared/round';
 import {
   isPracticePassed,
   isSetCompleted,
@@ -21,7 +23,7 @@ import {
   ResultStats,
 } from '@/shared/design-system';
 import { useActivityXp } from '@/shared/experience';
-import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
+import { useBackAction, useScreenRouter } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
 
 import { useLessonSounds } from '../hooks/useLessonSounds';
@@ -54,7 +56,7 @@ function useCountUp(from: number, to: number): number {
 }
 
 /** Cuántas posiciones trae una lista "2,9,15". */
-const countOf = (list: string | undefined) => (list ?? '').split(',').filter(Boolean).length;
+const countOf = (list: string | undefined) => parsePositions(list).length;
 
 /**
  * Resultado de un intento: los ejercicios resueltos (a la primera o corregidos)
@@ -104,12 +106,7 @@ export function PracticeResultScreen() {
 
   const finish = useCallback(() => router.back(), [router]);
   // Aquí "atrás" es lo mismo que "Continuar": vuelve a la ruta.
-  useHardwareBack(
-    useCallback(() => {
-      finish();
-      return true;
-    }, [finish]),
-  );
+  useBackAction(finish);
 
   const reviewFailed = () =>
     module !== undefined &&
@@ -177,16 +174,7 @@ export function PracticeResultScreen() {
       <BottomActionBar
         label="Continuar"
         onPress={finish}
-        secondary={
-          failedCount > 0
-            ? [
-                {
-                  label: failedCount === 1 ? 'Repasar 1 fallo' : `Repasar ${failedCount} fallos`,
-                  onPress: reviewFailed,
-                },
-              ]
-            : undefined
-        }
+        secondary={reviewAction(failedCount, reviewFailed)}
       />
     </View>
   );

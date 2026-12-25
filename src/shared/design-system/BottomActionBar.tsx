@@ -1,7 +1,7 @@
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { spacing, typography, useTheme } from '@/shared/theme';
+import { borders, spacing, typography, useTheme } from '@/shared/theme';
 
 import { PushButton, PushButtonTone } from './PushButton';
 
@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   bar: {
     // Por encima de la hoja de corrección, que se desliza justo detrás.
     zIndex: 2,
-    borderTopWidth: 2,
+    borderTopWidth: borders.regular,
     borderTopColor: 'transparent',
     padding: spacing.md,
     gap: spacing.sm,

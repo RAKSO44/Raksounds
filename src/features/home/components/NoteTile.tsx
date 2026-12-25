@@ -11,7 +11,7 @@ import {
   SCROLL_TOUCH_ACTION,
 } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { borders, controls, elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { FIGURE_FRAME, FramedItemGlyph, REST_FRAME } from './notation/FigureGlyph';
 
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     marginBottom: elevation.buttonLip,
     paddingHorizontal: spacing.sm,
     borderRadius: radii.md,
-    borderWidth: 2,
+    borderWidth: borders.regular,
     alignItems: 'center',
     justifyContent: 'center',
   },

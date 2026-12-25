@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { mmkvStorage } from './mmkvStorage';
+import { mmkvStorage } from '@/shared/storage';
 
 /** Preferencia de apariencia: forzar claro/oscuro o seguir al sistema. */
 export type ThemeMode = 'light' | 'dark' | 'system';

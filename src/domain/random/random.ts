@@ -1,7 +1,9 @@
-import { RandomSource } from '../ear-training';
+/** Devuelve un número en [0, 1), como `Math.random`. */
+export type RandomSource = () => number;
 
 /**
- * Azar reproducible para las prácticas del Home. Una sesión se genera entera a
+ * Azar reproducible para todo lo que se genera (lecciones y rondas): la
+ * aleatoriedad entra siempre como parámetro. Una sesión se genera entera a
  * partir de UNA semilla: la misma semilla da exactamente los mismos 15
  * ejercicios (es lo que permite fijarlos en los tests y, más adelante,
  * reanudar un intento sin regenerarlo).

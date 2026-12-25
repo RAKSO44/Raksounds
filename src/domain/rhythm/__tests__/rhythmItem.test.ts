@@ -5,7 +5,6 @@ import {
   itemUnits,
   noteItem,
   restItem,
-  setDottedAt,
   setTiedAt,
   sounds,
   toggleRestAt,
@@ -86,6 +85,5 @@ describe('elementos rítmicos (Módulos 5 y 6)', () => {
     const rested = toggleRestAt(items, 0);
     expect(rested[0]).toEqual(restItem('quarter'));
     expect(toggleRestAt(rested, 0)[0]).toEqual(noteItem('quarter'));
-    expect(setDottedAt(items, 1, true)[1].dotted).toBe(true);
   });
 });

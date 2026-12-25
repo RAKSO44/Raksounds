@@ -105,8 +105,11 @@ describe('ejercicios del Módulo 5', () => {
     await show(exercise);
     await waitFor(() => expect(metronome.loop).toHaveBeenCalledTimes(1));
     expect(
-      screen.getByLabelText(`El ritmo: ${exercise.pattern!.written.map(writtenName).join(', ')}`),
+      screen.getByLabelText(
+        `El ritmo, en cuatro cuartos: ${exercise.pattern!.written.map(writtenName).join(', ')}`,
+      ),
     ).toBeTruthy();
+    expect(screen.getByLabelText('Compás de cuatro cuartos')).toBeTruthy();
     expect(screen.getByText(/toca 6 veces, una con cada negra/)).toBeTruthy();
   });
 

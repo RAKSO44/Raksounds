@@ -18,9 +18,20 @@ export type ActivityRef =
     };
 
 /** Los conceptos por los que se ganan puntos (`T_ExperienciaConcepto.Codigo`). */
-export type XpConcept = 'Base' | 'PrimeraVez' | 'Precision' | 'Correccion';
+export type XpConcept = 'Base' | 'PrimeraVez' | 'Precision' | 'Correccion' | 'Repaso';
 
 export interface XpAward {
   readonly concept: XpConcept;
   readonly points: number;
+}
+
+/** Lo que vale la actividad y, aparte, los bonus que se le suman. */
+export function splitAwards(awards: readonly XpAward[]): {
+  readonly base: number;
+  readonly bonuses: readonly XpAward[];
+} {
+  return {
+    base: awards.reduce((sum, { concept, points }) => sum + (concept === 'Base' ? points : 0), 0),
+    bonuses: awards.filter(({ concept }) => concept !== 'Base'),
+  };
 }

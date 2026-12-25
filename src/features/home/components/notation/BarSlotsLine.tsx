@@ -18,7 +18,7 @@ import { useFigureGesture } from '../../hooks/useFigureGesture';
 import { BeatCount } from './BeatCount';
 import { FIGURE_FRAME, GlyphSvg, itemGlyphOf } from './FigureGlyph';
 import { PlayheadLine } from './PlayheadLine';
-import { TimeSignature, TIME_SIGNATURE_BELOW } from './TimeSignature';
+import { TimeSignature, TIME_SIGNATURE_BELOW, TIME_SIGNATURE_WIDTH } from './TimeSignature';
 
 const SPACE = controls.scoreLineSpace;
 const PAD = controls.scoreLinePadding;
@@ -27,7 +27,6 @@ const LINE_HEIGHT =
   LINE_Y +
   Math.max((FIGURE_FRAME.below + TIE_DROP) * SPACE, TIME_SIGNATURE_BELOW, LINE_Y / 2) +
   PAD;
-const METER_WIDTH = controls.scoreLineMeterWidth * SPACE;
 
 /** Dónde va la cabeza dentro del espacio de su figura (0 a 1). */
 const FIGURE_AT = 0.36;
@@ -81,7 +80,7 @@ export function BarSlotsLine({
 }: BarSlotsLineProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
-  const left = showSignature ? METER_WIDTH : 0;
+  const left = showSignature ? TIME_SIGNATURE_WIDTH : 0;
   const contentWidth = Math.max(0, width - left);
   const step = contentWidth / starts.length;
   // Las figuras, algo a la izquierda: su corchete no debe tocar la barra que sigue.
@@ -102,7 +101,7 @@ export function BarSlotsLine({
       {width > 0 && (
         <>
           {showSignature && (
-            <View style={[styles.signature, { width: METER_WIDTH }]}>
+            <View style={[styles.signature, { width: TIME_SIGNATURE_WIDTH }]}>
               <TimeSignature meter={meter} lineY={LINE_Y} />
             </View>
           )}

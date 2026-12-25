@@ -79,7 +79,8 @@ describe('consejo de ver antes la ruta', () => {
     await user.press(screen.getByText('Confirmar'));
     expect(screen.getByText('Antes del nivel 2')).toBeOnTheScreen();
     expect(screen.queryByLabelText(/^Ver el módulo 1: /)).toBeNull();
-    expect(screen.getByLabelText('Ver el módulo 11: Intervalos 1. Próximamente')).toBeOnTheScreen();
+    expect(screen.queryByText('Próximamente')).toBeNull();
+    expect(screen.getByLabelText('Ver el módulo 11: Intervalos 1')).toBeOnTheScreen();
     expect(mockPush).toHaveBeenCalledTimes(1);
   });
 
@@ -156,9 +157,7 @@ describe('LevelSelectScreen', () => {
     await user.press(screen.getByLabelText('En qué módulo se ve cada nivel'));
     expect(screen.getByText('Etapa 3: Intervalos y escalas')).toBeOnTheScreen();
     expect(screen.getByText('Entendido')).toBeOnTheScreen();
-    await user.press(
-      screen.getByLabelText('Ver el módulo 12: Intervalos 2. Desde el nivel 3. Próximamente'),
-    );
+    await user.press(screen.getByLabelText('Ver el módulo 12: Intervalos 2. Desde el nivel 3'));
     expect(mockDismissTo).toHaveBeenCalledWith('/');
     expect(useStageSelectionStore.getState()).toMatchObject({
       pending: 3,

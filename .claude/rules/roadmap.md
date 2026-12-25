@@ -42,6 +42,8 @@ la sección Ejercicios se enlaza en `exerciseGuide.ts`.
   Una microlección NO es un examen.
 - Dificultad gradual y prerrequisitos respetados: nunca usar un concepto que
   aún no se enseñó.
+- Desde el Módulo 4 (Lección 2), todo compás muestra su indicador o el enunciado
+  dice cuál es, salvo que reconocerlo sea el ejercicio (`meterShown.test.ts`).
 - Feedback inmediato con corrección breve y útil.
 - Oído relativo integrado desde el inicio (nota de referencia de la app);
   nunca exigir oído absoluto.
@@ -55,6 +57,10 @@ la sección Ejercicios se enlaza en `exerciseGuide.ts`.
 
 ## Flujo por módulo
 
+Para crear, rehacer o dividir un módulo se usa la skill **`crear-modulo`**: investigar,
+proponer, esperar el OK, construir y revisar; primero la teoría y después la práctica.
+En resumen:
+
 1. Elegir módulo → 2. conceptos y prerrequisitos → 3. dividir en
 microlecciones → 4. diseñar explicación → 5. definir ejercicios repetitivos →
 6. implementar → 7. probar progresión, respuestas y feedback → 8. revisar y
@@ -63,7 +69,7 @@ ajustar antes de seguir. Cada módulo debe poder probarse sin los posteriores.
 ## Encaje con la arquitectura (cuando se empiece)
 
 - Contenido y generación de ejercicios → `domain/lessons/` (TS puro,
-  testeado): un `moduleNPractice.ts` por módulo con su plantilla de 15
+  testeado): un `<tema>Practice.ts` por módulo con su plantilla de 15
   posiciones, registrado en `practice.ts` y en `stages.ts`. La UI →
   `features/home/` (páginas de teoría en `components/theory/theoryPages.ts`).
 - Una mecánica nueva (p. ej. `build-rhythm` para figuras) se añade como un

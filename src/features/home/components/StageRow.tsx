@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { Stage } from '@/domain/lessons';
 import { PRESS_SLOP, resolveTone, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
-import { elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { borders, elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { stageTone } from '@/shared/lesson-progress';
 
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.xs,
     borderRadius: radii.lg,
-    borderWidth: 2,
+    borderWidth: borders.regular,
   },
   label: {
     ...typography.sectionLabel,

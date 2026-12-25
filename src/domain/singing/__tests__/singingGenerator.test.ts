@@ -1,10 +1,6 @@
-import {
-  EXERCISE_LEVELS,
-  EXERCISES_PER_ROUND,
-  RandomSource,
-  semitonesOf,
-} from '@/domain/ear-training';
+import { EXERCISE_LEVELS, EXERCISES_PER_ROUND, semitonesOf } from '@/domain/ear-training';
 import { noteToMidi } from '@/domain/music-theory';
+import { seededRandom } from '@/domain/random';
 
 import { CHORD_LEVELS, chordLevelByNumber } from '../chordLevels';
 import {
@@ -13,15 +9,6 @@ import {
   createSingingRound,
   parseSingingKind,
 } from '../singingGenerator';
-
-/** Fuente reproducible (LCG). */
-function seededRandom(seed: number): RandomSource {
-  let state = seed;
-  return () => {
-    state = (state * 1664525 + 1013904223) % 2 ** 32;
-    return state / 2 ** 32;
-  };
-}
 
 describe('createIntervalSingingRound', () => {
   it('genera una ronda completa con intervalos del nivel y objetivo coherente', () => {

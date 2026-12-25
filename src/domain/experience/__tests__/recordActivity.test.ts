@@ -1,6 +1,6 @@
 import { EXERCISE_LEVELS } from '../../ear-training';
 import { CHORD_LEVELS } from '../../singing';
-import { ActivityRef } from '../activity';
+import { ActivityRef, splitAwards } from '../activity';
 import { seedCatalogs } from '../catalogs';
 import { insertRow } from '../insertRow';
 import { totalXp, xpByGroup, xpOfActivity } from '../queries';
@@ -75,46 +75,48 @@ describe('puntos de la ruta', () => {
   });
 });
 
-describe('práctica y "Repasar fallos"', () => {
-  it('sin aprobar da 5; al aprobar en el reintento se completa hasta 15 más correcciones', () => {
+describe('"Repasar fallos"', () => {
+  const retry = { passed: true };
+
+  it('sin aprobar da 5; al completarla en el repaso se cobra la primera vez', () => {
     const user = player();
     expect(user.do(notes, score(9, 15))).toEqual({ Base: 5 });
-    expect(user.do(notes, score(2, 6, { retry: { passed: false, recovered: 2 } }))).toEqual({
-      Correccion: 2,
-    });
-    expect(user.do(notes, score(4, 4, { retry: { passed: true, recovered: 4 } }))).toEqual({
-      PrimeraVez: 10,
-      Correccion: 2,
-    });
-    // Ya completada: un intento nuevo es un repaso, y su reintento no paga.
-    expect(user.do(notes, score(14, 15))).toEqual({ Base: 5 });
-    expect(user.do(notes, score(1, 1, { retry: { passed: true, recovered: 1 } }))).toEqual({});
+    expect(user.do(notes, score(2, 6, { retry: { passed: false } }))).toEqual({ Repaso: 2 });
+    // El tope de 5 es del intento, no de cada repaso.
+    expect(user.do(notes, score(4, 4, { retry }))).toEqual({ PrimeraVez: 10, Repaso: 3 });
+    expect(user.do(notes, score(4, 4, { retry }))).toEqual({});
   });
 
-  it('una lección con muchos fallos sin resolver no cobra la primera vez hasta su repaso', () => {
+  it('paga también lo que ya se había corregido, y al repetir una lección', () => {
     const user = player();
-    expect(user.do(lesson1, score(6, 12, { corrected: 1 }))).toEqual({ Base: 5, Correccion: 1 });
-    expect(user.do(lesson1, score(5, 6, { retry: { passed: true, recovered: 5 } }))).toEqual({
-      PrimeraVez: 10,
-      Correccion: 3,
-    });
+    user.do(lesson1, score(10, 12, { corrected: 2 }));
+    expect(user.do(lesson1, score(1, 2, { corrected: 1, retry }))).toEqual({ Repaso: 2 });
+    expect(user.do(lesson1, score(9, 12, { corrected: 3 }))).toEqual({ Base: 5 });
+    expect(user.do(lesson1, score(3, 3, { retry }))).toEqual({ Repaso: 3 });
   });
 
-  it('repasar la mixta solo paga las correcciones: no tiene primera vez', () => {
+  it('un mismo fallo no se cobra dos veces', () => {
     const user = player();
-    user.do(mixed, score(12, 15));
-    expect(user.do(mixed, score(3, 3, { retry: { passed: true, recovered: 3 } }))).toEqual({
-      Correccion: 1,
-    });
+    user.do(mixed, score(14, 15));
+    expect(user.do(mixed, score(0, 1, { corrected: 1, retry }))).toEqual({ Repaso: 1 });
+    expect(user.do(mixed, score(1, 1, { retry }))).toEqual({});
   });
 
-  it('aprobada a la primera, el reintento solo paga la corrección que cabe en el tope', () => {
+  it('en una ronda paga el repaso, sin superar el nivel', () => {
     const user = player();
-    expect(user.do(notes, score(12, 15))).toEqual({ Base: 5, PrimeraVez: 10, Precision: 3 });
-    expect(user.do(notes, score(3, 3, { retry: { passed: true, recovered: 3 } }))).toEqual({
-      Correccion: 1,
-    });
+    expect(user.do(level2, score(7, 10))).toEqual({ Base: 10 });
+    expect(user.do(level2, score(3, 3, { retry: { passed: false } }))).toEqual({ Repaso: 3 });
+    expect(user.do(level2, score(8, 10))).toMatchObject({ PrimeraVez: 10 });
   });
+});
+
+it('separa lo que vale la actividad de sus bonus', () => {
+  const precision = { concept: 'Precision', points: 3 } as const;
+  expect(splitAwards([{ concept: 'Base', points: 10 }, precision])).toEqual({
+    base: 10,
+    bonuses: [precision],
+  });
+  expect(splitAwards([precision]).base).toBe(0);
 });
 
 describe('rondas', () => {

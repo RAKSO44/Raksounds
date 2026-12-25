@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 
 import { GAUGE_IN_TUNE_ZONE } from '@/domain/singing';
-import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { borders, controls, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 export interface GaugeEdge {
   text: string;
@@ -121,6 +121,6 @@ export const gaugeMarkerStyle = StyleSheet.create({
     width: controls.gaugeMarkerWidth,
     height: controls.gaugeMarkerHeight,
     borderRadius: radii.pill,
-    borderWidth: 1,
+    borderWidth: borders.thin,
   },
 }).marker;

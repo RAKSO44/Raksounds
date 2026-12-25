@@ -124,7 +124,7 @@ describe('usePracticeSession', () => {
   });
 
   it('un repaso trae solo lo fallado y también se corrige en el momento', async () => {
-    const review = { positions: [1, 4], from: 11 };
+    const review = { positions: [1, 4], from: 11, score: 9, pending: [1, 4] };
     const { result } = await renderHook(() => usePracticeSession('figures', 99, 'lesson1', review));
     expect(result.current.exercises.map(({ position }) => position)).toEqual([1, 4]);
     await act(() => result.current.setAnswer(WRONG));

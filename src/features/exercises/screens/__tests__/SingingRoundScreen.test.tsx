@@ -15,7 +15,10 @@ import { SingingRoundScreen } from '../SingingRoundScreen';
 
 const mockDismissAll = jest.fn();
 const mockReplace = jest.fn();
-let mockParams: { kind?: string; level?: string } = { kind: 'singInterval', level: '1' };
+let mockParams: { kind?: string; level?: string; review?: string; from?: string } = {
+  kind: 'singInterval',
+  level: '1',
+};
 
 jest.mock('expo-router', () => ({
   useNavigation: () => ({ isFocused: () => true }),
@@ -27,6 +30,17 @@ jest.mock('expo-router', () => ({
   }),
   useLocalSearchParams: () => mockParams,
 }));
+
+// La ronda sale de una semilla: con el azar fijo en 0 es siempre la misma. La
+// semilla 0 es la de medir las lecciones (`practiceLength`), que sí la necesitan.
+jest.mock('@/domain/random/random', () => {
+  const actual =
+    jest.requireActual<typeof import('@/domain/random/random')>('@/domain/random/random');
+  return {
+    ...actual,
+    seededRandom: (seed: number) => (seed === 0 ? actual.seededRandom(seed) : () => 0),
+  };
+});
 
 // Frontera nativa del piano: se mockea solo el motor.
 const mockNoteOn = jest.fn<number, [number]>();
@@ -254,6 +268,22 @@ describe('SingingRoundScreen — entonación de intervalos', () => {
     },
     LONG_ROUND_TIMEOUT_MS,
   );
+});
+
+it('repasar trae lo fallado, y un "casi" se puede volver a repasar', async () => {
+  // La 2 del nivel 1 es la 5ª justa (G4 = 67).
+  mockParams = { kind: 'singInterval', level: '1', review: '2', from: '77' };
+  const user = userEvent.setup();
+  await renderScreen();
+  expect(screen.getByText('Canta una 5ª justa ascendente')).toBeOnTheScreen();
+  await user.press(screen.getByRole('button', { name: 'Cantar' }));
+  await sing(66.65);
+  await user.press(screen.getByRole('button', { name: 'Continuar' }));
+  expect(mockReplace.mock.calls[0][0].params).toMatchObject({
+    failed: '2',
+    from: '77',
+    reviewed: '1',
+  });
 });
 
 describe('SingingRoundScreen — tras corregir', () => {

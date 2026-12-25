@@ -1,24 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { Recording } from '@/domain/audio';
 import { hasScopeChoice, levelByNumber, parseLevelScope } from '@/domain/ear-training';
+import { parseRoundReview } from '@/domain/review';
 import { chordLevelByNumber, isSingingHit, parseSingingKind } from '@/domain/singing';
-import {
-  BottomActionBar,
-  ConfirmDialog,
-  ExerciseProgressBar,
-  Header,
-  MicButton,
-  SecondaryAction,
-} from '@/shared/design-system';
+import { BottomActionBar, MicButton, SecondaryAction } from '@/shared/design-system';
 import { recordActivity, useStopwatch } from '@/shared/experience';
-import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
+import { useScreenRouter } from '@/shared/navigation';
+import { RoundFrame } from '@/shared/round';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
-import { micHintLabel, SINGING_LABELS } from '../labels';
+import { LEAVE_ROUND, micHintLabel, SINGING_LABELS } from '../labels';
 import { encodeSingingSummary } from '../summaryParams';
 import { MicPermissionDialog, SingingExerciseView, SingingFeedback } from '../components';
 import { useLiveTuning } from '../hooks/useLiveTuning';
@@ -41,12 +36,24 @@ import { useVoicePlayback } from '../hooks/useVoicePlayback';
 export function SingingRoundScreen() {
   const { colors } = useTheme();
   const router = useScreenRouter();
-  const params = useLocalSearchParams<{ kind?: string; level?: string; scope?: string }>();
+  const params = useLocalSearchParams<{
+    kind?: string;
+    level?: string;
+    scope?: string;
+    review?: string;
+    from?: string;
+  }>();
 
   const kind = parseSingingKind(params.kind) ?? 'singInterval';
   const levelNumber = Number(params.level);
   const scope = parseLevelScope(params.scope);
-  const round = useSingingRound({ kind, levelNumber, scope });
+  // "Repasar fallos": los mismos ejercicios que se fallaron en esa ronda.
+  const review = useMemo(
+    () => parseRoundReview(params.review, params.from),
+    [params.review, params.from],
+  );
+  const [seed] = useState(() => Date.now() >>> 0);
+  const round = useSingingRound({ kind, levelNumber, scope, seed, review });
   const elapsed = useStopwatch();
   const notePlayer = useNotePlayer();
   const voice = useVoicePlayback();
@@ -65,7 +72,6 @@ export function SingingRoundScreen() {
     ),
   );
 
-  const [leaving, setLeaving] = useState(false);
   const [actionBarHeight, setActionBarHeight] = useState(0);
   const [sheetHeight, setSheetHeight] = useState(0);
 
@@ -116,27 +122,29 @@ export function SingingRoundScreen() {
         close: round.summary.closeCount,
         corrected: round.summary.correctedCount,
         durationMs: elapsed(),
+        ...(review === null ? {} : { retry: { passed: false } }),
       },
     );
     router.replace({
       pathname: '/exercise/sing-summary',
-      params: { kind, summary: encodeSingingSummary(round.summary), activity },
+      params: {
+        kind,
+        level: String(level?.number ?? 1),
+        scope,
+        summary: encodeSingingSummary(round.summary),
+        activity,
+        failed: round.failed.join(','),
+        from: String(review?.from ?? seed),
+        ...(review === null ? {} : { reviewed: '1' }),
+      },
     });
-  }, [round.summary, router, kind, levelNumber, scope, elapsed]);
+  }, [round.summary, round.failed, router, kind, levelNumber, scope, elapsed, review, seed]);
 
   // Sin permiso: la primera vez el sistema ya mostró su propio diálogo al
   // tocar el micrófono. Si aun así no hay permiso (lo negó, o Android ya no
   // vuelve a preguntar), se ofrece ir a los ajustes de la app a activarlo.
   const clearProblem = take.clearProblem;
   const leave = useCallback(() => router.dismissAll(), [router]);
-  const askToLeave = useCallback(() => setLeaving(true), []);
-  useHardwareBack(
-    useCallback(() => {
-      askToLeave();
-      return true;
-    }, [askToLeave]),
-  );
-
   const exercise = round.exercise;
 
   const retry = () => {
@@ -153,9 +161,9 @@ export function SingingRoundScreen() {
   // Volver a oírse va en la barra y no con las teclas: la hoja las tapa. Van en
   // morado: resalta sobre los cuatro colores de la hoja sin parecer un resultado
   // (verde, rojo, ámbar) ni competir con el azul de "Continuar".
-  const correctionActions: SecondaryAction[] = [];
+  const actions: SecondaryAction[] = [];
   if (revealed && recording !== null) {
-    correctionActions.push({
+    actions.push({
       label: voice.playing ? 'Detener' : 'Oír mi voz',
       tone: 'brand',
       accessibilityLabel: voice.playing ? 'Detener mi voz' : 'Oír mi voz',
@@ -164,7 +172,7 @@ export function SingingRoundScreen() {
     });
   }
   if (canRetry) {
-    correctionActions.push({
+    actions.push({
       label: retrying ? 'Detener' : 'Reintentar',
       tone: 'brand',
       onPress: retrying ? tuning.reset : retry,
@@ -184,13 +192,14 @@ export function SingingRoundScreen() {
   const sheetOverlap = revealed ? Math.max(0, sheetHeight - actionBarHeight) : 0;
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title={SINGING_LABELS[kind]} onBack={askToLeave} />
-
-      <View style={styles.progress}>
-        <ExerciseProgressBar completed={round.completed} total={round.total} />
-      </View>
-
+    <RoundFrame
+      title={review === null ? SINGING_LABELS[kind] : 'Repaso de fallos'}
+      completed={round.completed}
+      total={round.total}
+      leaveTitle={LEAVE_ROUND.title}
+      leaveMessage={LEAVE_ROUND.message}
+      onLeave={leave}
+    >
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -248,7 +257,7 @@ export function SingingRoundScreen() {
 
       <BottomActionBar
         label="Continuar"
-        secondary={correctionActions}
+        secondary={actions}
         disabled={!revealed}
         transparent={revealed}
         onPress={advance}
@@ -256,28 +265,11 @@ export function SingingRoundScreen() {
       />
 
       <MicPermissionDialog visible={take.problem === 'denied'} onClose={clearProblem} />
-
-      <ConfirmDialog
-        visible={leaving}
-        title="¿Salir de la ronda?"
-        message="Perderás el progreso de estos ejercicios y tendrás que empezar de nuevo."
-        confirmLabel="Salir"
-        cancelLabel="Seguir"
-        onConfirm={leave}
-        onCancel={() => setLeaving(false)}
-      />
-    </View>
+    </RoundFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-  progress: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-  },
   scroll: {
     flex: 1,
   },

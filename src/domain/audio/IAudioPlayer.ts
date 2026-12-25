@@ -22,7 +22,10 @@ export type VoiceHandle = number;
 export const NO_VOICE: VoiceHandle = -1;
 
 export interface IAudioPlayer {
-  /** Precarga las muestras necesarias. Debe llamarse antes de reproducir. */
+  /**
+   * Precarga las muestras necesarias. Debe llamarse antes de reproducir. Si
+   * falla, rechaza, y la siguiente llamada lo vuelve a intentar.
+   */
   load(): Promise<void>;
 
   /**

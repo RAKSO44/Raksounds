@@ -1,16 +1,23 @@
-import { RandomSource } from '../ear-training';
-import { figureById, FigureId, FIGURES, halfOf, wholeDivisions } from '../rhythm';
+import { pickOne, randomInt, RandomSource, shuffle, shuffleUnordered } from '../random';
+import {
+  figureById,
+  FigureId,
+  FIGURES,
+  halfOf,
+  rhythmUnits,
+  wholeDivisions,
+  writtenName,
+} from '../rhythm';
 import { exerciseClip, PLAYGROUND_BAR_UNITS } from './figureTheory';
 import {
   ChoiceExercise,
   FillBarExercise,
   FillRule,
   LessonExercise,
-  LessonOption,
   SequenceExercise,
 } from './exercise';
+import { arrangements, Cell, writtenOption } from './practiceParts';
 import { PracticeSetId } from './practiceSets';
-import { pickOne, randomInt, shuffle, shuffleUnordered } from './random';
 
 /**
  * Práctica del Módulo 3 (figuras musicales), en tres lecciones y una práctica
@@ -35,12 +42,9 @@ const UP_TO_HALF = ORDER.slice(0, 2);
 const UP_TO_QUARTER = ORDER.slice(0, 3);
 const UP_TO_EIGHTH = ORDER.slice(0, 4);
 
-/** "blanca" */
-const nameOf = (id: FigureId) => figureById(id).name.toLowerCase();
 /** "blancas" */
-const pluralOf = (id: FigureId) => `${nameOf(id)}s`;
+const pluralOf = (id: FigureId) => `${writtenName(id)}s`;
 const unitsOf = (id: FigureId) => figureById(id).units;
-const totalUnits = (ids: readonly FigureId[]) => ids.reduce((sum, id) => sum + unitsOf(id), 0);
 
 /**
  * Con qué se confunde cada figura a la vista: la que tiene su misma cabeza o
@@ -77,17 +81,6 @@ const LOOKS: Record<FigureId, string> = {
   sixteenth: 'dos corchetes',
 };
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-
-/** Una opción que es una figura dibujada (o varias en fila). */
-function figuresOption(figures: readonly FigureId[], id = figures.join('-')): LessonOption {
-  return {
-    id,
-    label: capitalize(figures.map(nameOf).join(', ')),
-    notation: { kind: 'figures', figures },
-  };
-}
-
 /** De la que más dura a la que menos. */
 const byDuration = (ids: readonly FigureId[]) => [...ids].sort((a, b) => unitsOf(b) - unitsOf(a));
 
@@ -96,7 +89,7 @@ function describeFigures(figures: readonly FigureId[]): string {
   const counts = new Map<FigureId, number>();
   figures.forEach((id) => counts.set(id, (counts.get(id) ?? 0) + 1));
   const parts = [...counts].map(([id, n]) =>
-    n === 1 ? `una ${nameOf(id)}` : `${n} ${pluralOf(id)}`,
+    n === 1 ? `una ${writtenName(id)}` : `${n} ${pluralOf(id)}`,
   );
   return parts.length === 1
     ? parts[0]
@@ -122,7 +115,7 @@ function nameTheFigure(
     position,
     mechanic: 'choice',
     prompt: '¿Cómo se llama esta figura?',
-    explanation: `Es la ${nameOf(figure)}: ${LOOKS[figure]}.`,
+    explanation: `Es la ${writtenName(figure)}: ${LOOKS[figure]}.`,
     stimulus: { kind: 'notation', notation: { kind: 'figures', figures: [figure] }, muted: false },
     options,
     answer: figure,
@@ -139,11 +132,11 @@ function findTheFigure(
   return {
     position,
     mechanic: 'choice',
-    prompt: `¿Cuál de estas es la ${nameOf(figure)}?`,
-    explanation: `La ${nameOf(figure)} tiene ${LOOKS[figure]}.`,
+    prompt: `¿Cuál de estas es la ${writtenName(figure)}?`,
+    explanation: `La ${writtenName(figure)} tiene ${LOOKS[figure]}.`,
     stimulus: null,
     options: shuffle([figure, ...distractorsFor(figure, pool)], random).map((id) =>
-      figuresOption([id]),
+      writtenOption([id]),
     ),
     answer: figure,
   };
@@ -164,9 +157,9 @@ function comparablePair(pool: readonly FigureId[], random: RandomSource): [Figur
 function whyLonger(longer: FigureId, shorter: FigureId): string {
   const middle = halfOf(figureById(longer));
   if (middle !== null && middle.id === shorter) {
-    return `La ${nameOf(shorter)} dura la mitad de la ${nameOf(longer)}.`;
+    return `La ${writtenName(shorter)} dura la mitad de la ${writtenName(longer)}.`;
   }
-  return `La ${nameOf(shorter)} dura la mitad de la ${middle?.name.toLowerCase()}, que a su vez dura la mitad de la ${nameOf(longer)}.`;
+  return `La ${writtenName(shorter)} dura la mitad de la ${middle?.name.toLowerCase()}, que a su vez dura la mitad de la ${writtenName(longer)}.`;
 }
 
 /** "¿Cuál dura más / menos?" mirando las figuras (y oyéndolas, si se tocan). */
@@ -183,7 +176,7 @@ function longerByLook(
     prompt: asksLonger ? '¿Cuál dura más?' : '¿Cuál dura menos?',
     explanation: whyLonger(longer, shorter),
     stimulus: null,
-    options: shuffle([longer, shorter], random).map((id) => figuresOption([id])),
+    options: shuffle([longer, shorter], random).map((id) => writtenOption([id])),
     answer: asksLonger ? longer : shorter,
   };
 }
@@ -206,11 +199,11 @@ function halfOfFigure(
   return {
     position,
     mechanic: 'choice',
-    prompt: `¿Qué figura dura la mitad de la ${nameOf(figure)}?`,
+    prompt: `¿Qué figura dura la mitad de la ${writtenName(figure)}?`,
     promptParts: ['¿Qué figura dura la mitad de ', { figure }, '?'],
-    explanation: `La ${half.name.toLowerCase()} dura la mitad de la ${nameOf(figure)}.`,
+    explanation: `La ${half.name.toLowerCase()} dura la mitad de la ${writtenName(figure)}.`,
     stimulus: null,
-    options: shuffle([half.id, ...distractors], random).map((id) => figuresOption([id])),
+    options: shuffle([half.id, ...distractors], random).map((id) => writtenOption([id])),
     answer: half.id,
   };
 }
@@ -229,8 +222,8 @@ function orderByDuration(
     prompt: descending
       ? 'Ordena de la que más dura a la que menos'
       : 'Ordena de la que menos dura a la que más',
-    explanation: `${descending ? 'De la que más dura a la que menos' : 'De la que menos dura a la que más'}: ${answer.map(nameOf).join(', ')}.`,
-    tiles: shuffleUnordered(answer, random).map((id) => figuresOption([id], id)),
+    explanation: `${descending ? 'De la que más dura a la que menos' : 'De la que menos dura a la que más'}: ${answer.map(writtenName).join(', ')}.`,
+    tiles: shuffleUnordered(answer, random).map((id) => writtenOption([id])),
     answer,
   };
 }
@@ -257,9 +250,9 @@ function relativeValue(
   return {
     position,
     mechanic: 'choice',
-    prompt: `Si la redonda vale 1 unidad, ¿cuánto vale la ${nameOf(figure)}?`,
+    prompt: `Si la redonda vale 1 unidad, ¿cuánto vale la ${writtenName(figure)}?`,
     promptParts: ['Si ', { figure: 'whole' }, ' vale 1 unidad, ¿cuánto vale ', { figure }, '?'],
-    explanation: `La ${nameOf(figure)} vale 1/${divisions}: caben ${divisions} en una redonda.`,
+    explanation: `La ${writtenName(figure)} vale 1/${divisions}: caben ${divisions} en una redonda.`,
     stimulus: null,
     options,
     answer: String(divisions),
@@ -295,9 +288,9 @@ function equivalence(position: number, [long, short]: FigurePair): ChoiceExercis
     position,
     mechanic: 'choice',
     prompt: '¿Qué opción tiene la misma duración que esta figura?',
-    explanation: `Una ${nameOf(long)} vale lo mismo que ${count} ${pluralOf(short)}.`,
+    explanation: `Una ${writtenName(long)} vale lo mismo que ${count} ${pluralOf(short)}.`,
     stimulus: { kind: 'notation', notation: { kind: 'figures', figures: [long] }, muted: false },
-    options: EQUIVALENT_COUNTS[count].map((n) => figuresOption(row(n), String(n))),
+    options: EQUIVALENT_COUNTS[count].map((n) => ({ ...writtenOption(row(n)), id: String(n) })),
     answer: String(count),
   };
 }
@@ -422,7 +415,7 @@ function beamedFigures(
   const count = figure === 'eighth' ? randomInt(2, 4, random) : pickOne([2, 4], random);
   const row = (id: FigureId) => Array.from({ length: count }, () => id);
   const options = shuffle([figure, ...distractorsFor(figure, pool)], random).map((id) =>
-    figuresOption(row(id)),
+    writtenOption(row(id)),
   );
   const bars = figure === 'eighth' ? 'una barra' : 'dos barras';
   return {
@@ -466,49 +459,30 @@ function againstReference(
     prompt: 'La primera nota es una negra. ¿Qué figura es la segunda?',
     explanation: AGAINST_QUARTER[hidden],
     stimulus: { kind: 'reference', known: 'quarter', hidden },
-    options: byDuration(options).map((id) => figuresOption([id])),
+    options: byDuration(options).map((id) => writtenOption([id])),
     answer: hidden,
     mutedOptions: true,
   };
 }
 
-/**
- * Todo ritmo que suena se arma con trozos, nunca con figuras sueltas al azar:
- * una figura larga o un grupo de cortas que llena un pulso de negra. Así cada
- * pulso trae su ataque y el ritmo se sigue contando. Barajando figuras
- * sueltas salían ritmos como semicorchea-negra-semicorchea-negra, con todo a
- * contratiempo del pulso: imposibles de seguir para quien recién empieza.
- */
-type Cell = readonly FigureId[];
-const HALF: Cell = ['half'];
-const QUARTER: Cell = ['quarter'];
-const EIGHTHS: Cell = ['eighth', 'eighth'];
-const SIXTEENTHS: Cell = ['sixteenth', 'sixteenth', 'sixteenth', 'sixteenth'];
+type FigureCell = Cell<FigureId>;
+const HALF: FigureCell = ['half'];
+const QUARTER: FigureCell = ['quarter'];
+const EIGHTHS: FigureCell = ['eighth', 'eighth'];
+const SIXTEENTHS: FigureCell = ['sixteenth', 'sixteenth', 'sixteenth', 'sixteenth'];
 
 /**
  * ¿Un trozo puede empezar tras `units`? Solo en un múltiplo de lo que dura: la
  * blanca en el pulso 1 o el 3, los de un pulso en cualquiera.
  */
-const fitsAt = (cell: Cell, units: number) => units % totalUnits(cell) === 0;
-
-/** Todas las formas distintas de ordenar unos trozos. */
-function arrangements(cells: readonly Cell[]): Cell[][] {
-  if (cells.length <= 1) return [[...cells]];
-  const seen = new Set<Cell>();
-  const result: Cell[][] = [];
-  cells.forEach((first, index) => {
-    if (seen.has(first)) return;
-    seen.add(first);
-    const rest = [...cells.slice(0, index), ...cells.slice(index + 1)];
-    arrangements(rest).forEach((tail) => result.push([first, ...tail]));
-  });
-  return result;
-}
+const fitsAt = (cell: FigureCell, units: number) => units % rhythmUnits(cell) === 0;
 
 /** Los órdenes en que cada trozo cae en su sitio, ya como figuras. */
-function steadyRhythms(cells: readonly Cell[]): FigureId[][] {
+function steadyRhythms(cells: readonly FigureCell[]): FigureId[][] {
   return arrangements(cells)
-    .filter((order) => order.every((cell, i) => fitsAt(cell, totalUnits(order.slice(0, i).flat()))))
+    .filter((order) =>
+      order.every((cell, i) => fitsAt(cell, rhythmUnits(order.slice(0, i).flat()))),
+    )
     .map((order) => order.flat());
 }
 
@@ -557,12 +531,12 @@ function patternByEar(
     position,
     mechanic: 'choice',
     prompt: 'Escucha y elige cómo se escribe',
-    explanation: `Sonó: ${answer.map(nameOf).join(', ')}.`,
+    explanation: `Sonó: ${answer.map(writtenName).join(', ')}.`,
     stimulus: {
       kind: 'clips',
       clips: [{ name: 'El ritmo', clip: exerciseClip(answer, { countIn: true }) }],
     },
-    options: patterns.map((pattern) => figuresOption(pattern)),
+    options: patterns.map(writtenOption),
     answer: answer.join('-'),
     mutedOptions: true,
   };
@@ -598,7 +572,7 @@ function dictation(
     position,
     mechanic: 'fill-bar',
     prompt: 'Escucha y escribe el ritmo en la barra',
-    explanation: `Sonó: ${figures.map(nameOf).join(', ')}.`,
+    explanation: `Sonó: ${figures.map(writtenName).join(', ')}.`,
     capacity: PLAYGROUND_BAR_UNITS,
     given: withFirst ? figures.slice(0, 1) : [],
     palette: barFigures(pool),
@@ -699,7 +673,7 @@ function allMixed(random: RandomSource): LessonExercise[] {
   ];
 }
 
-export function generateModule3Practice(
+export function generateFiguresPractice(
   set: PracticeSetId,
   random: RandomSource,
 ): LessonExercise[] {

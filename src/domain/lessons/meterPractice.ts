@@ -1,15 +1,21 @@
-import { RandomSource } from '../ear-training';
+import { pickOne, randomInt, RandomSource, shuffle } from '../random';
 import {
   barUnitsOf,
   beatCount,
   beatUnitsOf,
   figureById,
   FigureId,
+  FOUR_FOUR,
   Meter,
   meterLabel,
   meterReading,
   METERS,
   numberWord,
+  QUARTER_METERS,
+  rhythmUnits,
+  SIX_EIGHT,
+  THREE_FOUR,
+  writtenName,
 } from '../rhythm';
 import { Clip } from './clip';
 import {
@@ -21,12 +27,13 @@ import {
   LessonOption,
   PlaceBarsExercise,
   Stimulus,
+  TapAccents,
   TapExercise,
 } from './exercise';
 import { evenPulseClip } from './meterTheory';
-import { TAPS_PER_EXERCISE } from './module2Practice';
+import { TAPS_PER_EXERCISE } from './pulsePractice';
+import { numberOption, OPTION_LETTERS, writtenOption } from './practiceParts';
 import { PracticeSetId } from './practiceSets';
-import { pickOne, randomInt, shuffle } from './random';
 
 /**
  * Práctica de los dos módulos de compases, con las mismas piezas:
@@ -41,34 +48,17 @@ import { pickOne, randomInt, shuffle } from './random';
  * - Nada de 2/4 ni de grupos de 2 como opción: por su semifuerte, un 4 se
  *   puede oír como dos grupos de 2.
  * - Figuras hasta la corchea: lo que se practica es el compás.
+ * - Desde que se enseña el indicador, todo compás dice cuál es, escrito delante
+ *   o en el enunciado, salvo que reconocerlo sea el ejercicio.
  */
 
-const [THREE_FOUR, FOUR_FOUR, SIX_EIGHT] = METERS;
-/** Los dos con pulso de negra. */
-const QUARTER_METERS: readonly Meter[] = [THREE_FOUR, FOUR_FOUR];
-
-const OPTION_LETTERS = ['A', 'B', 'C'] as const;
-
-const nameOf = (id: FigureId) => figureById(id).name.toLowerCase();
-const unitsOf = (figures: readonly FigureId[]) =>
-  figures.reduce((sum, id) => sum + figureById(id).units, 0);
-
 /** "3 negras", "6 corcheas": lo que cabe en un compás. */
-const contentOf = (meter: Meter) => `${meter.beats} ${nameOf(meter.beatFigure)}s`;
+const contentOf = (meter: Meter) => `${meter.beats} ${writtenName(meter.beatFigure)}s`;
 
-const numberOption = (value: number): LessonOption => ({ id: String(value), label: String(value) });
 const meterOption = (meter: Meter): LessonOption => ({
   id: meterLabel(meter),
   label: meterLabel(meter),
 });
-const figuresOption = (figures: readonly FigureId[]): LessonOption => {
-  const label = figures.map(nameOf).join(', ');
-  return {
-    id: figures.join('-'),
-    label: label.charAt(0).toUpperCase() + label.slice(1),
-    notation: { kind: 'figures', figures },
-  };
-};
 
 // ---------------------------------------------------------------------------
 // Ritmos de un compás
@@ -218,7 +208,12 @@ function howManyBars(position: number, meter: Meter, bars: number): ChoiceExerci
   };
 }
 
-function missingCount(position: number, meter: Meter, random: RandomSource): ChoiceExercise {
+function missingCount(
+  position: number,
+  meter: Meter,
+  showSignature: boolean,
+  random: RandomSource,
+): ChoiceExercise {
   // Nunca el primer pulso de todos: antes tiene que haber algo que seguir.
   const hiddenBeat = randomInt(1, 2 * meter.beats - 1, random);
   const count = beatCount(meter, hiddenBeat);
@@ -232,7 +227,15 @@ function missingCount(position: number, meter: Meter, random: RandomSource): Cho
       count === 1
         ? 'Después de cada barra, la cuenta vuelve a 1.'
         : `Va el ${count}: la cuenta solo vuelve a 1 después de una barra.`,
-    stimulus: { kind: 'pulses', meter, bars: 2, braces: false, count: true, hiddenBeat },
+    stimulus: {
+      kind: 'pulses',
+      meter,
+      bars: 2,
+      braces: false,
+      count: true,
+      hiddenBeat,
+      showSignature,
+    },
     options: [count, ...wrong].sort((a, b) => a - b).map(numberOption),
     answer: String(count),
   };
@@ -251,6 +254,7 @@ function semiStrongBeat(position: number): ChoiceExercise {
       braces: false,
       count: true,
       flat: true,
+      showSignature: true,
     },
     options: [2, 3, 4, 5].map(numberOption),
     answer: '4',
@@ -287,9 +291,9 @@ function beatFigure(position: number, meter: Meter): ChoiceExercise {
     position,
     mechanic: 'choice',
     prompt: `En ${meterLabel(meter)}, ¿qué figura vale un pulso?`,
-    explanation: `El número de abajo dice qué figura vale un pulso: la ${nameOf(meter.beatFigure)}.`,
+    explanation: `El número de abajo dice qué figura vale un pulso: la ${writtenName(meter.beatFigure)}.`,
     stimulus: null,
-    options: options.map((id) => figuresOption([id])),
+    options: options.map((id) => writtenOption([id])),
     answer: meter.beatFigure,
     meter,
     // Al oírla sobre el pulso se contaría un golpe: hay que leer el número.
@@ -352,7 +356,7 @@ function wellFilled(position: number, meter: Meter, random: RandomSource): Choic
     explanation: `En un compás de ${label} cabe lo mismo que en ${contentOf(meter)}, ni más ni menos.`,
     stimulus: null,
     options: shuffle([right, pickOne(short, random), pickOne(long, random)], random).map(
-      figuresOption,
+      writtenOption,
     ),
     answer: right.join('-'),
     meter,
@@ -366,12 +370,12 @@ function beatsOfFigure(position: number, meter: Meter, figure: FigureId): Choice
   return {
     position,
     mechanic: 'choice',
-    prompt: `En ${label}, ¿cuántos pulsos dura la ${nameOf(figure)}?`,
+    prompt: `En ${label}, ¿cuántos pulsos dura la ${writtenName(figure)}?`,
     promptParts: [`En ${label}, ¿cuántos pulsos dura `, { figure }, '?'],
     explanation:
       beats === 1
-        ? `En ${label} el pulso es la ${nameOf(figure)}: dura uno.`
-        : `En ${label} el pulso es la ${nameOf(meter.beatFigure)}, y en una ${nameOf(figure)} caben ${numberWord(beats)}.`,
+        ? `En ${label} el pulso es la ${writtenName(figure)}: dura uno.`
+        : `En ${label} el pulso es la ${writtenName(meter.beatFigure)}, y en una ${writtenName(figure)} caben ${numberWord(beats)}.`,
     stimulus: null,
     options: [1, 2, 4].map(numberOption),
     answer: String(beats),
@@ -472,20 +476,21 @@ const TAP_BPMS: Record<string, readonly number[]> = {
 function tapStrong(
   position: number,
   meter: Meter,
-  showCount: boolean,
+  { showCount, showSignature }: Pick<TapAccents, 'showCount' | 'showSignature'>,
   random: RandomSource,
 ): TapExercise {
   const halves = meter.beats === SIX_EIGHT.beats;
+  const where = halves ? 'en el 1 y en el 4' : 'solo en el pulso fuerte';
   return {
     position,
     mechanic: 'tap',
-    prompt: halves ? 'Toca TAP en el 1 y en el 4' : 'Toca TAP solo en el pulso fuerte',
+    prompt: showSignature ? `En ${meterLabel(meter)}, toca TAP ${where}` : `Toca TAP ${where}`,
     explanation: halves
       ? 'El fuerte es el 1 y el semifuerte, el 4: un toque cada tres pulsos.'
       : `El fuerte es el 1 de cada compás: un toque cada ${numberWord(meter.beats)} pulsos.`,
     bpm: pickOne(TAP_BPMS[meterLabel(meter)], random),
     taps: TAPS_PER_EXERCISE,
-    accents: { meter, every: halves ? meter.beats / 2 : meter.beats, showCount },
+    accents: { meter, every: halves ? meter.beats / 2 : meter.beats, showCount, showSignature },
   };
 }
 
@@ -609,7 +614,7 @@ function fillMeter(position: number, meter: Meter, random: RandomSource): FillBa
     rule.kind === 'count'
       ? `usando exactamente ${rule.count} figuras`
       : rule.kind === 'mix'
-        ? `combinando ${rule.figures.map((id) => `${nameOf(id)}s`).join(' y ')}`
+        ? `combinando ${rule.figures.map((id) => `${writtenName(id)}s`).join(' y ')}`
         : '';
   // La redonda se ofrece aunque no quepa: en 3/4 es justo lo que hay que notar.
   const palette: readonly FigureId[] = meter === THREE_FOUR ? ['whole', H, Q, E] : paletteOf(meter);
@@ -617,7 +622,7 @@ function fillMeter(position: number, meter: Meter, random: RandomSource): FillBa
     position,
     mechanic: 'fill-bar',
     prompt: `Llena un compás de ${label} ${how}`,
-    explanation: `Hay varias formas. Por ejemplo: ${example.map(nameOf).join(', ')}.`,
+    explanation: `Hay varias formas. Por ejemplo: ${example.map(writtenName).join(', ')}.`,
     capacity: barUnitsOf(meter),
     given: [],
     palette: rule.kind === 'mix' ? rule.figures : palette,
@@ -633,8 +638,8 @@ function meterDictation(position: number, meter: Meter, random: RandomSource): F
     position,
     mechanic: 'fill-bar',
     prompt: `Escucha y escribe el ritmo en este compás de ${meterLabel(meter)}`,
-    explanation: `Sonó: ${figures.map(nameOf).join(', ')}.`,
-    capacity: unitsOf(figures),
+    explanation: `Sonó: ${figures.map(writtenName).join(', ')}.`,
+    capacity: rhythmUnits(figures),
     given: figures.slice(0, 1),
     palette: paletteOf(meter),
     rule: { kind: 'dictation', figures },
@@ -661,12 +666,12 @@ function barsAndStrongBeat(random: RandomSource): LessonExercise[] {
     beatsPerBar(1, first),
     beatsPerBar(2, second),
     howManyBars(3, THREE_FOUR, randomInt(2, 4, random)),
-    missingCount(4, first, random),
-    missingCount(5, second, random),
+    missingCount(4, first, false, random),
+    missingCount(5, second, false, random),
     placePulseBars(6, FOUR_FOUR, 'count'),
     placePulseBars(7, THREE_FOUR, 'read'),
-    tapStrong(8, FOUR_FOUR, true, random),
-    tapStrong(9, THREE_FOUR, true, random),
+    tapStrong(8, FOUR_FOUR, { showCount: true, showSignature: false }, random),
+    tapStrong(9, THREE_FOUR, { showCount: true, showSignature: false }, random),
     groupByEar(10, heard, EAR_BPMS, random),
     whichSounds(
       11,
@@ -713,15 +718,15 @@ function sixEight(random: RandomSource): LessonExercise[] {
   return [
     beatFigure(1, SIX_EIGHT),
     beatsInMeter(2, SIX_EIGHT),
-    missingCount(3, SIX_EIGHT, random),
+    missingCount(3, SIX_EIGHT, true, random),
     semiStrongBeat(4),
-    tapStrong(5, SIX_EIGHT, true, random),
+    tapStrong(5, SIX_EIGHT, { showCount: true, showSignature: true }, random),
     beatsOfFigure(6, SIX_EIGHT, Q),
     fillFreely(7, SIX_EIGHT, random),
     wellFilled(8, SIX_EIGHT, random),
     placeFigureBars(9, SIX_EIGHT, rhythmsOf(SIX_EIGHT), random),
     meterByEar(10, [FOUR_FOUR, SIX_EIGHT], FAST_BPMS, random),
-    tapStrong(11, SIX_EIGHT, true, random),
+    tapStrong(11, SIX_EIGHT, { showCount: true, showSignature: true }, random),
     fillMeter(12, SIX_EIGHT, random),
   ];
 }
@@ -734,7 +739,7 @@ function quarterMeters(random: RandomSource): LessonExercise[] {
     readMeter(1, first, random),
     wellFilled(2, second, random),
     meterByEar(3, QUARTER_METERS, FAST_BPMS, random),
-    tapStrong(4, first, false, random),
+    tapStrong(4, first, { showCount: false, showSignature: true }, random),
     whichMeter(5, second, mixedLine(second, random), random),
     placeFigureBars(6, first, rhythmsOf(first), random),
     fillFreely(7, filled, random),
@@ -747,7 +752,7 @@ function quarterMeters(random: RandomSource): LessonExercise[] {
       FAST_BPMS,
       random,
     ),
-    tapStrong(9, second, false, random),
+    tapStrong(9, second, { showCount: false, showSignature: true }, random),
     placePulseBars(10, first, 'ear'),
     fillMeter(11, dictated, random),
     meterDictation(12, filled, random),
@@ -773,14 +778,19 @@ function allMeters(random: RandomSource): LessonExercise[] {
     beatFigure(1, any()),
     wellFilled(2, any(), random),
     meterByEar(3, QUARTER_METERS, FAST_BPMS, random),
-    tapStrong(4, pickOne(QUARTER_METERS, random), false, random),
+    tapStrong(
+      4,
+      pickOne(QUARTER_METERS, random),
+      { showCount: false, showSignature: true },
+      random,
+    ),
     whichMeter(5, signed, mixedLine(signed, random), random),
     placeFigureBars(6, divided, rhythmsOf(divided), random),
     fillFreely(7, pickOne(QUARTER_METERS, random), random),
     beatsOfFigure(8, meter, figure),
     whichSounds(9, '¿Cuál suena en 6/8?', METERS, SIX_EIGHT, meterLabel, FAST_BPMS, random),
     fillFreely(10, SIX_EIGHT, random),
-    tapStrong(11, SIX_EIGHT, true, random),
+    tapStrong(11, SIX_EIGHT, { showCount: true, showSignature: true }, random),
     placePulseBars(12, pickOne(QUARTER_METERS, random), 'ear'),
     fillMeter(13, any(), random),
     meterDictation(14, any(), random),

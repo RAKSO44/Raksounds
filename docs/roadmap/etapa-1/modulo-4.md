@@ -52,7 +52,7 @@ Rehecha el 2026-12-09 con el feedback del usuario (la primera versión tenía
    (con la C). Dos ✓: el primero siempre es el fuerte, y en 4/4 el tercero es
    semifuerte.
 
-## Práctica (`domain/lessons/module4Practice.ts`)
+## Práctica (`domain/lessons/meterPractice.ts`)
 
 Dividida como el Módulo 3, para no meter mucha información nueva de golpe:
 
@@ -109,6 +109,14 @@ Dividida como el Módulo 3, para no meter mucha información nueva de golpe:
 
 ## Decisiones
 
+- **Desde la Lección 2, el compás siempre se sabe** (usuario, 2026-12-25: "no
+  soy adivino"). Vale para este módulo y todos los siguientes: un compás
+  dibujado lleva su indicador delante, y si solo suena, el enunciado dice en
+  cuál está ("Escucha este compás de 3/4: …"). Única excepción: que
+  reconocerlo SEA el ejercicio ("Escucha y elige el compás", "¿Qué indicador
+  lleva?", "Pon las barras" de oído). Lo exige `meterShown.test.ts`; un módulo
+  nuevo con compases se añade ahí. La Lección 1 no lo lleva porque aún no se
+  ha enseñado.
 - **"Indicador de compás", nunca "cifra indicadora"**, y se lee como
   fracción: "tres cuartos", "seis octavos", "un cuarto" (`meterReading`).
   "Tres por cuatro" también es una lectura extendida, pero el usuario eligió

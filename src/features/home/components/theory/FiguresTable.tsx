@@ -1,7 +1,7 @@
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
 import { FigureId, FIGURES, wholeDivisions } from '@/domain/rhythm';
-import { controls, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { borders, controls, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { FigureTile } from '../notation/FigureTile';
 
@@ -90,7 +90,7 @@ function HeaderCell({ title, style }: { title: string; style: StyleProp<ViewStyl
 
 const styles = StyleSheet.create({
   table: {
-    borderWidth: 2,
+    borderWidth: borders.regular,
     borderRadius: radii.lg,
     overflow: 'hidden',
   },
@@ -98,14 +98,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   headerRow: {
-    borderBottomWidth: 2,
+    borderBottomWidth: borders.regular,
   },
   cell: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.xs,
-    borderRightWidth: 2,
+    borderRightWidth: borders.regular,
   },
   lastCell: {
     borderRightWidth: 0,

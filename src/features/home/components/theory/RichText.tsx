@@ -2,7 +2,15 @@ import { ReactNode, useId, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { beamedGlyph, figureById, FigureGlyph as Glyph, FigureId } from '@/domain/rhythm';
-import { controls, radii, spacing, ThemeColors, typography, useTheme } from '@/shared/theme';
+import {
+  borders,
+  controls,
+  radii,
+  spacing,
+  ThemeColors,
+  typography,
+  useTheme,
+} from '@/shared/theme';
 
 import { glyphOf, GlyphSvg } from '../notation/FigureGlyph';
 import { Apple } from './Apple';
@@ -294,14 +302,14 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xs / 2,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    borderWidth: 2,
+    borderWidth: borders.regular,
     borderRadius: radii.md,
   },
   apple: {
     marginHorizontal: spacing.xs / 2,
   },
   circle: {
-    borderWidth: 2,
+    borderWidth: borders.regular,
     borderRadius: radii.pill,
     paddingHorizontal: spacing.sm,
   },

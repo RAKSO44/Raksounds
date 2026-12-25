@@ -49,7 +49,8 @@ export function useFigurePulse(initial: FigureId | null = null): FigurePulse {
   const heard = useRef(-1);
 
   useEffect(() => {
-    figurePlayer.load();
+    // Si falla, el pulso suena sin figura; el próximo montaje lo reintenta.
+    figurePlayer.load().catch(() => undefined);
   }, []);
 
   /** Programa las notas de la figura actual en el golpe `index`. */

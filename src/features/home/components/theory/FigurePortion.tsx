@@ -31,9 +31,7 @@ export function FigurePortion({ figure }: { figure: FigureId }) {
       {/* Con su alto desde el principio: el recuadro mide ya lo que medirá y
           se trae a la vista entero, aunque la barra se dibuje un fotograma después. */}
       <View style={styles.bar} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        {width > 0 && (
-          <RhythmBarView bar={bar} width={width} onPress={() => sound.play(figure)} />
-        )}
+        {width > 0 && <RhythmBarView bar={bar} width={width} onPress={() => sound.play(figure)} />}
       </View>
     </View>
   );

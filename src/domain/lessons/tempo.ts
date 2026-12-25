@@ -1,4 +1,4 @@
-import { RandomSource } from '../ear-training';
+import { RandomSource } from '../random';
 
 /**
  * Pulso y tempo (Módulo 2). El tempo se expresa en BPM: pulsos por minuto.

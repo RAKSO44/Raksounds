@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
-import { countReplays, LevelScope } from '@/domain/ear-training';
+import { LevelScope } from '@/domain/ear-training';
+import { seededRandom } from '@/domain/random';
+import { roundItems, RoundReview } from '@/domain/review';
+import { useOncePerKey, useRoundProgress } from '@/shared/round';
 import {
   createSingingRound,
   evaluateSinging,
+  isSingingHit,
   SingingEvaluation,
   SingingExercise,
   SingingKind,
@@ -13,10 +17,9 @@ import {
   SingingSummary,
   summarizeSingingRound,
 } from '@/domain/singing';
-import { useRoundProgress } from '@/shared/design-system';
-import { hapticError, hapticSuccess } from '@/shared/haptics';
 
-import { useSoundEffects } from './useSoundEffects';
+import { useExerciseMeter } from './useExerciseMeter';
+import { useAnswerFeedback } from './useSoundEffects';
 
 /**
  * - `answering`: se puede escuchar la referencia y cantar.
@@ -40,6 +43,8 @@ export interface SingingRound {
   evaluation: SingingEvaluation | null;
   /** Solo tiene valor en `summary`. */
   summary: SingingSummary | null;
+  /** Posiciones no afinadas a la primera (fallos y "casi"): lo que se puede repasar. */
+  failed: readonly number[];
   /** Registra que sonó una tecla del ejercicio (ver `countReplays`). */
   registerListen: (key: string) => void;
   /** Califica la altura cantada (MIDI continuo). */
@@ -54,31 +59,47 @@ interface RoundOptions {
   readonly kind: SingingKind;
   readonly levelNumber: number;
   readonly scope: LevelScope;
+  /** La misma semilla da la misma ronda: así se repasan los mismos ejercicios. */
+  readonly seed: number;
+  /** Solo los fallos de una ronda anterior, en vez de una entera. */
+  readonly review?: RoundReview | null;
 }
 
-export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): SingingRound {
-  // Se genera UNA vez; `Math.random` entra aquí para que el dominio siga puro.
+export function useSingingRound({
+  kind,
+  levelNumber,
+  scope,
+  seed,
+  review = null,
+}: RoundOptions): SingingRound {
+  // Se genera UNA vez: las preguntas no cambian por un repintado.
   const [exercises] = useState(() =>
-    createSingingRound({ kind, levelNumber, scope, random: Math.random }),
+    roundItems(
+      createSingingRound({
+        kind,
+        levelNumber,
+        scope,
+        random: seededRandom(review?.from ?? seed),
+      }),
+      review,
+    ),
   );
 
-  const playEffect = useSoundEffects();
+  const giveFeedback = useAnswerFeedback();
+  const submitOnce = useOncePerKey();
 
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<SingingPhase>('answering');
   const [evaluation, setEvaluation] = useState<SingingEvaluation | null>(null);
   const [corrected, setCorrected] = useState(false);
   const [summary, setSummary] = useState<SingingSummary | null>(null);
+  const [failed, setFailed] = useState<readonly number[]>([]);
 
   const records = useRef<SingingRecord[]>([]);
-  const startedAt = useRef(0);
-  const listened = useRef<string[]>([]);
-  useEffect(() => {
-    startedAt.current = Date.now();
-    listened.current = [];
-  }, [index]);
+  const { registerListen, read } = useExerciseMeter(index);
 
-  const exercise = exercises[index] ?? null;
+  const item = exercises[index];
+  const exercise = item?.exercise ?? null;
   // Un "casi" también mueve la barra: dio con la nota y suena a acierto.
   const { completed, finish } = useRoundProgress({
     index,
@@ -86,37 +107,27 @@ export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): Sin
     solved: corrected || (evaluation !== null && singingScore(evaluation.verdict) > 0),
   });
 
-  const registerListen = useCallback((key: string) => {
-    listened.current.push(key);
-  }, []);
-
   const submit = useCallback(
     (sungMidi: number) => {
-      if (phase !== 'answering' || exercise === null) return;
+      if (phase !== 'answering' || exercise === null || !submitOnce(String(index))) return;
       const result = evaluateSinging(exercise, sungMidi);
 
       records.current.push({
         target: singingTargetOf(exercise),
         verdict: result.verdict,
         centsOff: result.centsOff,
-        elapsedMs: Date.now() - startedAt.current,
-        replayCount: countReplays(listened.current),
+        ...read(),
         corrected: false,
       });
+      if (!isSingingHit(result.verdict)) setFailed((previous) => [...previous, item.position]);
 
       // Un "casi" suma medio punto: dio con la nota, así que suena a acierto.
-      if (singingScore(result.verdict) > 0) {
-        hapticSuccess();
-        playEffect('success');
-      } else {
-        hapticError();
-        playEffect('error');
-      }
+      giveFeedback(singingScore(result.verdict) > 0);
 
       setEvaluation(result);
       setPhase('revealed');
     },
-    [phase, exercise, playEffect],
+    [phase, exercise, item, index, giveFeedback, submitOnce, read],
   );
 
   const markCorrected = useCallback(() => {
@@ -124,9 +135,8 @@ export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): Sin
     if (phase !== 'revealed' || last < 0) return;
     records.current[last] = { ...records.current[last], corrected: true };
     setCorrected(true);
-    hapticSuccess();
-    playEffect('success');
-  }, [phase, playEffect]);
+    giveFeedback(true);
+  }, [phase, giveFeedback]);
 
   const advance = useCallback(() => {
     if (phase !== 'revealed') return;
@@ -153,6 +163,7 @@ export function useSingingRound({ kind, levelNumber, scope }: RoundOptions): Sin
     phase,
     evaluation,
     summary,
+    failed,
     registerListen,
     submit,
     markCorrected,

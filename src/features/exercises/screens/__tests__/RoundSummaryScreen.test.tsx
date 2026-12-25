@@ -10,11 +10,17 @@ import { encodeRoundSummary } from '../../summaryParams';
 import { RoundSummaryScreen } from '../RoundSummaryScreen';
 
 const mockDismissAll = jest.fn();
-let mockParams: { mode?: string; summary?: string } = {};
+const mockReplace = jest.fn();
+let mockParams: Record<string, string> = {};
 
 jest.mock('expo-router', () => ({
   useNavigation: () => ({ isFocused: () => true }),
-  useRouter: () => ({ push: jest.fn(), back: jest.fn(), dismissAll: mockDismissAll }),
+  useRouter: () => ({
+    push: jest.fn(),
+    back: jest.fn(),
+    dismissAll: mockDismissAll,
+    replace: mockReplace,
+  }),
   useLocalSearchParams: () => mockParams,
 }));
 
@@ -57,6 +63,31 @@ beforeEach(() => {
 });
 
 describe('RoundSummaryScreen', () => {
+  it('con fallos ofrece repasarlos, aunque se corrigieran', async () => {
+    const round = { mode: 'interval', level: '3' };
+    mockParams = { ...round, summary: encodeRoundSummary(SUMMARY), failed: '2,9', from: '77' };
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByRole('button', { name: 'Repasar 2 fallos' }));
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/exercise/round',
+      params: { ...round, review: '2,9', from: '77' },
+    });
+  });
+
+  it('el resultado de un repaso lo dice, y sin fallos no hay nada más que repasar', async () => {
+    const summary = encodeRoundSummary({
+      ...SUMMARY,
+      total: 2,
+      correctCount: 1,
+      correctedCount: 1,
+    });
+    mockParams = { ...mockParams, summary, failed: '', reviewed: '1' };
+    await renderScreen();
+    expect(screen.getByText('¡Fallos resueltos!')).toBeOnTheScreen();
+    expect(screen.queryByText(/^Repasar/)).toBeNull();
+  });
+
   it('resume la ronda con el porcentaje y las dos medidas por pregunta', async () => {
     await renderScreen();
 
