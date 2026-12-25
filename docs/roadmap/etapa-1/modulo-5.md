@@ -35,7 +35,7 @@ Módulos 5 y 6 lleva su indicador de 4/4** (`FOUR_FOUR` en
 `domain/rhythm/meter.ts`) y se espacia por compás (`lineLayout`), así la
 primera figura no queda pegada al principio.
 
-## Práctica (`domain/lessons/module5Practice.ts`)
+## Práctica (`domain/lessons/restsPractice.ts`)
 
 Un silencio tiene dos dificultades: reconocer su dibujo (y que dura lo mismo
 que su figura) y sentir que el pulso sigue aunque nada suene. Cada lección va

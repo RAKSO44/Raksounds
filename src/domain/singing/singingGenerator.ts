@@ -9,8 +9,8 @@ import {
   levelByNumber,
   LevelScope,
   noteAtInterval,
-  RandomSource,
 } from '../ear-training';
+import { pickOne, randomInt, RandomSource } from '../random';
 import { CHORD_LEVELS, ChordLevel, chordLevelByNumber } from './chordLevels';
 import { ChordFunction, ChordTone, positionCount, SonorityId, voiceChord } from './chords';
 
@@ -57,15 +57,6 @@ export interface ChordSingingExercise extends SingingExerciseBase {
 
 export type SingingExercise = IntervalSingingExercise | ChordSingingExercise;
 
-function pickIndex(length: number, random: RandomSource): number {
-  // Math.min protege del caso límite random() === 1 de una fuente mal portada.
-  return Math.min(length - 1, Math.floor(random() * length));
-}
-
-function pick<T>(items: readonly T[], random: RandomSource): T {
-  return items[pickIndex(items.length, random)];
-}
-
 /** Elige evitando `avoid` si queda alternativa (si no, la ronda se volvería A B A B…). */
 function pickAvoiding<T>(
   items: readonly T[],
@@ -73,7 +64,7 @@ function pickAvoiding<T>(
   isAvoided: (item: T) => boolean,
 ): T {
   const candidates = items.filter((item) => !isAvoided(item));
-  return pick(candidates.length > 0 ? candidates : items, random);
+  return pickOne(candidates.length > 0 ? candidates : items, random);
 }
 
 function rootMidiOf(root: NoteName): number {
@@ -102,8 +93,8 @@ export function createIntervalSingingRound({
     const interval =
       intervals.length > 2
         ? pickAvoiding(intervals, random, (id) => id === previous)
-        : pick(intervals, random);
-    const root = pick(CHROMATIC_ROOTS, random);
+        : pickOne(intervals, random);
+    const root = pickOne(CHROMATIC_ROOTS, random);
     const target = noteAtInterval(root, EXERCISE_ROOT_OCTAVE, interval);
     // Con las 12 tónicas de la app el deletreo siempre existe (ver intervals.ts).
     if (target === null) throw new Error(`No se puede deletrear ${interval} sobre la tónica`);
@@ -141,9 +132,9 @@ export function createChordSingingRound({
   const exercises: ChordSingingExercise[] = [];
   for (let i = 0; i < count; i += 1) {
     const previous = exercises[i - 1];
-    const sonority = pick(level.sonorities, random);
-    const inversion = level.inversions ? pickIndex(positionCount(sonority), random) : 0;
-    const root = pick(CHROMATIC_ROOTS, random);
+    const sonority = pickOne(level.sonorities, random);
+    const inversion = level.inversions ? randomInt(0, positionCount(sonority) - 1, random) : 0;
+    const root = pickOne(CHROMATIC_ROOTS, random);
     const tones = voiceChord(root, EXERCISE_ROOT_OCTAVE, sonority, inversion);
 
     // No se pide dos veces seguidas lo mismo (p. ej. "la 5ª de una tríada

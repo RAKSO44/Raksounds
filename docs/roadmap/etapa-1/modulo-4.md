@@ -52,7 +52,7 @@ Rehecha el 2026-12-09 con el feedback del usuario (la primera versión tenía
    (con la C). Dos ✓: el primero siempre es el fuerte, y en 4/4 el tercero es
    semifuerte.
 
-## Práctica (`domain/lessons/module4Practice.ts`)
+## Práctica (`domain/lessons/meterPractice.ts`)
 
 Dividida como el Módulo 3, para no meter mucha información nueva de golpe:
 

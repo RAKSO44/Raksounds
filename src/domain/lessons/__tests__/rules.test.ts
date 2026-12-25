@@ -1,4 +1,4 @@
-import { RandomSource } from '../../ear-training';
+import { RandomSource, seededRandom, shuffleUnordered } from '../../random';
 import {
   figureById,
   figureDurationMs,
@@ -43,7 +43,6 @@ import {
   isSetCompleted,
   nextPracticeSet,
 } from '../progress';
-import { seededRandom, shuffleUnordered } from '../random';
 import { LESSON_MODULES, moduleById, STAGES } from '../stages';
 import { judgeTapsOnPulse, TAP_RULES } from '../tapSync';
 import {

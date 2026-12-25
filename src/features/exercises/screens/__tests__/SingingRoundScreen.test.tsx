@@ -33,9 +33,9 @@ jest.mock('expo-router', () => ({
 
 // La ronda sale de una semilla: con el azar fijo en 0 es siempre la misma. La
 // semilla 0 es la de medir las lecciones (`practiceLength`), que sí la necesitan.
-jest.mock('@/domain/lessons/random', () => {
+jest.mock('@/domain/random/random', () => {
   const actual =
-    jest.requireActual<typeof import('@/domain/lessons/random')>('@/domain/lessons/random');
+    jest.requireActual<typeof import('@/domain/random/random')>('@/domain/random/random');
   return {
     ...actual,
     seededRandom: (seed: number) => (seed === 0 ? actual.seededRandom(seed) : () => 0),

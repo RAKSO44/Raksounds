@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { parsePositions } from '@/domain/ear-training';
+import { parsePositions } from '@/domain/review';
 import {
   hasPractice,
   isPracticePassed,

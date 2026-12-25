@@ -3,7 +3,6 @@ import {
   EXERCISE_LEVELS,
   hasScopeChoice,
   intervalsInScope,
-  LAST_LEVEL_NUMBER,
   levelByNumber,
   parseLevelScope,
 } from '../levels';
@@ -11,7 +10,6 @@ import {
 describe('EXERCISE_LEVELS', () => {
   it('son seis niveles numerados de 1 a 6', () => {
     expect(EXERCISE_LEVELS.map((level) => level.number)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(LAST_LEVEL_NUMBER).toBe(6);
   });
 
   it('cada nivel contiene todos los intervalos del anterior más los suyos', () => {
@@ -40,7 +38,7 @@ describe('EXERCISE_LEVELS', () => {
   });
 
   it('el último nivel cubre todos menos la 2ª, la 6ª y la 7ª menores', () => {
-    const last = EXERCISE_LEVELS[LAST_LEVEL_NUMBER - 1];
+    const last = EXERCISE_LEVELS[EXERCISE_LEVELS.length - 1];
     expect([...last.intervals].sort()).toEqual(
       ALL_INTERVAL_IDS.filter((id) => !['m2', 'm6', 'm7'].includes(id)).sort(),
     );

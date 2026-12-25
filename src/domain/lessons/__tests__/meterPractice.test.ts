@@ -20,7 +20,7 @@ import {
 } from '../exercise';
 import { exerciseClip } from '../figureTheory';
 import { evenPulseClip, meterClip } from '../meterTheory';
-import { MAX_PLACE_ITEMS } from '../module4Practice';
+import { MAX_PLACE_ITEMS } from '../meterPractice';
 import { generatePractice, generateVariant, hasPractice } from '../practice';
 import { practiceSets } from '../practiceSets';
 import { judgeTapsOnPulse } from '../tapSync';

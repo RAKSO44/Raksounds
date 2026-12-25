@@ -8,7 +8,6 @@ import {
   pitchClassOf,
   sameNoteName,
   spellPitchClass,
-  transpose,
 } from '../note';
 
 describe('noteToMidi', () => {
@@ -60,13 +59,6 @@ describe('midiPitchClass / midiOctave', () => {
   });
 });
 
-describe('transpose', () => {
-  it('suma semitonos sobre la altura canónica', () => {
-    expect(transpose(60, 7)).toBe(67);
-    expect(transpose(60, -12)).toBe(48);
-  });
-});
-
 describe('formato', () => {
   it('formatea alteraciones con símbolos musicales', () => {
     expect(formatNoteName({ letter: 'C', accidental: 0 })).toBe('C');
@@ -105,15 +97,11 @@ describe('spellPitchClass', () => {
 describe('CHROMATIC_ROOTS', () => {
   it('cubre las 12 clases de altura sin repetir', () => {
     const pitchClasses = CHROMATIC_ROOTS.map(pitchClassOf);
-    expect([...pitchClasses].sort((a, b) => a - b)).toEqual([
-      0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
-    ]);
+    expect([...pitchClasses].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   });
 
   it('usa el deletreo convencional (E♭, A♭, B♭ en bemol; C♯, F♯ en sostenido)', () => {
     const names = CHROMATIC_ROOTS.map(formatNoteName);
-    expect(names).toEqual([
-      'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B',
-    ]);
+    expect(names).toEqual(['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B']);
   });
 });

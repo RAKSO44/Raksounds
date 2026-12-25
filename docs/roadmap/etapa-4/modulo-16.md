@@ -14,7 +14,7 @@ Una hoja (`SixEightPage`): el pulso es la corchea y cada compás tiene seis; dos
 compases para escuchar con su cuenta, el patrón de acentos y dónde se oye. La
 demostración es `MeterDemo`, compartida con "La métrica" del Módulo 4.
 
-## Práctica (`domain/lessons/module4Practice.ts`)
+## Práctica (`domain/lessons/meterPractice.ts`)
 
 Comparte archivo con el Módulo 4 porque usa sus mismas piezas.
 

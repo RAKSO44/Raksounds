@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
-import { parsePositions } from '@/domain/ear-training';
+import { parsePositions } from '@/domain/review';
 import {
   isPracticePassed,
   isSetCompleted,

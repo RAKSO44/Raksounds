@@ -1,12 +1,12 @@
+import { seededRandom } from '../random';
 import { LessonExercise, PromptPart } from './exercise';
-import { generateModule1Practice } from './module1Practice';
-import { generateModule2Practice } from './module2Practice';
-import { generateModule3Practice } from './module3Practice';
-import { generateMeterPractice, generateSixEightPractice } from './module4Practice';
-import { generateRestsPractice } from './module5Practice';
-import { generateProlongationsPractice } from './module6Practice';
+import { generateFiguresPractice } from './figuresPractice';
+import { generateMeterPractice, generateSixEightPractice } from './meterPractice';
+import { generateNotesPractice } from './notesPractice';
 import { PracticeSetId } from './practiceSets';
-import { seededRandom } from './random';
+import { generateProlongationsPractice } from './prolongationsPractice';
+import { generatePulsePractice } from './pulsePractice';
+import { generateRestsPractice } from './restsPractice';
 import { ModuleId } from './stages';
 
 /**
@@ -22,11 +22,11 @@ export function generatePractice(
   const random = seededRandom(seed);
   switch (id) {
     case 'notes':
-      return generateModule1Practice(random);
+      return generateNotesPractice(random);
     case 'pulse':
-      return generateModule2Practice(random);
+      return generatePulsePractice(random);
     case 'figures':
-      return generateModule3Practice(set ?? 'lesson1', random);
+      return generateFiguresPractice(set ?? 'lesson1', random);
     case 'meter':
       return generateMeterPractice(set ?? 'lesson1', random);
     case 'sixEight':
@@ -114,12 +114,20 @@ export function generateReview({
     .map((failed) => generateVariant(id, set, failed, seed + failed.position * REVIEW_SEED_STEP));
 }
 
+const lengths = new Map<string, number>();
+
 /**
  * Ejercicios de un intento completo del módulo (o de una de sus lecciones). La
- * plantilla es fija, así que no depende de la semilla.
+ * plantilla es fija, así que no depende de la semilla: se cuenta una vez y se
+ * recuerda (la ruta lo pregunta por cada módulo cada vez que se pinta).
  */
 export function practiceLength(id: ModuleId, set: PracticeSetId | null = null): number {
-  return generatePractice(id, 0, set).length;
+  const key = `${id}/${set}`;
+  const known = lengths.get(key);
+  if (known !== undefined) return known;
+  const length = generatePractice(id, 0, set).length;
+  lengths.set(key, length);
+  return length;
 }
 
 /**

@@ -3,13 +3,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import {
-  EXERCISE_KINDS,
-  EXERCISE_LEVELS,
-  levelByNumber,
-  parseExerciseKind,
-  parseRoundReview,
-} from '@/domain/ear-training';
+import { EXERCISE_KINDS, EXERCISE_LEVELS, levelByNumber, parseExerciseKind } from '@/domain/ear-training';
+import { parseRoundReview } from '@/domain/review';
 import {
   AnswerFeedbackSheet,
   BottomActionBar,

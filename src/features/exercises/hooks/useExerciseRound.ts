@@ -1,19 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import {
-  AnswerRecord,
-  countReplays,
-  createRound,
-  Exercise,
-  ExerciseLevel,
-  ExerciseKind,
-  IntervalId,
-  roundItems,
-  RoundReview,
-  RoundSummary,
-  summarizeRound,
-} from '@/domain/ear-training';
-import { seededRandom } from '@/domain/lessons';
+import { AnswerRecord, countReplays, createRound, Exercise, ExerciseLevel, ExerciseKind, IntervalId, RoundSummary, summarizeRound } from '@/domain/ear-training';
+import { seededRandom } from '@/domain/random';
+import { roundItems, RoundReview } from '@/domain/review';
 import { useRoundProgress, useSkipGuard } from '@/shared/design-system';
 import { hapticError, hapticSuccess } from '@/shared/haptics';
 

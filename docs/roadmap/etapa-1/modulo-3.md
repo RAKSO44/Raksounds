@@ -366,7 +366,7 @@ Decisiones:
 
 ## Práctica original (2026-11-21, revisada con el usuario)
 
-Diecisiete ejercicios (`domain/lessons/module3Practice.ts`); se completa con
+Diecisiete ejercicios (`domain/lessons/figuresPractice.ts`); se completa con
 14/17. Van de reconocer a aplicar:
 
 | #   | Ejercicio                                                                            | Mecánica           |

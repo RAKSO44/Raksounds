@@ -1,4 +1,4 @@
-import { RandomSource } from '../ear-training';
+import { pickOne, randomInt, RandomSource, shuffle, shuffleUnordered } from '../random';
 import { Clip } from './clip';
 import {
   ChoiceExercise,
@@ -7,7 +7,7 @@ import {
   TapExercise,
   TempoChoiceExercise,
 } from './exercise';
-import { pickOne, randomInt, shuffle, shuffleUnordered } from './random';
+import { OPTION_LETTERS } from './practiceParts';
 import { irregularOnsets, regularOnsets } from './tempo';
 
 /**
@@ -25,8 +25,6 @@ const REGULARITY_BEATS = 6;
 const REGULARITY_BPM = 80;
 /** Toques que se califican al tocar con el pulso. */
 export const TAPS_PER_EXERCISE = 4;
-
-const OPTION_LETTERS = ['A', 'B', 'C'] as const;
 
 /** BPM "redondo" de un metrónomo: múltiplo de `step` entre `min` y `max`. */
 function roundBpm(min: number, max: number, step: number, random: RandomSource): number {
@@ -157,7 +155,7 @@ function sameTempo(position: number, random: RandomSource): ChoiceExercise {
   };
 }
 
-export function generateModule2Practice(random: RandomSource): LessonExercise[] {
+export function generatePulsePractice(random: RandomSource): LessonExercise[] {
   // 1 — ¿el pulso es regular?
   const regular = random() < 0.5;
   const p01 = textChoice(

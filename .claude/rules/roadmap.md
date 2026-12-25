@@ -69,7 +69,7 @@ ajustar antes de seguir. Cada módulo debe poder probarse sin los posteriores.
 ## Encaje con la arquitectura (cuando se empiece)
 
 - Contenido y generación de ejercicios → `domain/lessons/` (TS puro,
-  testeado): un `moduleNPractice.ts` por módulo con su plantilla de 15
+  testeado): un `<tema>Practice.ts` por módulo con su plantilla de 15
   posiciones, registrado en `practice.ts` y en `stages.ts`. La UI →
   `features/home/` (páginas de teoría en `components/theory/theoryPages.ts`).
 - Una mecánica nueva (p. ej. `build-rhythm` para figuras) se añade como un

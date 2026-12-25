@@ -1,16 +1,16 @@
-import { RandomSource } from '../ear-training';
+import { pickOne, RandomSource, shuffle } from '../random';
 import {
   barUnitsOf,
   FigureId,
   FOUR_FOUR,
   Meter,
   meterLabel,
-  METERS,
   Prolongation,
   QUARTER_UNITS,
+  rhythmUnits,
   sounds,
+  THREE_FOUR,
   WrittenId,
-  writtenGroups,
   writtenItem,
   writtenName,
   writtenUnits,
@@ -20,16 +20,14 @@ import {
   ClipChoiceExercise,
   FillBarExercise,
   LessonExercise,
-  LessonOption,
   patternSlots,
   patternSounds,
   TapExercise,
   tiedFigures,
   TieExercise,
 } from './exercise';
-import { meterClip } from './meterTheory';
+import { countedClip, listNames, OPTION_LETTERS, Rhythm, writtenOption } from './practiceParts';
 import { PracticeSetId } from './practiceSets';
-import { pickOne, shuffle } from './random';
 
 /**
  * Práctica del Módulo 6 (prolongaciones). Todo ejercicio entrena una de las
@@ -45,10 +43,6 @@ import { pickOne, shuffle } from './random';
  * - Ninguna ligadura cruza la barra de compás: la teoría aún no lo enseña.
  */
 
-const THREE_FOUR: Meter = METERS[0];
-
-type Rhythm = readonly WrittenId[];
-
 const H = 'half';
 const Q = 'quarter';
 const E = 'eighth';
@@ -62,16 +56,7 @@ const QT = 'quarter~';
 const REST_Q = 'rest:quarter';
 const REST_E = 'rest:eighth';
 
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
-const listNames = (written: Rhythm) => writtenGroups(written).join(', ');
-const unitsOf = (written: Rhythm) => written.reduce((sum, id) => sum + writtenUnits(id), 0);
 const soundsOf = (written: Rhythm) => sounds(written.map(writtenItem));
-
-const writtenOption = (written: Rhythm): LessonOption => ({
-  id: written.join('-'),
-  label: capitalize(listNames(written)),
-  notation: { kind: 'figures', figures: written },
-});
 
 /** En pulsos (la negra vale uno): "1", "1 y medio", "3". */
 function beatsText(units: number): string {
@@ -130,10 +115,6 @@ const firstProlonged = (rhythms: readonly Prolonged[]) =>
 // Oír la nota entera
 // ---------------------------------------------------------------------------
 
-const LETTERS = ['A', 'B', 'C'] as const;
-
-const heard = (meter: Meter, written: Rhythm) => meterClip(meter, written, { countIn: true });
-
 /** Se ve el compás; de las tres versiones, dos cometen los errores de siempre. */
 function whoPlaysIt(
   position: number,
@@ -153,8 +134,8 @@ function whoPlaysIt(
     written: { meter, figures: written },
     options: shuffle(versions, random).map(({ played, reveal }, index) => ({
       id: played.join('-'),
-      label: LETTERS[index],
-      clip: heard(meter, played),
+      label: OPTION_LETTERS[index],
+      clip: countedClip(meter, played),
       reveal,
     })),
     answer: written.join('-'),
@@ -229,7 +210,7 @@ function whichSounds(
     mechanic: 'choice',
     prompt: `¿Cuál de estos compases de ${meterLabel(meter)} suena?`,
     explanation: `Sonó: ${listNames(played)}.`,
-    stimulus: { kind: 'clips', clips: [{ name: 'El compás', clip: heard(meter, played) }] },
+    stimulus: { kind: 'clips', clips: [{ name: 'El compás', clip: countedClip(meter, played) }] },
     options: shuffle(bars, random).map(writtenOption),
     answer: played.join('-'),
     mutedOptions: true,
@@ -300,7 +281,7 @@ function whenNext(position: number, { meter, written }: Prolonged): ChoiceExerci
   // Donde entraría sin contar la prolongación, y el momento vecino que queda.
   const ignored = writtenUnits(writtenItem(written[0]).figure) / SLOT_UNITS;
   const near = right - 1 === ignored ? right + 1 : right - 1;
-  const at = written.findIndex((_, index) => unitsOf(written.slice(0, index)) === second.start);
+  const at = written.findIndex((_, index) => rhythmUnits(written.slice(0, index)) === second.start);
   return {
     position,
     mechanic: 'choice',
@@ -368,7 +349,7 @@ function sameLength(position: number, random: RandomSource): ChoiceExercise {
     position,
     mechanic: 'choice',
     prompt: '¿Qué dura exactamente lo mismo que esta figura?',
-    explanation: `La ${listNames(shown)} dura ${pulsesText(unitsOf(shown))}, lo mismo que ${listNames(answer)}.`,
+    explanation: `La ${listNames(shown)} dura ${pulsesText(rhythmUnits(shown))}, lo mismo que ${listNames(answer)}.`,
     stimulus: { kind: 'notation', notation: { kind: 'figures', figures: shown }, muted: false },
     options: shuffle([answer, ...others], random).map(writtenOption),
     answer: answer.join('-'),
@@ -523,7 +504,7 @@ function onlyWithTie(position: number, random: RandomSource): ChoiceExercise {
     position,
     mechanic: 'choice',
     prompt: '¿Cuál no se puede escribir con una sola figura, ni siquiera con puntillo?',
-    explanation: `Dura ${pulsesText(unitsOf(answer))}: ninguna figura dura eso, ni con puntillo.`,
+    explanation: `Dura ${pulsesText(rhythmUnits(answer))}: ninguna figura dura eso, ni con puntillo.`,
     stimulus: null,
     options: shuffle([answer, ...others], random).map(writtenOption),
     answer: answer.join('-'),

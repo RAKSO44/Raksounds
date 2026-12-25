@@ -1,15 +1,21 @@
-import { RandomSource } from '../ear-training';
+import { pickOne, randomInt, RandomSource, shuffle } from '../random';
 import {
   barUnitsOf,
   beatCount,
   beatUnitsOf,
   figureById,
   FigureId,
+  FOUR_FOUR,
   Meter,
   meterLabel,
   meterReading,
   METERS,
   numberWord,
+  QUARTER_METERS,
+  rhythmUnits,
+  SIX_EIGHT,
+  THREE_FOUR,
+  writtenName,
 } from '../rhythm';
 import { Clip } from './clip';
 import {
@@ -25,9 +31,9 @@ import {
   TapExercise,
 } from './exercise';
 import { evenPulseClip } from './meterTheory';
-import { TAPS_PER_EXERCISE } from './module2Practice';
+import { TAPS_PER_EXERCISE } from './pulsePractice';
+import { numberOption, OPTION_LETTERS, writtenOption } from './practiceParts';
 import { PracticeSetId } from './practiceSets';
-import { pickOne, randomInt, shuffle } from './random';
 
 /**
  * Práctica de los dos módulos de compases, con las mismas piezas:
@@ -46,32 +52,13 @@ import { pickOne, randomInt, shuffle } from './random';
  *   o en el enunciado, salvo que reconocerlo sea el ejercicio.
  */
 
-const [THREE_FOUR, FOUR_FOUR, SIX_EIGHT] = METERS;
-/** Los dos con pulso de negra. */
-const QUARTER_METERS: readonly Meter[] = [THREE_FOUR, FOUR_FOUR];
-
-const OPTION_LETTERS = ['A', 'B', 'C'] as const;
-
-const nameOf = (id: FigureId) => figureById(id).name.toLowerCase();
-const unitsOf = (figures: readonly FigureId[]) =>
-  figures.reduce((sum, id) => sum + figureById(id).units, 0);
-
 /** "3 negras", "6 corcheas": lo que cabe en un compás. */
-const contentOf = (meter: Meter) => `${meter.beats} ${nameOf(meter.beatFigure)}s`;
+const contentOf = (meter: Meter) => `${meter.beats} ${writtenName(meter.beatFigure)}s`;
 
-const numberOption = (value: number): LessonOption => ({ id: String(value), label: String(value) });
 const meterOption = (meter: Meter): LessonOption => ({
   id: meterLabel(meter),
   label: meterLabel(meter),
 });
-const figuresOption = (figures: readonly FigureId[]): LessonOption => {
-  const label = figures.map(nameOf).join(', ');
-  return {
-    id: figures.join('-'),
-    label: label.charAt(0).toUpperCase() + label.slice(1),
-    notation: { kind: 'figures', figures },
-  };
-};
 
 // ---------------------------------------------------------------------------
 // Ritmos de un compás
@@ -304,9 +291,9 @@ function beatFigure(position: number, meter: Meter): ChoiceExercise {
     position,
     mechanic: 'choice',
     prompt: `En ${meterLabel(meter)}, ¿qué figura vale un pulso?`,
-    explanation: `El número de abajo dice qué figura vale un pulso: la ${nameOf(meter.beatFigure)}.`,
+    explanation: `El número de abajo dice qué figura vale un pulso: la ${writtenName(meter.beatFigure)}.`,
     stimulus: null,
-    options: options.map((id) => figuresOption([id])),
+    options: options.map((id) => writtenOption([id])),
     answer: meter.beatFigure,
     meter,
     // Al oírla sobre el pulso se contaría un golpe: hay que leer el número.
@@ -369,7 +356,7 @@ function wellFilled(position: number, meter: Meter, random: RandomSource): Choic
     explanation: `En un compás de ${label} cabe lo mismo que en ${contentOf(meter)}, ni más ni menos.`,
     stimulus: null,
     options: shuffle([right, pickOne(short, random), pickOne(long, random)], random).map(
-      figuresOption,
+      writtenOption,
     ),
     answer: right.join('-'),
     meter,
@@ -383,12 +370,12 @@ function beatsOfFigure(position: number, meter: Meter, figure: FigureId): Choice
   return {
     position,
     mechanic: 'choice',
-    prompt: `En ${label}, ¿cuántos pulsos dura la ${nameOf(figure)}?`,
+    prompt: `En ${label}, ¿cuántos pulsos dura la ${writtenName(figure)}?`,
     promptParts: [`En ${label}, ¿cuántos pulsos dura `, { figure }, '?'],
     explanation:
       beats === 1
-        ? `En ${label} el pulso es la ${nameOf(figure)}: dura uno.`
-        : `En ${label} el pulso es la ${nameOf(meter.beatFigure)}, y en una ${nameOf(figure)} caben ${numberWord(beats)}.`,
+        ? `En ${label} el pulso es la ${writtenName(figure)}: dura uno.`
+        : `En ${label} el pulso es la ${writtenName(meter.beatFigure)}, y en una ${writtenName(figure)} caben ${numberWord(beats)}.`,
     stimulus: null,
     options: [1, 2, 4].map(numberOption),
     answer: String(beats),
@@ -627,7 +614,7 @@ function fillMeter(position: number, meter: Meter, random: RandomSource): FillBa
     rule.kind === 'count'
       ? `usando exactamente ${rule.count} figuras`
       : rule.kind === 'mix'
-        ? `combinando ${rule.figures.map((id) => `${nameOf(id)}s`).join(' y ')}`
+        ? `combinando ${rule.figures.map((id) => `${writtenName(id)}s`).join(' y ')}`
         : '';
   // La redonda se ofrece aunque no quepa: en 3/4 es justo lo que hay que notar.
   const palette: readonly FigureId[] = meter === THREE_FOUR ? ['whole', H, Q, E] : paletteOf(meter);
@@ -635,7 +622,7 @@ function fillMeter(position: number, meter: Meter, random: RandomSource): FillBa
     position,
     mechanic: 'fill-bar',
     prompt: `Llena un compás de ${label} ${how}`,
-    explanation: `Hay varias formas. Por ejemplo: ${example.map(nameOf).join(', ')}.`,
+    explanation: `Hay varias formas. Por ejemplo: ${example.map(writtenName).join(', ')}.`,
     capacity: barUnitsOf(meter),
     given: [],
     palette: rule.kind === 'mix' ? rule.figures : palette,
@@ -651,8 +638,8 @@ function meterDictation(position: number, meter: Meter, random: RandomSource): F
     position,
     mechanic: 'fill-bar',
     prompt: `Escucha y escribe el ritmo en este compás de ${meterLabel(meter)}`,
-    explanation: `Sonó: ${figures.map(nameOf).join(', ')}.`,
-    capacity: unitsOf(figures),
+    explanation: `Sonó: ${figures.map(writtenName).join(', ')}.`,
+    capacity: rhythmUnits(figures),
     given: figures.slice(0, 1),
     palette: paletteOf(meter),
     rule: { kind: 'dictation', figures },

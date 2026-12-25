@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { countReplays, LevelScope, roundItems, RoundReview } from '@/domain/ear-training';
+import { countReplays, LevelScope } from '@/domain/ear-training';
+import { seededRandom } from '@/domain/random';
+import { roundItems, RoundReview } from '@/domain/review';
 import {
   createSingingRound,
   evaluateSinging,
@@ -14,7 +16,6 @@ import {
   SingingSummary,
   summarizeSingingRound,
 } from '@/domain/singing';
-import { seededRandom } from '@/domain/lessons';
 import { useRoundProgress } from '@/shared/design-system';
 import { hapticError, hapticSuccess } from '@/shared/haptics';
 

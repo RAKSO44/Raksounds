@@ -55,7 +55,7 @@ Todo con una animación corta de salida (`motion.progress`): la pastilla
 crece o se acorta y la unión se abre desde el centro del hueco. Sigue el espaciado de la línea
 (`LineLayout.edgeOf`), con o sin compás.
 
-## Práctica (`domain/lessons/module6Practice.ts`)
+## Práctica (`domain/lessons/prolongationsPractice.ts`)
 
 Rehecha el 2026-12-24. La primera versión copiaba la plantilla del Módulo 5
 (reconocer, nombrar, ordenar, qué figura falta, poner la barra…) y el usuario la

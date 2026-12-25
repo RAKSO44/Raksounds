@@ -4,12 +4,8 @@ import { useLocalSearchParams } from 'expo-router';
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { Recording } from '@/domain/audio';
-import {
-  hasScopeChoice,
-  levelByNumber,
-  parseLevelScope,
-  parseRoundReview,
-} from '@/domain/ear-training';
+import { hasScopeChoice, levelByNumber, parseLevelScope } from '@/domain/ear-training';
+import { parseRoundReview } from '@/domain/review';
 import { chordLevelByNumber, isSingingHit, parseSingingKind } from '@/domain/singing';
 import {
   BottomActionBar,

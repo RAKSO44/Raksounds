@@ -91,6 +91,10 @@ export function writtenIdOf({
 /** Lo que dura, en semicorcheas: un silencio, lo mismo que su figura. */
 export const writtenUnits = (id: WrittenId) => itemUnits(writtenItem(id));
 
+/** Lo que dura todo un ritmo escrito, en semicorcheas. */
+export const rhythmUnits = (written: readonly WrittenId[]) =>
+  written.reduce((sum, id) => sum + writtenUnits(id), 0);
+
 /** "negra", "silencio de negra", "blanca con puntillo". Su ligadura no se dice (ver `writtenGroups`). */
 export function writtenName(id: WrittenId): string {
   const name = figureById(writtenFigure(id)).name.toLowerCase();
@@ -152,14 +156,6 @@ export function toggleRestAt(items: readonly RhythmItem[], index: number): Rhyth
   return items.map((item, at) =>
     at === index ? { ...item, rest: !item.rest, tied: item.rest ? item.tied : false } : item,
   );
-}
-
-export function setDottedAt(
-  items: readonly RhythmItem[],
-  index: number,
-  dotted: boolean,
-): RhythmItem[] {
-  return items.map((item, at) => (at === index ? { ...item, dotted } : item));
 }
 
 export function setTiedAt(

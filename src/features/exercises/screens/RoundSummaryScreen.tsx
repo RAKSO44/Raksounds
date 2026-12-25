@@ -2,7 +2,8 @@ import { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
-import { EXERCISE_KINDS, parseExerciseKind, parsePositions } from '@/domain/ear-training';
+import { EXERCISE_KINDS, parseExerciseKind } from '@/domain/ear-training';
+import { parsePositions } from '@/domain/review';
 import { BottomActionBar, Header, reviewAction } from '@/shared/design-system';
 import { useActivityXp } from '@/shared/experience';
 import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
