@@ -47,7 +47,8 @@ y una pantalla aparte solo para el premio (no se quiere un paso extra).
   guardando (`T_Experiencia`).
 - **Cabecera** de Home y Ejercicios (`XpTotal`): medalla y número al lado, sin
   fondo. Al volver con puntos nuevos, la cifra sube a la vista, una sola vez
-  aunque se cambie de pestaña. Es donde se nota la XP de una teoría, que no
+  aunque se cambie de pestaña a mitad (al salir se da por vista). Es donde se nota la XP de una teoría, que no
   tiene pantalla de resultado; por eso en el Home aparece además el "+N".
+  Este abre su hueco y lo cierra deslizando la medalla, que nunca salta.
 
 Fuera por ahora: rachas, logros, ligas, diamantes y potenciadores.

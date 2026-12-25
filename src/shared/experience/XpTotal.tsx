@@ -24,7 +24,7 @@ export function XpTotal({ showGain }: { showGain?: boolean }) {
     useSeenXp((state) => state.seen),
   );
 
-  const [active, setActive] = useState(true);
+  const [active, setActive] = useState(false);
   useFocusEffect(
     useCallback(() => {
       setActive(true);
@@ -34,8 +34,14 @@ export function XpTotal({ showGain }: { showGain?: boolean }) {
 
   useEffect(() => {
     if (!active || value === seen) return;
-    const settle = setTimeout(() => useSeenXp.setState({ seen: value }), motion.xpGainHold);
-    return () => clearTimeout(settle);
+    const markSeen = () => useSeenXp.setState({ seen: value });
+    const shownAt = Date.now();
+    const settle = setTimeout(markSeen, motion.xpGainHold);
+    return () => {
+      clearTimeout(settle);
+      // Se cambió de pantalla a mitad: ya se vio empezar, así que no se repite.
+      if (Date.now() - shownAt >= motion.screenCover) markSeen();
+    };
   }, [active, value, seen]);
 
   return <XpCounter value={value} seen={seen} active={active} showGain={showGain} />;

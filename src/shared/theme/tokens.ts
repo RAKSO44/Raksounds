@@ -77,6 +77,8 @@ export const controls = {
   gaugeTickWidth: 2,
   /** Íconos propios en la barra de pestañas y en las cabeceras. */
   appIconSize: 34,
+  /** Tope del total y del "+N" de experiencia de la cabecera: nunca se parten en dos líneas. */
+  xpTextMaxWidth: 120,
   /** Recuadro de la pestaña elegida. */
   tabBoxWidth: 56,
   tabBoxHeight: 48,
@@ -363,6 +365,8 @@ export const motion = {
   /** El total de experiencia sube en la cabecera, y cuánto se queda el "+N" al lado. */
   xpRoll: 900,
   xpGainHold: 2600,
+  /** El "+N" se recoge y la medalla vuelve a su sitio. */
+  xpGainExit: 320,
   /** Resultado: caída de la medalla, vuelo de las notas y subida de los puntos. */
   rewardDrop: 340,
   rewardBurst: 900,
