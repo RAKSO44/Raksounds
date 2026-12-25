@@ -71,6 +71,9 @@ en ese orden: **ver → sumar → oír → tocar → escribir**.
 
 Decisiones:
 
+- **Todo compás dice cuál es** (2026-12-25; la regla está en
+  [`modulo-4.md`](modulo-4.md#decisiones)): el TAP dibuja su indicador y los
+  ejercicios de oído lo nombran en el enunciado.
 - **El silencio de corchea va siempre después de su corchea**, nunca delante:
   callar en el pulso y sonar entre dos es el contratiempo (Módulo 18). Tampoco
   hay síncopas. Lo comprueba un test con 200 semillas.

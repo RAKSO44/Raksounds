@@ -47,6 +47,7 @@ export function MeterStimulus({ stimulus, player, revealed }: MeterStimulusProps
           count={stimulus.kind === 'pulses' && stimulus.count}
           hiddenBeat={stimulus.kind === 'pulses' && !revealed ? stimulus.hiddenBeat : undefined}
           flat={stimulus.kind === 'pulses' && stimulus.flat === true && !revealed}
+          showTimeSignature={stimulus.kind === 'pulses' && stimulus.showSignature === true}
           label="Una línea de pulsos dividida en compases"
         />
       ) : (

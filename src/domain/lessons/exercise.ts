@@ -120,6 +120,8 @@ export type Stimulus =
       readonly hiddenBeat?: number;
       /** Todas las marcas iguales: cuál es el fuerte solo se oye. */
       readonly flat?: boolean;
+      /** Con su indicador de compás: siempre, salvo antes de enseñarlo. */
+      readonly showSignature?: boolean;
     }
   /**
    * Compases con figuras. Lo que se pregunta sale recién al corregir: su
@@ -220,6 +222,8 @@ export interface TapAccents {
   readonly every: number;
   /** La cuenta se ve y avanza con el pulso; sin ella, se sigue solo de oído. */
   readonly showCount: boolean;
+  /** Con la cuenta, su indicador de compás: siempre, salvo antes de enseñarlo. */
+  readonly showSignature: boolean;
 }
 
 /** Un compás que se repite. Todo lo escrito empieza en un pulso o en su mitad. */

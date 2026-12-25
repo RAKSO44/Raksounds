@@ -97,7 +97,12 @@ export function TapExerciseView({ exercise, revealed, onAnswer }: ExerciseViewPr
       </View>
 
       {accents !== undefined && accents.showCount && (
-        <BarCounter meter={accents.meter} every={every} heard={metronomes.beat.count} />
+        <BarCounter
+          meter={accents.meter}
+          every={every}
+          heard={metronomes.beat.count}
+          showTimeSignature={accents.showSignature}
+        />
       )}
 
       {pattern !== undefined && <PatternCounter pattern={pattern} heard={metronomes.beat.count} />}

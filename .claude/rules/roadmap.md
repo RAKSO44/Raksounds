@@ -42,6 +42,8 @@ la sección Ejercicios se enlaza en `exerciseGuide.ts`.
   Una microlección NO es un examen.
 - Dificultad gradual y prerrequisitos respetados: nunca usar un concepto que
   aún no se enseñó.
+- Desde el Módulo 4 (Lección 2), todo compás muestra su indicador o el enunciado
+  dice cuál es, salvo que reconocerlo sea el ejercicio (`meterShown.test.ts`).
 - Feedback inmediato con corrección breve y útil.
 - Oído relativo integrado desde el inicio (nota de referencia de la app);
   nunca exigir oído absoluto.

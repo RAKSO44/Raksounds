@@ -36,8 +36,8 @@ const ofMechanic = <M extends LessonExercise['mechanic']>(mechanic: M, from = ev
     (exercise): exercise is Extract<LessonExercise, { mechanic: M }> =>
       exercise.mechanic === mechanic,
   );
-const choices = (start: string): ChoiceExercise[] => {
-  const found = ofMechanic('choice').filter(({ prompt }) => prompt.startsWith(start));
+const choices = (text: string): ChoiceExercise[] => {
+  const found = ofMechanic('choice').filter(({ prompt }) => prompt.includes(text));
   expect(found.length).toBeGreaterThan(0);
   return found;
 };
@@ -149,7 +149,7 @@ describe('práctica del Módulo 5 (silencios)', () => {
 
   it('de oído, nunca dos opciones que suenen igual', () => {
     const byEar = [
-      ...choices('Escucha y elige').map(optionsOf),
+      ...choices('y elige cómo se escribe').map(optionsOf),
       ...ofMechanic('clip-choice').map(rhythmsOf),
     ];
     for (const options of byEar) {
@@ -172,7 +172,7 @@ describe('práctica del Módulo 5 (silencios)', () => {
   });
 
   it('"¿en qué pulso?": suenan todos menos ese', () => {
-    for (const exercise of choices('Escucha: ¿en qué pulso')) {
+    for (const exercise of choices('¿en qué pulso')) {
       if (exercise.stimulus?.kind !== 'clips') throw new Error();
       const { clip } = exercise.stimulus.clips[0];
       if (clip.kind !== 'rhythm') throw new Error();

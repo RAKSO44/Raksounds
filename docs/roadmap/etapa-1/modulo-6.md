@@ -141,6 +141,9 @@ Del usuario (2026-12-24):
 
 Otras reglas:
 
+- **Todo compás dice cuál es** (2026-12-25, ver
+  [`modulo-4.md`](modulo-4.md#decisiones)): también el del TAP y "¿Cuál de estos
+  compases de 4/4 suena?".
 - **Sin síncopas**: la negra con puntillo va en el pulso y antes de su corchea.
   Única excepción a no cruzar el tercer pulso: ligar la 2.ª y la 3.ª negra, que
   es el ejemplo de la hoja 2. Sin saltillo (Patrones rítmicos 3).

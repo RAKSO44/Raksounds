@@ -7,6 +7,7 @@ import {
   isTied,
   itemStarts,
   itemUnits,
+  meterReading,
   sounds,
   TIE_BELOW,
   TIE_DROP,
@@ -18,6 +19,7 @@ import {
 import { controls, typography, useTheme } from '@/shared/theme';
 
 import { FIGURE_FRAME, FramedItemGlyph } from '../notation/FigureGlyph';
+import { TimeSignature, TIME_SIGNATURE_WIDTH } from '../notation/TimeSignature';
 
 interface PatternCounterProps {
   pattern: TapPattern;
@@ -32,7 +34,7 @@ const GLYPH_HEIGHT = LINE_Y + FIGURE_FRAME.below * SPACE;
 const TIE_ROOM = (TIE_BELOW - FIGURE_FRAME.below) * SPACE;
 
 /**
- * El compás que hay que tocar, que se repite: lo escrito, cada cosa sobre el
+ * El compás que hay que tocar, que se repite: su indicador, lo escrito, cada cosa sobre el
  * sitio en que empieza, y la cuenta debajo: un número por pulso y, si el ritmo
  * lleva corcheas, un punto en su mitad. Con `follow`, el pulso que suena se
  * enciende: en rojo donde se toca y en azul donde no (un silencio, o una nota
@@ -51,7 +53,7 @@ export function PatternCounter({ pattern, heard }: PatternCounterProps) {
   const starts = itemStarts(items).map((units) => units / beatUnits);
   const tapped = patternSounds(pattern);
   const soundStarts = sounds(items).map(({ start }) => start / beatUnits);
-  const left = (beat: number) => beat * slots * step;
+  const left = (beat: number) => TIME_SIGNATURE_WIDTH + beat * slots * step;
   // Mientras suena un pulso: en rojo lo que se toca en él, en azul lo que sigue.
   const inkOf = (index: number) => {
     const start = starts[index];
@@ -68,16 +70,19 @@ export function PatternCounter({ pattern, heard }: PatternCounterProps) {
       style={[
         styles.root,
         {
-          width: tapped.length * step + controls.tapMarkStep - step,
+          width: left(0) + tapped.length * step + controls.tapMarkStep - step,
           height: GLYPH_HEIGHT + room + controls.beatCountHeight,
         },
       ]}
       accessible
-      accessibilityLabel={`El ritmo: ${writtenGroups(written).join(', ')}`}
+      accessibilityLabel={`El ritmo, en ${meterReading(meter)}: ${writtenGroups(written).join(', ')}`}
     >
       <View style={[styles.line, ink]} />
       <View style={[styles.bar, styles.start, ink]} />
       <View style={[styles.bar, styles.end, ink]} />
+      <View style={styles.signature}>
+        <TimeSignature meter={meter} lineY={LINE_Y} />
+      </View>
       {items.map((item, index) => (
         <View key={index} style={[styles.beat, { left: left(starts[index]) }]}>
           <FramedItemGlyph look={item} space={SPACE} color={inkOf(index)} ledger={false} />
@@ -108,7 +113,7 @@ export function PatternCounter({ pattern, heard }: PatternCounterProps) {
             styles.number,
             {
               top: GLYPH_HEIGHT + room,
-              left: slot * step,
+              left: left(slot / slots),
               color:
                 slot !== now * slots
                   ? colors.textSecondary
@@ -147,6 +152,13 @@ const styles = StyleSheet.create({
   },
   end: {
     right: 0,
+  },
+  signature: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    width: TIME_SIGNATURE_WIDTH,
   },
   beat: {
     position: 'absolute',

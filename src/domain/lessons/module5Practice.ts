@@ -41,6 +41,7 @@ import { pickOne, shuffle, shuffleUnordered } from './random';
  *   callar en el pulso y sonar entre dos es el contratiempo, y tiene su módulo.
  *   Por lo mismo, nunca negra-blanca-negra (síncopa).
  * - La semicorchea y su silencio solo se leen; de oído, hasta la corchea.
+ * - Todo compás que suena dice cuál es: sin eso, contar sus pulsos es adivinar.
  * - En 3/4 no se escribe el silencio de blanca: se usan dos de negra.
  */
 
@@ -442,7 +443,7 @@ function whichHasRest(
   return {
     position,
     mechanic: 'clip-choice',
-    prompt: '¿En cuál hay silencio?',
+    prompt: `¿En cuál de estos compases de ${meterLabel(meter)} hay silencio?`,
     explanation: 'En ese, entre una nota y otra solo queda el pulso.',
     options: shuffle([withRest, ...without], random).map((written, index) => ({
       id: written.join('-'),
@@ -460,7 +461,7 @@ function whichBeat(position: number, meter: Meter, beat: number): ChoiceExercise
   return {
     position,
     mechanic: 'choice',
-    prompt: 'Escucha: ¿en qué pulso está el silencio?',
+    prompt: `Escucha este compás de ${meterLabel(meter)}: ¿en qué pulso está el silencio?`,
     explanation: `En el pulso ${beat} no sonó ninguna nota: ahí está el silencio.`,
     stimulus: {
       kind: 'clips',
@@ -534,7 +535,7 @@ function patternByEar(
   return {
     position,
     mechanic: 'choice',
-    prompt: 'Escucha y elige cómo se escribe',
+    prompt: `Escucha este compás de ${meterLabel(FOUR_FOUR)} y elige cómo se escribe`,
     explanation: `Sonó: ${listNames(answer)}.`,
     stimulus: { kind: 'clips', clips: [{ name: 'El ritmo', clip: heard(FOUR_FOUR, answer) }] },
     options: options.map(writtenOption),

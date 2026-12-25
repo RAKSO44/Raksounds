@@ -9,6 +9,7 @@ import { BarBraces } from './BarBraces';
 import { BeatCount } from './BeatCount';
 import { lineLayout, playheadStops } from './lineLayout';
 import { PlayheadLine } from './PlayheadLine';
+import { TimeSignature, TIME_SIGNATURE_BELOW, TIME_SIGNATURE_WIDTH } from './TimeSignature';
 
 interface PulseLineProps {
   meter: Meter;
@@ -26,6 +27,8 @@ interface PulseLineProps {
   hiddenBeat?: number;
   /** Todas las marcas iguales: cuál es el fuerte solo se oye. */
   flat?: boolean;
+  /** Su indicador de compás al principio. */
+  showTimeSignature?: boolean;
   /** Para el lector de pantalla, si lo de siempre delataría una respuesta. */
   label?: string;
 }
@@ -36,7 +39,8 @@ const HEIGHT: Record<BeatStrength, number> = {
   weak: controls.pulseMarkWeak,
 };
 const LINE_Y = controls.pulseMarkStrong / 2 + controls.scoreLinePadding;
-const LINE_HEIGHT = 2 * LINE_Y;
+/** Con el indicador, la línea baja lo justo para que quepa su número de arriba. */
+const LINE_Y_WITH_METER = Math.max(LINE_Y, TIME_SIGNATURE_BELOW + controls.scoreLinePadding);
 
 /**
  * Los pulsos de un compás, sin figuras: una marca roja por pulso sobre la
@@ -53,18 +57,27 @@ export function PulseLine({
   count = false,
   hiddenBeat,
   flat = false,
+  showTimeSignature = false,
   label,
 }: PulseLineProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const capacity = bars * barUnitsOf(meter);
-  const layout = lineLayout(width, capacity, barUnitsOf(meter));
+  // Los pulsos empiezan después del indicador de compás.
+  const left = showTimeSignature ? TIME_SIGNATURE_WIDTH : 0;
+  const contentWidth = width - left;
+  const lineY = showTimeSignature ? LINE_Y_WITH_METER : LINE_Y;
+  const lineHeight = 2 * lineY;
+  const barTop = lineY - controls.rhythmBarTickHeight / 2;
+  const layout = lineLayout(contentWidth, capacity, barUnitsOf(meter));
   const beatUnits = beatUnitsOf(meter);
   const ink = { backgroundColor: colors.textPrimary };
 
   return (
     <View
-      style={[styles.root, count && styles.withCount]}
+      style={{
+        minHeight: lineHeight + (count ? controls.beatCountHeight : 0) + controls.barBracesHeight,
+      }}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       accessible
       accessibilityLabel={
@@ -73,13 +86,25 @@ export function PulseLine({
     >
       {width > 0 && (
         <>
-          <View style={styles.lineArea}>
-            <View style={[styles.line, ink]} />
-            <View style={[styles.bar, styles.start, ink]} />
+          <View style={{ height: lineHeight }}>
+            <View style={[styles.line, { top: lineY - controls.rhythmBarStroke / 2 }, ink]} />
+            <View style={[styles.bar, styles.start, { top: barTop }, ink]} />
             {layout.barLines.map((x) => (
-              <View key={x} style={[styles.bar, { left: x - controls.rhythmBarStroke / 2 }, ink]} />
+              <View
+                key={x}
+                style={[
+                  styles.bar,
+                  { left: left + x - controls.rhythmBarStroke / 2, top: barTop },
+                  ink,
+                ]}
+              />
             ))}
-            <View style={[styles.bar, styles.end, ink]} />
+            <View style={[styles.bar, styles.end, { top: barTop }, ink]} />
+            {showTimeSignature && (
+              <View style={styles.signature}>
+                <TimeSignature meter={meter} lineY={lineY} />
+              </View>
+            )}
             {Array.from({ length: bars * meter.beats }, (_, beat) => {
               const height = HEIGHT[flat ? 'weak' : beatStrength(meter, beat)];
               return (
@@ -88,8 +113,8 @@ export function PulseLine({
                   style={[
                     styles.mark,
                     {
-                      left: layout.xOf(beat * beatUnits) - controls.pulseMarkStroke / 2,
-                      top: LINE_Y - height / 2,
+                      left: left + layout.xOf(beat * beatUnits) - controls.pulseMarkStroke / 2,
+                      top: lineY - height / 2,
                       height,
                       backgroundColor: colors.heart,
                     },
@@ -98,29 +123,33 @@ export function PulseLine({
               );
             })}
           </View>
-          {count && (
-            <BeatCount
-              meter={meter}
-              capacity={capacity}
-              width={width}
-              xOf={layout.xOf}
-              hiddenBeat={hiddenBeat}
-              flat={flat}
-            />
-          )}
-          {braces && <BarBraces bars={layout.bars} width={width} numbered={numbered} />}
+          <View style={{ marginLeft: left }}>
+            {count && (
+              <BeatCount
+                meter={meter}
+                capacity={capacity}
+                width={contentWidth}
+                xOf={layout.xOf}
+                hiddenBeat={hiddenBeat}
+                flat={flat}
+              />
+            )}
+            {braces && <BarBraces bars={layout.bars} width={contentWidth} numbered={numbered} />}
+          </View>
           {playhead !== null && (
-            <PlayheadLine
-              playhead={playhead}
-              width={width}
-              height={LINE_HEIGHT}
-              stops={playheadStops(
-                layout,
-                capacity,
-                beatUnits,
-                width - controls.durationCursorWidth / 2,
-              )}
-            />
+            <View pointerEvents="none" style={[styles.playhead, { left }]}>
+              <PlayheadLine
+                playhead={playhead}
+                width={contentWidth}
+                height={lineHeight}
+                stops={playheadStops(
+                  layout,
+                  capacity,
+                  beatUnits,
+                  contentWidth - controls.durationCursorWidth / 2,
+                )}
+              />
+            </View>
           )}
         </>
       )}
@@ -129,25 +158,14 @@ export function PulseLine({
 }
 
 const styles = StyleSheet.create({
-  root: {
-    minHeight: LINE_HEIGHT + controls.barBracesHeight,
-  },
-  withCount: {
-    minHeight: LINE_HEIGHT + controls.beatCountHeight + controls.barBracesHeight,
-  },
-  lineArea: {
-    height: LINE_HEIGHT,
-  },
   line: {
     position: 'absolute',
     left: 0,
     right: 0,
-    top: LINE_Y - controls.rhythmBarStroke / 2,
     height: controls.rhythmBarStroke,
   },
   bar: {
     position: 'absolute',
-    top: LINE_Y - controls.rhythmBarTickHeight / 2,
     width: controls.rhythmBarStroke,
     height: controls.rhythmBarTickHeight,
   },
@@ -156,6 +174,19 @@ const styles = StyleSheet.create({
   },
   end: {
     right: 0,
+  },
+  signature: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    width: TIME_SIGNATURE_WIDTH,
+  },
+  playhead: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
   },
   mark: {
     position: 'absolute',

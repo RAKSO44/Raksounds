@@ -108,7 +108,9 @@ describe('ejercicios del Módulo 6', () => {
 
   it('tocar: con corcheas, un punto marca la mitad de cada pulso', async () => {
     await show(at('lesson1', 5, 'tap'));
-    expect(screen.getByLabelText('El ritmo: blanca con puntillo, negra')).toBeTruthy();
+    expect(
+      screen.getByLabelText('El ritmo, en cuatro cuartos: blanca con puntillo, negra'),
+    ).toBeTruthy();
     expect(screen.getByText(/toca 4 veces, una donde empieza cada sonido/)).toBeTruthy();
     expect(screen.queryByText('·')).toBeNull();
     await screen.unmount();

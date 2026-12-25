@@ -227,7 +227,7 @@ function whichSounds(
   return {
     position,
     mechanic: 'choice',
-    prompt: '¿Cuál de estos compases suena?',
+    prompt: `¿Cuál de estos compases de ${meterLabel(meter)} suena?`,
     explanation: `Sonó: ${listNames(played)}.`,
     stimulus: { kind: 'clips', clips: [{ name: 'El compás', clip: heard(meter, played) }] },
     options: shuffle(bars, random).map(writtenOption),

@@ -39,6 +39,8 @@ Comparte archivo con el Módulo 4 porque usa sus mismas piezas.
   escritos con figuras sueltas, pueden verse iguales.
 - **TAP en el 1 y en el 4**, nunca a más de 126: más rápido, tocar un pulso
   tarde se confundiría con la latencia que se perdona.
+- **El 6/8 va escrito delante** también en las líneas de solo pulsos y en el TAP
+  (2026-12-25, ver [`modulo-4.md`](../etapa-1/modulo-4.md#decisiones)).
 - **Aviso antes de la Lección 1**: el pulso es la corchea.
 
 ## Pendiente
