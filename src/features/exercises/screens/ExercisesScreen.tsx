@@ -7,7 +7,7 @@ import { SINGING_KINDS, SingingKind } from '@/domain/singing';
 import { Header, HeadphonesIcon, PushButton } from '@/shared/design-system';
 import { XpTotal } from '@/shared/experience';
 import { useScreenRouter } from '@/shared/navigation';
-import { motion, spacing, typography, useTheme } from '@/shared/theme';
+import { iconSizes, motion, spacing, typography, useTheme } from '@/shared/theme';
 
 import {
   MODE_DESCRIPTIONS,
@@ -47,7 +47,11 @@ export function ExercisesScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.sectionHeader}>
-          <MaterialCommunityIcons name="ear-hearing" size={20} color={colors.textSecondary} />
+          <MaterialCommunityIcons
+            name="ear-hearing"
+            size={iconSizes.sm}
+            color={colors.textSecondary}
+          />
           <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
             Ejercicios auditivos
           </Text>
@@ -73,7 +77,11 @@ export function ExercisesScreen() {
         ))}
 
         <View style={[styles.sectionHeader, styles.sectionSpacing]}>
-          <MaterialCommunityIcons name="microphone" size={20} color={colors.textSecondary} />
+          <MaterialCommunityIcons
+            name="microphone"
+            size={iconSizes.sm}
+            color={colors.textSecondary}
+          />
           <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
             Ejercicios de entonación
           </Text>

@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
-import { countReplays, LevelScope } from '@/domain/ear-training';
+import { LevelScope } from '@/domain/ear-training';
 import { seededRandom } from '@/domain/random';
 import { roundItems, RoundReview } from '@/domain/review';
+import { useOncePerKey, useRoundProgress } from '@/shared/round';
 import {
   createSingingRound,
   evaluateSinging,
@@ -16,10 +17,9 @@ import {
   SingingSummary,
   summarizeSingingRound,
 } from '@/domain/singing';
-import { useRoundProgress } from '@/shared/design-system';
-import { hapticError, hapticSuccess } from '@/shared/haptics';
 
-import { useSoundEffects } from './useSoundEffects';
+import { useExerciseMeter } from './useExerciseMeter';
+import { useAnswerFeedback } from './useSoundEffects';
 
 /**
  * - `answering`: se puede escuchar la referencia y cantar.
@@ -85,7 +85,8 @@ export function useSingingRound({
     ),
   );
 
-  const playEffect = useSoundEffects();
+  const giveFeedback = useAnswerFeedback();
+  const submitOnce = useOncePerKey();
 
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<SingingPhase>('answering');
@@ -95,12 +96,7 @@ export function useSingingRound({
   const [failed, setFailed] = useState<readonly number[]>([]);
 
   const records = useRef<SingingRecord[]>([]);
-  const startedAt = useRef(0);
-  const listened = useRef<string[]>([]);
-  useEffect(() => {
-    startedAt.current = Date.now();
-    listened.current = [];
-  }, [index]);
+  const { registerListen, read } = useExerciseMeter(index);
 
   const item = exercises[index];
   const exercise = item?.exercise ?? null;
@@ -111,38 +107,27 @@ export function useSingingRound({
     solved: corrected || (evaluation !== null && singingScore(evaluation.verdict) > 0),
   });
 
-  const registerListen = useCallback((key: string) => {
-    listened.current.push(key);
-  }, []);
-
   const submit = useCallback(
     (sungMidi: number) => {
-      if (phase !== 'answering' || exercise === null) return;
+      if (phase !== 'answering' || exercise === null || !submitOnce(String(index))) return;
       const result = evaluateSinging(exercise, sungMidi);
 
       records.current.push({
         target: singingTargetOf(exercise),
         verdict: result.verdict,
         centsOff: result.centsOff,
-        elapsedMs: Date.now() - startedAt.current,
-        replayCount: countReplays(listened.current),
+        ...read(),
         corrected: false,
       });
       if (!isSingingHit(result.verdict)) setFailed((previous) => [...previous, item.position]);
 
       // Un "casi" suma medio punto: dio con la nota, así que suena a acierto.
-      if (singingScore(result.verdict) > 0) {
-        hapticSuccess();
-        playEffect('success');
-      } else {
-        hapticError();
-        playEffect('error');
-      }
+      giveFeedback(singingScore(result.verdict) > 0);
 
       setEvaluation(result);
       setPhase('revealed');
     },
-    [phase, exercise, item, playEffect],
+    [phase, exercise, item, index, giveFeedback, submitOnce, read],
   );
 
   const markCorrected = useCallback(() => {
@@ -150,9 +135,8 @@ export function useSingingRound({
     if (phase !== 'revealed' || last < 0) return;
     records.current[last] = { ...records.current[last], corrected: true };
     setCorrected(true);
-    hapticSuccess();
-    playEffect('success');
-  }, [phase, playEffect]);
+    giveFeedback(true);
+  }, [phase, giveFeedback]);
 
   const advance = useCallback(() => {
     if (phase !== 'revealed') return;

@@ -9,6 +9,7 @@ export * from './PracticeAdviceSheet';
 export * from './RoundSummaryView';
 export * from './SingingExerciseView';
 export * from './SingingSummaryView';
+export * from './SummaryFrame';
 export * from './SummaryParts';
 export * from './ChordKeyboard';
 export * from './TuningGauge';

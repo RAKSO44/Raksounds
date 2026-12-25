@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import {
   generatePractice,
@@ -7,28 +7,20 @@ import {
   LessonAnswer,
   LessonExercise,
   ModuleId,
+  PracticeOutcome,
   PracticeSetId,
+  ReviewedAttempt,
 } from '@/domain/lessons';
-import { useRoundProgress, useSkipGuard } from '@/shared/design-system';
+import { useOncePerKey, useRoundProgress, useSkipGuard } from '@/shared/round';
 
 import { useLessonSounds } from './useLessonSounds';
 
 export type PracticePhase = 'answering' | 'revealed';
 
-/** Repasar los fallos de un intento: qué posiciones y de qué semilla salieron. */
-export interface PracticeReview {
-  readonly positions: readonly number[];
+/** El intento cuyos fallos se repasan. */
+export interface PracticeAttempt extends ReviewedAttempt {
+  /** La semilla de la que salió. */
   readonly from: number;
-}
-
-/** Cómo terminó la tanda, en posiciones de la plantilla. */
-export interface PracticeOutcome {
-  /** Aciertos a la primera. */
-  readonly correct: number;
-  /** Falladas a la primera, se corrigieran o no: lo que se puede repasar. */
-  readonly failed: readonly number[];
-  /** De esas, las que se corrigieron en el momento. */
-  readonly corrected: readonly number[];
 }
 
 export interface PracticeSession {
@@ -71,17 +63,24 @@ export function usePracticeSession(
   /** La lección, en los módulos cuya práctica se divide en varias. */
   set: PracticeSetId | null = null,
   /** Solo los fallos de un intento anterior, con otras preguntas. */
-  review: PracticeReview | null = null,
+  review: PracticeAttempt | null = null,
 ): PracticeSession {
   const exercises = useMemo(
     () =>
       review === null
         ? generatePractice(moduleId, seed, set)
-        : generateReview({ id: moduleId, set, seed, ...review }),
+        : generateReview({
+            id: moduleId,
+            set,
+            seed,
+            from: review.from,
+            positions: review.positions,
+          }),
     [moduleId, seed, set, review],
   );
   const skipGuard = useSkipGuard();
   const playEffect = useLessonSounds();
+  const checkOnce = useOncePerKey();
 
   const [index, setIndex] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -107,15 +106,9 @@ export function usePracticeSession(
     [phase],
   );
 
-  // Lo último ya calificado: un doble toque en "Comprobar" (dos llamadas antes
-  // de que cambie la fase) no suena ni cuenta otra vez.
-  const checked = useRef('');
-
   const confirm = useCallback(() => {
     if (exercise === null || answer === null || phase !== 'answering' || ending) return;
-    const key = `${index}-${attempt}`;
-    if (checked.current === key) return;
-    checked.current = key;
+    if (!checkOnce(`${index}-${attempt}`)) return;
     const correct = isAnswerCorrect(exercise, answer);
     const { position } = exercise;
     if (attempt === 0 && !correct) setFailed((previous) => [...previous, position]);
@@ -123,7 +116,7 @@ export function usePracticeSession(
     setIsCorrect(correct);
     setPhase('revealed');
     playEffect(correct ? 'success' : 'error');
-  }, [exercise, answer, phase, ending, index, attempt, playEffect]);
+  }, [exercise, answer, phase, ending, index, attempt, playEffect, checkOnce]);
 
   const clear = useCallback(() => {
     setAnswerState(null);

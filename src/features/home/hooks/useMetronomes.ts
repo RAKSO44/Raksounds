@@ -5,6 +5,7 @@ import { isAccent } from '@/domain/lessons';
 import { beatStrength, Meter } from '@/domain/rhythm';
 // Punto de composición con el motor real del metrónomo.
 import { metronome } from '@/infrastructure/audio/metronome';
+import { useLoaded } from '@/shared/sound';
 
 import { HeardBeat } from './usePulseLoop';
 
@@ -32,22 +33,12 @@ export interface MetronomesControls {
  * es del usuario: nada se corta solo, salvo al salir del ejercicio.
  */
 export function useMetronomes(): MetronomesControls {
-  const [ready, setReady] = useState(false);
+  const ready = useLoaded(metronome);
   const [active, setActive] = useState<string | null>(null);
   const [beat, setBeat] = useState<HeardBeat>(SILENT);
   const [startMs, setStartMs] = useState<number | null>(null);
   const loop = useRef<PulseLoop | null>(null);
   const activeRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    metronome.load().then(() => {
-      if (mounted) setReady(true);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const stop = useCallback(() => {
     loop.current?.stop();

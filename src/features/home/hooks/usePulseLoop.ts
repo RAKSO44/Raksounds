@@ -5,6 +5,7 @@ import { isAccent } from '@/domain/lessons';
 import { FigureId } from '@/domain/rhythm';
 // Punto de composición con el motor real del metrónomo.
 import { metronome } from '@/infrastructure/audio/metronome';
+import { useLoaded } from '@/shared/sound';
 import { hapticPressIn } from '@/shared/haptics';
 
 /** Una figura que suena dentro de un golpe, `offsetMs` después de él. */
@@ -57,7 +58,7 @@ export interface PulseLoopListener {
  * suena, da un golpe seco de háptica. Salir de la página lo corta.
  */
 export function usePulseLoop(bpm: number, listener?: PulseLoopListener): PulseLoopControls {
-  const [ready, setReady] = useState(false);
+  const ready = useLoaded(metronome);
   const [running, setRunning] = useState(false);
   const [beat, setBeat] = useState<HeardBeat>({ count: 0, accent: false });
   const loop = useRef<PulseLoop | null>(null);
@@ -66,16 +67,6 @@ export function usePulseLoop(bpm: number, listener?: PulseLoopListener): PulseLo
   useEffect(() => {
     listenerRef.current = listener;
   });
-
-  useEffect(() => {
-    let mounted = true;
-    metronome.load().then(() => {
-      if (mounted) setReady(true);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   useEffect(() => {
     bpmRef.current = bpm;

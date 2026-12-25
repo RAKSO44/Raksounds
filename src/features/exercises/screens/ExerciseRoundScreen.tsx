@@ -1,23 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { EXERCISE_KINDS, EXERCISE_LEVELS, levelByNumber, parseExerciseKind } from '@/domain/ear-training';
-import { parseRoundReview } from '@/domain/review';
 import {
-  AnswerFeedbackSheet,
-  BottomActionBar,
-  ConfirmDialog,
-  ExerciseProgressBar,
-  Header,
-  SecondaryAction,
-} from '@/shared/design-system';
+  EXERCISE_KINDS,
+  EXERCISE_LEVELS,
+  levelByNumber,
+  parseExerciseKind,
+} from '@/domain/ear-training';
+import { parseRoundReview } from '@/domain/review';
+import { AnswerFeedbackSheet, BottomActionBar } from '@/shared/design-system';
 import { recordActivity, useStopwatch } from '@/shared/experience';
-import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
+import { useScreenRouter } from '@/shared/navigation';
+import { correctionActions, RoundFrame } from '@/shared/round';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
 
-import { feedbackDetailLabel, feedbackTitleLabel, MODE_LABELS } from '../labels';
+import { feedbackDetailLabel, feedbackTitleLabel, LEAVE_ROUND, MODE_LABELS } from '../labels';
 import { encodeRoundSummary } from '../summaryParams';
 import { ExerciseView } from '../components';
 import { useExerciseRound } from '../hooks/useExerciseRound';
@@ -57,7 +56,6 @@ export function ExerciseRoundScreen() {
   const notePlayer = useNotePlayer();
   const elapsed = useStopwatch();
 
-  const [leaving, setLeaving] = useState(false);
   const [actionBarHeight, setActionBarHeight] = useState(0);
 
   const revealed = round.phase === 'revealed';
@@ -111,39 +109,19 @@ export function ExerciseRoundScreen() {
   // Salir de la ronda vuelve al menú de Ejercicios, no a la elección de nivel:
   // lo que se abandona es la ronda entera.
   const leave = useCallback(() => router.dismissAll(), [router]);
-  // Tanto la flecha como el "atrás" del sistema piden confirmación: una ronda a
-  // medias no se recupera, así que salir nunca puede ser un accidente.
-  const askToLeave = useCallback(() => setLeaving(true), []);
-  useHardwareBack(
-    useCallback(() => {
-      askToLeave();
-      return true;
-    }, [askToLeave]),
-  );
-
   // El botón de abajo es siempre el mismo; lo único que cambia con la fase es
   // qué significa pulsarlo: corregir o pasar al siguiente.
   const advance = answering ? round.confirm : round.advance;
-  // Corregir es opcional: tras el fallo, "Continuar" sigue sin reintentar, y a
-  // mitad de un reintento "Saltar" hace lo mismo.
-  const correctionActions: SecondaryAction[] = [];
-  if (round.isCorrect === false) {
-    correctionActions.push({ label: 'Reintentar', tone: 'brand', onPress: round.retry });
-  } else if (answering && round.attempt > 0) {
-    correctionActions.push({ label: 'Saltar', onPress: round.advance });
-  }
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header
-        title={review === null ? MODE_LABELS[kind] : 'Repaso de fallos'}
-        onBack={askToLeave}
-      />
-
-      <View style={styles.progress}>
-        <ExerciseProgressBar completed={round.completed} total={round.total} />
-      </View>
-
+    <RoundFrame
+      title={review === null ? MODE_LABELS[kind] : 'Repaso de fallos'}
+      completed={round.completed}
+      total={round.total}
+      leaveTitle={LEAVE_ROUND.title}
+      leaveMessage={LEAVE_ROUND.message}
+      onLeave={leave}
+    >
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -195,34 +173,17 @@ export function ExerciseRoundScreen() {
 
       <BottomActionBar
         label={answering ? 'Confirmar' : 'Continuar'}
-        secondary={correctionActions}
+        secondary={correctionActions(round)}
         disabled={answering && round.selected === null}
         transparent={revealed}
         onPress={advance}
         onHeight={setActionBarHeight}
       />
-
-      <ConfirmDialog
-        visible={leaving}
-        title="¿Salir de la ronda?"
-        message="Perderás el progreso de estos ejercicios y tendrás que empezar de nuevo."
-        confirmLabel="Salir"
-        cancelLabel="Seguir"
-        onConfirm={leave}
-        onCancel={() => setLeaving(false)}
-      />
-    </View>
+    </RoundFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
-  progress: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
-  },
   scroll: {
     flex: 1,
   },

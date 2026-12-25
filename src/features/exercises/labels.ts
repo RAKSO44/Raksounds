@@ -363,3 +363,9 @@ export function moduleLevelsLabel(
   const untilTheEnd = all.slice(all.indexOf(levels[0])).length === levels.length;
   return untilTheEnd ? `Desde el nivel ${levels[0]}` : `Niveles ${joinList(levels.map(String))}`;
 }
+
+/** Lo que se pregunta antes de abandonar una ronda. */
+export const LEAVE_ROUND = {
+  title: '¿Salir de la ronda?',
+  message: 'Perderás el progreso de estos ejercicios y tendrás que empezar de nuevo.',
+} as const;

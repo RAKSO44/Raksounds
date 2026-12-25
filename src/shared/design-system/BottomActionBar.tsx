@@ -1,7 +1,7 @@
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { spacing, typography, useTheme } from '@/shared/theme';
+import { borders, spacing, typography, useTheme } from '@/shared/theme';
 
 import { PushButton, PushButtonTone } from './PushButton';
 
@@ -21,13 +21,6 @@ export interface SecondaryAction {
   disabled?: boolean;
   accessibilityLabel?: string;
   onPress: () => void;
-}
-
-/** "Repasar 3 fallos", sobre el "Continuar" de un resultado; nada si no los hubo. */
-export function reviewAction(failedCount: number, onPress: () => void): SecondaryAction[] {
-  if (failedCount === 0) return [];
-  const label = failedCount === 1 ? 'Repasar 1 fallo' : `Repasar ${failedCount} fallos`;
-  return [{ label, onPress }];
 }
 
 interface BottomActionBarProps {
@@ -122,7 +115,7 @@ const styles = StyleSheet.create({
   bar: {
     // Por encima de la hoja de corrección, que se desliza justo detrás.
     zIndex: 2,
-    borderTopWidth: 2,
+    borderTopWidth: borders.regular,
     borderTopColor: 'transparent',
     padding: spacing.md,
     gap: spacing.sm,

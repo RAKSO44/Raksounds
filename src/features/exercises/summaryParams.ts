@@ -21,8 +21,16 @@ function numberAt(source: Record<string, unknown>, key: string): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-/** `null` si el parámetro falta o no tiene la forma de un resumen. */
-export function decodeRoundSummary(raw: string | undefined): RoundSummary | null {
+/** Las cifras que trae todo resumen, y el objeto del que salieron. */
+interface SummarySource {
+  readonly source: Record<string, unknown>;
+  readonly counts: Pick<
+    RoundSummary,
+    'total' | 'correctCount' | 'correctedCount' | 'accuracy' | 'averageMs' | 'averageReplays'
+  >;
+}
+
+function parseSummary(raw: string | undefined): SummarySource | null {
   if (raw == null) return null;
 
   let parsed: unknown;
@@ -33,6 +41,7 @@ export function decodeRoundSummary(raw: string | undefined): RoundSummary | null
   }
   if (typeof parsed !== 'object' || parsed === null) return null;
 
+  // Seguro: es un objeto, y cada campo se comprueba al leerlo.
   const source = parsed as Record<string, unknown>;
   const total = numberAt(source, 'total');
   const correctCount = numberAt(source, 'correctCount');
@@ -48,17 +57,23 @@ export function decodeRoundSummary(raw: string | undefined): RoundSummary | null
   ) {
     return null;
   }
+  const correctedCount = numberAt(source, 'correctedCount') ?? 0;
+  return {
+    source,
+    counts: { total, correctCount, correctedCount, accuracy, averageMs, averageReplays },
+  };
+}
 
+/** `null` si el parámetro falta o no tiene la forma de un resumen. */
+export function decodeRoundSummary(raw: string | undefined): RoundSummary | null {
+  const summary = parseSummary(raw);
+  if (summary === null) return null;
+  const { source, counts } = summary;
   const missed = source.missedIntervals;
   const fastestInterval = isIntervalId(source.fastestInterval) ? source.fastestInterval : null;
 
   return {
-    total,
-    correctCount,
-    correctedCount: numberAt(source, 'correctedCount') ?? 0,
-    accuracy,
-    averageMs,
-    averageReplays,
+    ...counts,
     missedIntervals: Array.isArray(missed) ? missed.filter(isIntervalId) : [],
     fastestInterval,
     fastestMs: numberAt(source, 'fastestMs'),
@@ -80,41 +95,13 @@ function isSingingTarget(value: unknown): value is SingingTarget {
 
 /** `null` si el parámetro falta o no tiene la forma de un resumen de entonación. */
 export function decodeSingingSummary(raw: string | undefined): SingingSummary | null {
-  if (raw == null) return null;
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (typeof parsed !== 'object' || parsed === null) return null;
-
-  const source = parsed as Record<string, unknown>;
-  const total = numberAt(source, 'total');
-  const correctCount = numberAt(source, 'correctCount');
-  const accuracy = numberAt(source, 'accuracy');
-  const averageMs = numberAt(source, 'averageMs');
-  const averageReplays = numberAt(source, 'averageReplays');
-  if (
-    total === null ||
-    correctCount === null ||
-    accuracy === null ||
-    averageMs === null ||
-    averageReplays === null
-  ) {
-    return null;
-  }
-
+  const summary = parseSummary(raw);
+  if (summary === null) return null;
+  const { source, counts } = summary;
   const missed = source.missedTargets;
   return {
-    total,
-    correctCount,
+    ...counts,
     closeCount: numberAt(source, 'closeCount') ?? 0,
-    correctedCount: numberAt(source, 'correctedCount') ?? 0,
-    accuracy,
-    averageMs,
-    averageReplays,
     averageCentsOff: numberAt(source, 'averageCentsOff'),
     tendencyCents: numberAt(source, 'tendencyCents'),
     missedTargets: Array.isArray(missed) ? missed.filter(isSingingTarget) : [],
