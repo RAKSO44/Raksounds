@@ -85,7 +85,9 @@ function median(values) {
 
 const mp3s = (dir) => readdirSync(dir).filter((name) => name.endsWith('.mp3'));
 
-const target = median(mp3s(PIANO_DIR).map((name) => loudness(join(PIANO_DIR, name), NOTE_WINDOW_S)));
+const target = median(
+  mp3s(PIANO_DIR).map((name) => loudness(join(PIANO_DIR, name), NOTE_WINDOW_S)),
+);
 console.log(`Objetivo (mediana de las notas): ${target.toFixed(1)} LUFS\n`);
 
 for (const name of mp3s(EFFECTS_DIR)) {

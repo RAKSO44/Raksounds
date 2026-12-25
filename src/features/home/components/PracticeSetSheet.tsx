@@ -12,7 +12,7 @@ import {
   practiceSets,
 } from '@/domain/lessons';
 import { BottomSheet, PushButton, PushButtonTone } from '@/shared/design-system';
-import { useTheme } from '@/shared/theme';
+import { iconSizes, useTheme } from '@/shared/theme';
 
 interface PracticeSetSheetProps {
   /** El módulo cuya lección se elige; `null` = cerrado. */
@@ -88,7 +88,7 @@ function OpenSheet({ title, sets, initial, tone, progress, onStart, onClose }: O
             glyph={(color) => (
               <MaterialCommunityIcons
                 name={setIcon(set, done)}
-                size={26}
+                size={iconSizes.lg}
                 color={done ? colors.warning : color}
               />
             )}

@@ -2,7 +2,7 @@ import { ComponentProps, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { radii, spacing, typography, useTheme } from '@/shared/theme';
+import { borders, iconSizes, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -25,7 +25,7 @@ export function SectionCard({ icon, title, headerRight, children }: SectionCardP
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.header}>
-        <MaterialCommunityIcons name={icon} size={22} color={colors.textPrimary} />
+        <MaterialCommunityIcons name={icon} size={iconSizes.md} color={colors.textPrimary} />
         <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
         {headerRight}
       </View>
@@ -37,7 +37,7 @@ export function SectionCard({ icon, title, headerRight, children }: SectionCardP
 const styles = StyleSheet.create({
   card: {
     borderRadius: radii.lg,
-    borderWidth: 2,
+    borderWidth: borders.regular,
     // Aire generoso: con el padding justo, el título quedaba pegado al borde
     // y al contenido, y la pantalla se leía apretada.
     padding: spacing.lg,

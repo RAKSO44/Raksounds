@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { hapticTap } from '@/shared/haptics';
-import { radii, spacing, typography, useTheme } from '@/shared/theme';
+import { borders, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 export interface GroupedOption {
   key: string;
@@ -46,11 +46,17 @@ export function GroupedOptionList({ options, selectedKey, onSelect }: GroupedOpt
                 styles.row,
                 index === 0 && styles.rowFirst,
                 index === options.length - 1 && styles.rowLast,
-                selected && { backgroundColor: colors.secondaryTint, borderColor: colors.secondary },
+                selected && {
+                  backgroundColor: colors.secondaryTint,
+                  borderColor: colors.secondary,
+                },
               ]}
             >
               <Text
-                style={[styles.label, { color: selected ? colors.secondaryText : colors.textPrimary }]}
+                style={[
+                  styles.label,
+                  { color: selected ? colors.secondaryText : colors.textPrimary },
+                ]}
               >
                 {option.label}
               </Text>
@@ -65,7 +71,7 @@ export function GroupedOptionList({ options, selectedKey, onSelect }: GroupedOpt
 const styles = StyleSheet.create({
   card: {
     borderRadius: radii.lg,
-    borderWidth: 2,
+    borderWidth: borders.regular,
     // Sin padding y con recorte: las filas van a ras del borde del grupo y el
     // resaltado de la fila activa llega hasta las esquinas redondeadas.
     overflow: 'hidden',
@@ -79,7 +85,7 @@ const styles = StyleSheet.create({
     // Borde transparente en reposo: reserva el espacio para que al seleccionar
     // el borde de color no desplace el layout. Sin radio: la fila activa queda
     // integrada a ras de la agrupación (estilo Duolingo).
-    borderWidth: 2,
+    borderWidth: borders.regular,
     borderColor: 'transparent',
     alignItems: 'center',
   },

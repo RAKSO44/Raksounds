@@ -9,7 +9,7 @@ import {
   useBottomSheet,
 } from '@/shared/design-system';
 import { stageTone, useLessonProgressStore } from '@/shared/lesson-progress';
-import { controls, elevation, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, elevation, iconSizes, spacing, typography, useTheme } from '@/shared/theme';
 
 import { moduleLevelsLabel } from '../labels';
 
@@ -76,7 +76,7 @@ export function ModuleGuideList({ mode, modules, onOpen }: ModuleGuideListProps)
                     {learned ? (
                       <MaterialCommunityIcons
                         name="check-bold"
-                        size={22}
+                        size={iconSizes.md}
                         color={colors.textOnBrand}
                       />
                     ) : (
@@ -89,7 +89,7 @@ export function ModuleGuideList({ mode, modules, onOpen }: ModuleGuideListProps)
               labelStyle={styles.title}
               sublabel={levelsLabel}
               trailing={(color) => (
-                <MaterialCommunityIcons name="chevron-right" size={26} color={color} />
+                <MaterialCommunityIcons name="chevron-right" size={iconSizes.lg} color={color} />
               )}
               accessibilityLabel={`Ver el módulo ${module.number}: ${spoken.filter((part) => part !== undefined).join('. ')}`}
               onPress={() => onOpen(module, sheet)}

@@ -22,6 +22,22 @@ export const radii = {
   pill: 999,
 } as const;
 
+/** Grosor de los bordes de tarjetas, botones y tablas. */
+export const borders = {
+  thin: 1,
+  regular: 2,
+} as const;
+
+/** Lado de los íconos. */
+export const iconSizes = {
+  xs: 16,
+  sm: 20,
+  md: 22,
+  lg: 26,
+  xl: 34,
+  mic: 40,
+} as const;
+
 /** Relieve (labio inferior) de los botones estilo Duolingo. */
 export const elevation = {
   /** Alto del labio en reposo; al presionar se colapsa a 0. */

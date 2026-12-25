@@ -4,7 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { NOTE_LETTERS, NOTE_NAMES, noteClip } from '@/domain/lessons';
 import { PushButton } from '@/shared/design-system';
-import { radii, spacing, typography, useTheme } from '@/shared/theme';
+import { borders, iconSizes, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { useClipPlayer } from '../../hooks/useClipPlayer';
 import { useTooltip } from './TooltipHost';
@@ -81,7 +81,11 @@ function HeaderCell({ title, tip, last }: { title: string; tip: string; last: bo
     >
       <View ref={ref} style={styles.header}>
         <Text style={[styles.headerText, { color: colors.textSecondary }]}>{title}</Text>
-        <MaterialCommunityIcons name="information-outline" size={16} color={colors.brandText} />
+        <MaterialCommunityIcons
+          name="information-outline"
+          size={iconSizes.xs}
+          color={colors.brandText}
+        />
       </View>
     </Pressable>
   );
@@ -89,7 +93,7 @@ function HeaderCell({ title, tip, last }: { title: string; tip: string; last: bo
 
 const styles = StyleSheet.create({
   table: {
-    borderWidth: 2,
+    borderWidth: borders.regular,
     borderRadius: radii.lg,
     overflow: 'hidden',
   },
@@ -97,14 +101,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   headerRow: {
-    borderBottomWidth: 2,
+    borderBottomWidth: borders.regular,
   },
   cell: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.sm,
-    borderRightWidth: 2,
+    borderRightWidth: borders.regular,
   },
   lastCell: {
     borderRightWidth: 0,

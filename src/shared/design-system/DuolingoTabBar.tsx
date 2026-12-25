@@ -3,7 +3,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, navigation, radii, spacing, useIsWideScreen, useTheme } from '@/shared/theme';
+import {
+  borders,
+  controls,
+  navigation,
+  radii,
+  spacing,
+  useIsWideScreen,
+  useTheme,
+} from '@/shared/theme';
 
 import { AppIcon, BookIcon, HeadphonesIcon, MapIcon } from './icons/AppIcons';
 
@@ -131,7 +139,7 @@ export function DuolingoTabBar({ state, descriptors, navigation }: TabBarProps) 
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    borderTopWidth: 1,
+    borderTopWidth: borders.thin,
     paddingTop: spacing.sm,
   },
   item: {
@@ -145,7 +153,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.md,
-    borderWidth: 2,
+    borderWidth: borders.regular,
     borderColor: 'transparent',
   },
   pressed: {
@@ -154,7 +162,7 @@ const styles = StyleSheet.create({
   rail: {
     width: navigation.railWidth,
     height: '100%',
-    borderRightWidth: 1,
+    borderRightWidth: borders.thin,
     alignItems: 'stretch',
   },
   railItem: {

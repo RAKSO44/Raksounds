@@ -17,11 +17,7 @@ export type DetailBlock = readonly Segment[] | { readonly portion: FigureId };
  */
 export const FIGURE_DETAILS: Record<FigureId, readonly DetailBlock[]> = {
   whole: [
-    [
-      'Es la ',
-      { text: '"unidad entera"', mark: 'highlight' },
-      '. Imagínalo como una pizza:',
-    ],
+    ['Es la ', { text: '"unidad entera"', mark: 'highlight' }, '. Imagínalo como una pizza:'],
     { portion: 'whole' },
   ],
   half: [['Dura la mitad de ', { figure: 'whole' }], { portion: 'half' }],

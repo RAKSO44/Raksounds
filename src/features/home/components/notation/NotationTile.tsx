@@ -3,7 +3,16 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeIn, useAnimatedStyle } from 'react-native-reanimated';
 
 import { Notation } from '@/domain/lessons';
-import { controls, elevation, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
+import {
+  borders,
+  controls,
+  elevation,
+  motion,
+  radii,
+  spacing,
+  typography,
+  useTheme,
+} from '@/shared/theme';
 
 import { useFigureGesture } from '../../hooks/useFigureGesture';
 import { NotationGlyph, notationLabel } from './NotationGlyph';
@@ -115,7 +124,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderRadius: radii.lg,
-    borderWidth: 2,
+    borderWidth: borders.regular,
     alignItems: 'center',
     justifyContent: 'center',
   },

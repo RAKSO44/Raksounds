@@ -3,7 +3,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { lastLevelOf, PRACTICE_KINDS, PracticeKind, PracticeLevel } from '@/domain/lessons';
 import { BottomSheet, HeadphonesIcon, PushButton, useBottomSheet } from '@/shared/design-system';
 import { PRACTICE_ICONS, PRACTICE_NAMES } from '@/shared/lesson-progress';
-import { controls } from '@/shared/theme';
+import { controls, iconSizes } from '@/shared/theme';
 
 interface PracticeMilestoneSheetProps {
   levels: readonly PracticeLevel[] | null;
@@ -76,7 +76,9 @@ function PracticeRow({ kind, numbers, onPractice }: PracticeRowProps) {
       iconPlacement="start"
       label={PRACTICE_NAMES[kind]}
       sublabel={levelsLabel(kind, numbers)}
-      trailing={(color) => <MaterialCommunityIcons name="chevron-right" size={26} color={color} />}
+      trailing={(color) => (
+        <MaterialCommunityIcons name="chevron-right" size={iconSizes.lg} color={color} />
+      )}
       accessibilityLabel={`Practicar ${PRACTICE_NAMES[kind]}: ${levelsLabel(kind, numbers)}`}
       onPress={() => leave(() => onPractice(kind, numbers[0]))}
     />

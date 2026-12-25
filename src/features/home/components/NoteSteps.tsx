@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { NOTE_NAMES } from '@/domain/lessons';
 import { PRESS_SLOP, resolveTone, SCROLL_TOUCH_ACTION } from '@/shared/design-system';
 import { hapticPressIn } from '@/shared/haptics';
-import { controls, elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { borders, controls, elevation, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 interface NoteStepsProps {
   /**
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
     marginBottom: elevation.buttonLip,
     paddingTop: spacing.sm,
     borderRadius: radii.md,
-    borderWidth: 2,
+    borderWidth: borders.regular,
     alignItems: 'center',
   },
   label: {

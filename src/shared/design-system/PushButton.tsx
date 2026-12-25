@@ -10,6 +10,7 @@ import { createPressGesture, SCROLL_TOUCH_ACTION } from './pressGesture';
 import {
   controls,
   elevation,
+  iconSizes,
   radii,
   spacing,
   ThemeColors,
@@ -145,7 +146,7 @@ interface PushButtonProps {
  * El labio (más oscuro) mide `elevation.buttonLip` en reposo. Al presionar, la
  * cara baja exactamente esa distancia de forma **instantánea** (sin animación),
  * de modo que el labio desaparece y el botón se ve "hundido". Al soltar, la cara
- * vuelve con un "pop" animado corto. La háptica se dispara SOLO al presionar
+ * vuelve igual de instantánea. La háptica se dispara SOLO al presionar
  * (un único golpe seco; al soltar no vibra).
  *
  * El gesto va con react-native-gesture-handler y NO con `Pressable`, porque el
@@ -306,7 +307,9 @@ export function PushButton({
             faceAnimatedStyle,
           ]}
         >
-          {icon != null && <MaterialCommunityIcons name={icon} size={26} color={labelColor} />}
+          {icon != null && (
+            <MaterialCommunityIcons name={icon} size={iconSizes.lg} color={labelColor} />
+          )}
           {glyph?.(labelColor)}
           {/* Sin texto no hay caja de texto: con el ícono al inicio, esa caja
               vacía (flex: 1) empujaba el ícono a la izquierda en vez de centrarlo. */}
