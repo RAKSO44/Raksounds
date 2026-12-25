@@ -33,8 +33,8 @@ interface BottomActionBarProps {
   disabled?: boolean;
   onPress: () => void;
   /**
-   * Deja pasar lo que haya detrás (la hoja de corrección): sin fondo ni borde,
-   * el botón queda flotando sobre el color de la hoja.
+   * La hoja de corrección está detrás: sin borde, el botón queda flotando sobre
+   * el color de la hoja.
    */
   transparent?: boolean;
   /** Alto medido de la barra, para reservarle sitio a lo que quede debajo. */
@@ -50,9 +50,10 @@ interface BottomActionBarProps {
  * "Continuar" solo cambia el texto. Al habilitarse NO hace nada: no crece ni
  * rebota — habilitarse ya se ve por el cambio de color.
  *
- * Mientras la hoja de corrección está arriba la barra se vuelve `transparent`:
- * el color de la hoja llega hasta el borde inferior de la pantalla y el botón
- * flota encima, en vez de quedar metido en un pie aparte.
+ * La barra NUNCA pinta fondo (detrás solo está el de la pantalla): la hoja de
+ * corrección llega hasta el borde inferior y el botón flota encima. Si lo
+ * pintara al bajar la hoja, taparía de golpe su mitad inferior mientras la otra
+ * aún se desliza. Con la hoja arriba (`transparent`) solo se va el borde.
  */
 export function BottomActionBar({
   label,
@@ -75,9 +76,7 @@ export function BottomActionBar({
       style={[
         styles.bar,
         { paddingBottom: insets.bottom + spacing.md },
-        transparent
-          ? styles.barTransparent
-          : { backgroundColor: colors.background, borderTopColor: colors.border },
+        !transparent && { borderTopColor: colors.border },
       ]}
     >
       {secondary.length > 0 && (
@@ -127,8 +126,5 @@ const styles = StyleSheet.create({
   },
   secondaryAction: {
     flex: 1,
-  },
-  barTransparent: {
-    backgroundColor: 'transparent',
   },
 });

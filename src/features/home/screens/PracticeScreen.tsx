@@ -219,55 +219,53 @@ function PracticeRound({ moduleId, moduleNumber, set, retry, base }: PracticeRou
       </View>
 
       {notice === null ? (
-        <>
-          <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
-            {session.exercise !== null && (
-              <Animated.View
-                key={session.index}
-                entering={FadeIn.duration(motion.enter)}
-                style={styles.exercise}
-              >
-                <LessonExerciseView
-                  exercise={session.exercise}
-                  revealed={revealed}
-                  player={player}
-                  onAnswer={session.setAnswer}
-                />
-              </Animated.View>
-            )}
-            {!player.ready && (
-              <Text style={[styles.hint, { color: colors.textSecondary }]}>Cargando sonidos…</Text>
-            )}
-          </ScrollView>
-
+        <ScrollView key="exercise" contentContainerStyle={styles.content} style={styles.scroll}>
           {session.exercise !== null && (
-            <AnswerFeedbackSheet
-              visible={revealed}
-              result={session.isCorrect === true ? 'correct' : 'wrong'}
-              title={feedbackTitle(session.isCorrect ?? false)}
-              detail={session.exercise.explanation}
-              bottomInset={actionBarHeight}
-            />
+            <Animated.View
+              key={session.index}
+              entering={FadeIn.duration(motion.enter)}
+              style={styles.exercise}
+            >
+              <LessonExerciseView
+                exercise={session.exercise}
+                revealed={revealed}
+                player={player}
+                onAnswer={session.setAnswer}
+              />
+            </Animated.View>
           )}
-
-          <BottomActionBar
-            label={answering ? 'Comprobar' : 'Continuar'}
-            disabled={answering && session.answer === null}
-            transparent={revealed}
-            onPress={answering ? session.confirm : session.advance}
-            onHeight={setActionBarHeight}
-          />
-        </>
+          {!player.ready && (
+            <Text style={[styles.hint, { color: colors.textSecondary }]}>Cargando sonidos…</Text>
+          )}
+        </ScrollView>
       ) : (
-        <>
-          <ScrollView contentContainerStyle={styles.content} style={styles.scroll}>
-            <View style={styles.exercise}>
-              <RichText segments={notice.segments} strong centered />
-            </View>
-          </ScrollView>
-          <BottomActionBar label="Continuar" onPress={notice.dismiss} />
-        </>
+        <ScrollView key="notice" contentContainerStyle={styles.content} style={styles.scroll}>
+          <View style={styles.exercise}>
+            <RichText segments={notice.segments} strong centered />
+          </View>
+        </ScrollView>
       )}
+
+      {/* La hoja y la barra de abajo son las MISMAS durante todo el intento,
+          avisos incluidos: si cada aviso trajera las suyas, se desmontarían y
+          la hoja desaparecería de golpe en vez de bajar. */}
+      {session.exercise !== null && (
+        <AnswerFeedbackSheet
+          visible={revealed}
+          result={session.isCorrect === true ? 'correct' : 'wrong'}
+          title={feedbackTitle(session.isCorrect ?? false)}
+          detail={session.exercise.explanation}
+          bottomInset={actionBarHeight}
+        />
+      )}
+
+      <BottomActionBar
+        label={notice === null && answering ? 'Comprobar' : 'Continuar'}
+        disabled={notice === null && answering && session.answer === null}
+        transparent={revealed}
+        onPress={notice !== null ? notice.dismiss : answering ? session.confirm : session.advance}
+        onHeight={setActionBarHeight}
+      />
 
       <ConfirmDialog
         visible={leaving}
