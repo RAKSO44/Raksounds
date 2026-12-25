@@ -2,7 +2,7 @@
 
 **Módulo 1 (Las notas musicales)** y **Módulo 2 (Pulso y tempo)** de la
 Etapa 0, y **Módulo 3 (Figuras musicales)**, **Módulo 4 (Compases y
-métrica)**, **Módulo 5 (Silencios)** y la teoría del **Módulo 6
+métrica)**, **Módulo 5 (Silencios)** y **Módulo 6
 (Prolongaciones)** de la Etapa 1, y **Módulo 16 (El compás de 6/8)** de la
 Etapa 4. La ruta tiene 40 módulos en 8 etapas (0 a 7). Documento de partida y decisiones en `docs/roadmap/etapa-0/` (las
 decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
@@ -42,7 +42,7 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   color de su etapa y con "Próximamente" bajo el título. Desde el 2026-12-09
   se abre igual que los demás para ver su temario; el aviso "Próximamente"
   sale recién al pulsar su Teoría o sus Ejercicios. En un módulo con solo una
-  de las dos partes (el 6), solo la que falta avisa.
+  de las dos partes, solo la que falta avisa.
 - **NADA SE BLOQUEA**: se entra a cualquier módulo, teoría o práctica en
   cualquier orden. El progreso solo se indica: teoría leída → labio dorado;
   práctica completada (≥ 80 %: 12/15, 9/11; en los que se dividen, todas sus lecciones) → cara dorada; en la tarjeta, cada botón se
@@ -66,16 +66,27 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   (Módulo 1: 15; Módulo 2: 11 — no hace falta llegar a 15 ni repetir un
   tipo de ejercicio que ya salió; `practiceLength`).
   Reglas en `domain/lessons/progress.ts`; guardado en
-  `shared/lesson-progress/progressStore.ts`. En el resultado, si hubo fallos,
-  "Reintentar fallos" (botón neutro) repite SOLO esas posiciones, regeneradas; lo
-  recuperado se suma al intento ("+3", 12 → 15) y cuenta para completarlo
-  (`recordRetry`: no suma un intento nuevo).
-- **Práctica por lecciones** (Módulos 3, 4, 5 y 16, desde el 2026-12-22): un módulo puede
+  `shared/lesson-progress/progressStore.ts`.
+- **Corregir un fallo** (2026-12-25, pedido del usuario; igual en todas las
+  prácticas y lecciones): tras fallar, "Reintentar" repite el MISMO ejercicio ahí
+  mismo, las veces que haga falta. Es opcional: "Continuar" sigue sin corregir, y a
+  mitad de un reintento está "Saltar". Los fallos ya no vuelven solos al final: la
+  tanda dura siempre lo mismo.
+- **"Repasar fallos"**: en el resultado, sobre "Continuar", si hubo fallos. Los
+  trae TODOS, corregidos o no, con otras preguntas (`generateReview`), y ahí también
+  se puede reintentar o saltar. No es un intento nuevo (`recordReview`).
+- **Completar**: 80 % de ejercicios resueltos, contando los corregidos (en el
+  momento o en el repaso). Es la misma regla para prácticas y lecciones. El
+  resultado dice "Resueltos" y, aparte, "A la primera", que es lo que guarda
+  "Tu mejor". La mixta no se completa.
+- **Barra superior** (`useRoundProgress`, también en la sección Ejercicios): sube al
+  COMPROBAR una respuesta correcta, como en Duolingo. Un fallo no la mueve hasta
+  corregirlo o dejarlo atrás. Siempre se ve llena: si el último queda fallado, se
+  llena y entonces sale el resultado.
+- **Práctica por lecciones** (Módulos 3 a 6 y 16, desde el 2026-12-22): un módulo puede
   dividir su práctica en lecciones más una mixta (`domain/lessons/practiceSets.ts`).
   Ejercicios abre entonces un panel (`PracticeSetSheet`) con la que toca ya
-  elegida; todas se pueden abrir y repetir. Los fallos vuelven al final hasta
-  acertarlos (el `tap`, una sola vez: la latencia de unos audífonos no puede
-  dejar a nadie atascado), sin nota mínima ni "Reintentar fallos". La práctica del módulo
+  elegida; todas se pueden abrir y repetir. La práctica del módulo
   se completa con todas sus lecciones. Un módulo sin dividir entra directo.
 - Los ejercicios son DATOS (`domain/lessons/exercise.ts`): mecánicas `choice`,
   `clip-choice` (cada opción es un sonido), `tempo-choice` (cada opción es
@@ -84,7 +95,7 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   juntos), `tap` (4 toques libres sobre un pulso continuo, en golpes
   seguidos, `judgeTapsOnPulse` en `domain/lessons/tapSync.ts`; con `accents`,
   solo en los pulsos fuertes; con `pattern`, un ritmo escrito, callando en sus
-  silencios), `silence` (silenciar las notas que no suenan), `fill-bar` (llenar la barra rítmica o un compás,
+  silencios y en lo que se prolonga, también a mitad de pulso si lleva corcheas), `silence` (silenciar las notas que no suenan), `tie` (ligar las que suenan como una), `fill-bar` (llenar la barra rítmica o un compás,
   `judgeFilledBar`) y `place-bars` (poner las barras de compás). Una opción o
   ficha puede ser una figura escrita (`notation`) en vez de texto. Los
   estímulos son `Clip`s; los hace sonar `useClipPlayer` (piano para notas,
