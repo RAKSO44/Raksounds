@@ -57,6 +57,10 @@ la sección Ejercicios se enlaza en `exerciseGuide.ts`.
 
 ## Flujo por módulo
 
+Para crear, rehacer o dividir un módulo se usa la skill **`crear-modulo`**: investigar,
+proponer, esperar el OK, construir y revisar; primero la teoría y después la práctica.
+En resumen:
+
 1. Elegir módulo → 2. conceptos y prerrequisitos → 3. dividir en
 microlecciones → 4. diseñar explicación → 5. definir ejercicios repetitivos →
 6. implementar → 7. probar progresión, respuestas y feedback → 8. revisar y
