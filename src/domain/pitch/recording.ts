@@ -38,19 +38,46 @@ export function buildRecording(
   return { samples, sampleRate };
 }
 
-/** Pico al que se lleva la voz: el de una nota suelta del piano, lejos de saturar. */
-const PLAYBACK_PEAK = 0.5;
+/**
+ * Nivel (RMS) al que se lleva la voz: el del primer segundo de una nota del
+ * piano tal como sale por el altavoz (-23 dB de media entre DO4 y SI♭4).
+ */
+const PLAYBACK_RMS = 0.07;
+/** Pico máximo: el de una nota fuerte del piano. Una consonante no lo pasa. */
+const PLAYBACK_PEAK = 0.4;
 /** Tope de la subida: en una toma casi inaudible solo se amplificaría el ruido. */
 const MAX_PLAYBACK_GAIN = 12;
+/** Tramos en que se mide, y cuánto puede bajar uno del más fuerte y contar aún como voz. */
+const LEVEL_WINDOW_S = 0.05;
+const VOICE_FLOOR = 0.25;
 
 /**
- * Ganancia con la que suena una grabación. El micrófono entrega la voz mucho
- * más baja que el piano; se iguala por el PICO, así que nunca puede saturar.
+ * Ganancia con la que suena una grabación, para que quede al nivel del piano.
+ *
+ * Se iguala por NIVEL medio y no por pico: una nota de piano pica y se apaga,
+ * una voz se sostiene, así que con el mismo pico la voz sonaba mucho más
+ * fuerte. Los silencios no cuentan: con ellos en la media, una toma con pausas
+ * saldría más alta que una seguida.
  */
-export function playbackGain(samples: ArrayLike<number>): number {
+export function playbackGain(samples: ArrayLike<number>, sampleRate: number): number {
+  const size = Math.max(1, Math.round(sampleRate * LEVEL_WINDOW_S));
+  const powers: number[] = [];
   let peak = 0;
-  for (let i = 0; i < samples.length; i += 1) peak = Math.max(peak, Math.abs(samples[i]));
-  return peak === 0 ? 1 : Math.min(MAX_PLAYBACK_GAIN, PLAYBACK_PEAK / peak);
+  for (let start = 0; start < samples.length; start += size) {
+    const end = Math.min(start + size, samples.length);
+    let sum = 0;
+    for (let i = start; i < end; i += 1) {
+      sum += samples[i] * samples[i];
+      peak = Math.max(peak, Math.abs(samples[i]));
+    }
+    powers.push(sum / (end - start));
+  }
+  if (peak === 0) return 1;
+
+  const loudest = powers.reduce((max, power) => Math.max(max, power), 0);
+  const voiced = powers.filter((power) => power >= loudest * VOICE_FLOOR ** 2);
+  const level = Math.sqrt(voiced.reduce((sum, power) => sum + power, 0) / voiced.length);
+  return Math.min(MAX_PLAYBACK_GAIN, PLAYBACK_RMS / level, PLAYBACK_PEAK / peak);
 }
 
 /**

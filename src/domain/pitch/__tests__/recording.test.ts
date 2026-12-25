@@ -30,14 +30,34 @@ describe('buildRecording', () => {
 });
 
 describe('playbackGain', () => {
-  it('iguala el pico sin saturar nunca', () => {
-    expect(playbackGain([0.1, -0.25]) * 0.25).toBeCloseTo(0.5);
-    expect(playbackGain([1, -1])).toBeCloseTo(0.5);
+  const HZ = 8000;
+  /** Un tono sostenido de esa amplitud. */
+  const voice = (amplitude: number, seconds = 1) =>
+    Array.from(
+      { length: HZ * seconds },
+      (_, i) => amplitude * Math.sin((2 * Math.PI * 200 * i) / HZ),
+    );
+  const rms = (amplitude: number) => amplitude / Math.SQRT2;
+
+  it('lleva la voz al nivel del piano, cante fuerte o suave', () => {
+    expect(playbackGain(voice(0.05), HZ) * rms(0.05)).toBeCloseTo(0.07);
+    expect(playbackGain(voice(0.9), HZ) * rms(0.9)).toBeCloseTo(0.07);
+  });
+
+  it('las pausas no la suben', () => {
+    const paused = [...voice(0.2), ...new Array<number>(HZ * 3).fill(0), ...voice(0.2)];
+    expect(playbackGain(paused, HZ)).toBeCloseTo(playbackGain(voice(0.2), HZ), 1);
+  });
+
+  it('un golpe aislado no pasa del pico de una nota', () => {
+    const spiky = voice(0.05);
+    spiky[100] = 1;
+    expect(playbackGain(spiky, HZ)).toBeLessThanOrEqual(0.4);
   });
 
   it('no dispara el ruido de una toma casi muda', () => {
-    expect(playbackGain([0.0001])).toBe(12);
-    expect(playbackGain([0, 0])).toBe(1);
+    expect(playbackGain(voice(0.0001), HZ)).toBe(12);
+    expect(playbackGain([0, 0], HZ)).toBe(1);
   });
 });
 

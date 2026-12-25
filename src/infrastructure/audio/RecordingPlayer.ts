@@ -28,8 +28,8 @@ export function createRecordingPlayer(getContext: () => AudioContext): IRecordin
       const context = getContext();
       const data = new Float32Array(resample(samples, sampleRate, context.sampleRate));
       if (data.length === 0) return false;
-      // El volumen va en las propias muestras: la voz sale con el pico de una nota.
-      const gain = playbackGain(data);
+      // El volumen va en las propias muestras: la voz sale al nivel del piano.
+      const gain = playbackGain(data, context.sampleRate);
       for (let i = 0; i < data.length; i += 1) data[i] *= gain;
 
       const buffer = context.createBuffer(1, data.length, context.sampleRate);

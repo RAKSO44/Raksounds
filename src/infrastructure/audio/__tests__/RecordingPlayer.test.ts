@@ -36,12 +36,12 @@ function fakeContext() {
 const RECORDING = { samples: new Float32Array(44100).fill(0.1), sampleRate: 44100 };
 
 describe('RecordingPlayer', () => {
-  it('suena a la frecuencia del contexto y con el pico nivelado', () => {
+  it('suena a la frecuencia del contexto y al nivel del piano', () => {
     const { context, sources, copyToChannel, raw } = fakeContext();
     expect(createRecordingPlayer(() => context).play(RECORDING, jest.fn())).toBe(true);
 
     expect(raw.createBuffer).toHaveBeenCalledWith(1, 48000, 48000);
-    expect(copyToChannel.mock.calls[0][0][100]).toBeCloseTo(0.5);
+    expect(copyToChannel.mock.calls[0][0][100]).toBeCloseTo(0.07);
     expect(sources[0].start).toHaveBeenCalled();
   });
 
