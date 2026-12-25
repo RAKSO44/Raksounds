@@ -21,6 +21,7 @@ export function LevelModulesSheet({ mode, onOpenModule, onClose }: LevelModulesS
       title="¿Dónde se aprende?"
       subtitle="Lo que usa cada nivel. Toca un módulo para verlo en la ruta."
       dismissLabel="Entendido"
+      dismissTone="secondary"
       onClose={onClose}
     >
       <ModuleGuideList

@@ -20,12 +20,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // Por archivo y no por el barrel: `shared/navigation` usa este módulo.
 import { useHardwareBack } from '@/shared/navigation/useHardwareBack';
-import { controls, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
+import { controls, easeOut, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { PushButton, PushButtonTone } from './PushButton';
 import { useSheetHost } from './SheetHost';
 
-const SLIDE = { duration: motion.panel, easing: Easing.out(Easing.cubic) };
+const SLIDE = { duration: motion.panel, easing: easeOut };
 /** El fondo cambia a ritmo constante: con la curva del panel, casi todo el cambio iba en el arranque. */
 const DIM = { duration: motion.panel, easing: Easing.linear };
 
@@ -63,8 +63,10 @@ interface BottomSheetProps {
   children: ReactNode;
   /** La acción fija de abajo ("Empezar"). */
   action?: BottomSheetAction;
-  /** Botón neutro que solo baja el panel ("Entendido"). */
+  /** Botón que solo baja el panel ("Entendido", "Ahora no"). */
   dismissLabel?: string;
+  /** A color entero, cuando es la acción principal del panel; si no, neutro. */
+  dismissTone?: PushButtonTone;
   /**
    * El panel ya no se ve y hay que desmontarlo: terminó de bajar (fondo o
    * "atrás") o la pantalla que abrió su acción ya lo tapa.
@@ -86,6 +88,7 @@ export function BottomSheet({
   children,
   action,
   dismissLabel,
+  dismissTone,
   onClose,
 }: BottomSheetProps) {
   const { colors } = useTheme();
@@ -208,7 +211,8 @@ export function BottomSheet({
         <View style={styles.actions}>
           {dismissLabel != null && (
             <PushButton
-              variant="selectable"
+              variant={dismissTone === undefined ? 'selectable' : 'solid'}
+              tone={dismissTone}
               size="compact"
               style={styles.action}
               label={dismissLabel}
