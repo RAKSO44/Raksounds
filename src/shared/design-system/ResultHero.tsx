@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import { XpAward } from '@/domain/experience';
+import { splitAwards, XpAward, XpConcept } from '@/domain/experience';
 import { hapticPressIn } from '@/shared/haptics';
 import { controls, easeOut, motion, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -22,9 +22,18 @@ import { XpMedal } from './XpMedal';
 const NOTES = 8;
 const NOTE_ICONS = ['music-note-eighth', 'music-note-quarter'] as const;
 
+const BONUS_LABELS: Record<Exclude<XpConcept, 'Base'>, string> = {
+  PrimeraVez: 'Primera vez',
+  Precision: 'Precisión',
+  Correccion: 'Errores corregidos',
+  Repaso: 'Errores repasados',
+};
+
 interface ResultHeroProps {
   /** Lo que dio la actividad; vacío, el titular va sin medalla. */
   awards: readonly XpAward[];
+  /** Cómo se llama aquí el bonus de la primera vez ("Nivel superado"). */
+  firstTimeLabel?: string;
   title: string;
   /** El detalle del titular, en una o dos líneas. */
   caption?: string;
@@ -35,15 +44,21 @@ interface ResultHeroProps {
  * titular de cómo fue. Las cifras van debajo, en `ResultStat`.
  *
  * La medalla cae y se posa con un golpe; en ese momento salen unas pocas notas
- * y la cifra sube. Ocurre una vez y se queda quieto.
+ * y la cifra sube hasta lo que vale la actividad. Después cada bonus asoma debajo
+ * con su nombre y el total lo suma. Ocurre una vez y se queda quieto.
  */
-export function ResultHero({ awards, title, caption }: ResultHeroProps) {
+export function ResultHero({
+  awards,
+  firstTimeLabel = BONUS_LABELS.PrimeraVez,
+  title,
+  caption,
+}: ResultHeroProps) {
   const { colors } = useTheme();
   const total = awards.reduce((sum, award) => sum + award.points, 0);
 
   return (
     <View style={styles.hero}>
-      {total > 0 && <Reward points={total} />}
+      {total > 0 && <Reward awards={awards} firstTimeLabel={firstTimeLabel} />}
       <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       {caption !== undefined && (
         <Text style={[styles.caption, { color: colors.textSecondary }]}>{caption}</Text>
@@ -52,16 +67,56 @@ export function ResultHero({ awards, title, caption }: ResultHeroProps) {
   );
 }
 
-function Reward({ points }: { points: number }) {
+interface BonusLine {
+  readonly label: string;
+  readonly points: number;
+}
+
+/**
+ * El total por tramos: primero lo normal y luego un tramo por bonus. Sin nada
+ * normal (un repaso), el primer bonus sale en cuanto se posa la medalla.
+ */
+function useTally(base: number, bonuses: readonly BonusLine[]) {
+  const firstBonusAt = motion.rewardDrop + (base > 0 ? motion.rewardRoll : 0);
+  // Cuántos bonus asomaron ya.
+  const [revealed, setRevealed] = useState(0);
+  useEffect(() => {
+    const timers = bonuses.map((_, index) =>
+      setTimeout(() => setRevealed(index + 1), firstBonusAt + index * motion.bonusStep),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [bonuses, firstBonusAt]);
+
+  const upTo = (count: number) =>
+    bonuses.slice(0, count).reduce((sum, { points }) => sum + points, base);
+  const shown = useRollingNumber({
+    from: Math.max(1, revealed === 0 ? 1 : upTo(revealed - 1)),
+    to: Math.max(1, upTo(revealed)),
+    delay: revealed === 0 ? motion.rewardDrop : motion.bonusLead,
+    duration: revealed === 0 ? motion.rewardRoll : motion.bonusRoll,
+  });
+  return { shown, revealed };
+}
+
+interface RewardProps {
+  awards: readonly XpAward[];
+  firstTimeLabel: string;
+}
+
+function Reward({ awards, firstTimeLabel }: RewardProps) {
   const { colors } = useTheme();
+  const { base, bonuses } = useMemo(() => {
+    const split = splitAwards(awards);
+    const labels = { ...BONUS_LABELS, Base: '', PrimeraVez: firstTimeLabel };
+    return {
+      base: split.base,
+      bonuses: split.bonuses.map(({ concept, points }) => ({ label: labels[concept], points })),
+    };
+  }, [awards, firstTimeLabel]);
+  const { shown, revealed } = useTally(base, bonuses);
+  const extra = bonuses.reduce((sum, { points }) => sum + points, 0);
   const drop = useSharedValue(0);
   const burst = useSharedValue(0);
-  const shown = useRollingNumber({
-    from: 1,
-    to: points,
-    delay: motion.rewardDrop,
-    duration: motion.rewardRoll,
-  });
 
   useEffect(() => {
     drop.value = withTiming(1, { duration: motion.rewardDrop, easing: Easing.in(Easing.quad) });
@@ -81,7 +136,7 @@ function Reward({ points }: { points: number }) {
   return (
     <View
       accessible
-      accessibilityLabel={`Ganaste ${points} puntos de experiencia`}
+      accessibilityLabel={`Ganaste ${base + extra} puntos de experiencia${extra > 0 ? `, ${extra} de bonus` : ''}`}
       style={styles.reward}
     >
       <View style={styles.stage}>
@@ -98,7 +153,32 @@ function Reward({ points }: { points: number }) {
       >
         +{shown} XP
       </Animated.Text>
+      {bonuses.map(({ label, points }, index) => (
+        <Bonus key={label} label={label} points={points} visible={index < revealed} />
+      ))}
     </View>
+  );
+}
+
+/**
+ * Un bonus con su nombre, chico y bajo el total. Ocupa su sitio desde el
+ * principio: al asomar no empuja el titular.
+ */
+function Bonus({ label, points, visible }: BonusLine & { visible: boolean }) {
+  const { colors } = useTheme();
+  const reveal = useSharedValue(0);
+  useEffect(() => {
+    if (visible) reveal.value = withTiming(1, { duration: motion.enter, easing: easeOut });
+  }, [visible, reveal]);
+  const style = useAnimatedStyle(() => ({
+    opacity: reveal.value,
+    transform: [{ translateY: (1 - reveal.value) * spacing.sm }],
+  }));
+  return (
+    <Animated.View style={[styles.bonus, style]}>
+      <Text style={[styles.bonusText, { color: colors.xpText }]}>+{points}</Text>
+      <Text style={[styles.bonusText, { color: colors.textSecondary }]}>{label}</Text>
+    </Animated.View>
   );
 }
 
@@ -151,6 +231,7 @@ const styles = StyleSheet.create({
   },
   reward: {
     alignItems: 'center',
+    paddingBottom: spacing.sm,
   },
   stage: {
     alignItems: 'center',
@@ -162,6 +243,13 @@ const styles = StyleSheet.create({
   points: {
     ...typography.noteLarge,
     textAlign: 'center',
+  },
+  bonus: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  bonusText: {
+    ...typography.chip,
   },
   title: {
     ...typography.stat,

@@ -8,9 +8,12 @@ import {
   ExerciseLevel,
   ExerciseKind,
   IntervalId,
+  roundItems,
+  RoundReview,
   RoundSummary,
   summarizeRound,
 } from '@/domain/ear-training';
+import { seededRandom } from '@/domain/lessons';
 import { useRoundProgress, useSkipGuard } from '@/shared/design-system';
 import { hapticError, hapticSuccess } from '@/shared/haptics';
 
@@ -42,6 +45,8 @@ export interface ExerciseRound {
   isCorrect: boolean | null;
   /** Solo tiene valor en `summary`. */
   summary: RoundSummary | null;
+  /** Posiciones falladas a la primera, se corrigieran o no: lo que se puede repasar. */
+  failed: readonly number[];
   select: (interval: IntervalId) => void;
   /**
    * Registra que SONÓ una nota del ejercicio en curso, identificada por la
@@ -60,13 +65,23 @@ export interface ExerciseRound {
 interface RoundOptions {
   readonly kind: ExerciseKind;
   readonly level: ExerciseLevel;
+  /** La misma semilla da la misma ronda: así se repasan los mismos ejercicios. */
+  readonly seed: number;
+  /** Solo los fallos de una ronda anterior, en vez de una entera. */
+  readonly review?: RoundReview | null;
 }
 
-export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
+export function useExerciseRound({
+  kind,
+  level,
+  seed,
+  review = null,
+}: RoundOptions): ExerciseRound {
   // La ronda se genera UNA vez: el usuario no debe ver cambiar las preguntas
-  // por un repintado. `Math.random` entra aquí, en la capa de composición, para
-  // que el generador del dominio siga siendo puro.
-  const [exercises] = useState(() => createRound({ kind, level, random: Math.random }));
+  // por un repintado.
+  const [exercises] = useState(() =>
+    roundItems(createRound({ kind, level, random: seededRandom(review?.from ?? seed) }), review),
+  );
   const skipGuard = useSkipGuard();
   const playEffect = useSoundEffects();
 
@@ -75,6 +90,7 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
   const [phase, setPhase] = useState<RoundPhase>('answering');
   const [selected, setSelected] = useState<IntervalId | null>(null);
   const [summary, setSummary] = useState<RoundSummary | null>(null);
+  const [failed, setFailed] = useState<readonly number[]>([]);
 
   // Las respuestas no se pintan hasta el resumen, así que viven en un ref.
   const answers = useRef<AnswerRecord[]>([]);
@@ -92,7 +108,8 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
     listened.current = [];
   }, [index]);
 
-  const exercise = exercises[index] ?? null;
+  const item = exercises[index];
+  const exercise = item?.exercise ?? null;
   const isCorrect = phase === 'revealed' && exercise !== null ? selected === exercise.answer : null;
   const { completed, ending, finish } = useRoundProgress({
     index,
@@ -126,6 +143,7 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
         replayCount: countReplays(listened.current),
         corrected: false,
       });
+      if (selected !== exercise.answer) setFailed((previous) => [...previous, item.position]);
     } else if (selected === exercise.answer) {
       const last = answers.current.length - 1;
       answers.current[last] = { ...answers.current[last], corrected: true };
@@ -140,7 +158,7 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
     }
 
     setPhase('revealed');
-  }, [phase, selected, exercise, attempt, ending, playEffect]);
+  }, [phase, selected, exercise, item, attempt, ending, playEffect]);
 
   const retry = useCallback(() => {
     if (isCorrect !== false || ending) return;
@@ -183,6 +201,7 @@ export function useExerciseRound({ kind, level }: RoundOptions): ExerciseRound {
     selected,
     isCorrect,
     summary,
+    failed,
     select,
     registerListen,
     confirm,

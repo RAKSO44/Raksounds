@@ -377,6 +377,10 @@ export const motion = {
   rewardDrop: 340,
   rewardBurst: 900,
   rewardRoll: 700,
+  /** Cada bonus: aparece su línea, y al momento el total lo suma; luego, el siguiente. */
+  bonusLead: 180,
+  bonusRoll: 320,
+  bonusStep: 620,
   /** Retardo entre las tarjetas de un resultado: se leen una a una. */
   resultStagger: 110,
 } as const;

@@ -40,6 +40,11 @@ const CONCEPTS: readonly CatalogSeed<XpConcept>[] = [
   { code: 'PrimeraVez', name: 'Primera vez', description: 'Completarla por primera vez' },
   { code: 'Precision', name: 'Precisión', description: 'Pocos errores o ninguno' },
   { code: 'Correccion', name: 'Errores corregidos', description: 'Corregir lo que se falló' },
+  {
+    code: 'Repaso',
+    name: 'Errores repasados',
+    description: 'Resolver los fallos en el repaso final',
+  },
 ];
 
 const MODULE_CODES: Record<ModuleId, string> = {

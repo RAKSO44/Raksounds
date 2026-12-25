@@ -23,6 +23,13 @@ export interface SecondaryAction {
   onPress: () => void;
 }
 
+/** "Repasar 3 fallos", sobre el "Continuar" de un resultado; nada si no los hubo. */
+export function reviewAction(failedCount: number, onPress: () => void): SecondaryAction[] {
+  if (failedCount === 0) return [];
+  const label = failedCount === 1 ? 'Repasar 1 fallo' : `Repasar ${failedCount} fallos`;
+  return [{ label, onPress }];
+}
+
 interface BottomActionBarProps {
   label: string;
   /**

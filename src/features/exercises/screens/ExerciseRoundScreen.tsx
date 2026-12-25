@@ -8,6 +8,7 @@ import {
   EXERCISE_LEVELS,
   levelByNumber,
   parseExerciseKind,
+  parseRoundReview,
 } from '@/domain/ear-training';
 import {
   AnswerFeedbackSheet,
@@ -38,14 +39,26 @@ import { useNotePlayer } from '../hooks/useNotePlayer';
 export function ExerciseRoundScreen() {
   const { colors } = useTheme();
   const router = useScreenRouter();
-  const params = useLocalSearchParams<{ mode?: string; level?: string }>();
+  const params = useLocalSearchParams<{
+    mode?: string;
+    level?: string;
+    review?: string;
+    from?: string;
+  }>();
 
   // Parámetros inválidos (enlace viejo o escrito a mano) caen en la ronda más
   // sencilla en vez de dejar la pantalla en blanco.
   const kind = parseExerciseKind(params.mode) ?? EXERCISE_KINDS[0];
   const level = levelByNumber(Number(params.level)) ?? EXERCISE_LEVELS[0];
 
-  const round = useExerciseRound({ kind, level });
+  // "Repasar fallos": los mismos ejercicios que se fallaron en esa ronda.
+  const review = useMemo(
+    () => parseRoundReview(params.review, params.from),
+    [params.review, params.from],
+  );
+  const [seed] = useState(() => Date.now() >>> 0);
+
+  const round = useExerciseRound({ kind, level, seed, review });
   const notePlayer = useNotePlayer();
   const elapsed = useStopwatch();
 
@@ -83,13 +96,22 @@ export function ExerciseRoundScreen() {
         close: 0,
         corrected: round.summary.correctedCount,
         durationMs: elapsed(),
+        ...(review === null ? {} : { retry: { passed: false } }),
       },
     );
     router.replace({
       pathname: '/exercise/summary',
-      params: { mode: kind, summary: encodeRoundSummary(round.summary), activity },
+      params: {
+        mode: kind,
+        level: String(level.number),
+        summary: encodeRoundSummary(round.summary),
+        activity,
+        failed: round.failed.join(','),
+        from: String(review?.from ?? seed),
+        ...(review === null ? {} : { reviewed: '1' }),
+      },
     });
-  }, [round.summary, router, kind, level, elapsed]);
+  }, [round.summary, round.failed, router, kind, level, elapsed, review, seed]);
 
   // Salir de la ronda vuelve al menú de Ejercicios, no a la elección de nivel:
   // lo que se abandona es la ronda entera.
@@ -118,7 +140,10 @@ export function ExerciseRoundScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title={MODE_LABELS[kind]} onBack={askToLeave} />
+      <Header
+        title={review === null ? MODE_LABELS[kind] : 'Repaso de fallos'}
+        onBack={askToLeave}
+      />
 
       <View style={styles.progress}>
         <ExerciseProgressBar completed={round.completed} total={round.total} />

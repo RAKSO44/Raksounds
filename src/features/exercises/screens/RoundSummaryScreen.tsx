@@ -2,13 +2,14 @@ import { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 
-import { EXERCISE_KINDS, parseExerciseKind } from '@/domain/ear-training';
-import { BottomActionBar, Header } from '@/shared/design-system';
+import { EXERCISE_KINDS, parseExerciseKind, parsePositions } from '@/domain/ear-training';
+import { BottomActionBar, Header, reviewAction } from '@/shared/design-system';
 import { useActivityXp } from '@/shared/experience';
 import { useHardwareBack, useScreenRouter } from '@/shared/navigation';
 import { spacing, useTheme } from '@/shared/theme';
 
 import { MODE_LABELS } from '../labels';
+import { solvedRatio } from '../components/SummaryParts';
 import { decodeRoundSummary } from '../summaryParams';
 import { useRoundEndSound } from '../hooks/useSoundEffects';
 import { RoundSummaryView } from '../components';
@@ -24,13 +25,22 @@ import { RoundSummaryView } from '../components';
 export function RoundSummaryScreen() {
   const { colors } = useTheme();
   const router = useScreenRouter();
-  const params = useLocalSearchParams<{ mode?: string; summary?: string; activity?: string }>();
+  const params = useLocalSearchParams<{
+    mode?: string;
+    level?: string;
+    summary?: string;
+    activity?: string;
+    failed?: string;
+    from?: string;
+    reviewed?: string;
+  }>();
   const awards = useActivityXp(params.activity);
 
   const kind = parseExerciseKind(params.mode) ?? EXERCISE_KINDS[0];
   const summary = decodeRoundSummary(params.summary);
 
-  useRoundEndSound(summary?.accuracy ?? null);
+  const reviewed = params.reviewed === '1';
+  useRoundEndSound(summary === null ? null : reviewed ? solvedRatio(summary) : summary.accuracy);
 
   const close = useCallback(() => router.dismissAll(), [router]);
   // Aquí "atrás" significa lo mismo que "Continuar": no hay ronda a la que
@@ -42,15 +52,32 @@ export function RoundSummaryScreen() {
     }, [close]),
   );
 
+  const reviewFailed = () =>
+    router.replace({
+      pathname: '/exercise/round',
+      params: {
+        mode: kind,
+        level: params.level ?? '',
+        review: params.failed ?? '',
+        from: params.from ?? '',
+      },
+    });
+
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <Header title={MODE_LABELS[kind]} />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {summary !== null && <RoundSummaryView summary={summary} awards={awards} />}
+        {summary !== null && (
+          <RoundSummaryView summary={summary} awards={awards} reviewed={reviewed} />
+        )}
       </ScrollView>
 
-      <BottomActionBar label="Continuar" onPress={close} />
+      <BottomActionBar
+        label="Continuar"
+        onPress={close}
+        secondary={reviewAction(parsePositions(params.failed).length, reviewFailed)}
+      />
     </View>
   );
 }

@@ -17,16 +17,18 @@ import {
   correctedLabel,
   formatAccuracy,
   formatSeconds,
-  ROUND_TITLES,
   SummaryChip,
   SummaryChips,
   SummaryDetail,
+  summaryTitle,
 } from './SummaryParts';
 
 interface RoundSummaryViewProps {
   summary: RoundSummary;
   /** La experiencia que dio la ronda. */
   awards: readonly XpAward[];
+  /** Es el repaso de los fallos de una ronda, no una ronda entera. */
+  reviewed?: boolean;
 }
 
 /**
@@ -35,13 +37,14 @@ interface RoundSummaryViewProps {
  * Primero lo que te llevas (la experiencia) y cómo fue; después las cifras, una
  * por tarjeta, y al final el detalle por intervalo. Entran en ese orden.
  */
-export function RoundSummaryView({ summary, awards }: RoundSummaryViewProps) {
+export function RoundSummaryView({ summary, awards, reviewed = false }: RoundSummaryViewProps) {
   const outcome = roundOutcome(summary.accuracy);
   return (
     <View style={styles.container}>
       <ResultHero
         awards={awards}
-        title={ROUND_TITLES[outcome]}
+        title={summaryTitle(summary, outcome, reviewed)}
+        firstTimeLabel="Nivel superado"
         caption={`${summary.correctCount} de ${summary.total} correctas${correctedLabel(summary.correctedCount)}`}
       />
 
@@ -84,7 +87,9 @@ export function RoundSummaryView({ summary, awards }: RoundSummaryViewProps) {
       <ResultRow index={2}>
         <SectionCard icon="ear-hearing" title="Para repasar">
           {summary.missedIntervals.length === 0 ? (
-            <SummaryDetail>Ningún intervalo se te resistió. ¡Sube de nivel!</SummaryDetail>
+            <SummaryDetail>
+              Ningún intervalo se te resistió.{reviewed ? '' : ' ¡Sube de nivel!'}
+            </SummaryDetail>
           ) : (
             <SummaryChips>
               {summary.missedIntervals.map((interval) => (

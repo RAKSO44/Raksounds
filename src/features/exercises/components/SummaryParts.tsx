@@ -18,11 +18,33 @@ export function formatSeconds(ms: number): string {
 }
 
 /** El titular de una ronda, según cómo fue. */
-export const ROUND_TITLES: Record<RoundOutcome, string> = {
+const ROUND_TITLES: Record<RoundOutcome, string> = {
   great: '¡Excelente ronda!',
   passed: '¡Buen trabajo!',
   failed: 'Sigue practicando',
 };
+
+/** Lo que se cuenta de un resultado para saber cuánto quedó resuelto. */
+interface SolvedCounts {
+  readonly total: number;
+  readonly correctCount: number;
+  readonly correctedCount: number;
+}
+
+/** Proporción resuelta de un repaso: ahí corregir vale igual que acertar. */
+export function solvedRatio({ total, correctCount, correctedCount }: SolvedCounts): number {
+  return total === 0 ? 0 : (correctCount + correctedCount) / total;
+}
+
+/** El titular del resultado: de la ronda o del repaso de sus fallos. */
+export function summaryTitle(
+  summary: SolvedCounts,
+  outcome: RoundOutcome,
+  reviewed: boolean,
+): string {
+  if (!reviewed) return ROUND_TITLES[outcome];
+  return solvedRatio(summary) === 1 ? '¡Fallos resueltos!' : 'Repaso terminado';
+}
 
 /** Color de la precisión: verde si dominó la ronda, ámbar a medias y rojo si toca repetirla. */
 export const ACCURACY_TONES: Record<RoundOutcome, PushButtonTone> = {

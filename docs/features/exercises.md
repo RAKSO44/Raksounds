@@ -26,7 +26,14 @@ Reglas de negocio clave:
   tras corregir, el MISMO botón pasa a decir "Continuar".
 - **Reintentar** (2026-12-25): tras un fallo, "Reintentar" repite el mismo ejercicio
   las veces que haga falta, y "Saltar" lo deja atrás. No cambia la nota: el resumen lo
-  cuenta aparte ("Corregidas al reintentar"). Aquí no hay repaso final.
+  cuenta aparte ("Corregidas al reintentar").
+- **Repasar fallos** (2026-12-25, auditivos y entonación): en el resultado, sobre
+  "Continuar", si hubo fallos. Trae EXACTAMENTE los mismos ejercicios, corregidos o
+  no (en los módulos, en cambio, son otras preguntas del mismo tipo); en la
+  entonación también los "casi". La ronda sale de una semilla y por la ruta viajan
+  la semilla y las posiciones (`domain/ear-training/review.ts`). Da XP
+  (`experience.md`), pero no cambia la nota ni supera el nivel. Lo que se falle en
+  el repaso se puede volver a repasar.
 - La barra superior sube al acertar, no al continuar (`useRoundProgress`; reglas en
   `home.md`). En la entonación un "casi" también la mueve.
 - Al terminar la ronda se REEMPLAZA la pantalla del ejercicio por la de
@@ -134,7 +141,8 @@ Excepción a `requires`: las cuatríadas (nivel 5 de
 entonación de notas) no piden las funciones armónicas, que la ruta explica antes
 pero no hacen falta para oír una 7ª.
 
-En ambos, cada módulo es un botón con el número y el color de su
+En ambos, cada módulo es un botón (sin "Próximamente" ni "Completado": el ✓ basta)
+con el número y el color de su
 etapa (`ModuleGuideList`): **tocarlo lleva a la ruta, a su etapa y con ese
 módulo ya abierto**, aunque sea "Próximamente" (ahí se ve su temario). El puente
 es `openModule` de `shared/lesson-progress/stageSelection.ts`.

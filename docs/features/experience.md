@@ -15,11 +15,15 @@ y poco lo repetido). Reglas en `src/domain/experience/rules.ts`; tablas en
 **Extras**
 
 - Precisión: +5 sin errores, +3 con 80 % o más a la primera.
-- Corregir errores: +1 por cada uno ("Reintentar" en lecciones y rondas, y lo que
-  seguía sin resolver en "Repasar fallos").
+- Corregir errores con "Reintentar": +1 por cada uno.
 - Con errores, precisión + correcciones no pasan de 4: si no, convendría
   fallar a propósito para corregir después.
-- Repetir una lección completada no lleva extras, por el mismo motivo.
+- Repetir una lección completada no lleva esos extras, por el mismo motivo.
+- **Repasar fallos** (concepto `Repaso`, decidido con el usuario el 2026-12-25): +1
+  por fallo resuelto en el repaso final, se hubiera corregido antes o no, también al
+  repetir una lección y en las rondas. Máximo 5 por intento, y nunca más que los
+  fallos que tuvo: repasar dos veces lo mismo no paga dos veces. Antes casi siempre
+  daba 0. Se acepta que ronda + repaso supere por poco a una ronda perfecta.
 
 **Otras reglas**
 
@@ -41,9 +45,12 @@ y una pantalla aparte solo para el premio (no se quiere un paso extra).
 - **Resultados** (lección, práctica y rondas): todo en la MISMA pantalla. Arriba
   lo ganado (`ResultHero`: cae la medalla, salen unas notas, sube la cifra) con
   el titular; debajo las estadísticas, una por tarjeta de color (`ResultStat`).
-  Ocurre una vez, en menos de dos segundos, y "Continuar" nunca espera.
-- El desglose por concepto no se muestra: recargaba la pantalla. Se sigue
-  guardando (`T_Experiencia`).
+  Ocurre una vez, en unos tres segundos como mucho, y "Continuar" nunca espera.
+- **Los bonus se suman aparte** (2026-12-25, a pedido del usuario): la cifra sube
+  hasta lo que vale la actividad (`Base`) y luego, de uno en uno, asoma debajo cada
+  bonus con su nombre ("+3 Precisión") y el total lo suma. Las líneas se quedan,
+  chicas, y tienen su sitio reservado para no empujar nada. Es bonus todo lo que no
+  es `Base`, también la primera vez ("Nivel superado" en las rondas). `splitAwards`.
 - **Cabecera** de Home y Ejercicios (`XpTotal`): medalla y número al lado, sin
   fondo. Al volver con puntos nuevos, la cifra sube a la vista, una sola vez
   aunque se cambie de pestaña a mitad (al salir se da por vista). Es donde se nota la XP de una teoría, que no

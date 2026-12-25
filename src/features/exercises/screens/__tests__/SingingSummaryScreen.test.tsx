@@ -9,11 +9,17 @@ import { decodeSingingSummary, encodeSingingSummary } from '../../summaryParams'
 import { SingingSummaryScreen } from '../SingingSummaryScreen';
 
 const mockDismissAll = jest.fn();
-let mockParams: { kind?: string; summary?: string } = {};
+const mockReplace = jest.fn();
+let mockParams: Record<string, string> = {};
 
 jest.mock('expo-router', () => ({
   useNavigation: () => ({ isFocused: () => true }),
-  useRouter: () => ({ push: jest.fn(), back: jest.fn(), dismissAll: mockDismissAll }),
+  useRouter: () => ({
+    push: jest.fn(),
+    back: jest.fn(),
+    dismissAll: mockDismissAll,
+    replace: mockReplace,
+  }),
   useLocalSearchParams: () => mockParams,
 }));
 
@@ -54,6 +60,31 @@ beforeEach(() => {
 });
 
 describe('SingingSummaryScreen', () => {
+  it('con fallos ofrece repasarlos, aunque se corrigieran', async () => {
+    const round = { kind: 'singNote', level: '3', scope: 'all' };
+    mockParams = { ...round, summary: encodeSingingSummary(SUMMARY), failed: '2,9', from: '77' };
+    const user = userEvent.setup();
+    await renderScreen();
+    await user.press(screen.getByRole('button', { name: 'Repasar 2 fallos' }));
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/exercise/sing',
+      params: { ...round, review: '2,9', from: '77' },
+    });
+  });
+
+  it('el resultado de un repaso lo dice, y sin fallos no hay nada más que repasar', async () => {
+    const summary = encodeSingingSummary({
+      ...SUMMARY,
+      total: 2,
+      correctCount: 1,
+      correctedCount: 1,
+    });
+    mockParams = { ...mockParams, summary, failed: '', reviewed: '1' };
+    await renderScreen();
+    expect(screen.getByText('¡Fallos resueltos!')).toBeOnTheScreen();
+    expect(screen.queryByText(/^Repasar/)).toBeNull();
+  });
+
   it('resume aciertos, afinación media y tendencia de la voz', async () => {
     await renderScreen();
 

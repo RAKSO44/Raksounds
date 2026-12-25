@@ -4,7 +4,12 @@ import { useLocalSearchParams } from 'expo-router';
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { Recording } from '@/domain/audio';
-import { hasScopeChoice, levelByNumber, parseLevelScope } from '@/domain/ear-training';
+import {
+  hasScopeChoice,
+  levelByNumber,
+  parseLevelScope,
+  parseRoundReview,
+} from '@/domain/ear-training';
 import { chordLevelByNumber, isSingingHit, parseSingingKind } from '@/domain/singing';
 import {
   BottomActionBar,
@@ -41,12 +46,24 @@ import { useVoicePlayback } from '../hooks/useVoicePlayback';
 export function SingingRoundScreen() {
   const { colors } = useTheme();
   const router = useScreenRouter();
-  const params = useLocalSearchParams<{ kind?: string; level?: string; scope?: string }>();
+  const params = useLocalSearchParams<{
+    kind?: string;
+    level?: string;
+    scope?: string;
+    review?: string;
+    from?: string;
+  }>();
 
   const kind = parseSingingKind(params.kind) ?? 'singInterval';
   const levelNumber = Number(params.level);
   const scope = parseLevelScope(params.scope);
-  const round = useSingingRound({ kind, levelNumber, scope });
+  // "Repasar fallos": los mismos ejercicios que se fallaron en esa ronda.
+  const review = useMemo(
+    () => parseRoundReview(params.review, params.from),
+    [params.review, params.from],
+  );
+  const [seed] = useState(() => Date.now() >>> 0);
+  const round = useSingingRound({ kind, levelNumber, scope, seed, review });
   const elapsed = useStopwatch();
   const notePlayer = useNotePlayer();
   const voice = useVoicePlayback();
@@ -116,13 +133,23 @@ export function SingingRoundScreen() {
         close: round.summary.closeCount,
         corrected: round.summary.correctedCount,
         durationMs: elapsed(),
+        ...(review === null ? {} : { retry: { passed: false } }),
       },
     );
     router.replace({
       pathname: '/exercise/sing-summary',
-      params: { kind, summary: encodeSingingSummary(round.summary), activity },
+      params: {
+        kind,
+        level: String(level?.number ?? 1),
+        scope,
+        summary: encodeSingingSummary(round.summary),
+        activity,
+        failed: round.failed.join(','),
+        from: String(review?.from ?? seed),
+        ...(review === null ? {} : { reviewed: '1' }),
+      },
     });
-  }, [round.summary, router, kind, levelNumber, scope, elapsed]);
+  }, [round.summary, round.failed, router, kind, levelNumber, scope, elapsed, review, seed]);
 
   // Sin permiso: la primera vez el sistema ya mostró su propio diálogo al
   // tocar el micrófono. Si aun así no hay permiso (lo negó, o Android ya no
@@ -185,7 +212,10 @@ export function SingingRoundScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header title={SINGING_LABELS[kind]} onBack={askToLeave} />
+      <Header
+        title={review === null ? SINGING_LABELS[kind] : 'Repaso de fallos'}
+        onBack={askToLeave}
+      />
 
       <View style={styles.progress}>
         <ExerciseProgressBar completed={round.completed} total={round.total} />

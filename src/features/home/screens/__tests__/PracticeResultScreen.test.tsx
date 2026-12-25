@@ -96,8 +96,10 @@ describe('PracticeResultScreen', () => {
       { total: 12, correct: 12, close: 0, corrected: 0, durationMs: 1000 },
     );
     await renderScreen({ module: 'figures', set: 'lesson2', score: '12', activity });
-    expect(screen.getByLabelText('Ganaste 20 puntos de experiencia')).toBeTruthy();
-    // La cifra sube sola hasta el total.
+    expect(screen.getByLabelText('Ganaste 20 puntos de experiencia, 15 de bonus')).toBeTruthy();
+    expect(screen.getByText('Primera vez')).toBeTruthy();
+    expect(screen.getByText('Precisión')).toBeTruthy();
+    // La cifra sube sola hasta el total, bonus a bonus.
     expect(await screen.findByText('+20 XP', {}, { timeout: 4000 })).toBeTruthy();
   });
 

@@ -23,6 +23,9 @@ export const XP = {
   perCorrection: 1,
   /** Precisión + correcciones, si hubo errores: siempre menos que no fallar. */
   maxWithErrors: 4,
+  /** Cada fallo resuelto en "Repasar fallos", y el tope por intento. */
+  perReviewed: 1,
+  maxReview: 5,
 } as const;
 
 export interface AttemptScore {
@@ -36,7 +39,7 @@ export interface AttemptScore {
 }
 
 function awards(points: Partial<Record<XpConcept, number>>): XpAward[] {
-  const order: readonly XpConcept[] = ['Base', 'PrimeraVez', 'Precision', 'Correccion'];
+  const order: readonly XpConcept[] = ['Base', 'PrimeraVez', 'Precision', 'Correccion', 'Repaso'];
   return order
     .map((concept) => ({ concept, points: points[concept] ?? 0 }))
     .filter((award) => award.points > 0);
@@ -90,26 +93,26 @@ export function xpForAttempt(
 }
 
 export interface RetryContext {
-  /** Fallos sin corregir que se resolvieron en este repaso. */
-  readonly recovered: number;
+  /** Fallos resueltos en este repaso, a la primera o al reintentar. */
+  readonly solved: number;
+  /** Fallos del intento que se repasa: lo más que se le puede pagar. */
+  readonly errors: number;
   /** Con lo recuperado, la práctica queda completada. */
   readonly passed: boolean;
-  /** Ya estaba completada ANTES del intento que se continúa: era un repaso. */
-  readonly wasReview: boolean;
   /** La primera vez ya se cobró, antes o en este mismo intento. */
   readonly firstTimePaid: boolean;
-  /** Precisión y correcciones ya cobradas en este intento. */
-  readonly bonusPaid: number;
+  /** Lo que ya pagaron otros repasos del mismo intento. */
+  readonly reviewPaid: number;
 }
 
-/** Puntos de "Repasar fallos": completa lo que le faltó cobrar al intento. */
+/**
+ * Puntos de "Repasar fallos": uno por fallo resuelto, se hubiera corregido antes
+ * o no, y la primera vez si con esto se completa.
+ */
 export function xpForRetry(retry: RetryContext): XpAward[] {
-  if (retry.wasReview) return [];
+  const limit = Math.min(XP.maxReview, retry.errors);
   return awards({
     PrimeraVez: retry.passed && !retry.firstTimePaid ? XP.practiceFirstTime : 0,
-    Correccion: Math.min(
-      retry.recovered * XP.perCorrection,
-      Math.max(0, XP.maxWithErrors - retry.bonusPaid),
-    ),
+    Repaso: Math.min(retry.solved * XP.perReviewed, Math.max(0, limit - retry.reviewPaid)),
   });
 }

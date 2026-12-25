@@ -8,10 +8,9 @@ export interface ActivityResult extends AttemptScore {
   readonly durationMs: number;
   /**
    * Solo en "Repasar fallos": si, sumando lo recuperado, la práctica queda
-   * completada, y cuántos fallos sin corregir se resolvieron. Los demás campos
-   * son los del repaso.
+   * completada (una ronda, nunca). Los demás campos son los del repaso.
    */
-  readonly retry?: { readonly passed: boolean; readonly recovered: number };
+  readonly retry?: { readonly passed: boolean };
 }
 
 /** Lo que no puede salir del dominio: el reloj y el identificador al azar. */
@@ -63,13 +62,14 @@ function awardsFor(
     0,
     previous.findLastIndex((row) => !row.EsReintento),
   );
+  const attempt = previous.at(start);
   return xpForRetry({
-    recovered: result.retry.recovered,
+    solved: result.correct + result.corrected,
+    errors: attempt === undefined ? 0 : attempt.TotalEjercicio - attempt.TotalAcierto,
     // La mixta no se completa: no tiene primera vez.
     passed: result.retry.passed && !(ref.type === 'practice' && ref.set === 'mixed'),
-    wasReview: paidPoints(database, previous.slice(0, start), ['PrimeraVez']) > 0,
     firstTimePaid,
-    bonusPaid: paidPoints(database, previous.slice(start), ['Precision', 'Correccion']),
+    reviewPaid: paidPoints(database, previous.slice(start), ['Repaso']),
   });
 }
 

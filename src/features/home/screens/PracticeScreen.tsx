@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { parsePositions } from '@/domain/ear-training';
 import {
   hasPractice,
   isPracticePassed,
@@ -32,14 +33,6 @@ import { useClipPlayer } from '../hooks/useClipPlayer';
 import { PracticeReview, usePracticeSession } from '../hooks/usePracticeSession';
 import { feedbackTitle } from '../labels';
 import { useLessonProgressStore } from '@/shared/lesson-progress';
-
-/** "3,7,9" → [3, 7, 9]; vacío o ausente → []. */
-function parsePositions(raw: string | undefined): number[] {
-  return (raw ?? '')
-    .split(',')
-    .map(Number)
-    .filter((n) => Number.isInteger(n) && n > 0);
-}
 
 /**
  * La práctica de un módulo, o una de sus lecciones (`set`): ejercicios seguidos,
@@ -164,7 +157,7 @@ function PracticeRound({ moduleId, moduleNumber, set, review }: PracticeRoundPro
         close: 0,
         corrected: corrected.length,
         durationMs: elapsed(),
-        ...(review === null ? {} : { retry: { passed, recovered: gained } }),
+        ...(review === null ? {} : { retry: { passed } }),
       },
     );
     router.replace({
