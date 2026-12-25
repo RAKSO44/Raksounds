@@ -104,7 +104,7 @@ export interface ThemeColors {
   accentAltTint: string;
   accentAltText: string;
 
-  /** Más acentos, uno por etapa de la ruta: índigo, cacao, frambuesa y cian. */
+  /** Más acentos, uno por etapa de la ruta: índigo, cacao, mandarina y cian. */
   accentIndigo: string;
   accentIndigoShadow: string;
   accentIndigoTint: string;
@@ -113,10 +113,10 @@ export interface ThemeColors {
   accentCocoaShadow: string;
   accentCocoaTint: string;
   accentCocoaText: string;
-  accentRaspberry: string;
-  accentRaspberryShadow: string;
-  accentRaspberryTint: string;
-  accentRaspberryText: string;
+  accentTangerine: string;
+  accentTangerineShadow: string;
+  accentTangerineTint: string;
+  accentTangerineText: string;
   accentCyan: string;
   accentCyanShadow: string;
   accentCyanTint: string;
@@ -300,10 +300,10 @@ export const lightColors: ThemeColors = {
   accentCocoaTint: palette.stageCocoaTintLight,
   accentCocoaText: palette.stageCocoaTextLight,
 
-  accentRaspberry: palette.stageRaspberry,
-  accentRaspberryShadow: palette.stageRaspberryShadow,
-  accentRaspberryTint: palette.stageRaspberryTintLight,
-  accentRaspberryText: palette.stageRaspberryTextLight,
+  accentTangerine: palette.stageTangerine,
+  accentTangerineShadow: palette.stageTangerineShadow,
+  accentTangerineTint: palette.stageTangerineTintLight,
+  accentTangerineText: palette.stageTangerineTextLight,
 
   accentCyan: palette.stageCyan,
   accentCyanShadow: palette.stageCyanShadow,
@@ -452,10 +452,10 @@ export const darkColors: ThemeColors = {
   accentCocoaTint: palette.stageCocoaTintDark,
   accentCocoaText: palette.stageCocoaTextDark,
 
-  accentRaspberry: palette.stageRaspberry,
-  accentRaspberryShadow: palette.stageRaspberryShadow,
-  accentRaspberryTint: palette.stageRaspberryTintDark,
-  accentRaspberryText: palette.stageRaspberryTextDark,
+  accentTangerine: palette.stageTangerine,
+  accentTangerineShadow: palette.stageTangerineShadow,
+  accentTangerineTint: palette.stageTangerineTintDark,
+  accentTangerineText: palette.stageTangerineTextDark,
 
   accentCyan: palette.stageCyan,
   accentCyanShadow: palette.stageCyanShadow,

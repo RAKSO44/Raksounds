@@ -19,11 +19,13 @@ decisiones de `modulos-1-2.md` prevalecen sobre la especificación) y
   (`stageSelection.ts` hace de puente). Sin animación de expansión. La última
   etapa con la que se interactuó (elegirla en la lista o tocar uno de sus
   módulos; desplazarse no cuenta) se guarda en MMKV y la app abre en ella. Cada
-  etapa tiene su color (`stageTone`: turquesa, azul, verde, cacao, índigo, rosa, frambuesa y cian; las de un mismo tema, en la misma familia) en su
+  etapa tiene su color (`stageTone`: turquesa, azul, verde, cacao, índigo, rosa, mandarina y cian) en su
   tarjeta, nodos y botones. **Ningún color se repite entre etapas** (pedido
   del usuario): una etapa nueva necesita un tono nuevo. Nunca el morado de la
-  cabecera ni el dorado del progreso; tampoco el naranja (se confunde con el
-  dorado) ni el rojo (se lee como error).
+  cabecera ni el dorado del progreso; tampoco un naranja amarillento (se
+  confunde con el dorado) ni el rojo (se lee como error). Dos etapas seguidas
+  tienen que distinguirse de un vistazo: la 6 era frambuesa, casi igual que el
+  rosa de la 5, y pasó a mandarina (pedido del usuario, 2026-12-24).
 - Cada módulo es un círculo con su título al lado (`ModuleRow`); al tocarlo, el
   mismo círculo se estira (ancho y alto, nunca escala) hasta una tarjeta con su
   temario y DOS botones: **Teoría** (libro) y **Ejercicios** (pesa). Abrir uno

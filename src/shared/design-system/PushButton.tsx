@@ -34,7 +34,7 @@ export type PushButtonTone =
   | 'accentAlt'
   | 'accentIndigo'
   | 'accentCocoa'
-  | 'accentRaspberry'
+  | 'accentTangerine'
   | 'accentCyan';
 
 /** Colores que aporta cada tono, resueltos desde el tema activo. */
@@ -394,11 +394,11 @@ const TONES: Record<PushButtonTone, (colors: ThemeColors) => ToneColors> = {
     text: colors.accentCocoaText,
     onFace: colors.textOnBrand,
   }),
-  accentRaspberry: (colors) => ({
-    face: colors.accentRaspberry,
-    lip: colors.accentRaspberryShadow,
-    tint: colors.accentRaspberryTint,
-    text: colors.accentRaspberryText,
+  accentTangerine: (colors) => ({
+    face: colors.accentTangerine,
+    lip: colors.accentTangerineShadow,
+    tint: colors.accentTangerineTint,
+    text: colors.accentTangerineText,
     onFace: colors.textOnBrand,
   }),
   accentCyan: (colors) => ({

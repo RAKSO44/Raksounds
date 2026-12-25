@@ -91,9 +91,9 @@ export const palette = {
   tealTintDark: '#183A33',
   tealTextDark: '#5EE6C5',
 
-  // Más colores de etapa: ninguna repite el de otra, ni se acerca al morado de
-  // marca, al dorado del progreso, al naranja; el frambuesa tira a rosa para no
-  // leerse como el rojo de error.
+  // Más colores de etapa: ninguna repite el de otra ni se acerca al morado de
+  // marca o al dorado del progreso. El mandarina va entre el rojo de error y el
+  // naranja de los íconos.
   stageIndigo: '#5C6BE8',
   stageIndigoShadow: '#4552BF',
   stageIndigoTintLight: '#F0F2FE',
@@ -106,12 +106,12 @@ export const palette = {
   stageCocoaTextLight: '#8C5A39',
   stageCocoaTintDark: '#3A2B22',
   stageCocoaTextDark: '#DDB195',
-  stageRaspberry: '#F2497D',
-  stageRaspberryShadow: '#C42F5F',
-  stageRaspberryTintLight: '#FEF0F4',
-  stageRaspberryTextLight: '#C42F5F',
-  stageRaspberryTintDark: '#40222E',
-  stageRaspberryTextDark: '#FBA3BE',
+  stageTangerine: '#FF7F2A',
+  stageTangerineShadow: '#D65F12',
+  stageTangerineTintLight: '#FFF4EC',
+  stageTangerineTextLight: '#C4540C',
+  stageTangerineTintDark: '#40291B',
+  stageTangerineTextDark: '#FF9A55',
   stageCyan: '#12B9CC',
   stageCyanShadow: '#0B93A3',
   stageCyanTintLight: '#E8F9FB',
