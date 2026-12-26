@@ -56,6 +56,8 @@ Piezas comunes que hay que usar antes de escribir otra:
 | Cargar un motor, voces pulsadas, efectos | `shared/sound` |
 | Medidas y gesto de un teclado de piano | `shared/design-system/pianoKeyboard.ts` |
 | Guardar en el dispositivo | `shared/storage` |
+| Guardar progreso (un cajón por cuenta) | `ownedStorage` de `shared/account` |
+| Subir y bajar el progreso de la cuenta | `shared/sync` y `domain/sync` |
 | La sesión y el perfil guardados | `shared/account` |
 | Registrar el uso (toda actividad o ejercicio nuevo) y medir tiempo | `shared/usage` |
 | Opciones y ritmos de una práctica | `domain/lessons/practiceParts.ts` |

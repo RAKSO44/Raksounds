@@ -14,7 +14,7 @@ App (funciona sin internet)          Supabase
                                             └─ uso, progreso, catalogo  (tablas, con RLS)
 ```
 
-- **Sin cuenta, todo queda en el teléfono.** Al crearla sube también lo anterior.
+- **Sin cuenta, todo queda en el teléfono.** Al entrar se pregunta si se añade.
 - **Reenviar no duplica**: cada fila lleva un UUID creado en el dispositivo
   (`IdentificadorLocal`) o una clave natural, y los `INSERT` omiten lo que ya está.
 - Los SPs reciben un arreglo por columna: una tanda entera sube en pocas llamadas,
@@ -74,8 +74,8 @@ mientras no cambie su generador.
 reescribe los demás. Se unen a su fila de experiencia por el mismo UUID.
 
 - **Una actividad nace `Abandonada`** y pasa a `Terminada` al llegar al final. Si el
-  sistema cierra la app a mitad, lo guardado ya es verdad. Al sincronizar hay que dejar
-  fuera la que esté en curso: en el servidor no se puede corregir.
+  sistema cierra la app a mitad, lo guardado ya es verdad. No se sube
+  la que está en curso ni la que lleva menos de 10 min quieta: en el servidor no se corrige.
 - **El tiempo es activo**: el reloj (`activeClock`) se para con la app en segundo plano.
 - **La sesión** se anota cada 15 s y sigue siendo la misma si se sale menos de 30 s (el
   permiso del micrófono también saca la app de pantalla). Recargar la web empieza otra.
@@ -104,6 +104,5 @@ reescribe los demás. Se unen a su fila de experiencia por el mismo UUID.
 
 1. Exponer el esquema `api` (Dashboard → Data API → Exposed schemas). Las migraciones
    se aplicaron el 2026-12-25 con `npx supabase db push --remote`.
-2. Edge Function de sincronización, login y borrado de cuenta. Las tablas de la cuenta
-   ya existen (`cuenta.md`).
+2. Borrado de cuenta. La sincronización ya funciona (Edge Function `sync`).
 3. Política de privacidad: ahora se guarda el uso.

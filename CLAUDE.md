@@ -30,7 +30,8 @@ NO implementes todavía:
   para volver a oírla al corregir, y se descarta al continuar)
 
 **En desarrollo** (rama `feature/login`): cuenta con correo y contraseña, Perfil y
-sincronización. Se avanza por pasos, cada uno con el visto bueno del usuario; las reglas
+sincronización. El progreso se guarda separado por cuenta en el dispositivo y se
+sincroniza (falta probarlo en un teléfono). Se avanza por pasos, cada uno con el visto bueno del usuario; las reglas
 están en `docs/features/account.md` y `docs/base-de-datos/cuenta.md`.
 
 ## Qué hace cada sección (especificación en `docs/features/`)
@@ -66,7 +67,8 @@ src/
   infrastructure/  # audio, micrófono y supabase (.web.ts donde hace falta)
   features/        # home, library, exercises, settings, credits, profile (la cuenta)
                    #   cada una: screens/ + components/ + hooks/ + index.ts
-  shared/          # design-system, theme, navigation, haptics, settings, usage, account
+  shared/          # design-system, theme, navigation, haptics, settings, usage, account,
+                   #   sync (subir y bajar el progreso)
   app/             # rutas de Expo Router: wrappers finos que devuelven una screen
 ```
 
@@ -114,8 +116,8 @@ está mal — detente y avísame en vez de continuar.
 Las tablas de progreso, métricas y uso están aplicadas desde el 2026-12-25
 (`docs/base-de-datos/metricas-y-uso.md`). Las de la
 cuenta, también (`docs/base-de-datos/cuenta.md`). La app lo registra todo en el dispositivo y
-**debe funcionar siempre sin internet**; el progreso todavía no se
-sincroniza. La Edge Function `account` está en `supabase/functions/`. **Antes de crear o cambiar cualquier objeto** se usa la skill
+**debe funcionar siempre sin internet**; con cuenta, lo pendiente
+sube después. Las Edge Functions `account` y `sync` están en `supabase/functions/`. **Antes de crear o cambiar cualquier objeto** se usa la skill
 `crear-sql-supabase` y se siguen las convenciones de `.claude/rules/base-de-datos.md`
 (PascalCase entre comillas, datos en esquemas privados, la app solo llama funciones
 del esquema `api`, RLS en toda tabla, migraciones versionadas en

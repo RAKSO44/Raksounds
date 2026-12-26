@@ -40,7 +40,8 @@ suelto en un feature).
   usa `useBottomSheet()` (`leave` si la otra pantalla lo tapa, `close` si no).
   En un aviso, el botón principal va en celeste (`secondary`), también cuando
   solo cierra (`dismissTone`, el "Entendido" de la brújula); neutro solo el que
-  descarta algo ("Ahora no").
+  descarta algo ("Ahora no"). Con `required` solo se cierra con sus botones: para una
+  pregunta que hay que responder.
 - **`TextField`** y **`CheckRow`** — campo de texto (nombre siempre visible, ayuda o
   error debajo, ojo para la contraseña) y casilla. Todo formulario va con ellos.
 - **`ConfirmDialog`** — diálogo modal para una acción que se pierde si se hace
