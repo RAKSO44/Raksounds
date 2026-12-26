@@ -102,7 +102,8 @@ reescribe los demás. Se unen a su fila de experiencia por el mismo UUID.
 
 ## Falta para que funcione
 
-1. Exponer el esquema `api` (Dashboard → Data API → Exposed schemas). Las migraciones
-   se aplicaron el 2026-12-25 con `npx supabase db push --remote`.
-2. Borrado de cuenta. La sincronización ya funciona (Edge Function `sync`).
-3. Política de privacidad: ahora se guarda el uso.
+Las migraciones están aplicadas, el esquema `api` expuesto y la sincronización
+funciona (Edge Function `sync`). Queda:
+
+1. Borrado de cuenta.
+2. Política de privacidad: ahora se guarda el uso.

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La app · Raksound</title>
+<link rel="icon" href="../../assets/images/favicon.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+<nav aria-label="Manual">
+<a class="logo" href="index.html">Raksound</a>
+<a href="index.html">Inicio</a>
+<a href="guia-de-la-app.html" aria-current="page">La app</a>
+<a href="arquitectura.html">Arquitectura</a>
+<a href="base-de-datos.html">Base de datos</a>
+<a href="api.html">API</a>
+<a href="desarrollo.html">Desarrollo</a>
+</nav>
+</header>
+<main>
+<h1>La app</h1>
+<p class="entrada">Raksound ayuda a estudiantes de canto a entrenar el oído y la voz: se escucha una escala o un acorde, se aprende cómo suena y se canta hasta afinarlo.</p>
+<ul class="indice"><li><a href="#objetivo">Objetivo</a></li><li><a href="#mapa">Mapa de pantallas</a></li><li><a href="#ruta">Ruta</a></li><li><a href="#ejercicios">Ejercicios</a></li><li><a href="#libreria">Librería</a></li><li><a href="#cuenta">Perfil y cuenta</a></li><li><a href="#xp">Experiencia</a></li><li><a href="#reglas">Reglas de la casa</a></li></ul>
+
+<h2 id="objetivo">Objetivo</h2>
+<div class="objetivo"><span>Objetivo principal</span><p>Mejorar musicalmente para servirle con excelencia al Dios verdadero.</p></div>
+<p>Los objetivos secundarios ayudan a cumplirlo:</p>
+<ul>
+<li>Reconocer cómo suenan las escalas, los arpegios y los intervalos.</li>
+<li>Cantarlos con la propia voz de forma afinada.</li>
+<li>Aprender la teoría básica para leer música: notas, ritmo, compases y, más adelante, partituras sencillas.</li>
+<li>Practicar en ratos cortos, con corrección al momento.</li>
+</ul>
+<p>No enseña a tocar un instrumento. El piano que aparece en pantalla solo sirve para escuchar y ubicar las notas.</p>
+
+<h2 id="mapa">Mapa de pantallas</h2>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:960px;min-width:900px" viewBox="0 0 960 505" role="img" aria-label="Mapa de pantallas con las cuatro pestañas y lo que se abre desde cada una">
+<defs><marker id="p2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+
+<rect class="caja" x="375" y="10" width="210" height="40" rx="11" style="stroke:#a560e8"/><text class="tt" x="480" y="35" text-anchor="middle">Barra de pestañas</text>
+<path class="linea" d="M480 50V74M120 74H840"/><path class="linea" d="M120 74V100" marker-end="url(#p2)"/><path class="linea" d="M360 74V100" marker-end="url(#p2)"/><path class="linea" d="M600 74V100" marker-end="url(#p2)"/><path class="linea" d="M840 74V100" marker-end="url(#p2)"/>
+<rect class="caja" x="15" y="102" width="210" height="40" rx="11" style="stroke:#00b387"/><text class="tt" x="120" y="127" text-anchor="middle">Ruta</text><rect class="caja" x="255" y="102" width="210" height="40" rx="11" style="stroke:#1cb0f6"/><text class="tt" x="360" y="127" text-anchor="middle">Ejercicios</text><rect class="caja" x="495" y="102" width="210" height="40" rx="11" style="stroke:#d9730d"/><text class="tt" x="600" y="127" text-anchor="middle">Librería</text><rect class="caja" x="735" y="102" width="210" height="40" rx="11" style="stroke:#d9489f"/><text class="tt" x="840" y="127" text-anchor="middle">Perfil</text>
+<path class="linea" d="M120 142V166" marker-end="url(#p2)"/><rect class="caja" x="15" y="168" width="210" height="40" rx="11"/><text class="" x="120" y="193" text-anchor="middle">Lista de etapas</text>
+<path class="linea" d="M15 122H5V252H15"/><rect class="caja" x="15" y="232" width="210" height="40" rx="11"/><text class="" x="120" y="257" text-anchor="middle">Teoría de un módulo</text>
+<path class="linea" d="M5 252V316H15"/><rect class="caja" x="15" y="296" width="210" height="40" rx="11"/><text class="" x="120" y="321" text-anchor="middle">Ejercicios del módulo</text>
+<path class="linea" d="M120 336V360" marker-end="url(#p2)"/><rect class="caja" x="15" y="362" width="210" height="40" rx="11"/><text class="" x="120" y="387" text-anchor="middle">Resultado</text>
+<path class="linea" d="M360 142V166" marker-end="url(#p2)"/><rect class="caja" x="255" y="168" width="210" height="40" rx="11"/><text class="" x="360" y="193" text-anchor="middle">Elegir nivel</text>
+<path class="linea" d="M360 208V232" marker-end="url(#p2)"/><rect class="caja" x="255" y="234" width="210" height="40" rx="11"/><text class="" x="360" y="259" text-anchor="middle">Ronda de oído o de voz</text>
+<path class="linea" d="M360 274V298" marker-end="url(#p2)"/><rect class="caja" x="255" y="300" width="210" height="40" rx="11"/><text class="" x="360" y="325" text-anchor="middle">Resultado</text>
+<path class="linea" d="M600 142V166" marker-end="url(#p2)"/><rect class="caja" x="495" y="168" width="210" height="40" rx="11"/><text class="" x="600" y="193" text-anchor="middle">Configuración</text>
+<path class="linea" d="M600 208V232" marker-end="url(#p2)"/><rect class="caja" x="495" y="234" width="210" height="40" rx="11"/><text class="" x="600" y="259" text-anchor="middle">Créditos</text>
+<path class="linea" d="M735 122H720V188H707" marker-end="url(#p2)"/>
+<path class="linea" d="M840 142V166" marker-end="url(#p2)"/><rect class="caja" x="735" y="168" width="210" height="40" rx="11"/><text class="" x="840" y="193" text-anchor="middle">Crear cuenta</text>
+<path class="linea" d="M840 208V232" marker-end="url(#p2)"/><rect class="caja" x="735" y="234" width="210" height="40" rx="11"/><text class="" x="840" y="259" text-anchor="middle">Código del correo</text>
+<path class="linea" d="M840 274V298" marker-end="url(#p2)"/><rect class="caja" x="735" y="300" width="210" height="40" rx="11"/><text class="" x="840" y="325" text-anchor="middle">Editar perfil</text>
+<path class="linea" d="M945 122H955V386H945M955 450H945M955 386V450"/><rect class="caja" x="735" y="366" width="210" height="40" rx="11"/><text class="" x="840" y="391" text-anchor="middle">Iniciar sesión</text><rect class="caja" x="735" y="430" width="210" height="40" rx="11"/><text class="" x="840" y="455" text-anchor="middle">Recuperar contraseña</text>
+</svg></div><figcaption>Las cuatro pestañas de arriba son las pantallas principales; las demás se abren desde ellas. Configuración se abre con el engranaje de Librería o de Perfil.</figcaption></figure>
+
+<h2 id="ruta">Ruta: aprender paso a paso</h2>
+<p>Es la pantalla inicial. Cada círculo es un módulo; al tocarlo se abre su tarjeta con dos botones: <strong>Teoría</strong>, que explica con ejemplos que suenan, y <strong>Ejercicios</strong>, para practicarlo.</p>
+<div class="telefonos"><figure><img src="img/ruta.webp" width="585" height="1266" alt="Ruta con los módulos de la Introducción y de Ritmo" loading="lazy"><figcaption>La ruta</figcaption></figure><figure><img src="img/modulo.webp" width="585" height="1266" alt="Tarjeta abierta del Módulo 1 con sus temas" loading="lazy"><figcaption>Un módulo abierto</figcaption></figure><figure><img src="img/teoria.webp" width="585" height="1266" alt="Página de teoría de figuras musicales" loading="lazy"><figcaption>Teoría</figcaption></figure><figure><img src="img/practica.webp" width="585" height="1266" alt="Ejercicio que pide el nombre de una nota" loading="lazy"><figcaption>Ejercicio</figcaption></figure></div>
+<ol>
+<li>Lee la teoría. Son pocas páginas, con sonidos y dibujos que se pueden tocar.</li>
+<li>Haz los ejercicios. Si fallas, puedes reintentar en el momento o saltar y repasar al final.</li>
+<li>La lección queda completada al resolver el 80 %, contando lo que corregiste. El avance se marca en dorado.</li>
+</ol>
+<h3>Las 8 etapas</h3>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Etapa</th><th scope="col">Módulos</th><th scope="col">Con contenido</th></tr></thead>
+<tbody>
+<tr><td>0 · Introducción</td><td>1 a 2: notas, pulso y tempo</td><td><span class="et listo">Todos</span></td></tr>
+<tr><td>1 · Ritmo</td><td>3 a 6: figuras, compases, silencios, prolongaciones</td><td><span class="et listo">Todos</span></td></tr>
+<tr><td>2 · La escala mayor</td><td>7 a 10: tonos y semitonos, alteraciones, escalas mayores, grados</td><td><span class="et pend">Próximamente</span></td></tr>
+<tr><td>3 · Intervalos y escalas</td><td>11 a 15: intervalos, escala menor, pentatónicas</td><td><span class="et pend">Próximamente</span></td></tr>
+<tr><td>4 · Más ritmo</td><td>16 a 19: compás de 6/8 y patrones rítmicos</td><td><span class="et listo">Módulo 16</span></td></tr>
+<tr><td>5 · Acordes y arpegios</td><td>20 a 24: construcción, mayores y menores, inversiones</td><td><span class="et pend">Próximamente</span></td></tr>
+<tr><td>6 · Armonía</td><td>25 a 31: tonalidades, funciones, progresiones, círculo de quintas</td><td><span class="et pend">Próximamente</span></td></tr>
+<tr><td>7 · Lectura de partituras</td><td>32 a 40: pentagrama, armaduras, charts, lectura completa</td><td><span class="et pend">Próximamente</span></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="ejercicios">Ejercicios: entrenar el oído y la voz</h2>
+<p>Se elige un tipo y un nivel, y empieza una ronda. Al final se ven los aciertos, el tiempo y qué se falló, con la opción de repasarlo.</p>
+<div class="telefonos"><figure><img src="img/ejercicios.webp" width="585" height="1266" alt="Menú con los cuatro tipos de ejercicio" loading="lazy"><figcaption>Los cuatro tipos</figcaption></figure><figure><img src="img/niveles.webp" width="585" height="1266" alt="Seis niveles de identificación de intervalo" loading="lazy"><figcaption>Elegir nivel</figcaption></figure><figure><img src="img/ronda.webp" width="585" height="1266" alt="Ronda que pregunta qué intervalo forman dos notas" loading="lazy"><figcaption>Una ronda</figcaption></figure></div>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Tipo</th><th scope="col">Qué se hace</th><th scope="col" class="num">Niveles</th></tr></thead>
+<tbody>
+<tr><td>Identificación de intervalo</td><td>Suenan dos notas y se elige qué intervalo forman.</td><td class="num">6</td></tr>
+<tr><td>Identificación de nota</td><td>Suena una nota y se busca, de oído, la que está al intervalo pedido.</td><td class="num">6</td></tr>
+<tr><td>Entonación de intervalos</td><td>Suena una nota y se canta el intervalo pedido.</td><td class="num">6</td></tr>
+<tr><td>Entonación de notas</td><td>Suena una nota o un acorde y se canta la nota que se pide.</td><td class="num">5</td></tr>
+</tbody>
+</table></div>
+<p>Al cantar, el micrófono detecta la altura de la voz y la compara con la nota pedida, <strong>sin importar la octava</strong>. La distancia se mide en cents: 100 cents son un semitono.</p>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Desviación</th><th scope="col">Resultado</th></tr></thead>
+<tbody>
+<tr><td>Hasta 10 cents</td><td>Perfecto</td></tr>
+<tr><td>Hasta 25 cents</td><td>Afinado</td></tr>
+<tr><td>Hasta 50 cents</td><td>Casi: vale medio punto</td></tr>
+<tr><td>Más de 50 cents</td><td>Otra nota</td></tr>
+</tbody>
+</table></div>
+<p class="nota">La voz nunca se guarda en un archivo ni se envía: se queda en memoria para volver a oírla al corregir y se descarta al continuar.</p>
+
+<h2 id="libreria">Librería: escuchar y explorar</h2>
+<div class="telefonos"><figure><img src="img/libreria.webp" width="585" height="1266" alt="Librería con las doce notas base y los tipos de escala" loading="lazy"><figcaption>Librería</figcaption></figure><figure><img src="img/configuracion.webp" width="585" height="1266" alt="Configuración con háptica, sonido, octava y apariencia" loading="lazy"><figcaption>Configuración</figcaption></figure></div>
+<p>Se elige una de las 12 notas base y una escala o arpegio, mayor o menor. Cada nota es un botón con sonido de piano real, y debajo hay un teclado que marca las notas de la escala.</p>
+<p>En <strong>Configuración</strong> se cambian la vibración, los efectos de sonido, el número de octava y el tema claro u oscuro. También están los créditos y, con la sesión iniciada, “Cerrar sesión”.</p>
+
+<h2 id="cuenta">Perfil y cuenta</h2>
+<div class="telefonos"><figure><img src="img/perfil.webp" width="585" height="1266" alt="Perfil sin sesión, con los botones de crear cuenta e iniciar sesión" loading="lazy"><figcaption>Perfil sin sesión</figcaption></figure><figure><img src="img/crear.webp" width="585" height="1266" alt="Formulario para crear una cuenta" loading="lazy"><figcaption>Crear cuenta</figcaption></figure><figure><img src="img/entrar.webp" width="585" height="1266" alt="Formulario para iniciar sesión" loading="lazy"><figcaption>Iniciar sesión</figcaption></figure></div>
+<p>La cuenta es opcional y sirve para no perder el progreso y verlo en otro dispositivo.</p>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Situación</th><th scope="col">Qué pasa</th></tr></thead>
+<tbody>
+<tr><td>Practicar sin cuenta</td><td>Todo queda guardado en ese dispositivo.</td></tr>
+<tr><td>Entrar con progreso hecho sin cuenta</td><td>La app pregunta si quieres añadirlo. Nunca lo hace sola.</td></tr>
+<tr><td>Practicar sin internet</td><td>Se guarda igual y sube cuando vuelve la conexión.</td></tr>
+<tr><td>Entrar en otro teléfono</td><td>Aparecen tu experiencia y lo completado en la ruta.</td></tr>
+<tr><td>Cerrar sesión</td><td>Antes sube lo pendiente. Si no puede, avisa y tú decides.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="xp">Experiencia (XP)</h2>
+<p>Lo nuevo da más puntos que lo repetido, y fallar nunca resta.</p>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Actividad</th><th scope="col">Primera vez</th><th scope="col">Al repetir</th></tr></thead>
+<tbody>
+<tr><td>Teoría de un módulo</td><td>5</td><td>0</td></tr>
+<tr><td>Lección o práctica de un módulo</td><td>15 + extras</td><td>5</td></tr>
+<tr><td>Práctica mixta</td><td>10 + extras</td><td>10 + extras</td></tr>
+<tr><td>Ronda de Ejercicios</td><td>10 + extras</td><td>10 + extras</td></tr>
+<tr><td>Superar un nivel (80 % o más)</td><td>+10</td><td>0</td></tr>
+</tbody>
+</table></div>
+<p>Los extras premian la precisión, corregir errores y repasar los fallos. Una ronda con menos de la mitad de aciertos da 5.</p>
+
+<h2 id="reglas">Reglas de la casa</h2>
+<ul>
+<li><strong>Nada se bloquea.</strong> Se puede entrar a cualquier módulo o nivel; la app solo recomienda qué ver antes.</li>
+<li><strong>Funciona sin internet</strong> y sin cuenta.</li>
+<li><strong>No exige oído absoluto.</strong> Para las notas y los intervalos siempre hay una referencia.</li>
+<li><strong>Corregir es opcional.</strong> Se puede reintentar, saltar o repasar al final.</li>
+</ul>
+</main>
+<footer class="nota">Manual de Raksound. Revisado el 26 de diciembre de 2026.</footer>
+</body>
+</html>

@@ -53,6 +53,13 @@ tocarla y actualízalo cuando se tome una decisión nueva:
   nota, 6 niveles) y de entonación (se canta y el micrófono califica sin
   importar la octava).
 
+## Manual (`docs/manual/`)
+
+Documentación general en HTML (la app, arquitectura, base de datos, API y
+desarrollo), que se abre con `index.html`. Al cambiar una pantalla, un módulo, una
+tabla, un endpoint o un comando, se actualiza su página y la fecha del pie. Da la
+visión general, en palabras sencillas; el detalle sigue en `docs/`.
+
 ## Arquitectura — REGLA DE ORO
 
 `domain/` es TypeScript puro. **Nunca** debe importar nada de `react-native`, `expo`,

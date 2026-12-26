@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base de datos · Raksound</title>
+<link rel="icon" href="../../assets/images/favicon.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+<nav aria-label="Manual">
+<a class="logo" href="index.html">Raksound</a>
+<a href="index.html">Inicio</a>
+<a href="guia-de-la-app.html">La app</a>
+<a href="arquitectura.html">Arquitectura</a>
+<a href="base-de-datos.html" aria-current="page">Base de datos</a>
+<a href="api.html">API</a>
+<a href="desarrollo.html">Desarrollo</a>
+</nav>
+</header>
+<main>
+<h1>Base de datos</h1>
+<p class="entrada">Postgres en Supabase. Guarda las cuentas, el progreso y el uso de quienes crean una cuenta. Sin cuenta, nada sale del dispositivo.</p>
+<ul class="indice"><li><a href="#mapa">Mapa</a></li><li><a href="#cuenta">Cuenta</a></li><li><a href="#progreso">Progreso y uso</a></li><li><a href="#catalogos">Catálogos</a></li><li><a href="#diccionario">Diccionario</a></li><li><a href="#seguridad">Seguridad</a></li><li><a href="#borrar">Borrar una cuenta</a></li><li><a href="#reglas">Convenciones</a></li></ul>
+
+<h2 id="mapa">Mapa general</h2>
+<p>Hay 30 tablas en cuatro esquemas (un esquema es una carpeta de tablas). Un quinto, <code>api</code>, no guarda datos: contiene las funciones para leer y escribir.</p>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:940px;min-width:900px" viewBox="0 0 940 300" role="img" aria-label="Los esquemas de la base y cómo se relacionan">
+<defs><marker id="p6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+
+<rect class="caja" x="365" y="10" width="210" height="66" rx="12" style="stroke:#6b6b6b"/><text class="tt" x="470" y="38.5" text-anchor="middle">auth.users</text><text class="t2" x="470" y="57.5" text-anchor="middle">La gestiona Supabase</text>
+<rect class="caja" x="20" y="130" width="260" height="70" rx="12" style="stroke:#d9489f"/><text class="tt" x="150" y="160.5" text-anchor="middle">usuario</text><text class="t2" x="150" y="179.5" text-anchor="middle">Perfil y acceso · 5 tablas</text>
+<rect class="caja" x="340" y="130" width="260" height="70" rx="12" style="stroke:#d9730d"/><text class="tt" x="470" y="160.5" text-anchor="middle">uso</text><text class="t2" x="470" y="179.5" text-anchor="middle">Sesiones y escalas · 2 tablas</text>
+<rect class="caja" x="660" y="130" width="260" height="70" rx="12" style="stroke:#00a37a"/><text class="tt" x="790" y="160.5" text-anchor="middle">progreso</text><text class="t2" x="790" y="179.5" text-anchor="middle">Actividades y puntos · 7 tablas</text>
+<rect class="caja" x="300" y="240" width="340" height="52" rx="12" style="stroke:#1484bd"/><text class="tt" x="470" y="271" text-anchor="middle">catalogo · 16 listas fijas</text>
+<path class="linea" d="M150 130V43H363" marker-end="url(#p6)"/><path class="linea" d="M470 130V78" marker-end="url(#p6)"/><path class="linea" d="M790 130V43H577" marker-end="url(#p6)"/>
+<path class="linea" d="M150 200V266H298" marker-end="url(#p6)"/><path class="linea" d="M470 200V238" marker-end="url(#p6)"/><path class="linea" d="M790 200V266H642" marker-end="url(#p6)"/>
+<path class="linea" d="M660 165H602" marker-end="url(#p6)"/>
+</svg></div><figcaption>Cada flecha significa “hace referencia a”. El correo y la contraseña viven solo en auth.users; las demás tablas apuntan a esa cuenta con IdUsuarioAuth.</figcaption></figure>
+<p class="nota"><strong>Cómo leer los diagramas:</strong> <strong>PK</strong> es el identificador de la tabla y <strong>FK</strong>, un enlace a otra. La “pata de gallo” (tres puntas) marca el lado de <em>muchos</em> y la barra, el lado de <em>uno</em>. No se dibujan las columnas de auditoría ni las líneas a los catálogos.</p>
+
+<h2 id="cuenta">Cuenta</h2>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:945px;min-width:900px" viewBox="0 0 945 580" role="img" aria-label="Diagrama entidad relación de la cuenta">
+<defs><marker id="p7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="10" y="190" width="200" height="84" rx="10"/><path d="M10 222V200a10 10 0 0 1 10-10H200a10 10 0 0 1 10 10V222z" fill="#6b6b6b"/><text class="blanco" x="22" y="211">auth.users</text><text class="pk" x="20" y="240">PK</text><text x="46" y="240" style="font-size:12px">id</text><text class="fk" x="20" y="261"></text><text x="46" y="261" style="font-size:12px">email</text><rect class="caja" x="330" y="10" width="260" height="147" rx="10"/><path d="M330 42V20a10 10 0 0 1 10-10H580a10 10 0 0 1 10 10V42z" fill="#d9489f"/><text class="blanco" x="342" y="31">T_Perfil</text><text class="pk" x="340" y="60">PK</text><text x="366" y="60" style="font-size:12px">Id</text><text class="fk" x="340" y="81">FK</text><text x="366" y="81" style="font-size:12px">IdUsuarioAuth</text><text class="fk" x="340" y="102"></text><text x="366" y="102" style="font-size:12px">NombreUsuario</text><text class="cat" x="580" y="102" text-anchor="end">único</text><text class="fk" x="340" y="123"></text><text x="366" y="123" style="font-size:12px">Nombre</text><text class="fk" x="340" y="144"></text><text x="366" y="144" style="font-size:12px">Apellidos</text><rect class="caja" x="330" y="180" width="260" height="126" rx="10"/><path d="M330 212V190a10 10 0 0 1 10-10H580a10 10 0 0 1 10 10V212z" fill="#d9489f"/><text class="blanco" x="342" y="201">T_AccesoIntento</text><text class="pk" x="340" y="230">PK</text><text x="366" y="230" style="font-size:12px">Id</text><text class="fk" x="340" y="251">FK</text><text x="366" y="251" style="font-size:12px">IdUsuarioAuth</text><text class="fk" x="340" y="272"></text><text x="366" y="272" style="font-size:12px">TotalFallo</text><text class="fk" x="340" y="293"></text><text x="366" y="293" style="font-size:12px">FechaFinPausa</text><rect class="caja" x="330" y="330" width="260" height="105" rx="10"/><path d="M330 362V340a10 10 0 0 1 10-10H580a10 10 0 0 1 10 10V362z" fill="#d9489f"/><text class="blanco" x="342" y="351">T_PoliticaAceptacion</text><text class="pk" x="340" y="380">PK</text><text x="366" y="380" style="font-size:12px">Id</text><text class="fk" x="340" y="401">FK</text><text x="366" y="401" style="font-size:12px">IdUsuarioAuth</text><text class="fk" x="340" y="422">FK</text><text x="366" y="422" style="font-size:12px">IdPoliticaVersion</text><rect class="caja" x="330" y="458" width="260" height="105" rx="10"/><path d="M330 490V468a10 10 0 0 1 10-10H580a10 10 0 0 1 10 10V490z" fill="#d9489f"/><text class="blanco" x="342" y="479">T_UsuarioInstrumento</text><text class="pk" x="340" y="508">PK</text><text x="366" y="508" style="font-size:12px">Id</text><text class="fk" x="340" y="529">FK</text><text x="366" y="529" style="font-size:12px">IdUsuarioAuth</text><text class="fk" x="340" y="550">FK</text><text x="366" y="550" style="font-size:12px">IdInstrumento</text><rect class="caja" x="710" y="330" width="220" height="105" rx="10"/><path d="M710 362V340a10 10 0 0 1 10-10H920a10 10 0 0 1 10 10V362z" fill="#d9489f"/><text class="blanco" x="722" y="351">T_PoliticaVersion</text><text class="pk" x="720" y="380">PK</text><text x="746" y="380" style="font-size:12px">Id</text><text class="fk" x="720" y="401"></text><text x="746" y="401" style="font-size:12px">Version</text><text class="cat" x="920" y="401" text-anchor="end">única</text><text class="fk" x="720" y="422"></text><text x="746" y="422" style="font-size:12px">Enlace</text><rect class="caja" x="710" y="458" width="220" height="105" rx="10"/><path d="M710 490V468a10 10 0 0 1 10-10H920a10 10 0 0 1 10 10V490z" fill="#1484bd"/><text class="blanco" x="722" y="479">T_Instrumento</text><text class="pk" x="720" y="508">PK</text><text x="746" y="508" style="font-size:12px">Id</text><text class="fk" x="720" y="529"></text><text x="746" y="529" style="font-size:12px">Codigo</text><text class="cat" x="920" y="529" text-anchor="end">único</text><text class="fk" x="720" y="550"></text><text x="746" y="550" style="font-size:12px">Nombre</text><path class="linea" d="M330 77L270 77L270 236L210 236M321 71L321 83M219 242L219 230"/><path class="linea" d="M330 247L270 247L270 236L210 236M321 241L321 253M219 242L219 230"/><path class="linea" d="M330 397L270 397L270 236L210 236M318 397L330 391M318 397L330 403M219 242L219 230"/><path class="linea" d="M330 525L270 525L270 236L210 236M318 525L330 519M318 525L330 531M219 242L219 230"/><path class="linea" d="M590 418L650 418L650 376L710 376M602 418L590 424M602 418L590 412M701 370L701 382"/><path class="linea" d="M590 546L650 546L650 504L710 504M602 546L590 552M602 546L590 540M701 498L701 510"/>
+</svg></div><figcaption>Una cuenta tiene un perfil y un contador de accesos, y puede tener varios instrumentos y políticas aceptadas.</figcaption></figure>
+
+<h2 id="progreso">Progreso y uso</h2>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:1275px;min-width:900px" viewBox="0 0 1275 625" role="img" aria-label="Diagrama entidad relación del uso y el progreso">
+<defs><marker id="p8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="30" y="10" width="200" height="63" rx="10"/><path d="M30 42V20a10 10 0 0 1 10-10H220a10 10 0 0 1 10 10V42z" fill="#6b6b6b"/><text class="blanco" x="42" y="31">auth.users</text><text class="pk" x="40" y="60">PK</text><text x="66" y="60" style="font-size:12px">id</text><rect class="caja" x="30" y="130" width="240" height="189" rx="10"/><path d="M30 162V140a10 10 0 0 1 10-10H260a10 10 0 0 1 10 10V162z" fill="#d9730d"/><text class="blanco" x="42" y="151">T_Sesion</text><text class="pk" x="40" y="180">PK</text><text x="66" y="180" style="font-size:12px">Id</text><text class="fk" x="40" y="201">FK</text><text x="66" y="201" style="font-size:12px">IdUsuarioAuth</text><text class="fk" x="40" y="222"></text><text x="66" y="222" style="font-size:12px">IdentificadorLocal</text><text class="cat" x="260" y="222" text-anchor="end">UUID</text><text class="fk" x="40" y="243">FK</text><text x="66" y="243" style="font-size:12px">IdPlataforma</text><text class="cat" x="260" y="243" text-anchor="end">catálogo</text><text class="fk" x="40" y="264"></text><text x="66" y="264" style="font-size:12px">VersionApp</text><text class="fk" x="40" y="285"></text><text x="66" y="285" style="font-size:12px">ZonaHoraria</text><text class="fk" x="40" y="306"></text><text x="66" y="306" style="font-size:12px">FechaInicio, FechaFin</text><rect class="caja" x="30" y="390" width="240" height="210" rx="10"/><path d="M30 422V400a10 10 0 0 1 10-10H260a10 10 0 0 1 10 10V422z" fill="#d9730d"/><text class="blanco" x="42" y="411">T_EscalaPracticada</text><text class="pk" x="40" y="440">PK</text><text x="66" y="440" style="font-size:12px">Id</text><text class="fk" x="40" y="461">FK</text><text x="66" y="461" style="font-size:12px">IdUsuarioAuth</text><text class="fk" x="40" y="482">FK</text><text x="66" y="482" style="font-size:12px">IdSesion</text><text class="fk" x="40" y="503"></text><text x="66" y="503" style="font-size:12px">IdentificadorLocal</text><text class="cat" x="260" y="503" text-anchor="end">UUID</text><text class="fk" x="40" y="524">FK</text><text x="66" y="524" style="font-size:12px">IdEscalaTipo</text><text class="cat" x="260" y="524" text-anchor="end">catálogo</text><text class="fk" x="40" y="545">FK</text><text x="66" y="545" style="font-size:12px">IdNota</text><text class="cat" x="260" y="545" text-anchor="end">catálogo</text><text class="fk" x="40" y="566"></text><text x="66" y="566" style="font-size:12px">TotalNotaTocada</text><text class="fk" x="40" y="587"></text><text x="66" y="587" style="font-size:12px">DuracionMs</text><rect class="caja" x="350" y="70" width="250" height="273" rx="10"/><path d="M350 102V80a10 10 0 0 1 10-10H590a10 10 0 0 1 10 10V102z" fill="#00a37a"/><text class="blanco" x="362" y="91">T_ActividadRealizada</text><text class="pk" x="360" y="120">PK</text><text x="386" y="120" style="font-size:12px">Id</text><text class="fk" x="360" y="141">FK</text><text x="386" y="141" style="font-size:12px">IdUsuarioAuth</text><text class="fk" x="360" y="162">FK</text><text x="386" y="162" style="font-size:12px">IdSesion</text><text class="fk" x="360" y="183"></text><text x="386" y="183" style="font-size:12px">IdentificadorLocal</text><text class="cat" x="590" y="183" text-anchor="end">UUID</text><text class="fk" x="360" y="204">FK</text><text x="386" y="204" style="font-size:12px">IdActividad</text><text class="cat" x="590" y="204" text-anchor="end">catálogo</text><text class="fk" x="360" y="225">FK</text><text x="386" y="225" style="font-size:12px">IdActividadEstado</text><text class="cat" x="590" y="225" text-anchor="end">catálogo</text><text class="fk" x="360" y="246"></text><text x="386" y="246" style="font-size:12px">EsReintento</text><text class="fk" x="360" y="267"></text><text x="386" y="267" style="font-size:12px">TotalEjercicio</text><text class="fk" x="360" y="288"></text><text x="386" y="288" style="font-size:12px">Semilla</text><text class="fk" x="360" y="309"></text><text x="386" y="309" style="font-size:12px">DuracionMs</text><text class="fk" x="360" y="330"></text><text x="386" y="330" style="font-size:12px">FechaInicio, FechaFin</text><rect class="caja" x="350" y="440" width="250" height="126" rx="10"/><path d="M350 472V450a10 10 0 0 1 10-10H590a10 10 0 0 1 10 10V472z" fill="#00a37a"/><text class="blanco" x="362" y="461">T_Experiencia</text><text class="pk" x="360" y="490">PK</text><text x="386" y="490" style="font-size:12px">Id</text><text class="fk" x="360" y="511">FK</text><text x="386" y="511" style="font-size:12px">IdActividadRealizada</text><text class="fk" x="360" y="532">FK</text><text x="386" y="532" style="font-size:12px">IdExperienciaConcepto</text><text class="cat" x="590" y="532" text-anchor="end">catálogo</text><text class="fk" x="360" y="553"></text><text x="386" y="553" style="font-size:12px">Puntos</text><rect class="caja" x="680" y="70" width="230" height="210" rx="10"/><path d="M680 102V80a10 10 0 0 1 10-10H900a10 10 0 0 1 10 10V102z" fill="#00a37a"/><text class="blanco" x="692" y="91">T_Respuesta</text><text class="pk" x="690" y="120">PK</text><text x="716" y="120" style="font-size:12px">Id</text><text class="fk" x="690" y="141">FK</text><text x="716" y="141" style="font-size:12px">IdActividadRealizada</text><text class="fk" x="690" y="162">FK</text><text x="716" y="162" style="font-size:12px">IdEjercicioTipo</text><text class="cat" x="900" y="162" text-anchor="end">catálogo</text><text class="fk" x="690" y="183"></text><text x="716" y="183" style="font-size:12px">Posicion</text><text class="fk" x="690" y="204"></text><text x="716" y="204" style="font-size:12px">NumeroIntento</text><text class="fk" x="690" y="225">FK</text><text x="716" y="225" style="font-size:12px">IdRespuestaResultado</text><text class="cat" x="900" y="225" text-anchor="end">cat.</text><text class="fk" x="690" y="246"></text><text x="716" y="246" style="font-size:12px">DuracionMs</text><text class="fk" x="690" y="267"></text><text x="716" y="267" style="font-size:12px">TotalRepeticion</text><rect class="caja" x="990" y="10" width="270" height="126" rx="10"/><path d="M990 42V20a10 10 0 0 1 10-10H1250a10 10 0 0 1 10 10V42z" fill="#00a37a"/><text class="blanco" x="1002" y="31">T_RespuestaLeccion</text><text class="pk" x="1000" y="60">PK</text><text x="1026" y="60" style="font-size:12px">Id</text><text class="fk" x="1000" y="81">FK</text><text x="1026" y="81" style="font-size:12px">IdRespuesta</text><text class="cat" x="1250" y="81" text-anchor="end">única</text><text class="fk" x="1000" y="102"></text><text x="1026" y="102" style="font-size:12px">RespuestaEsperada</text><text class="fk" x="1000" y="123"></text><text x="1026" y="123" style="font-size:12px">RespuestaDada</text><rect class="caja" x="990" y="150" width="270" height="126" rx="10"/><path d="M990 182V160a10 10 0 0 1 10-10H1250a10 10 0 0 1 10 10V182z" fill="#00a37a"/><text class="blanco" x="1002" y="171">T_RespuestaIntervalo</text><text class="pk" x="1000" y="200">PK</text><text x="1026" y="200" style="font-size:12px">Id</text><text class="fk" x="1000" y="221">FK</text><text x="1026" y="221" style="font-size:12px">IdRespuesta</text><text class="cat" x="1250" y="221" text-anchor="end">única</text><text class="fk" x="1000" y="242">FK</text><text x="1026" y="242" style="font-size:12px">IdIntervalo_Correcto</text><text class="cat" x="1250" y="242" text-anchor="end">catálogo</text><text class="fk" x="1000" y="263">FK</text><text x="1026" y="263" style="font-size:12px">IdIntervalo_Elegido</text><text class="cat" x="1250" y="263" text-anchor="end">catálogo</text><rect class="caja" x="990" y="290" width="270" height="126" rx="10"/><path d="M990 322V300a10 10 0 0 1 10-10H1250a10 10 0 0 1 10 10V322z" fill="#00a37a"/><text class="blanco" x="1002" y="311">T_RespuestaEntonacionIntervalo</text><text class="pk" x="1000" y="340">PK</text><text x="1026" y="340" style="font-size:12px">Id</text><text class="fk" x="1000" y="361">FK</text><text x="1026" y="361" style="font-size:12px">IdRespuesta</text><text class="cat" x="1250" y="361" text-anchor="end">única</text><text class="fk" x="1000" y="382">FK</text><text x="1026" y="382" style="font-size:12px">IdIntervalo</text><text class="cat" x="1250" y="382" text-anchor="end">catálogo</text><text class="fk" x="1000" y="403"></text><text x="1026" y="403" style="font-size:12px">DesviacionCent</text><rect class="caja" x="990" y="430" width="270" height="168" rx="10"/><path d="M990 462V440a10 10 0 0 1 10-10H1250a10 10 0 0 1 10 10V462z" fill="#00a37a"/><text class="blanco" x="1002" y="451">T_RespuestaEntonacionAcorde</text><text class="pk" x="1000" y="480">PK</text><text x="1026" y="480" style="font-size:12px">Id</text><text class="fk" x="1000" y="501">FK</text><text x="1026" y="501" style="font-size:12px">IdRespuesta</text><text class="cat" x="1250" y="501" text-anchor="end">única</text><text class="fk" x="1000" y="522">FK</text><text x="1026" y="522" style="font-size:12px">IdAcordeTipo</text><text class="cat" x="1250" y="522" text-anchor="end">catálogo</text><text class="fk" x="1000" y="543">FK</text><text x="1026" y="543" style="font-size:12px">IdAcordeFuncion</text><text class="cat" x="1250" y="543" text-anchor="end">catálogo</text><text class="fk" x="1000" y="564"></text><text x="1026" y="564" style="font-size:12px">Inversion</text><text class="fk" x="1000" y="585"></text><text x="1026" y="585" style="font-size:12px">DesviacionCent</text><path class="linea" d="M130 130L130 73M130 118L136 130M130 118L124 130M124 82L136 82"/><path class="linea" d="M150 390L150 319M150 378L156 390M150 378L144 390M144 328L156 328"/><path class="linea" d="M30 457L10 457L10 56L30 56M18 457L30 451M18 457L30 463M21 50L21 62"/><path class="linea" d="M350 137L325 137L325 56L230 56M338 137L350 131M338 137L350 143M239 62L239 50"/><path class="linea" d="M350 158L310 158L310 176L270 176M338 158L350 152M338 158L350 164M279 182L279 170"/><path class="linea" d="M475 440L475 343M475 428L481 440M475 428L469 440M469 352L481 352"/><path class="linea" d="M680 137L640 137L640 116L600 116M668 137L680 131M668 137L680 143M609 122L609 110"/><path class="linea" d="M990 77L950 77L950 116L910 116M981 71L981 83M919 122L919 110"/><path class="linea" d="M990 217L950 217L950 116L910 116M981 211L981 223M919 122L919 110"/><path class="linea" d="M990 357L950 357L950 116L910 116M981 351L981 363M919 122L919 110"/><path class="linea" d="M990 497L950 497L950 116L910 116M981 491L981 503M919 122L919 110"/>
+</svg></div><figcaption>Una sesión contiene actividades; una actividad, sus respuestas y sus puntos. Cada respuesta tiene un solo detalle, según el tipo de ejercicio.</figcaption></figure>
+<div class="aviso"><p><strong>Lo que se puede calcular no se guarda.</strong> El total de XP, los aciertos, los porcentajes y si un módulo está completado se obtienen de estas filas. Así nunca se contradicen.</p></div>
+
+<h2 id="catalogos">Catálogos</h2>
+<p>Son listas fijas que se llenan con migraciones. La app usa el <code>Codigo</code>, que no cambia nunca, y el servidor lo convierte en el número interno.</p>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:1055px;min-width:900px" viewBox="0 0 1055 285" role="img" aria-label="Catálogos que se relacionan entre sí">
+<defs><marker id="p9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="10" y="20" width="190" height="84" rx="10"/><path d="M10 52V30a10 10 0 0 1 10-10H190a10 10 0 0 1 10 10V52z" fill="#1484bd"/><text class="blanco" x="22" y="41">T_Seccion</text><text class="pk" x="20" y="70">PK</text><text x="46" y="70" style="font-size:12px">Id</text><text class="fk" x="20" y="91"></text><text x="46" y="91" style="font-size:12px">Codigo</text><rect class="caja" x="270" y="20" width="220" height="105" rx="10"/><path d="M270 52V30a10 10 0 0 1 10-10H480a10 10 0 0 1 10 10V52z" fill="#1484bd"/><text class="blanco" x="282" y="41">T_ActividadGrupo</text><text class="pk" x="280" y="70">PK</text><text x="306" y="70" style="font-size:12px">Id</text><text class="fk" x="280" y="91">FK</text><text x="306" y="91" style="font-size:12px">IdSeccion</text><text class="fk" x="280" y="112"></text><text x="306" y="112" style="font-size:12px">Codigo</text><rect class="caja" x="560" y="20" width="220" height="126" rx="10"/><path d="M560 52V30a10 10 0 0 1 10-10H770a10 10 0 0 1 10 10V52z" fill="#1484bd"/><text class="blanco" x="572" y="41">T_Actividad</text><text class="pk" x="570" y="70">PK</text><text x="596" y="70" style="font-size:12px">Id</text><text class="fk" x="570" y="91">FK</text><text x="596" y="91" style="font-size:12px">IdActividadGrupo</text><text class="fk" x="570" y="112">FK</text><text x="596" y="112" style="font-size:12px">IdActividadTipo</text><text class="fk" x="570" y="133"></text><text x="596" y="133" style="font-size:12px">Codigo</text><rect class="caja" x="850" y="20" width="190" height="84" rx="10"/><path d="M850 52V30a10 10 0 0 1 10-10H1030a10 10 0 0 1 10 10V52z" fill="#1484bd"/><text class="blanco" x="862" y="41">T_ActividadTipo</text><text class="pk" x="860" y="70">PK</text><text x="886" y="70" style="font-size:12px">Id</text><text class="fk" x="860" y="91"></text><text x="886" y="91" style="font-size:12px">Codigo</text><rect class="caja" x="270" y="165" width="220" height="84" rx="10"/><path d="M270 197V175a10 10 0 0 1 10-10H480a10 10 0 0 1 10 10V197z" fill="#1484bd"/><text class="blanco" x="282" y="186">T_EjercicioMecanica</text><text class="pk" x="280" y="215">PK</text><text x="306" y="215" style="font-size:12px">Id</text><text class="fk" x="280" y="236"></text><text x="306" y="236" style="font-size:12px">Codigo</text><rect class="caja" x="560" y="165" width="220" height="105" rx="10"/><path d="M560 197V175a10 10 0 0 1 10-10H770a10 10 0 0 1 10 10V197z" fill="#1484bd"/><text class="blanco" x="572" y="186">T_EjercicioTipo</text><text class="pk" x="570" y="215">PK</text><text x="596" y="215" style="font-size:12px">Id</text><text class="fk" x="570" y="236">FK</text><text x="596" y="236" style="font-size:12px">IdEjercicioMecanica</text><text class="fk" x="570" y="257"></text><text x="596" y="257" style="font-size:12px">Codigo</text><path class="linea" d="M270 87L235 87L235 66L200 66M258 87L270 81M258 87L270 93M209 72L209 60"/><path class="linea" d="M560 87L525 87L525 66L490 66M548 87L560 81M548 87L560 93M499 72L499 60"/><path class="linea" d="M780 108L815 108L815 66L850 66M792 108L780 114M792 108L780 102M841 60L841 72"/><path class="linea" d="M560 232L525 232L525 211L490 211M548 232L560 226M548 232L560 238M499 217L499 205"/>
+</svg></div><figcaption>Los catálogos que dependen de otro. Los demás son listas sueltas.</figcaption></figure>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Catálogo</th><th scope="col">Qué contiene</th><th scope="col" class="num">Filas</th></tr></thead>
+<tbody>
+<tr><td><code>T_AcordeFuncion</code></td><td>Fundamental, 3ª, 5ª y 7ª</td><td class="num">4</td></tr>
+<tr><td><code>T_AcordeTipo</code></td><td>Lo que suena a la vez en la entonación de notas</td><td class="num">9</td></tr>
+<tr><td><code>T_Actividad</code></td><td>Cada cosa concreta que se puede hacer</td><td class="num">54</td></tr>
+<tr><td><code>T_ActividadEstado</code></td><td>Terminada o abandonada</td><td class="num">2</td></tr>
+<tr><td><code>T_ActividadGrupo</code></td><td>Módulo de la ruta o tipo de ejercicio</td><td class="num">13</td></tr>
+<tr><td><code>T_ActividadTipo</code></td><td>Teoría, lección, práctica mixta, nivel…</td><td class="num">6</td></tr>
+<tr><td><code>T_EjercicioMecanica</code></td><td>Cómo se responde: elegir, ordenar, cantar…</td><td class="num">11</td></tr>
+<tr><td><code>T_EjercicioTipo</code></td><td>Qué se pide en un ejercicio</td><td class="num">71</td></tr>
+<tr><td><code>T_EscalaTipo</code></td><td>Escalas y arpegios de la Librería</td><td class="num">8</td></tr>
+<tr><td><code>T_ExperienciaConcepto</code></td><td>Por qué se ganan puntos</td><td class="num">5</td></tr>
+<tr><td><code>T_Instrumento</code></td><td>Instrumentos que se marcan en el perfil</td><td class="num">6</td></tr>
+<tr><td><code>T_Intervalo</code></td><td>Del unísono a la octava</td><td class="num">13</td></tr>
+<tr><td><code>T_Nota</code></td><td>Las 12 notas base</td><td class="num">12</td></tr>
+<tr><td><code>T_Plataforma</code></td><td>Dónde corre la app</td><td class="num">3</td></tr>
+<tr><td><code>T_RespuestaResultado</code></td><td>Correcto, casi o incorrecto</td><td class="num">3</td></tr>
+<tr><td><code>T_Seccion</code></td><td>Partes de la app: Ruta y Ejercicios</td><td class="num">2</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="diccionario">Diccionario de tablas</h2>
+<p>Toca una tabla para ver sus columnas. Ninguna admite valores vacíos (<code>NULL</code>).</p>
+<h3 class="usuario">usuario</h3>
+<details><summary>T_Perfil <small>Datos visibles de la cuenta</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>integer</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdUsuarioAuth</code></td><td>uuid</td><td>FK</td><td>Usuario dueño de la fila (auth.users.id). Columna de RLS.</td></tr>
+<tr><td><code>NombreUsuario</code></td><td>varchar(20)</td><td></td><td>Nombre de usuario único, siempre en minúsculas. Sirve para iniciar sesión. Solo lo escribe la Edge Function, que valida su formato.</td></tr>
+<tr><td><code>Nombre</code></td><td>varchar(100)</td><td></td><td>Nombre de la persona; vacío si no lo indicó.</td></tr>
+<tr><td><code>Apellidos</code></td><td>varchar(100)</td><td></td><td>Apellidos de la persona; vacío si no los indicó.</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdUsuarioAuth</code>; <code>NombreUsuario</code>. Lleva las columnas de auditoría.</div></details>
+<details><summary>T_UsuarioInstrumento <small>Instrumentos marcados</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>integer</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdUsuarioAuth</code></td><td>uuid</td><td>FK</td><td>Usuario dueño de la fila (auth.users.id). Columna de RLS.</td></tr>
+<tr><td><code>IdInstrumento</code></td><td>integer</td><td>FK</td><td>Instrumento marcado (<code>catalogo.T_Instrumento</code>).</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdUsuarioAuth</code> + <code>IdInstrumento</code>. Lleva las columnas de auditoría.</div></details>
+<details><summary>T_PoliticaVersion <small>Versiones publicadas de la política de privacidad</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>integer</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>Version</code></td><td>varchar(20)</td><td></td><td>Versión de la política, p. ej. 1.0.</td></tr>
+<tr><td><code>Enlace</code></td><td>varchar(255)</td><td></td><td>Dirección web donde se lee el texto.</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>Version</code>. Lleva las columnas de auditoría.</div></details>
+<details><summary>T_PoliticaAceptacion <small>Quién aceptó qué versión y cuándo</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>integer</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdUsuarioAuth</code></td><td>uuid</td><td>FK</td><td>Usuario dueño de la fila (auth.users.id). Columna de RLS.</td></tr>
+<tr><td><code>IdPoliticaVersion</code></td><td>integer</td><td>FK</td><td>Versión aceptada (<code>usuario.T_PoliticaVersion</code>).</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdUsuarioAuth</code> + <code>IdPoliticaVersion</code>. Lleva las columnas de auditoría.</div></details>
+<details><summary>T_AccesoIntento <small>Fallos seguidos al entrar y pausa</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>integer</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdUsuarioAuth</code></td><td>uuid</td><td>FK</td><td>Usuario al que se intentó entrar (auth.users.id).</td></tr>
+<tr><td><code>TotalFallo</code></td><td>integer</td><td></td><td>Fallos seguidos desde el último acceso correcto o la última recuperación de contraseña.</td></tr>
+<tr><td><code>FechaFinPausa</code></td><td>timestamptz</td><td></td><td>Hasta cuándo no se admiten intentos (UTC). Si ya pasó, no hay pausa.</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdUsuarioAuth</code>. Lleva las columnas de auditoría.</div></details>
+<h3 class="uso">uso</h3>
+<details><summary>T_Sesion <small>Cada tramo con la app en pantalla</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>bigint</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdUsuarioAuth</code></td><td>uuid</td><td>FK</td><td>Dueño de la fila (<code>auth.users</code>).</td></tr>
+<tr><td><code>IdentificadorLocal</code></td><td>uuid</td><td></td><td>UUID creado en el dispositivo sin internet: reenviar la fila no la duplica.</td></tr>
+<tr><td><code>IdPlataforma</code></td><td>integer</td><td>FK</td><td>Dónde corría la app (<code>catalogo.T_Plataforma</code>).</td></tr>
+<tr><td><code>VersionApp</code></td><td>varchar(20)</td><td></td><td>Versión de la app, p. ej. 1.0.0.</td></tr>
+<tr><td><code>ZonaHoraria</code></td><td>varchar(50)</td><td></td><td>Zona horaria del dispositivo, p. ej. America/Lima: convierte las fechas UTC al día y la hora del usuario.</td></tr>
+<tr><td><code>FechaInicio</code></td><td>timestamptz</td><td></td><td>Cuándo la app pasó a primer plano (UTC).</td></tr>
+<tr><td><code>FechaFin</code></td><td>timestamptz</td><td></td><td>Último momento en que se supo que seguía en primer plano (UTC). Avanza mientras la sesión sigue abierta.</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdUsuarioAuth</code> + <code>IdentificadorLocal</code>. Lleva las columnas de auditoría.</div></details>
+<details><summary>T_EscalaPracticada <small>Cada escala tocada en la Librería</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>bigint</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdUsuarioAuth</code></td><td>uuid</td><td>FK</td><td>Dueño de la fila (<code>auth.users</code>).</td></tr>
+<tr><td><code>IdentificadorLocal</code></td><td>uuid</td><td></td><td>UUID creado en el dispositivo sin internet: reenviar la fila no la duplica.</td></tr>
+<tr><td><code>IdSesion</code></td><td>bigint</td><td>FK</td><td>Sesión de uso en la que empezó (<code>uso.T_Sesion</code>): da la plataforma, la versión y la zona horaria.</td></tr>
+<tr><td><code>IdEscalaTipo</code></td><td>integer</td><td>FK</td><td>Escala o arpegio (<code>catalogo.T_EscalaTipo</code>).</td></tr>
+<tr><td><code>IdNota</code></td><td>integer</td><td>FK</td><td>Nota base (<code>catalogo.T_Nota</code>).</td></tr>
+<tr><td><code>TotalNotaTocada</code></td><td>integer</td><td></td><td>Cuántas notas sonaron.</td></tr>
+<tr><td><code>DuracionMs</code></td><td>integer</td><td></td><td>Tiempo activo con esa escala, en milisegundos.</td></tr>
+<tr><td><code>FechaInicio</code></td><td>timestamptz</td><td></td><td>Cuándo sonó la primera nota (UTC).</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdUsuarioAuth</code> + <code>IdentificadorLocal</code>. Lleva las columnas de auditoría.</div></details>
+<h3 class="progreso">progreso</h3>
+<details><summary>T_ActividadRealizada <small>Cada teoría, lección o ronda empezada</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>bigint</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdUsuarioAuth</code></td><td>uuid</td><td>FK</td><td>Dueño de la fila (<code>auth.users</code>).</td></tr>
+<tr><td><code>IdentificadorLocal</code></td><td>uuid</td><td></td><td>UUID creado en el dispositivo sin internet: reenviar la fila no la duplica.</td></tr>
+<tr><td><code>IdSesion</code></td><td>bigint</td><td>FK</td><td>Sesión de uso en la que empezó (<code>uso.T_Sesion</code>): da la plataforma, la versión y la zona horaria.</td></tr>
+<tr><td><code>IdActividad</code></td><td>integer</td><td>FK</td><td>Qué se hizo (<code>catalogo.T_Actividad</code>).</td></tr>
+<tr><td><code>IdActividadEstado</code></td><td>integer</td><td>FK</td><td>Terminada o abandonada (<code>catalogo.T_ActividadEstado</code>).</td></tr>
+<tr><td><code>EsReintento</code></td><td>boolean</td><td></td><td>TRUE si es Repasar fallos: continúa el intento anterior de la misma actividad.</td></tr>
+<tr><td><code>TotalEjercicio</code></td><td>integer</td><td></td><td>Ejercicios que tenía la tanda, se llegara o no a todos. 0 en una teoría.</td></tr>
+<tr><td><code>Semilla</code></td><td>bigint</td><td></td><td>Número del que salieron los ejercicios: con él se pueden volver a generar iguales. 0 en una teoría.</td></tr>
+<tr><td><code>DuracionMs</code></td><td>integer</td><td></td><td>Tiempo activo en milisegundos, sin contar lo que la app estuvo en segundo plano.</td></tr>
+<tr><td><code>FechaInicio</code></td><td>timestamptz</td><td></td><td>Cuándo se empezó (UTC).</td></tr>
+<tr><td><code>FechaFin</code></td><td>timestamptz</td><td></td><td>Cuándo se terminó o se abandonó (UTC).</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdUsuarioAuth</code> + <code>IdentificadorLocal</code>. Lleva las columnas de auditoría.</div></details>
+<details><summary>T_Experiencia <small>Puntos ganados y por qué</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>bigint</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdActividadRealizada</code></td><td>bigint</td><td>FK</td><td>Actividad a la que pertenece (<code>progreso.T_ActividadRealizada</code>).</td></tr>
+<tr><td><code>IdExperienciaConcepto</code></td><td>integer</td><td>FK</td><td>Por qué se ganaron (<code>catalogo.T_ExperienciaConcepto</code>).</td></tr>
+<tr><td><code>Puntos</code></td><td>integer</td><td></td><td>Puntos ganados.</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdActividadRealizada</code> + <code>IdExperienciaConcepto</code>. Lleva las columnas de auditoría.</div></details>
+<details><summary>T_Respuesta <small>Cada respuesta, reintentos incluidos</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>bigint</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdActividadRealizada</code></td><td>bigint</td><td>FK</td><td>Actividad a la que pertenece (<code>progreso.T_ActividadRealizada</code>).</td></tr>
+<tr><td><code>IdEjercicioTipo</code></td><td>integer</td><td>FK</td><td>Qué se pedía (<code>catalogo.T_EjercicioTipo</code>).</td></tr>
+<tr><td><code>Posicion</code></td><td>integer</td><td></td><td>Lugar del ejercicio en la tanda, desde 1. En un repaso, el que tenía en el intento original.</td></tr>
+<tr><td><code>NumeroIntento</code></td><td>integer</td><td></td><td>1 la primera respuesta al ejercicio; 2 en adelante, los reintentos.</td></tr>
+<tr><td><code>IdRespuestaResultado</code></td><td>integer</td><td>FK</td><td>Cómo se calificó (<code>catalogo.T_RespuestaResultado</code>).</td></tr>
+<tr><td><code>DuracionMs</code></td><td>integer</td><td></td><td>Desde que apareció el ejercicio (o se pulsó Reintentar) hasta responder, en milisegundos.</td></tr>
+<tr><td><code>TotalRepeticion</code></td><td>integer</td><td></td><td>Veces que se volvió a escuchar un sonido ya oído.</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdActividadRealizada</code> + <code>Posicion</code> + <code>NumeroIntento</code>. Sin auditoría propia: vale la de su actividad.</div></details>
+<details><summary>T_RespuestaLeccion <small>Detalle: respuesta de la ruta</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>bigint</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdRespuesta</code></td><td>bigint</td><td>FK</td><td>Respuesta que detalla (<code>progreso.T_Respuesta</code>). Una fila por respuesta.</td></tr>
+<tr><td><code>RespuestaEsperada</code></td><td>text</td><td></td><td>Respuesta correcta, con los códigos de la app separados por comas. No Aplica si hay muchas válidas o se tocaba el pulso.</td></tr>
+<tr><td><code>RespuestaDada</code></td><td>text</td><td></td><td>Lo que respondió el usuario, con el mismo formato.</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdRespuesta</code>. Sin auditoría propia: vale la de su actividad.</div></details>
+<details><summary>T_RespuestaIntervalo <small>Detalle: intervalo identificado</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>bigint</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdRespuesta</code></td><td>bigint</td><td>FK</td><td>Respuesta que detalla (<code>progreso.T_Respuesta</code>). Una fila por respuesta.</td></tr>
+<tr><td><code>IdIntervalo_Correcto</code></td><td>integer</td><td>FK</td><td>Intervalo correcto (<code>catalogo.T_Intervalo</code>).</td></tr>
+<tr><td><code>IdIntervalo_Elegido</code></td><td>integer</td><td>FK</td><td>Intervalo que eligió el usuario (<code>catalogo.T_Intervalo</code>).</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdRespuesta</code>. Sin auditoría propia: vale la de su actividad.</div></details>
+<details><summary>T_RespuestaEntonacionIntervalo <small>Detalle: intervalo cantado</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>bigint</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdRespuesta</code></td><td>bigint</td><td>FK</td><td>Respuesta que detalla (<code>progreso.T_Respuesta</code>). Una fila por respuesta.</td></tr>
+<tr><td><code>IdIntervalo</code></td><td>integer</td><td>FK</td><td>Intervalo que había que cantar (<code>catalogo.T_Intervalo</code>).</td></tr>
+<tr><td><code>DesviacionCent</code></td><td>integer</td><td></td><td>Cuánto se desvió la voz de la nota pedida, en cents: negativo más grave, positivo más agudo.</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdRespuesta</code>. Sin auditoría propia: vale la de su actividad.</div></details>
+<details><summary>T_RespuestaEntonacionAcorde <small>Detalle: nota de un acorde cantada</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Tipo</th><th scope="col">Clave</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Id</code></td><td>bigint</td><td>PK</td><td>Identificador de la fila.</td></tr>
+<tr><td><code>IdRespuesta</code></td><td>bigint</td><td>FK</td><td>Respuesta que detalla (<code>progreso.T_Respuesta</code>). Una fila por respuesta.</td></tr>
+<tr><td><code>IdAcordeTipo</code></td><td>integer</td><td>FK</td><td>Lo que sonaba (<code>catalogo.T_AcordeTipo</code>).</td></tr>
+<tr><td><code>IdAcordeFuncion</code></td><td>integer</td><td>FK</td><td>Papel de la nota pedida (<code>catalogo.T_AcordeFuncion</code>).</td></tr>
+<tr><td><code>Inversion</code></td><td>integer</td><td></td><td>0 estado fundamental, 1 primera inversión, etc.</td></tr>
+<tr><td><code>DesviacionCent</code></td><td>integer</td><td></td><td>Cuánto se desvió la voz de la nota pedida, en cents: negativo más grave, positivo más agudo.</td></tr>
+</tbody>
+</table></div><div class="nota">No se repite: <code>IdRespuesta</code>. Sin auditoría propia: vale la de su actividad.</div></details>
+<h3 class="catalogo">catalogo</h3>
+<p>Todos llevan <code>Id</code>, <code>Codigo</code>, <code>Nombre</code>, <code>Descripcion</code> y <code>Orden</code>. <code>T_Intervalo</code> añade <code>TotalSemitono</code>.</p>
+<h3>Columnas de auditoría</h3>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Columna</th><th scope="col">Qué guarda</th></tr></thead>
+<tbody>
+<tr><td><code>Estado</code></td><td>Vigente o dada de baja. Una fila se da de baja sin borrarla.</td></tr>
+<tr><td><code>UsuarioCreacion</code>, <code>UsuarioModificacion</code></td><td>Quién la creó y quién la cambió.</td></tr>
+<tr><td><code>FechaCreacion</code>, <code>FechaModificacion</code></td><td>Cuándo, en hora UTC.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="seguridad">Seguridad</h2>
+<ul>
+<li><strong>Cada persona solo ve lo suyo.</strong> Todas las tablas tienen seguridad por fila (RLS): Postgres filtra por la cuenta que pregunta, aunque la app se equivoque.</li>
+<li><strong>La app no toca las tablas.</strong> Solo puede llamar a las funciones del esquema <code>api</code>.</li>
+<li><strong>Sin sesión no se lee nada.</strong> Ninguna función admite visitantes.</li>
+<li><strong>El historial no se edita.</strong> De una sesión solo avanza su hora final; actividades, respuestas y puntos no cambian.</li>
+<li><strong>Las claves secretas</strong> están en el servidor. La que lleva la app es pública por diseño.</li>
+</ul>
+<p class="nota">Supabase avisa de que <code>T_AccesoIntento</code> no tiene políticas. Es a propósito: nadie debe poder ver ni reiniciar su contador de fallos.</p>
+
+<h2 id="borrar">Borrar una cuenta</h2>
+<p>Al borrar la fila de <code>auth.users</code>, la base borra en cadena todo lo de esa persona: perfil, progreso y uso. El correo y el nombre de usuario quedan libres, así que <strong>se puede crear otra cuenta con el mismo correo</strong>; empieza de cero.</p>
+<p class="nota">La base ya lo permite. Falta el botón en la app y su función en el servidor.</p>
+
+<h2 id="reglas">Convenciones</h2>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Elemento</th><th scope="col">Regla</th><th scope="col">Ejemplo</th></tr></thead>
+<tbody>
+<tr><td>Tabla</td><td><code>T_</code> y singular</td><td><code>T_Sesion</code></td></tr>
+<tr><td>Función</td><td><code>SP_T</code>, tabla y acción</td><td><code>SP_TSesion_Insertar</code></td></tr>
+<tr><td>Enlace</td><td><code>Id</code> y la tabla</td><td><code>IdSesion</code></td></tr>
+<tr><td>Mayúsculas</td><td>Los nombres van entre comillas en SQL</td><td><code>uso."T_Sesion"</code></td></tr>
+<tr><td>Cambios</td><td>Siempre con una migración; una aplicada no se edita</td><td><code>supabase/migrations/</code></td></tr>
+</tbody>
+</table></div>
+<p class="nota">Reglas completas en <code>.claude/rules/base-de-datos.md</code>. Consultas para sacar métricas en <code>docs/base-de-datos/consultas-metricas.sql</code>.</p>
+</main>
+<footer class="nota">Manual de Raksound. Revisado el 26 de diciembre de 2026.</footer>
+</body>
+</html>

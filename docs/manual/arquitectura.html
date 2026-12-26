@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arquitectura · Raksound</title>
+<link rel="icon" href="../../assets/images/favicon.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+<nav aria-label="Manual">
+<a class="logo" href="index.html">Raksound</a>
+<a href="index.html">Inicio</a>
+<a href="guia-de-la-app.html">La app</a>
+<a href="arquitectura.html" aria-current="page">Arquitectura</a>
+<a href="base-de-datos.html">Base de datos</a>
+<a href="api.html">API</a>
+<a href="desarrollo.html">Desarrollo</a>
+</nav>
+</header>
+<main>
+<h1>Arquitectura</h1>
+<p class="entrada">Raksound usa una <strong>arquitectura por capas, organizada por funcionalidades</strong>, con las reglas de negocio aisladas en el centro. Es una versión ligera de Clean Architecture.</p>
+<ul class="indice"><li><a href="#capas">Capas</a></li><li><a href="#carpetas">Carpetas</a></li><li><a href="#patrones">Patrones</a></li><li><a href="#datos">Recorrido de un dato</a></li><li><a href="#stack">Tecnologías</a></li><li><a href="#plataformas">Android y web</a></li><li><a href="#cumplir">Cómo se hace cumplir</a></li></ul>
+
+<h2 id="capas">Capas</h2>
+<p>La idea central: <strong>las reglas no dependen de la pantalla, del teléfono ni del servidor</strong>. Por eso se pueden probar solas y cambiar lo demás sin tocarlas.</p>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:900px;min-width:900px" viewBox="0 0 900 420" role="img" aria-label="Capas de la app y quién puede importar de quién">
+<defs><marker id="p3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+
+<rect class="caja" x="300" y="10" width="300" height="62" rx="12" style="stroke:#a560e8"/><text class="tt" x="450" y="36.5" text-anchor="middle">app/</text><text class="t2" x="450" y="55.5" text-anchor="middle">Rutas: solo muestran una pantalla</text>
+<rect class="caja" x="300" y="116" width="300" height="62" rx="12" style="stroke:#1cb0f6"/><text class="tt" x="450" y="142.5" text-anchor="middle">features/</text><text class="t2" x="450" y="161.5" text-anchor="middle">Pantallas, componentes y hooks</text>
+<rect class="caja" x="20" y="232" width="320" height="62" rx="12" style="stroke:#d9730d"/><text class="tt" x="180" y="258.5" text-anchor="middle">infrastructure/</text><text class="t2" x="180" y="277.5" text-anchor="middle">Audio, micrófono y Supabase</text>
+<rect class="caja" x="560" y="232" width="320" height="62" rx="12" style="stroke:#d9489f"/><text class="tt" x="720" y="258.5" text-anchor="middle">shared/</text><text class="t2" x="720" y="277.5" text-anchor="middle">Diseño, tema, guardado, sincronización</text>
+<rect class="caja" x="300" y="346" width="300" height="62" rx="12" style="stroke:#00a37a"/><text class="tt" x="450" y="372.5" text-anchor="middle">domain/</text><text class="t2" x="450" y="391.5" text-anchor="middle">Reglas de la música y de la app</text>
+<path class="linea" d="M450 72V114" marker-end="url(#p3)"/><path class="linea" d="M600 40H720V230" marker-end="url(#p3)"/>
+<path class="linea" d="M380 178L240 230" marker-end="url(#p3)"/><path class="linea" d="M520 178L640 230" marker-end="url(#p3)"/><path class="linea" d="M450 178V344" marker-end="url(#p3)"/>
+<path class="linea" d="M220 294L360 344" marker-end="url(#p3)"/><path class="linea" d="M680 294L540 344" marker-end="url(#p3)"/>
+<text class="t2" x="190" y="212" text-anchor="middle">solo desde hooks</text>
+</svg></div><figcaption>Cada flecha significa “puede importar de”. Nunca al revés: domain/ no conoce a nadie.</figcaption></figure>
+
+<h2 id="carpetas">Carpetas</h2>
+<pre><code>src/
+  app/              <span class="c">Rutas de Expo Router. Cada archivo muestra una pantalla</span>
+  features/         <span class="c">Una carpeta por sección</span>
+    home/  library/  exercises/  profile/  settings/  credits/
+      screens/      <span class="c">Pantallas completas</span>
+      components/   <span class="c">Piezas de esa sección</span>
+      hooks/        <span class="c">Unen la pantalla con las reglas y los motores</span>
+  domain/           <span class="c">TypeScript puro: música, lecciones, experiencia, cuenta</span>
+  infrastructure/
+    audio/          <span class="c">Piano, metrónomo, efectos y micrófono</span>
+    supabase/       <span class="c">Lo único que habla con el servidor</span>
+  shared/           <span class="c">Lo que usan varias secciones</span>
+supabase/
+  migrations/       <span class="c">Cada cambio de la base, en orden</span>
+  functions/        <span class="c">Funciones del servidor: account y sync</span>
+assets/             <span class="c">Sonidos, fuentes e imágenes</span>
+scripts/            <span class="c">Generan los sonidos a partir de los originales</span>
+docs/               <span class="c">Este manual y las decisiones de cada tema</span></code></pre>
+<div class="dos">
+<div><h3>Dentro de domain/</h3>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Carpeta</th><th scope="col">Contiene</th></tr></thead>
+<tbody>
+<tr><td>music-theory</td><td>Notas, escalas y teclado</td></tr>
+<tr><td>rhythm</td><td>Figuras, silencios y compases</td></tr>
+<tr><td>lessons</td><td>La ruta y sus ejercicios</td></tr>
+<tr><td>ear-training</td><td>Rondas de oído</td></tr>
+<tr><td>singing, pitch</td><td>Entonación y detección de la voz</td></tr>
+<tr><td>experience</td><td>Puntos y su historial</td></tr>
+<tr><td>usage</td><td>Registro de uso</td></tr>
+<tr><td>account, sync</td><td>Cuenta y sincronización</td></tr>
+<tr><td>audio</td><td>Interfaces del sonido</td></tr>
+<tr><td>random, review</td><td>Azar repetible y repaso de fallos</td></tr>
+</tbody>
+</table></div></div>
+<div><h3>Dentro de shared/</h3>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Carpeta</th><th scope="col">Contiene</th></tr></thead>
+<tbody>
+<tr><td>design-system</td><td>Botones, paneles, cabeceras</td></tr>
+<tr><td>theme</td><td>Colores, letras y espacios</td></tr>
+<tr><td>navigation</td><td>Navegar y el botón “atrás”</td></tr>
+<tr><td>storage</td><td>Guardar en el dispositivo</td></tr>
+<tr><td>account</td><td>Sesión y dueño del progreso</td></tr>
+<tr><td>sync</td><td>Subir y bajar el progreso</td></tr>
+<tr><td>experience, lesson-progress, usage</td><td>Lo que se guarda al practicar</td></tr>
+<tr><td>round, sound</td><td>Marco de una ronda y sonidos</td></tr>
+<tr><td>settings, haptics, scroll</td><td>Ajustes, vibración y desplazamiento</td></tr>
+</tbody>
+</table></div></div>
+</div>
+
+<h2 id="patrones">Patrones</h2>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Patrón</th><th scope="col">Cómo se usa aquí</th><th scope="col">Para qué</th></tr></thead>
+<tbody>
+<tr><td>Puertos y adaptadores</td><td>La interfaz vive en <code>domain/</code> y su implementación en <code>infrastructure/</code>.</td><td>Cambiar el motor de sonido o el servidor sin tocar las pantallas.</td></tr>
+<tr><td>Inyección de dependencias</td><td>El hook elige la implementación y se la pasa al resto.</td><td>Probar con un doble en lugar del servicio real.</td></tr>
+<tr><td>Funciones puras</td><td>Toda la lógica musical recibe datos y devuelve datos.</td><td>Pruebas rápidas, sin teléfono.</td></tr>
+<tr><td>Primero en el dispositivo</td><td>Se guarda en local y después se sincroniza (<em>offline-first</em>).</td><td>La app nunca espera a internet.</td></tr>
+<tr><td>Un cajón por cuenta</td><td>El progreso se guarda separado por usuario, con otro para “sin cuenta”.</td><td>No mezclar el progreso de dos personas.</td></tr>
+<tr><td>Escritura repetible</td><td>Cada registro nace con un identificador único (<em>idempotencia</em>).</td><td>Reenviar algo no lo duplica.</td></tr>
+<tr><td>Azar con semilla</td><td>Los ejercicios se generan a partir de un número guardado.</td><td>Poder repetir exactamente los mismos.</td></tr>
+<tr><td>Stores</td><td>Zustand guarda el estado que cruza pantallas.</td><td>Evitar pasar datos de componente en componente.</td></tr>
+</tbody>
+</table></div>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:900px;min-width:900px" viewBox="0 0 900 170" role="img" aria-label="Una pantalla usa una interfaz y la infraestructura la implementa">
+<defs><marker id="p4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+
+<rect class="caja" x="10" y="45" width="220" height="80" rx="12" style="stroke:#1cb0f6"/><text class="tt" x="120" y="80.5" text-anchor="middle">Pantalla y hook</text><text class="t2" x="120" y="99.5" text-anchor="middle">features/</text>
+<rect class="caja" x="330" y="45" width="240" height="80" rx="12" style="stroke:#00a37a"/><text class="tt" x="450" y="80.5" text-anchor="middle">IAudioPlayer</text><text class="t2" x="450" y="99.5" text-anchor="middle">Interfaz, en domain/</text>
+<rect class="caja" x="670" y="45" width="220" height="80" rx="12" style="stroke:#d9730d"/><text class="tt" x="780" y="80.5" text-anchor="middle">PianoSamplerPlayer</text><text class="t2" x="780" y="99.5" text-anchor="middle">infrastructure/</text>
+<path class="linea" d="M230 85H328" marker-end="url(#p4)"/><path class="linea" d="M670 85H572" marker-end="url(#p4)"/><text class="t2" x="279" y="74" text-anchor="middle">usa</text><text class="t2" x="621" y="74" text-anchor="middle">cumple</text>
+</svg></div><figcaption>Puertos y adaptadores, con el piano como ejemplo. El servicio de la cuenta y el micrófono siguen el mismo esquema.</figcaption></figure>
+
+<h2 id="datos">Recorrido de un dato</h2>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:1000px;min-width:900px" viewBox="0 0 1000 140" role="img" aria-label="Recorrido de una respuesta">
+<defs><marker id="p5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+
+<rect class="caja" x="10" y="35" width="170" height="70" rx="12" style="stroke:#a560e8"/><text class="tt" x="95" y="65.5" text-anchor="middle">Toque</text><text class="t2" x="95" y="84.5" text-anchor="middle">en pantalla</text><path class="linea" d="M180 70H208" marker-end="url(#p5)"/><rect class="caja" x="210" y="35" width="170" height="70" rx="12" style="stroke:#1cb0f6"/><text class="tt" x="295" y="65.5" text-anchor="middle">Hook</text><text class="t2" x="295" y="84.5" text-anchor="middle">de la feature</text><path class="linea" d="M380 70H408" marker-end="url(#p5)"/><rect class="caja" x="410" y="35" width="170" height="70" rx="12" style="stroke:#00a37a"/><text class="tt" x="495" y="65.5" text-anchor="middle">domain/</text><text class="t2" x="495" y="84.5" text-anchor="middle">califica</text><path class="linea" d="M580 70H608" marker-end="url(#p5)"/><rect class="caja" x="610" y="35" width="170" height="70" rx="12" style="stroke:#d9489f"/><text class="tt" x="695" y="65.5" text-anchor="middle">shared/</text><text class="t2" x="695" y="84.5" text-anchor="middle">guarda en el móvil</text><path class="linea" d="M780 70H808" marker-end="url(#p5)"/><rect class="caja" x="810" y="35" width="170" height="70" rx="12" style="stroke:#d9489f"/><text class="tt" x="895" y="65.5" text-anchor="middle">shared/sync</text><text class="t2" x="895" y="84.5" text-anchor="middle">sube si hay cuenta</text>
+</svg></div><figcaption>Qué ocurre desde que se responde un ejercicio hasta que llega a la cuenta. Los tres primeros pasos ocurren en cada respuesta; la subida, unos segundos después de terminar la actividad.</figcaption></figure>
+
+<h2 id="stack">Tecnologías</h2>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Para</th><th scope="col">Tecnología</th><th scope="col">Por qué</th></tr></thead>
+<tbody>
+<tr><td>App</td><td>React Native 0.86, React 19 y Expo 57</td><td>Un solo código para Android, iOS y web.</td></tr>
+<tr><td>Lenguaje</td><td>TypeScript 6 en modo estricto</td><td>Detecta errores antes de ejecutar.</td></tr>
+<tr><td>Navegación</td><td>Expo Router</td><td>Cada archivo de <code>app/</code> es una ruta.</td></tr>
+<tr><td>Sonido y micrófono</td><td>react-native-audio-api</td><td>Suena al instante y permite varias notas a la vez.</td></tr>
+<tr><td>Toques</td><td>react-native-gesture-handler</td><td>Pulsar varias teclas al mismo tiempo.</td></tr>
+<tr><td>Animaciones y dibujos</td><td>Reanimated y react-native-svg</td><td>Movimiento fluido y formas propias.</td></tr>
+<tr><td>Estado</td><td>Zustand</td><td>Pequeño y suficiente.</td></tr>
+<tr><td>Guardado local</td><td>MMKV; <code>localStorage</code> en web</td><td>Lee al instante: la app abre sin parpadeos.</td></tr>
+<tr><td>Servidor</td><td>Supabase: Postgres, Auth y Edge Functions</td><td>Base de datos, cuentas y funciones en su plan gratuito.</td></tr>
+<tr><td>Pruebas y calidad</td><td>Jest, Testing Library, ESLint y Prettier</td><td>Más de 1.100 pruebas automáticas.</td></tr>
+</tbody>
+</table></div>
+<p>Los componentes visuales son propios, sin librería de interfaz: siguen el estilo de Duolingo, con letra Poppins y morado de marca.</p>
+
+<h2 id="plataformas">Android y web</h2>
+<p>Las dos comparten el mismo código. Cuando una pieza no existe en el navegador, se crea a su lado un archivo <code>.web.ts</code> con la misma forma, y solo dentro de <code>infrastructure/</code> o <code>shared/</code>.</p>
+<p>El diseño cambia por <strong>ancho</strong>, no por plataforma: desde 900 px, la barra de pestañas pasa de abajo al lateral. iOS está previsto en el código, pero aún no se ha probado.</p>
+
+<h2 id="cumplir">Cómo se hace cumplir</h2>
+<ul>
+<li>ESLint da error si una capa importa de otra que no debe.</li>
+<li>Una sección nunca importa de otra: lo común pasa a <code>shared/</code> o <code>domain/</code>.</li>
+<li>Cada carpeta expone lo público en su <code>index.ts</code>, y desde fuera se importa solo de ahí.</li>
+<li>Un color, un tamaño o un espacio sale siempre del tema, nunca escrito a mano.</li>
+</ul>
+</main>
+<footer class="nota">Manual de Raksound. Revisado el 26 de diciembre de 2026.</footer>
+</body>
+</html>

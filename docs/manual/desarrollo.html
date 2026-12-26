@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desarrollo · Raksound</title>
+<link rel="icon" href="../../assets/images/favicon.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+<nav aria-label="Manual">
+<a class="logo" href="index.html">Raksound</a>
+<a href="index.html">Inicio</a>
+<a href="guia-de-la-app.html">La app</a>
+<a href="arquitectura.html">Arquitectura</a>
+<a href="base-de-datos.html">Base de datos</a>
+<a href="api.html">API</a>
+<a href="desarrollo.html" aria-current="page">Desarrollo</a>
+</nav>
+</header>
+<main>
+<h1>Desarrollo</h1>
+<p class="entrada">Lo necesario para abrir el proyecto, cambiar algo y publicarlo sin romper nada.</p>
+<ul class="indice"><li><a href="#abrir">Abrir el proyecto</a></li><li><a href="#comprobar">Comprobar</a></li><li><a href="#ramas">Ramas</a></li><li><a href="#anadir">Añadir algo nuevo</a></li><li><a href="#publicar">Publicar</a></li><li><a href="#falta">Lo que falta</a></li><li><a href="#docs">Dónde está cada regla</a></li></ul>
+
+<h2 id="abrir">Abrir el proyecto</h2>
+<pre><code>npm install
+npm run web        <span class="c"># En el navegador</span>
+npm run android    <span class="c"># Compila e instala en el teléfono o emulador</span>
+npm start          <span class="c"># Solo el servidor, si la app ya está instalada</span></code></pre>
+<p><strong>No sirve Expo Go</strong>: la app usa módulos nativos de audio y necesita su propia compilación. Hay que volver a compilar con <code>npm run android</code> si se añade una librería nativa, una fuente o un permiso.</p>
+
+<h2 id="comprobar">Comprobar antes de terminar</h2>
+<pre><code>npm run check      <span class="c"># Tipos, reglas de código, formato y pruebas</span></code></pre>
+<p>Debe pasar entero. Las pruebas viven junto al código, en carpetas <code>__tests__/</code>. Toda regla nueva de <code>domain/</code> lleva la suya.</p>
+
+<h2 id="ramas">Ramas</h2>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:900px;min-width:900px" viewBox="0 0 900 170" role="img" aria-label="Flujo de ramas">
+<defs><marker id="p12" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+
+<text class="tt" x="10" y="135">feature/…</text><path d="M110 130H880" stroke="#1cb0f6" stroke-width="4" stroke-linecap="round"/><text class="tt" x="10" y="85">develop</text><path d="M110 80H880" stroke="#a560e8" stroke-width="4" stroke-linecap="round"/><text class="tt" x="10" y="35">main</text><path d="M110 30H880" stroke="#00a37a" stroke-width="4" stroke-linecap="round"/>
+<path class="linea" d="M200 80C240 80 220 130 270 130M530 130C590 130 570 80 620 80M720 80C770 80 750 30 800 30"/>
+<circle cx="200" cy="80" r="8" style="fill:var(--tarjeta);stroke:var(--texto2);stroke-width:3"/><circle cx="330" cy="130" r="8" style="fill:var(--tarjeta);stroke:var(--texto2);stroke-width:3"/><circle cx="430" cy="130" r="8" style="fill:var(--tarjeta);stroke:var(--texto2);stroke-width:3"/><circle cx="530" cy="130" r="8" style="fill:var(--tarjeta);stroke:var(--texto2);stroke-width:3"/><circle cx="620" cy="80" r="8" style="fill:var(--tarjeta);stroke:var(--texto2);stroke-width:3"/><circle cx="720" cy="80" r="8" style="fill:var(--tarjeta);stroke:var(--texto2);stroke-width:3"/><circle cx="800" cy="30" r="8" style="fill:var(--tarjeta);stroke:var(--texto2);stroke-width:3"/>
+<text class="t2" x="200" y="62" text-anchor="middle">nace de develop</text><text class="t2" x="640" y="116" text-anchor="start">merge --no-ff</text><text class="t2" x="815" y="60" text-anchor="start">versión</text>
+</svg></div><figcaption>Cada tema tiene su rama. main solo recibe versiones listas para publicar.</figcaption></figure>
+<ul>
+<li><code>main</code>, <code>develop</code> y <code>gh-pages</code> no se borran nunca.</li>
+<li>Los mensajes de commit van en inglés, con el formato <code>tipo(ámbito): descripción</code>.</li>
+<li>El repositorio es público: ninguna clave ni dato personal.</li>
+</ul>
+
+<h2 id="anadir">Añadir algo nuevo</h2>
+<div class="rejilla">
+<div class="tarjeta"><h3>Una pantalla</h3><ol><li>Créala en <code>features/&lt;sección&gt;/screens/</code>.</li><li>Expórtala en el <code>index.ts</code> de la sección.</li><li>Añade su ruta en <code>src/app/</code>.</li></ol></div>
+<div class="tarjeta"><h3>Un módulo de la ruta</h3><ol><li>Define sus conceptos en <code>docs/roadmap/</code>.</li><li>Escribe los ejercicios en <code>domain/lessons/</code>.</li><li>Crea la teoría en <code>features/home/</code>.</li><li>Añade su actividad al catálogo con una migración.</li></ol></div>
+<div class="tarjeta"><h3>Una tabla o función</h3><ol><li>Escribe una migración en <code>supabase/migrations/</code>.</li><li>Revísala y aplícala con <code>npx supabase db push</code>.</li><li>Genera de nuevo los tipos de la API.</li></ol></div>
+<div class="tarjeta"><h3>Una acción del servidor</h3><ol><li>Añádela en el <code>handler.ts</code> de la función, con su prueba.</li><li>Publícala con <code>npx supabase functions deploy &lt;nombre&gt; --no-verify-jwt</code>.</li></ol></div>
+</div>
+<div class="aviso"><p><strong>Supabase es producción.</strong> No hay una base de pruebas: cada migración o función se revisa antes de aplicarla.</p></div>
+
+<h2 id="publicar">Publicar</h2>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Destino</th><th scope="col">Cómo</th></tr></thead>
+<tbody>
+<tr><td>Web (GitHub Pages)</td><td><code>npm run deploy:web</code>: genera el sitio y lo sube a la rama <code>gh-pages</code>.</td></tr>
+<tr><td>Android</td><td>Se genera un APK con Gradle desde <code>android/</code>, carpeta que crea <code>npx expo prebuild</code>.</td></tr>
+<tr><td>Google Play</td><td>Pendiente.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="falta">Lo que falta</h2>
+<ol>
+<li>Pulir detalles visuales de las pantallas de la cuenta.</li>
+<li>Eliminar la cuenta y cambiar de correo desde la app.</li>
+<li>Páginas web de la política de privacidad y del borrado de cuenta.</li>
+<li>Preparación para Google Play.</li>
+</ol>
+<p>Por decidir: el responsable y el correo de contacto de la política, y si se añade una tarea diaria para que el plan gratuito de Supabase no se pause.</p>
+
+<h2 id="docs">Dónde está cada regla</h2>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Tema</th><th scope="col">Archivo</th></tr></thead>
+<tbody>
+<tr><td>Comportamiento de cada sección</td><td><code>docs/features/</code></td></tr>
+<tr><td>Contenido de los módulos</td><td><code>docs/roadmap/</code></td></tr>
+<tr><td>Decisiones de la base</td><td><code>docs/base-de-datos/</code></td></tr>
+<tr><td>Créditos de sonidos y fuentes</td><td><code>docs/credits/credits.md</code></td></tr>
+<tr><td>Diseño, código, ramas y plataformas</td><td><code>.claude/rules/</code></td></tr>
+<tr><td>Resumen para el asistente</td><td><code>CLAUDE.md</code></td></tr>
+</tbody>
+</table></div>
+</main>
+<footer class="nota">Manual de Raksound. Revisado el 26 de diciembre de 2026.</footer>
+</body>
+</html>

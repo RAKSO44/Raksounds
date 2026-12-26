@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual · Raksound</title>
+<link rel="icon" href="../../assets/images/favicon.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+<nav aria-label="Manual">
+<a class="logo" href="index.html">Raksound</a>
+<a href="index.html" aria-current="page">Inicio</a>
+<a href="guia-de-la-app.html">La app</a>
+<a href="arquitectura.html">Arquitectura</a>
+<a href="base-de-datos.html">Base de datos</a>
+<a href="api.html">API</a>
+<a href="desarrollo.html">Desarrollo</a>
+</nav>
+</header>
+<main>
+<h1>Manual de Raksound</h1>
+<p class="entrada">Qué es la app, cómo está hecha y dónde está cada cosa. Cada página responde a una pregunta distinta y se puede leer por separado.</p>
+<div class="rejilla">
+<a class="tarjeta" href="guia-de-la-app.html"><h3>La app</h3><p>Para qué existe, cómo se usa y el mapa de sus pantallas. No hace falta saber programar.</p></a>
+<a class="tarjeta" href="arquitectura.html"><h3>Arquitectura</h3><p>Capas, carpetas, patrones y tecnologías.</p></a>
+<a class="tarjeta" href="base-de-datos.html"><h3>Base de datos</h3><p>Tablas, relaciones, diagramas y seguridad.</p></a>
+<a class="tarjeta" href="api.html"><h3>API</h3><p>Los endpoints del servidor y cómo viaja el progreso.</p></a>
+<a class="tarjeta" href="desarrollo.html"><h3>Desarrollo</h3><p>Comandos, ramas, pruebas y pasos para añadir algo nuevo.</p></a>
+</div>
+
+<h2>Raksound de un vistazo</h2>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:900px;min-width:900px" viewBox="0 0 900 190" role="img" aria-label="La app guarda en el dispositivo y, con cuenta, sincroniza con Supabase">
+<defs><marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+
+<rect class="caja" x="10" y="40" width="200" height="110" rx="12" style="stroke:#a560e8"/><text class="tt" x="110" y="81" text-anchor="middle">Persona</text><text class="t2" x="110" y="100" text-anchor="middle">Estudia, escucha</text><text class="t2" x="110" y="119" text-anchor="middle">y canta</text>
+<rect class="caja" x="330" y="20" width="240" height="150" rx="12" style="stroke:#a560e8"/><text class="tt" x="450" y="71.5" text-anchor="middle">App Raksound</text><text class="t2" x="450" y="90.5" text-anchor="middle">Android y web</text><text class="t2" x="450" y="109.5" text-anchor="middle">Funciona sin internet</text><text class="t2" x="450" y="128.5" text-anchor="middle">Guarda en el dispositivo</text>
+<rect class="caja" x="690" y="40" width="200" height="110" rx="12" style="stroke:#00a37a"/><text class="tt" x="790" y="81" text-anchor="middle">Supabase</text><text class="t2" x="790" y="100" text-anchor="middle">Cuentas y copia</text><text class="t2" x="790" y="119" text-anchor="middle">del progreso</text>
+<path class="linea" d="M210 95H328" marker-end="url(#p1)"/><path class="linea" d="M572 95H688" marker-end="url(#p1)" marker-start="url(#p1)"/><text class="t2" x="630" y="84" text-anchor="middle">con cuenta</text>
+</svg></div><figcaption>La cuenta es opcional. Sin ella todo queda en el dispositivo; con ella, el progreso se copia al servidor y aparece en otros teléfonos.</figcaption></figure>
+
+<h2>Estado actual</h2>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Parte</th><th scope="col">Estado</th></tr></thead>
+<tbody>
+<tr><td>Ruta de aprendizaje</td><td><span class="et listo">Listo</span> 7 de 40 módulos con teoría y ejercicios. Los demás salen como “Próximamente”.</td></tr>
+<tr><td>Librería y Ejercicios</td><td><span class="et listo">Listo</span></td></tr>
+<tr><td>Cuenta y sincronización</td><td><span class="et listo">Listo</span> Falta el recorrido completo en un teléfono Android real.</td></tr>
+<tr><td>Eliminar la cuenta y cambiar de correo</td><td><span class="et pend">Pendiente</span></td></tr>
+<tr><td>Web de la política de privacidad</td><td><span class="et pend">Pendiente</span></td></tr>
+<tr><td>Publicación en Google Play</td><td><span class="et pend">Pendiente</span></td></tr>
+</tbody>
+</table></div>
+
+<h2>Cómo mantener este manual</h2>
+<p>Se edita a mano: cada página es un archivo HTML y todas comparten <code>estilos.css</code>. Al terminar un cambio, se actualiza la página que toque y la fecha del pie.</p>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Si cambia…</th><th scope="col">Se actualiza</th></tr></thead>
+<tbody>
+<tr><td>Una pantalla o un módulo de la ruta</td><td><a href="guia-de-la-app.html">La app</a> y su captura en <code>img/</code></td></tr>
+<tr><td>Una carpeta, un patrón o una librería</td><td><a href="arquitectura.html">Arquitectura</a></td></tr>
+<tr><td>Una tabla o una relación</td><td><a href="base-de-datos.html">Base de datos</a></td></tr>
+<tr><td>Una función del servidor</td><td><a href="api.html">API</a></td></tr>
+<tr><td>Un comando o una forma de trabajar</td><td><a href="desarrollo.html">Desarrollo</a></td></tr>
+</tbody>
+</table></div>
+<p class="nota">Este manual da la visión general. Las reglas finas y el porqué de cada decisión siguen en <code>docs/features/</code>, <code>docs/base-de-datos/</code> y <code>docs/roadmap/</code>.</p>
+</main>
+<footer class="nota">Manual de Raksound. Revisado el 26 de diciembre de 2026.</footer>
+</body>
+</html>

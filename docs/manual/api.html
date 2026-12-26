@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API · Raksound</title>
+<link rel="icon" href="../../assets/images/favicon.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+<nav aria-label="Manual">
+<a class="logo" href="index.html">Raksound</a>
+<a href="index.html">Inicio</a>
+<a href="guia-de-la-app.html">La app</a>
+<a href="arquitectura.html">Arquitectura</a>
+<a href="base-de-datos.html">Base de datos</a>
+<a href="api.html" aria-current="page">API</a>
+<a href="desarrollo.html">Desarrollo</a>
+</nav>
+</header>
+<main>
+<h1>API</h1>
+<p class="entrada">Cómo habla la app con el servidor. Todo pasa por <code>src/infrastructure/supabase/</code>; el resto de la app no sabe que Supabase existe.</p>
+<ul class="indice"><li><a href="#vias">Tres vías</a></li><li><a href="#account">Función account</a></li><li><a href="#sync">Función sync</a></li><li><a href="#errores">Errores</a></li><li><a href="#correo">Códigos por correo</a></li><li><a href="#sp">Funciones de la base</a></li></ul>
+
+<h2 id="vias">Tres vías</h2>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Vía</th><th scope="col">Se usa para</th><th scope="col">Por qué</th></tr></thead>
+<tbody>
+<tr><td>Edge Function <code>account</code></td><td>Registrarse, entrar, cambiar contraseña y nombre de usuario</td><td>Decide cosas que la app no puede decidir por sí sola, como las pausas.</td></tr>
+<tr><td>Edge Function <code>sync</code></td><td>Subir y bajar el progreso</td><td>Revisa los datos antes de guardarlos.</td></tr>
+<tr><td>Funciones de la base (<code>api.SP_…</code>)</td><td>Leer y editar el perfil</td><td>Son operaciones simples sobre lo propio.</td></tr>
+</tbody>
+</table></div>
+<p>Una <strong>Edge Function</strong> es código que corre en el servidor. Las dos se llaman igual: <code>POST /functions/v1/&lt;nombre&gt;</code> con un JSON que lleva <code>action</code>. Siempre responden con estado 200 y <code>ok</code> dice si salió bien.</p>
+<pre><code>{ "ok": true, … }
+{ "ok": false, "problem": "bad-credentials" }</code></pre>
+
+<h2 id="account">Función <code>account</code></h2>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:860px;min-width:860px" viewBox="0 0 860 300" role="img" aria-label="Secuencia de inicio de sesión">
+<defs><marker id="p10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="10" y="8" width="160" height="38" rx="12" style="stroke:#a560e8"/><text class="tt" x="90" y="32" text-anchor="middle">App</text><path class="linea" style="stroke-dasharray:4 5" d="M90 46V292"/><rect class="caja" x="350" y="8" width="160" height="38" rx="12" style="stroke:#00a37a"/><text class="tt" x="430" y="32" text-anchor="middle">account</text><path class="linea" style="stroke-dasharray:4 5" d="M430 46V292"/><rect class="caja" x="690" y="8" width="160" height="38" rx="12" style="stroke:#1484bd"/><text class="tt" x="770" y="32" text-anchor="middle">Auth y base</text><path class="linea" style="stroke-dasharray:4 5" d="M770 46V292"/><path class="linea" d="M90 88H427" marker-end="url(#p10)"/><text class="t2" x="260" y="80" text-anchor="middle">sign-in: usuario y contraseña</text><path class="linea" d="M430 132H767" marker-end="url(#p10)"/><text class="t2" x="600" y="124" text-anchor="middle">¿Qué cuenta es? ¿Está en pausa?</text><path class="linea" d="M430 176H767" marker-end="url(#p10)"/><text class="t2" x="600" y="168" text-anchor="middle">Comprobar la contraseña</text><path class="linea" d="M770 220H433" marker-end="url(#p10)"/><text class="t2" x="600" y="212" text-anchor="middle">Correcta, o suma un fallo</text><path class="linea" d="M430 264H93" marker-end="url(#p10)"/><text class="t2" x="260" y="256" text-anchor="middle">Sesión, error o pausa</text>
+</svg></div><figcaption>Iniciar sesión. La respuesta es la misma si no existe la cuenta o si falla la contraseña, para no revelar quién está registrado.</figcaption></figure>
+<h3 id="register"><code>register</code> <span class="et progreso">Sin sesión</span></h3><p>Crea la cuenta sin confirmar y envía el código por correo. Exige tener 14 años o más y aceptar la política.</p><div class="dos"><div><p class="nota">La app envía</p><pre><code>{
+  "action": "register",
+  "email": "ana@ejemplo.com",
+  "username": "ana",
+  "password": "••••••",
+  "isOldEnough": true,
+  "acceptsPolicy": true
+}</code></pre></div><div><p class="nota">Recibe</p><pre><code>{ "ok": true }</code></pre></div></div><p class="nota">Problemas: <code>invalid-data</code>, <code>email-taken</code>, <code>username-taken</code>, <code>too-many-emails</code>, <code>email-not-sent</code>.</p>
+<h3 id="sign-in"><code>sign-in</code> <span class="et progreso">Sin sesión</span></h3><p>Entra con el correo o el nombre de usuario.</p><div class="dos"><div><p class="nota">La app envía</p><pre><code>{
+  "action": "sign-in",
+  "identifier": "ana",
+  "password": "••••••"
+}</code></pre></div><div><p class="nota">Recibe</p><pre><code>{
+  "ok": true,
+  "session": {
+    "accessToken": "…",
+    "refreshToken": "…"
+  }
+}</code></pre></div></div><p class="nota">Problemas: <code>bad-credentials</code>, <code>unconfirmed</code> (con <code>email</code>) y <code>paused</code> (con <code>waitSeconds</code>). Pausas por fallos seguidos: 5 = 1 min, 6 = 5 min, 7 = 15 min, 8 o más = 1 h.</p>
+<h3 id="reset-password"><code>reset-password</code> <span class="et progreso">Sin sesión</span></h3><p>Cambia la contraseña con el código recibido por correo y termina la pausa, si la había.</p><div class="dos"><div><p class="nota">La app envía</p><pre><code>{
+  "action": "reset-password",
+  "email": "ana@ejemplo.com",
+  "code": "123456",
+  "password": "••••••"
+}</code></pre></div><div><p class="nota">Recibe</p><pre><code>{ "ok": true }</code></pre></div></div><p class="nota">Problemas: <code>invalid-code</code>, <code>invalid-data</code>.</p>
+<h3 id="change-username"><code>change-username</code> <span class="et uso">Con sesión</span></h3><p>Cambia el nombre de usuario si está libre.</p><div class="dos"><div><p class="nota">La app envía</p><pre><code>{
+  "action": "change-username",
+  "username": "ana.canta"
+}</code></pre></div><div><p class="nota">Recibe</p><pre><code>{ "ok": true }</code></pre></div></div><p class="nota">Problemas: <code>username-taken</code>, <code>invalid-data</code>, <code>session-ended</code>.</p>
+
+<h2 id="sync">Función <code>sync</code></h2>
+<p>Actúa con la sesión de quien llama, sin permisos de administrador: solo alcanza sus propios datos.</p>
+<figure><div class="lienzo" tabindex="0"><svg style="max-width:960px;min-width:900px" viewBox="0 0 960 388" role="img" aria-label="Secuencia de sincronización">
+<defs><marker id="p11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="punta" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="caja" x="10" y="8" width="160" height="38" rx="12" style="stroke:#a560e8"/><text class="tt" x="90" y="32" text-anchor="middle">Dispositivo</text><path class="linea" style="stroke-dasharray:4 5" d="M90 46V380"/><rect class="caja" x="400" y="8" width="160" height="38" rx="12" style="stroke:#00a37a"/><text class="tt" x="480" y="32" text-anchor="middle">sync</text><path class="linea" style="stroke-dasharray:4 5" d="M480 46V380"/><rect class="caja" x="790" y="8" width="160" height="38" rx="12" style="stroke:#1484bd"/><text class="tt" x="870" y="32" text-anchor="middle">Base de datos</text><path class="linea" style="stroke-dasharray:4 5" d="M870 46V380"/><path class="linea" d="M90 88H477" marker-end="url(#p11)"/><text class="t2" x="285" y="80" text-anchor="middle">upload: lo pendiente</text><path class="linea" d="M480 132H867" marker-end="url(#p11)"/><text class="t2" x="675" y="124" text-anchor="middle">Guardar lo que falte</text><path class="linea" d="M480 176H93" marker-end="url(#p11)"/><text class="t2" x="285" y="168" text-anchor="middle">Lo que no se pudo guardar</text><path class="linea" d="M90 220H477" marker-end="url(#p11)"/><text class="t2" x="285" y="212" text-anchor="middle">download: páginas del historial</text><path class="linea" d="M870 264H483" marker-end="url(#p11)"/><text class="t2" x="675" y="256" text-anchor="middle">Actividades y puntos</text><path class="linea" d="M480 308H93" marker-end="url(#p11)"/><text class="t2" x="285" y="300" text-anchor="middle">Lo hecho en otros dispositivos</text><path class="linea" d="M90 352H477" marker-end="url(#p11)"/><text class="t2" x="285" y="344" text-anchor="middle">scores: aciertos de lo nuevo</text>
+</svg></div><figcaption>Una sincronización completa: primero sube y después baja.</figcaption></figure>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Cuándo</th><th scope="col">Qué hace</th></tr></thead>
+<tbody>
+<tr><td>Al entrar, al abrir la app y cada hora</td><td>Sube y baja</td></tr>
+<tr><td>2 segundos después de ganar XP, o al volver a la app</td><td>Sube</td></tr>
+<tr><td>Si falla</td><td>Reintenta a los 30 s y cada vez más espaciado, hasta 15 min</td></tr>
+<tr><td>Al cerrar sesión</td><td>Sube; si queda algo pendiente, avisa</td></tr>
+</tbody>
+</table></div>
+<h3 id="upload"><code>upload</code> <span class="et uso">Con sesión</span></h3><p>Guarda un lote. Se puede reenviar sin duplicar nada, porque cada registro lleva su identificador único. Si una actividad trae un dato no válido, se rechaza entera y vuelve en <code>rejected</code>.</p><div class="dos"><div><p class="nota">La app envía</p><pre><code>{
+  "action": "upload",
+  "device": {
+    "platform": "Android",
+    "appVersion": "1.0.0",
+    "timeZone": "America/Lima"
+  },
+  "sessions": [ … ],
+  "scales": [ … ],
+  "activities": [{
+    "id": "uuid", "sessionId": "uuid",
+    "activity": "PulsoTempoPractica",
+    "status": "Terminada",
+    "isReview": false,
+    "total": 11, "seed": 12345,
+    "durationMs": 55613,
+    "startedAt": "…", "endedAt": "…",
+    "answers": [ … ],
+    "xp": [{ "concept": "Base", "points": 5 }]
+  }]
+}</code></pre></div><div><p class="nota">Recibe</p><pre><code>{
+  "ok": true,
+  "rejected": []
+}</code></pre></div></div><p class="nota">Máximo por envío: 100 actividades, 500 sesiones y 500 escalas. La app envía como mucho 20 actividades cada vez.</p>
+<h3 id="download"><code>download</code> <span class="et uso">Con sesión</span></h3><p>Devuelve el historial en páginas de 500. La app pide la siguiente mientras <code>more</code> sea verdadero.</p><div class="dos"><div><p class="nota">La app envía</p><pre><code>{
+  "action": "download",
+  "page": 1
+}</code></pre></div><div><p class="nota">Recibe</p><pre><code>{
+  "ok": true,
+  "more": false,
+  "activities": [{
+    "id": "uuid", "serverId": 1,
+    "activity": "PulsoTempoPractica",
+    "status": "Terminada",
+    "isReview": false, "total": 11,
+    "durationMs": 55613, "endedAt": "…"
+  }],
+  "xp": [{
+    "serverId": 1,
+    "concept": "Base", "points": 5
+  }]
+}</code></pre></div></div>
+<h3 id="scores"><code>scores</code> <span class="et uso">Con sesión</span></h3><p>Cuenta los aciertos de hasta 200 actividades a partir de sus respuestas.</p><div class="dos"><div><p class="nota">La app envía</p><pre><code>{
+  "action": "scores",
+  "ids": [1]
+}</code></pre></div><div><p class="nota">Recibe</p><pre><code>{
+  "ok": true,
+  "scores": [{
+    "serverId": 1,
+    "correct": 11,
+    "close": 0,
+    "corrected": 0
+  }]
+}</code></pre></div></div>
+
+<h2 id="errores">Errores</h2>
+<div class="tabla"><table>
+<thead><tr><th scope="col"><code>problem</code></th><th scope="col">Qué significa</th></tr></thead>
+<tbody>
+<tr><td><code>offline</code></td><td>No se llegó al servidor. Lo detecta la app.</td></tr>
+<tr><td><code>invalid-data</code></td><td>Faltan datos o no tienen el formato correcto.</td></tr>
+<tr><td><code>bad-credentials</code></td><td>El usuario o la contraseña no coinciden.</td></tr>
+<tr><td><code>paused</code></td><td>Demasiados fallos: hay que esperar <code>waitSeconds</code>.</td></tr>
+<tr><td><code>unconfirmed</code></td><td>Falta escribir el código del correo.</td></tr>
+<tr><td><code>email-taken</code> <code>username-taken</code></td><td>Ya lo usa otra cuenta confirmada.</td></tr>
+<tr><td><code>invalid-code</code></td><td>Código equivocado o vencido.</td></tr>
+<tr><td><code>too-many-emails</code> <code>email-not-sent</code></td><td>No se pudo enviar el correo.</td></tr>
+<tr><td><code>session-ended</code></td><td>La sesión ya no vale: hay que volver a entrar.</td></tr>
+<tr><td><code>service</code></td><td>Fallo inesperado del servidor.</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="correo">Códigos por correo</h2>
+<p>Los gestiona Supabase Auth y la app los usa directamente, sin pasar por <code>account</code>:</p>
+<div class="tabla"><table>
+<thead><tr><th scope="col">Operación</th><th scope="col">Para qué</th></tr></thead>
+<tbody>
+<tr><td><code>verifyOtp</code></td><td>Confirmar el correo al registrarse</td></tr>
+<tr><td><code>resend</code></td><td>Pedir otro código</td></tr>
+<tr><td><code>resetPasswordForEmail</code></td><td>Pedir el código para recuperar la contraseña</td></tr>
+<tr><td><code>signOut</code></td><td>Cerrar la sesión de este dispositivo</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="sp">Funciones de la base</h2>
+<p>Hay 44 en el esquema <code>api</code>. Cada una hace una sola lectura o escritura; los nombres de sus parámetros llevan delante <code>p_</code>.</p>
+<details open><summary>Las que llama la app <small>6</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Función</th><th scope="col">Recibe</th><th scope="col">Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>SP_TInstrumento_Obtener</code></td><td>—</td><td>Instrumentos que se pueden marcar.</td></tr>
+<tr><td><code>SP_TPerfil_ActualizarNombreApellidos</code></td><td><code>Nombre</code> <code>Apellidos</code></td><td>Cambia nombre y apellidos.</td></tr>
+<tr><td><code>SP_TPerfil_Obtener</code></td><td>—</td><td>Perfil de la persona.</td></tr>
+<tr><td><code>SP_TUsuarioInstrumento_Actualizar</code></td><td><code>IdInstrumento</code></td><td>Deja vigentes solo los instrumentos de la lista.</td></tr>
+<tr><td><code>SP_TUsuarioInstrumento_Insertar</code></td><td><code>IdInstrumento</code></td><td>Añade instrumentos nuevos.</td></tr>
+<tr><td><code>SP_TUsuarioInstrumento_Obtener</code></td><td>—</td><td>Instrumentos marcados.</td></tr>
+</tbody>
+</table></div></details>
+<details><summary>Las que usa <code>sync</code> <small>15, más las de catálogos</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Función</th><th scope="col">Recibe</th><th scope="col">Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>SP_ExperienciaObtenerPaginado</code></td><td><code>NumeroPagina</code> <code>TamanoPagina</code></td><td>Puntos de la persona, por páginas.</td></tr>
+<tr><td><code>SP_RespuestaObtenerPorIdActividadRealizada</code></td><td><code>IdActividadRealizada</code></td><td>Respuestas de unas actividades.</td></tr>
+<tr><td><code>SP_TActividadRealizada_Insertar</code></td><td><code>IdentificadorLocal</code> <code>IdSesion</code> <code>IdActividad</code> <code>IdActividadEstado</code> <code>EsReintento</code> <code>TotalEjercicio</code> <code>Semilla</code> <code>DuracionMs</code> <code>FechaInicio</code> <code>FechaFin</code></td><td>Guarda actividades.</td></tr>
+<tr><td><code>SP_TActividadRealizada_ObtenerPaginado</code></td><td><code>NumeroPagina</code> <code>TamanoPagina</code></td><td>Historial de actividades, por páginas.</td></tr>
+<tr><td><code>SP_TActividadRealizada_ObtenerPorIdentificadorLocal</code></td><td><code>IdentificadorLocal</code></td><td>Busca actividades por el identificador que creó el dispositivo.</td></tr>
+<tr><td><code>SP_TEscalaPracticada_Insertar</code></td><td><code>IdentificadorLocal</code> <code>IdSesion</code> <code>IdEscalaTipo</code> <code>IdNota</code> <code>TotalNotaTocada</code> <code>DuracionMs</code> <code>FechaInicio</code></td><td>Guarda escalas practicadas.</td></tr>
+<tr><td><code>SP_TExperiencia_Insertar</code></td><td><code>IdActividadRealizada</code> <code>IdExperienciaConcepto</code> <code>Puntos</code></td><td>Guarda puntos.</td></tr>
+<tr><td><code>SP_TRespuestaEntonacionAcorde_Insertar</code></td><td><code>IdRespuesta</code> <code>IdAcordeTipo</code> <code>IdAcordeFuncion</code> <code>Inversion</code> <code>DesviacionCent</code></td><td>Detalle de notas cantadas.</td></tr>
+<tr><td><code>SP_TRespuestaEntonacionIntervalo_Insertar</code></td><td><code>IdRespuesta</code> <code>IdIntervalo</code> <code>DesviacionCent</code></td><td>Detalle de intervalos cantados.</td></tr>
+<tr><td><code>SP_TRespuestaIntervalo_Insertar</code></td><td><code>IdRespuesta</code> <code>IdIntervalo_Correcto</code> <code>IdIntervalo_Elegido</code></td><td>Detalle de intervalos identificados.</td></tr>
+<tr><td><code>SP_TRespuestaLeccion_Insertar</code></td><td><code>IdRespuesta</code> <code>RespuestaEsperada</code> <code>RespuestaDada</code></td><td>Detalle de respuestas de la ruta.</td></tr>
+<tr><td><code>SP_TRespuesta_Insertar</code></td><td><code>IdActividadRealizada</code> <code>IdEjercicioTipo</code> <code>Posicion</code> <code>NumeroIntento</code> <code>IdRespuestaResultado</code> <code>DuracionMs</code> <code>TotalRepeticion</code></td><td>Guarda respuestas.</td></tr>
+<tr><td><code>SP_TSesion_ActualizarFechaFin</code></td><td><code>IdSesion</code> <code>FechaFin</code></td><td>Avanza el final de una sesión.</td></tr>
+<tr><td><code>SP_TSesion_Insertar</code></td><td><code>IdentificadorLocal</code> <code>IdPlataforma</code> <code>VersionApp</code> <code>ZonaHoraria</code> <code>FechaInicio</code> <code>FechaFin</code></td><td>Guarda sesiones.</td></tr>
+<tr><td><code>SP_TSesion_ObtenerPorIdentificadorLocal</code></td><td><code>IdentificadorLocal</code></td><td>Busca sesiones por el identificador que creó el dispositivo.</td></tr>
+</tbody>
+</table></div></details>
+<details><summary>Las que solo puede usar <code>account</code> <small>10</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Función</th><th scope="col">Recibe</th><th scope="col">Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>SP_TAccesoIntento_ActualizarFechaFinPausa</code></td><td><code>IdUsuarioAuth</code> <code>FechaFinPausa</code></td><td>Fija hasta cuándo dura la pausa.</td></tr>
+<tr><td><code>SP_TAccesoIntento_ActualizarIncremento</code></td><td><code>IdUsuarioAuth</code></td><td>Suma un fallo y devuelve el total.</td></tr>
+<tr><td><code>SP_TAccesoIntento_ActualizarReinicio</code></td><td><code>IdUsuarioAuth</code> <code>TotalFallo</code> <code>FechaFinPausa</code></td><td>Pone el contador a cero.</td></tr>
+<tr><td><code>SP_TAccesoIntento_Insertar</code></td><td><code>IdUsuarioAuth</code> <code>TotalFallo</code> <code>FechaFinPausa</code></td><td>Crea el contador de una cuenta nueva.</td></tr>
+<tr><td><code>SP_TAccesoIntento_ObtenerPorIdUsuarioAuth</code></td><td><code>IdUsuarioAuth</code></td><td>Fallos seguidos y fin de la pausa.</td></tr>
+<tr><td><code>SP_TPerfil_ActualizarNombreUsuario</code></td><td><code>IdUsuarioAuth</code> <code>NombreUsuario</code></td><td>Cambia el nombre de usuario.</td></tr>
+<tr><td><code>SP_TPerfil_Insertar</code></td><td><code>IdUsuarioAuth</code> <code>NombreUsuario</code> <code>Nombre</code> <code>Apellidos</code></td><td>Crea el perfil de una cuenta nueva.</td></tr>
+<tr><td><code>SP_TPerfil_ObtenerPorNombreUsuario</code></td><td><code>NombreUsuario</code></td><td>Busca la cuenta de un nombre de usuario.</td></tr>
+<tr><td><code>SP_TPoliticaAceptacion_Insertar</code></td><td><code>IdUsuarioAuth</code> <code>IdPoliticaVersion</code></td><td>Registra que se aceptó una versión.</td></tr>
+<tr><td><code>SP_UsuarioAuth_ObtenerPorCorreo</code></td><td><code>Correo</code></td><td>Busca la cuenta de un correo y si está confirmada.</td></tr>
+</tbody>
+</table></div></details>
+<details><summary>Catálogos y política <small>13</small></summary><div class="tabla"><table>
+<thead><tr><th scope="col">Función</th><th scope="col">Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>SP_TAcordeFuncion_Obtener</code></td><td>Lista completa de <code>T_AcordeFuncion</code>.</td></tr>
+<tr><td><code>SP_TAcordeTipo_Obtener</code></td><td>Lista completa de <code>T_AcordeTipo</code>.</td></tr>
+<tr><td><code>SP_TActividadEstado_Obtener</code></td><td>Lista completa de <code>T_ActividadEstado</code>.</td></tr>
+<tr><td><code>SP_TActividad_Obtener</code></td><td>Lista completa de <code>T_Actividad</code>.</td></tr>
+<tr><td><code>SP_TEjercicioTipo_Obtener</code></td><td>Lista completa de <code>T_EjercicioTipo</code>.</td></tr>
+<tr><td><code>SP_TEscalaTipo_Obtener</code></td><td>Lista completa de <code>T_EscalaTipo</code>.</td></tr>
+<tr><td><code>SP_TExperienciaConcepto_Obtener</code></td><td>Lista completa de <code>T_ExperienciaConcepto</code>.</td></tr>
+<tr><td><code>SP_TIntervalo_Obtener</code></td><td>Lista completa de <code>T_Intervalo</code>.</td></tr>
+<tr><td><code>SP_TNota_Obtener</code></td><td>Lista completa de <code>T_Nota</code>.</td></tr>
+<tr><td><code>SP_TPlataforma_Obtener</code></td><td>Lista completa de <code>T_Plataforma</code>.</td></tr>
+<tr><td><code>SP_TPoliticaAceptacion_Obtener</code></td><td>Versiones de la política que aceptó.</td></tr>
+<tr><td><code>SP_TPoliticaVersion_Obtener</code></td><td>Versiones de la política; la vigente es la última.</td></tr>
+<tr><td><code>SP_TRespuestaResultado_Obtener</code></td><td>Lista completa de <code>T_RespuestaResultado</code>.</td></tr>
+</tbody>
+</table></div></details>
+</main>
+<footer class="nota">Manual de Raksound. Revisado el 26 de diciembre de 2026.</footer>
+</body>
+</html>
