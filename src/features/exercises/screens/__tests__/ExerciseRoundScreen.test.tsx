@@ -6,6 +6,7 @@ import { useSettingsStore } from '@/shared/settings';
 import { EMPTY_DATABASE, totalXp } from '@/domain/experience';
 import { useExperienceStore } from '@/shared/experience';
 import { ThemeProvider } from '@/shared/theme';
+import { storedUsage } from '@/shared/usage';
 
 import { decodeRoundSummary } from '../../summaryParams';
 import { ExerciseRoundScreen } from '../ExerciseRoundScreen';
@@ -391,5 +392,33 @@ describe('ExerciseRoundScreen — identificación de nota', () => {
     for (const note of ['E4', 'C5']) {
       expect(screen.getByText(note)).toBeOnTheScreen();
     }
+  });
+});
+
+it('guarda qué intervalo se confundió con cuál, unido a su experiencia', async () => {
+  mockParams = { mode: 'interval', level: '3', review: '1', from: '77' };
+  const user = userEvent.setup();
+  await renderScreen();
+  await user.press(screen.getByText(WRONG));
+  await user.press(screen.getByText('Confirmar'));
+  await user.press(screen.getByText('Continuar'));
+  await act(() => new Promise((resolve) => setTimeout(resolve, 1500)));
+
+  const [done] = useExperienceStore.getState().database.T_ActividadRealizada;
+  const saved = storedUsage('activity').find(({ id }) => id === done.IdentificadorLocal);
+  expect(saved).toMatchObject({
+    activity: 'IdentificacionIntervaloNivel3',
+    status: 'Terminada',
+    isReview: true,
+    total: 1,
+    seed: 77,
+    durationMs: done.DuracionMs,
+    answers: [
+      {
+        skill: 'IntervaloIdentificar',
+        result: 'Incorrecto',
+        detail: { kind: 'interval', correct: 'OctavaJusta', chosen: 'Unisono' },
+      },
+    ],
   });
 });

@@ -11,7 +11,9 @@ import {
   PracticeSetId,
   ReviewedAttempt,
 } from '@/domain/lessons';
-import { useOncePerKey, useRoundProgress, useSkipGuard } from '@/shared/round';
+import { lessonAnswerLog } from '@/domain/usage';
+import { useExerciseMeter, useOncePerKey, useRoundProgress, useSkipGuard } from '@/shared/round';
+import { ActivityLog, useActivityLog } from '@/shared/usage';
 
 import { useLessonSounds } from './useLessonSounds';
 
@@ -40,6 +42,10 @@ export interface PracticeSession {
   ending: boolean;
   /** `null` hasta terminar. */
   outcome: PracticeOutcome | null;
+  /** El registro de uso de este intento. */
+  log: ActivityLog;
+  /** Registra que sonó algo del ejercicio (ver `countReplays`). */
+  registerListen: (key: string) => void;
   setAnswer: (answer: LessonAnswer | null) => void;
   confirm: () => void;
   /** Vuelve a intentar el ejercicio fallado, las veces que haga falta. */
@@ -64,6 +70,8 @@ export function usePracticeSession(
   set: PracticeSetId | null = null,
   /** Solo los fallos de un intento anterior, con otras preguntas. */
   review: PracticeAttempt | null = null,
+  /** Ya se ve el primer ejercicio: leer el aviso de antes no es tardar en responderlo. */
+  started = true,
 ): PracticeSession {
   const exercises = useMemo(
     () =>
@@ -78,6 +86,13 @@ export function usePracticeSession(
           }),
     [moduleId, seed, set, review],
   );
+  const log = useActivityLog({
+    ref: { type: 'practice', module: moduleId, set },
+    total: exercises.length,
+    // La de ESTA tanda: un repaso trae otras preguntas.
+    seed,
+    isReview: review !== null,
+  });
   const skipGuard = useSkipGuard();
   const playEffect = useLessonSounds();
   const checkOnce = useOncePerKey();
@@ -90,6 +105,8 @@ export function usePracticeSession(
   const [failed, setFailed] = useState<readonly number[]>([]);
   const [corrected, setCorrected] = useState<readonly number[]>([]);
   const [outcome, setOutcome] = useState<PracticeOutcome | null>(null);
+
+  const { registerListen, read } = useExerciseMeter(`${started}-${index}-${attempt}`);
 
   const exercise = exercises[index] ?? null;
   const total = exercises.length;
@@ -111,12 +128,21 @@ export function usePracticeSession(
     if (!checkOnce(`${index}-${attempt}`)) return;
     const correct = isAnswerCorrect(exercise, answer);
     const { position } = exercise;
+    const { elapsedMs, replayCount } = read();
+    log.answer(
+      lessonAnswerLog(exercise, answer, {
+        position,
+        attempt: attempt + 1,
+        durationMs: elapsedMs,
+        replays: replayCount,
+      }),
+    );
     if (attempt === 0 && !correct) setFailed((previous) => [...previous, position]);
     if (attempt > 0 && correct) setCorrected((previous) => [...previous, position]);
     setIsCorrect(correct);
     setPhase('revealed');
     playEffect(correct ? 'success' : 'error');
-  }, [exercise, answer, phase, ending, index, attempt, playEffect, checkOnce]);
+  }, [exercise, answer, phase, ending, index, attempt, playEffect, checkOnce, read, log]);
 
   const clear = useCallback(() => {
     setAnswerState(null);
@@ -154,6 +180,8 @@ export function usePracticeSession(
     completed,
     ending,
     outcome,
+    log,
+    registerListen,
     setAnswer,
     confirm,
     retry,

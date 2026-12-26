@@ -4,11 +4,12 @@ import { useLocalSearchParams } from 'expo-router';
 import Animated, { Easing, FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { Recording } from '@/domain/audio';
-import { hasScopeChoice, levelByNumber, parseLevelScope } from '@/domain/ear-training';
+import { parseLevelScope } from '@/domain/ear-training';
+import { singingRoundRef } from '@/domain/experience';
 import { parseRoundReview } from '@/domain/review';
-import { chordLevelByNumber, isSingingHit, parseSingingKind } from '@/domain/singing';
+import { isSingingHit, parseSingingKind } from '@/domain/singing';
 import { BottomActionBar, MicButton, SecondaryAction } from '@/shared/design-system';
-import { recordActivity, useStopwatch } from '@/shared/experience';
+import { recordActivity } from '@/shared/experience';
 import { useScreenRouter } from '@/shared/navigation';
 import { RoundFrame } from '@/shared/round';
 import { motion, spacing, typography, useTheme } from '@/shared/theme';
@@ -54,7 +55,6 @@ export function SingingRoundScreen() {
   );
   const [seed] = useState(() => Date.now() >>> 0);
   const round = useSingingRound({ kind, levelNumber, scope, seed, review });
-  const elapsed = useStopwatch();
   const notePlayer = useNotePlayer();
   const voice = useVoicePlayback();
   const tuning = useLiveTuning(round.markCorrected);
@@ -105,31 +105,25 @@ export function SingingRoundScreen() {
 
   useEffect(() => {
     if (round.summary === null) return;
-    // Un nivel que no existe se practicó como el 1 (ver `createSingingRound`), y
-    // "solo este nivel" no significa nada donde no hay niveles anteriores.
-    const intervals = kind === 'singInterval' ? levelByNumber(levelNumber) : null;
-    const level = intervals ?? (kind === 'singNote' ? chordLevelByNumber(levelNumber) : null);
+    const { id, durationMs } = round.log.finish();
+    const ref = singingRoundRef(kind, levelNumber, scope);
     const activity = recordActivity(
-      {
-        type: 'round',
-        exercise: kind,
-        level: level?.number ?? 1,
-        scope: intervals !== null && hasScopeChoice(intervals) ? scope : 'all',
-      },
+      ref,
       {
         total: round.summary.total,
         correct: round.summary.correctCount,
         close: round.summary.closeCount,
         corrected: round.summary.correctedCount,
-        durationMs: elapsed(),
+        durationMs,
         ...(review === null ? {} : { retry: { passed: false } }),
       },
+      id,
     );
     router.replace({
       pathname: '/exercise/sing-summary',
       params: {
         kind,
-        level: String(level?.number ?? 1),
+        level: String(ref.level),
         scope,
         summary: encodeSingingSummary(round.summary),
         activity,
@@ -138,7 +132,7 @@ export function SingingRoundScreen() {
         ...(review === null ? {} : { reviewed: '1' }),
       },
     });
-  }, [round.summary, round.failed, router, kind, levelNumber, scope, elapsed, review, seed]);
+  }, [round.summary, round.failed, round.log, router, kind, levelNumber, scope, review, seed]);
 
   // Sin permiso: la primera vez el sistema ya mostró su propio diálogo al
   // tocar el micrófono. Si aun así no hay permiso (lo negó, o Android ya no
@@ -151,6 +145,7 @@ export function SingingRoundScreen() {
     if (exercise === null) return;
     notePlayer.silence();
     voice.stop();
+    round.beginRetry();
     tuning.start(exercise.targetMidi);
   };
   const canRetry =

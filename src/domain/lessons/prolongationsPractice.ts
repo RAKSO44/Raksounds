@@ -128,6 +128,7 @@ function whoPlaysIt(
   ];
   return {
     position,
+    skill: 'ProlongacionInterpretacion',
     mechanic: 'clip-choice',
     prompt: '¿Quién toca bien este compás?',
     explanation: `Era: ${listNames(written)}. Lo que se prolonga se toca una sola vez y dura entero.`,
@@ -207,6 +208,7 @@ function whichSounds(
   const played = pickOne(bars, random);
   return {
     position,
+    skill: 'ProlongacionReconocerOido',
     mechanic: 'choice',
     prompt: `¿Cuál de estos compases de ${meterLabel(meter)} suena?`,
     explanation: `Sonó: ${listNames(played)}.`,
@@ -249,6 +251,7 @@ function tieByEar(
   const { figures, answer } = pickOne(questions, random);
   return {
     position,
+    skill: 'ProlongacionLigar',
     mechanic: 'tie',
     prompt: 'Escucha y liga las notas que suenan como una sola',
     explanation: `Sonó: ${listNames(tiedFigures(figures, answer))}.`,
@@ -284,6 +287,7 @@ function whenNext(position: number, { meter, written }: Prolonged): ChoiceExerci
   const at = written.findIndex((_, index) => rhythmUnits(written.slice(0, index)) === second.start);
   return {
     position,
+    skill: 'ProlongacionEntrada',
     mechanic: 'choice',
     prompt: '¿En qué momento se toca la nota azul?',
     explanation: `Lo de antes dura ${pulsesText(first.units)}: la azul entra ${momentText(right).toLowerCase()}.`,
@@ -306,6 +310,7 @@ function howManyBeats(position: number, random: RandomSource): ChoiceExercise {
   const total = writtenUnits(dotted);
   return {
     position,
+    skill: 'ProlongacionContarPulso',
     mechanic: 'choice',
     prompt: 'Si la negra vale un pulso, ¿cuántos dura esta figura?',
     explanation: `La ${writtenName(figure)} dura ${pulsesText(writtenUnits(figure))} y el puntillo le suma la mitad: ${pulsesText(total)}.`,
@@ -347,6 +352,7 @@ function sameLength(position: number, random: RandomSource): ChoiceExercise {
   const { shown, answer, others } = pickOne(INSIDE_QUARTER, random);
   return {
     position,
+    skill: 'ProlongacionMismaDuracion',
     mechanic: 'choice',
     prompt: '¿Qué dura exactamente lo mismo que esta figura?',
     explanation: `La ${listNames(shown)} dura ${pulsesText(rhythmUnits(shown))}, lo mismo que ${listNames(answer)}.`,
@@ -368,6 +374,7 @@ function howManySounds(position: number, random: RandomSource): ChoiceExercise {
   const written = pickOne(COUNTED, random);
   return {
     position,
+    skill: 'ProlongacionContarSonido',
     mechanic: 'choice',
     prompt: '¿Cuántas veces tocas aquí?',
     explanation: 'La nota ligada no se vuelve a tocar: solo alarga a la anterior.',
@@ -418,6 +425,7 @@ function tapRhythm(
   const pattern = { meter, written, follow };
   return {
     position,
+    skill: 'ProlongacionTocarRitmo',
     mechanic: 'tap',
     prompt,
     explanation,
@@ -477,6 +485,7 @@ function sameSound(position: number, random: RandomSource): ChoiceExercise {
   const { shown, answer, others } = pickOne(SAME_SOUND, random);
   return {
     position,
+    skill: 'ProlongacionMismoSonido',
     mechanic: 'choice',
     prompt: '¿Cuál suena igual que esto?',
     explanation: `Se escriben distinto, pero suenan igual: ${listNames(answer)}.`,
@@ -502,6 +511,7 @@ function onlyWithTie(position: number, random: RandomSource): ChoiceExercise {
   const others = shuffle(ALSO_ALONE, random).slice(0, 2);
   return {
     position,
+    skill: 'ProlongacionSoloLigadura',
     mechanic: 'choice',
     prompt: '¿Cuál no se puede escribir con una sola figura, ni siquiera con puntillo?',
     explanation: `Dura ${pulsesText(rhythmUnits(answer))}: ninguna figura dura eso, ni con puntillo.`,
@@ -525,6 +535,7 @@ function dictation(
 ): FillBarExercise {
   return {
     position,
+    skill: 'RitmoDictado',
     mechanic: 'fill-bar',
     prompt: `Escucha y escribe el ritmo en este compás de ${meterLabel(meter)}`,
     explanation: `Sonó: ${listNames(written)}.`,

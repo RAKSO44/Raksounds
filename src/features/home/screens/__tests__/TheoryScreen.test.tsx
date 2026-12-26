@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, userEvent } from '@testing-library/reac
 
 import { FIGURE_DEMO_MIDI } from '@/domain/lessons';
 import { ThemeProvider } from '@/shared/theme';
+import { storedUsage } from '@/shared/usage';
 
 import { useLessonProgressStore } from '@/shared/lesson-progress';
 import { TheoryScreen } from '../TheoryScreen';
@@ -857,4 +858,15 @@ describe('TheoryScreen (Módulo 4)', () => {
     expect(metronome.play.mock.calls[0][0]).toHaveLength(12);
     expect(metronome.play.mock.calls[0][1]).toEqual({ strengths: SIX_EIGHT_STRENGTHS });
   });
+});
+
+it('salir de una teoría a medias la guarda como abandonada', async () => {
+  mockParams = { module: 'rests' };
+  const { unmount } = await renderScreen();
+  const status = () =>
+    storedUsage('activity')
+      .filter(({ activity }) => activity === 'SilenciosTeoria')
+      .at(-1);
+  await unmount();
+  expect(status()).toMatchObject({ status: 'Abandonada', total: 0, seed: 0, answers: [] });
 });

@@ -45,3 +45,6 @@ example
 
 # local commands with credentials
 /docs/commands.md
+
+# Supabase CLI (enlace local al proyecto)
+supabase/.temp/

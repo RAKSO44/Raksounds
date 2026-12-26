@@ -56,6 +56,7 @@ jest.mock('react-native-mmkv', () => {
       getString: (key) => (store.has(key) ? store.get(key) : undefined),
       set: (key, value) => store.set(key, value),
       remove: (key) => store.delete(key),
+      getAllKeys: () => [...store.keys()],
     };
   };
   return { createMMKV };

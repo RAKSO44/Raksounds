@@ -27,7 +27,8 @@ y poco lo repetido). Reglas en `src/domain/experience/rules.ts`; tablas en
 
 **Otras reglas**
 
-- Fallar nunca resta. Abandonar no da nada ni se registra.
+- Fallar nunca resta. Abandonar no da nada; se guarda solo para las métricas
+  (`docs/base-de-datos/metricas-y-uso.md`).
 - Lección o práctica sin completar (menos del 80 % resuelto, con los corregidos): 5.
   Si se completa con "Repasar fallos", llega hasta 15.
 - "Solo este nivel" (entonación) da la ronda, pero no supera el nivel.

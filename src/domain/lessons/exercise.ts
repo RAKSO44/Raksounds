@@ -14,6 +14,7 @@ import {
   writtenItem,
 } from '../rhythm';
 import { Clip } from './clip';
+import { LessonSkill } from './skill';
 
 /**
  * Ejercicios de práctica del Home. Son DATOS serializables (sin funciones):
@@ -151,6 +152,8 @@ export type Stimulus =
 interface ExerciseBase {
   /** Posición dentro de la plantilla del módulo (desde 1). */
   readonly position: number;
+  /** Qué se practica: agrupa el mismo ejercicio de varias lecciones en las métricas. */
+  readonly skill: LessonSkill;
   /** El enunciado en texto (es también lo que lee el lector de pantalla). */
   readonly prompt: string;
   /** El enunciado con figuras dibujadas en línea, si las lleva. */

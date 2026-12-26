@@ -187,6 +187,7 @@ function phrase(
 function beatsPerBar(position: number, meter: Meter): ChoiceExercise {
   return {
     position,
+    skill: 'CompasContarPulso',
     mechanic: 'choice',
     prompt: '¿Cuántos pulsos tiene cada compás?',
     explanation: `De una barra a la siguiente hay ${numberWord(meter.beats)} pulsos.`,
@@ -199,6 +200,7 @@ function beatsPerBar(position: number, meter: Meter): ChoiceExercise {
 function howManyBars(position: number, meter: Meter, bars: number): ChoiceExercise {
   return {
     position,
+    skill: 'CompasContar',
     mechanic: 'choice',
     prompt: '¿Cuántos compases hay?',
     explanation: `Hay ${numberWord(bars)}: cada barra separa un compás del siguiente.`,
@@ -221,6 +223,7 @@ function missingCount(
   const wrong = count === 1 ? [meter.beats, meter.beats + 1] : [count - 1, count + 1];
   return {
     position,
+    skill: 'CompasCuenta',
     mechanic: 'choice',
     prompt: '¿Qué número falta en la cuenta?',
     explanation:
@@ -244,6 +247,7 @@ function missingCount(
 function semiStrongBeat(position: number): ChoiceExercise {
   return {
     position,
+    skill: 'CompasSemifuerte',
     mechanic: 'choice',
     prompt: 'En 6/8, el pulso 1 es el fuerte. ¿Cuál es el semifuerte?',
     explanation: 'El 4: parte el compás por la mitad (1, 2, 3 y 4, 5, 6).',
@@ -276,6 +280,7 @@ function beatsInMeter(position: number, meter: Meter): ChoiceExercise {
   const label = meterLabel(meter);
   return {
     position,
+    skill: 'IndicadorPulso',
     mechanic: 'choice',
     prompt: `En ${label}, ¿cuántos pulsos tiene cada compás?`,
     explanation: `El número de arriba dice cuántos pulsos hay: ${numberWord(meter.beats)}.`,
@@ -289,6 +294,7 @@ function beatFigure(position: number, meter: Meter): ChoiceExercise {
   const options: readonly FigureId[] = [H, Q, E];
   return {
     position,
+    skill: 'IndicadorFigura',
     mechanic: 'choice',
     prompt: `En ${meterLabel(meter)}, ¿qué figura vale un pulso?`,
     explanation: `El número de abajo dice qué figura vale un pulso: la ${writtenName(meter.beatFigure)}.`,
@@ -311,6 +317,7 @@ function readMeter(position: number, meter: Meter, random: RandomSource): Choice
   const label = meterLabel(meter);
   return {
     position,
+    skill: 'IndicadorLeer',
     mechanic: 'choice',
     prompt: `¿Cuál es "${meterReading(meter)}"?`,
     explanation: `Se lee como una fracción: ${label} es "${meterReading(meter)}".`,
@@ -330,6 +337,7 @@ function whichMeter(
   const label = meterLabel(meter);
   return {
     position,
+    skill: 'IndicadorIdentificar',
     mechanic: 'choice',
     prompt: '¿Qué indicador de compás lleva?',
     explanation: `Cada compás dura ${contentOf(meter)}: es un ${label}.`,
@@ -351,6 +359,7 @@ function wellFilled(position: number, meter: Meter, random: RandomSource): Choic
   const { short, long } = WRONG_RHYTHMS[label];
   return {
     position,
+    skill: 'CompasBienLleno',
     mechanic: 'choice',
     prompt: `¿Cuál de estos llena justo un compás de ${label}?`,
     explanation: `En un compás de ${label} cabe lo mismo que en ${contentOf(meter)}, ni más ni menos.`,
@@ -369,6 +378,7 @@ function beatsOfFigure(position: number, meter: Meter, figure: FigureId): Choice
   const label = meterLabel(meter);
   return {
     position,
+    skill: 'CompasDuracionFigura',
     mechanic: 'choice',
     prompt: `En ${label}, ¿cuántos pulsos dura la ${writtenName(figure)}?`,
     promptParts: [`En ${label}, ¿cuántos pulsos dura `, { figure }, '?'],
@@ -401,6 +411,7 @@ function groupByEar(
 ): ChoiceExercise {
   return {
     position,
+    skill: 'CompasReconocerOido',
     mechanic: 'choice',
     prompt: 'Escucha: ¿de cuántos pulsos es cada compás?',
     explanation: `El pulso fuerte vuelve cada ${numberWord(meter.beats)}.`,
@@ -424,6 +435,7 @@ function meterByEar(
   const meter = pickOne(meters, random);
   return {
     position,
+    skill: 'CompasReconocerOido',
     mechanic: 'choice',
     prompt: 'Escucha y elige el compás',
     explanation: `El pulso fuerte vuelve cada ${numberWord(meter.beats)}: es un ${meterLabel(meter)}.`,
@@ -445,6 +457,7 @@ function whichSounds(
   const bpm = pickOne(bpms, random);
   return {
     position,
+    skill: 'CompasElegirSonido',
     mechanic: 'clip-choice',
     prompt,
     explanation: `En ese, el pulso fuerte vuelve cada ${numberWord(answer.beats)}.`,
@@ -483,6 +496,7 @@ function tapStrong(
   const where = halves ? 'en el 1 y en el 4' : 'solo en el pulso fuerte';
   return {
     position,
+    skill: 'CompasTocarPulsoFuerte',
     mechanic: 'tap',
     prompt: showSignature ? `En ${meterLabel(meter)}, toca TAP ${where}` : `Toca TAP ${where}`,
     explanation: halves
@@ -521,6 +535,7 @@ function placePulseBars(
   };
   return {
     position,
+    skill: mode === 'ear' ? 'CompasPonerBarraOido' : 'CompasPonerBarra',
     mechanic: 'place-bars',
     prompt: prompts[mode],
     explanation:
@@ -550,6 +565,7 @@ function placeFigureBars(
   const label = meterLabel(meter);
   return {
     position,
+    skill: 'CompasPonerBarra',
     mechanic: 'place-bars',
     prompt: `Pon la barra de compás en este ${label}`,
     explanation: `Cada compás de ${label} dura lo mismo que ${contentOf(meter)}.`,
@@ -576,6 +592,7 @@ function fillFreely(position: number, meter: Meter, random: RandomSource): FillB
   const label = meterLabel(meter);
   return {
     position,
+    skill: 'CompasLlenar',
     mechanic: 'fill-bar',
     prompt: `Llena este compás de ${label} como quieras`,
     explanation: `En un compás de ${label} cabe lo mismo que en ${contentOf(meter)}.`,
@@ -620,6 +637,7 @@ function fillMeter(position: number, meter: Meter, random: RandomSource): FillBa
   const palette: readonly FigureId[] = meter === THREE_FOUR ? ['whole', H, Q, E] : paletteOf(meter);
   return {
     position,
+    skill: 'CompasLlenarRegla',
     mechanic: 'fill-bar',
     prompt: `Llena un compás de ${label} ${how}`,
     explanation: `Hay varias formas. Por ejemplo: ${example.map(writtenName).join(', ')}.`,
@@ -636,6 +654,7 @@ function meterDictation(position: number, meter: Meter, random: RandomSource): F
   const figures = pickOne(rhythmsOf(meter), random);
   return {
     position,
+    skill: 'RitmoDictado',
     mechanic: 'fill-bar',
     prompt: `Escucha y escribe el ritmo en este compás de ${meterLabel(meter)}`,
     explanation: `Sonó: ${figures.map(writtenName).join(', ')}.`,

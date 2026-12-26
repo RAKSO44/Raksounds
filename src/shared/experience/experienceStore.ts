@@ -32,12 +32,21 @@ export const useExperienceStore = create<ExperienceState>()(
   }),
 );
 
-/** Registra una actividad terminada y devuelve su identificador, para mostrar lo que dio. */
-export function recordActivity(ref: ActivityRef, result: ActivityResult): string {
-  const localId = createLocalId(Math.random);
-  useExperienceStore.setState(({ database }) => ({
-    database: recordInDatabase(database, ref, result, { localId, now: new Date() }),
-  }));
+/**
+ * Registra una actividad terminada y devuelve su identificador, para mostrar lo
+ * que dio. `localId` es el de su registro de uso: así se unen al subirlos.
+ */
+export function recordActivity(
+  ref: ActivityRef,
+  result: ActivityResult,
+  localId = createLocalId(Math.random),
+): string {
+  useExperienceStore.setState(({ database }) =>
+    // Un efecto que corriera dos veces no debe pagarla dos veces.
+    database.T_ActividadRealizada.some((row) => row.IdentificadorLocal === localId)
+      ? {}
+      : { database: recordInDatabase(database, ref, result, { localId, now: new Date() }) },
+  );
   return localId;
 }
 

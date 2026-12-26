@@ -30,21 +30,19 @@ T_Seccion ──< T_ActividadGrupo ──< T_Actividad ──< T_ActividadRealiz
 
 ## Al pasar a Supabase
 
-- `T_ActividadRealizada` gana `IdUsuarioAuth` (RLS), y su UNIQUE pasa a ser
-  `IdUsuarioAuth` + `IdentificadorLocal`: reenviar una fila no la duplica.
+El modelo del servidor está en `metricas-y-uso.md`. Cambia respecto al local:
+
+- Los totales (`TotalAcierto`, `TotalCasi`, `TotalCorregido`) no se guardan: se
+  calculan de `T_Respuesta`. `FechaLocal` tampoco: sale de la zona horaria de la sesión.
 - Los Id locales no se suben: las FK se resuelven por `Codigo` y por
-  `IdentificadorLocal`. `UsuarioCreacion` deja de ser `Local`.
-- Tipos: transacciones `BIGINT`, catálogos `INTEGER`, `FechaLocal` `DATE`, demás
-  fechas `TIMESTAMPTZ`, `IdentificadorLocal` `UUID`.
-- El panel de estudiantes necesita una política de lectura propia para el
-  docente: con la RLS normal cada quien solo ve lo suyo.
-- Si los puntos llegan a competir (ligas), los calcula una Edge Function: el
-  teléfono podría mentir.
+  `IdentificadorLocal`.
+- Una lección o un nivel nuevo necesita su migración de catálogo. Lo exige
+  `catalogMigrations.test.ts`.
 
 ## Límites conocidos
 
-- No se guarda QUÉ se falló (qué intervalo, qué figura), solo cuántos.
+- Aquí solo está lo que da XP. Qué se falló, los abandonos y el uso van aparte
+  (`metricas-y-uso.md`).
 - MMKV reescribe todo el historial en cada actividad: sirve como etapa previa,
   no para años de uso.
-- `DuracionMs` cuenta el tiempo con la pantalla abierta, pausas incluidas.
 - La teoría de Patrones rítmicos 1 y 2 (Módulos 17 y 18) ya está en el catálogo aunque aún no exista.

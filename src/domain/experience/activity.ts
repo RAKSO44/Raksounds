@@ -1,6 +1,6 @@
-import { ExerciseKind, LevelScope } from '../ear-training';
+import { ExerciseKind, hasScopeChoice, levelByNumber, LevelScope } from '../ear-training';
 import { ModuleId, PracticeSetId } from '../lessons';
-import { SingingKind } from '../singing';
+import { chordLevelByNumber, SingingKind } from '../singing';
 
 /** Los cuatro tipos de ejercicio de la sección Ejercicios. */
 export type RoundKind = ExerciseKind | SingingKind;
@@ -16,6 +16,22 @@ export type ActivityRef =
       readonly level: number;
       readonly scope: LevelScope;
     };
+
+/**
+ * La ronda de canto que se practica de verdad: un nivel que no existe cae en el
+ * 1 (ver `createSingingRound`), y "solo este nivel" no significa nada donde no
+ * hay niveles anteriores.
+ */
+export function singingRoundRef(exercise: SingingKind, levelNumber: number, scope: LevelScope) {
+  const intervals = exercise === 'singInterval' ? levelByNumber(levelNumber) : null;
+  const level = intervals ?? (exercise === 'singNote' ? chordLevelByNumber(levelNumber) : null);
+  return {
+    type: 'round',
+    exercise,
+    level: level?.number ?? 1,
+    scope: intervals !== null && hasScopeChoice(intervals) ? scope : 'all',
+  } as const satisfies ActivityRef;
+}
 
 /** Los conceptos por los que se ganan puntos (`T_ExperienciaConcepto.Codigo`). */
 export type XpConcept = 'Base' | 'PrimeraVez' | 'Precision' | 'Correccion' | 'Repaso';

@@ -113,6 +113,7 @@ function nameTheFigure(
   }));
   return {
     position,
+    skill: 'FiguraNombrar',
     mechanic: 'choice',
     prompt: '¿Cómo se llama esta figura?',
     explanation: `Es la ${writtenName(figure)}: ${LOOKS[figure]}.`,
@@ -131,6 +132,7 @@ function findTheFigure(
 ): ChoiceExercise {
   return {
     position,
+    skill: 'FiguraEncontrar',
     mechanic: 'choice',
     prompt: `¿Cuál de estas es la ${writtenName(figure)}?`,
     explanation: `La ${writtenName(figure)} tiene ${LOOKS[figure]}.`,
@@ -172,6 +174,7 @@ function longerByLook(
   const asksLonger = random() < 0.5;
   return {
     position,
+    skill: 'FiguraCompararDuracion',
     mechanic: 'choice',
     prompt: asksLonger ? '¿Cuál dura más?' : '¿Cuál dura menos?',
     explanation: whyLonger(longer, shorter),
@@ -198,6 +201,7 @@ function halfOfFigure(
     .slice(0, 2);
   return {
     position,
+    skill: 'FiguraMitad',
     mechanic: 'choice',
     prompt: `¿Qué figura dura la mitad de la ${writtenName(figure)}?`,
     promptParts: ['¿Qué figura dura la mitad de ', { figure }, '?'],
@@ -218,6 +222,7 @@ function orderByDuration(
   const answer = descending ? byDuration(figures) : byDuration(figures).reverse();
   return {
     position,
+    skill: 'FiguraOrdenarDuracion',
     mechanic: 'sequence',
     prompt: descending
       ? 'Ordena de la que más dura a la que menos'
@@ -249,6 +254,7 @@ function relativeValue(
   }));
   return {
     position,
+    skill: 'FiguraValorRelativo',
     mechanic: 'choice',
     prompt: `Si la redonda vale 1 unidad, ¿cuánto vale la ${writtenName(figure)}?`,
     promptParts: ['Si ', { figure: 'whole' }, ' vale 1 unidad, ¿cuánto vale ', { figure }, '?'],
@@ -286,6 +292,7 @@ function equivalence(position: number, [long, short]: FigurePair): ChoiceExercis
   const row = (n: number) => Array.from({ length: n }, () => short);
   return {
     position,
+    skill: 'FiguraEquivalencia',
     mechanic: 'choice',
     prompt: '¿Qué opción tiene la misma duración que esta figura?',
     explanation: `Una ${writtenName(long)} vale lo mismo que ${count} ${pluralOf(short)}.`,
@@ -323,6 +330,7 @@ function fillFreely(position: number, palette: readonly FigureId[]): FillBarExer
   const example = greedyFill(PLAYGROUND_BAR_UNITS, palette);
   return {
     position,
+    skill: 'FiguraLlenarBarra',
     mechanic: 'fill-bar',
     prompt: palette.length === 1 ? 'Llena la barra' : 'Llena la barra como quieras',
     explanation: `Las figuras deben sumar una redonda, sin pasarse. Por ejemplo, ${describeFigures(example)}.`,
@@ -390,6 +398,7 @@ function fillWithRule(
   }
   return {
     position,
+    skill: 'FiguraLlenarBarraRegla',
     mechanic: 'fill-bar',
     prompt,
     explanation: `Hay varias formas de hacerlo. Por ejemplo, con ${describeFigures(example)}.`,
@@ -420,6 +429,7 @@ function beamedFigures(
   const bars = figure === 'eighth' ? 'una barra' : 'dos barras';
   return {
     position,
+    skill: 'FiguraUnida',
     mechanic: 'choice',
     prompt: '¿Qué figuras son estas?',
     explanation: `Son ${count} ${pluralOf(figure)}: unidas con ${bars} se escriben distinto, pero duran lo mismo.`,
@@ -455,6 +465,7 @@ function againstReference(
   const options = shuffle([hidden, ...shuffle(left, random).slice(0, 2)], random);
   return {
     position,
+    skill: 'FiguraReferenciaOido',
     mechanic: 'choice',
     prompt: 'La primera nota es una negra. ¿Qué figura es la segunda?',
     explanation: AGAINST_QUARTER[hidden],
@@ -529,6 +540,7 @@ function patternByEar(
   const answer = pickOne(patterns, random);
   return {
     position,
+    skill: 'RitmoReconocerOido',
     mechanic: 'choice',
     prompt: 'Escucha y elige cómo se escribe',
     explanation: `Sonó: ${answer.map(writtenName).join(', ')}.`,
@@ -570,6 +582,7 @@ function dictation(
 ): FillBarExercise {
   return {
     position,
+    skill: 'RitmoDictado',
     mechanic: 'fill-bar',
     prompt: 'Escucha y escribe el ritmo en la barra',
     explanation: `Sonó: ${figures.map(writtenName).join(', ')}.`,
