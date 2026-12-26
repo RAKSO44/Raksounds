@@ -104,5 +104,6 @@ reescribe los demás. Se unen a su fila de experiencia por el mismo UUID.
 
 1. Exponer el esquema `api` (Dashboard → Data API → Exposed schemas). Las migraciones
    se aplicaron el 2026-12-25 con `npx supabase db push --remote`.
-2. Edge Function de sincronización, login y borrado de cuenta.
+2. Edge Function de sincronización, login y borrado de cuenta. Las tablas de la cuenta
+   ya existen (`cuenta.md`).
 3. Política de privacidad: ahora se guarda el uso.

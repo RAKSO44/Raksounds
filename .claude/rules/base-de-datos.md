@@ -217,4 +217,4 @@ salvo justificación escrita (las lecturas van por función) · transacciones la
 - La app funciona siempre sin internet: guarda en el dispositivo y sube después.
 - Excepciones aprobadas el 2026-12-25 para las tablas de métricas (auditoría, dueño en
   los detalles, `CASCADE`, índices): `docs/base-de-datos/metricas-y-uso.md`. No se
-  extienden a otras tablas sin decirlo.
+  extienden a otras tablas sin decirlo. Las de la cuenta: `docs/base-de-datos/cuenta.md`.
