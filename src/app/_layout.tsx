@@ -45,6 +45,12 @@ function ThemedApp() {
             con la flecha de la cabecera. */}
         <Stack.Screen name="settings" />
         <Stack.Screen name="credits" />
+        {/* La cuenta, desde Perfil. */}
+        <Stack.Screen name="account/sign-in" />
+        <Stack.Screen name="account/sign-up" />
+        <Stack.Screen name="account/confirm" />
+        <Stack.Screen name="account/recover" />
+        <Stack.Screen name="account/edit" />
         {/* La lista de etapas, desde la tarjeta de etapa del Home. */}
         <Stack.Screen name="stages" />
         {/* La elección de nivel y la ronda también viven fuera de las tabs:

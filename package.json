@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
+    "@supabase/supabase-js": "^2.121.0",
     "expo": "~57.0.33",
     "expo-constants": "~57.0.24",
     "expo-dev-client": "~57.0.21",
@@ -52,7 +53,7 @@
     "deploy:web": "cross-env EXPO_PUBLIC_GH_PAGES_BUILD=1 expo export -p web && gh-pages --nojekyll -d dist",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "check": "tsc --noEmit && eslint src --max-warnings 0 && prettier --check src scripts \"*.{js,ts}\" && jest",
+    "check": "tsc --noEmit && eslint src --max-warnings 0 && prettier --check src scripts supabase/functions \"*.{js,ts}\" && jest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "jest",

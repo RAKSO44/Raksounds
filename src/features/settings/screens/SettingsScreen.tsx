@@ -5,7 +5,7 @@ import { useSettingsStore } from '@/shared/settings';
 import { useScreenRouter } from '@/shared/navigation';
 import { spacing, useTheme } from '@/shared/theme';
 
-import { SettingToggle, ThemeModeSelector } from '../components';
+import { AccountSection, SettingToggle, ThemeModeSelector } from '../components';
 
 export function SettingsScreen() {
   const { colors } = useTheme();
@@ -63,6 +63,8 @@ export function SettingsScreen() {
         <SectionCard icon="palette" title="Apariencia">
           <ThemeModeSelector selected={themeMode} onSelect={setThemeMode} />
         </SectionCard>
+
+        <AccountSection />
 
         <SectionCard icon="information" title="Acerca de">
           <PushButton

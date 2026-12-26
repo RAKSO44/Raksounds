@@ -13,13 +13,14 @@ import {
   useTheme,
 } from '@/shared/theme';
 
-import { AppIcon, BookIcon, HeadphonesIcon, MapIcon } from './icons/AppIcons';
+import { AppIcon, BookIcon, HeadphonesIcon, MapIcon, ProfileIcon } from './icons/AppIcons';
 
-/** Ícono propio de cada pestaña. Perfil tendrá el suyo cuando exista. */
+/** Ícono propio de cada pestaña. */
 const TAB_ICONS: Record<string, AppIcon | undefined> = {
   index: MapIcon,
   library: BookIcon,
   exercises: HeadphonesIcon,
+  profile: ProfileIcon,
 };
 
 /**

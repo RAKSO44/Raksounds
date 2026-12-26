@@ -141,3 +141,29 @@ export function CompassIcon({ size = controls.appIconSize }: AppIconProps) {
     </Svg>
   );
 }
+
+/** El perfil: una persona. */
+export function ProfileIcon({ size = controls.appIconSize }: AppIconProps) {
+  const { colors } = useTheme();
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${VIEW} ${VIEW}`}>
+      <Path d="M5 36 V34 A15 12 0 0 1 35 34 V36 Z" fill={colors.accentShadow} />
+      <Path
+        d="M5 33 A15 11 0 0 1 35 33 Z"
+        fill={colors.accent}
+        stroke={colors.accent}
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <Circle cx={20} cy={13} r={9.5} fill={colors.accentShadow} />
+      <Circle cx={20} cy={11.5} r={9.5} fill={colors.accent} />
+      <Path
+        d="M16 13 A4.5 4.5 0 0 0 24 13"
+        stroke={colors.textOnBrand}
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        fill="none"
+      />
+    </Svg>
+  );
+}

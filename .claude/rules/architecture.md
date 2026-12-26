@@ -26,8 +26,6 @@ Reglas concretas:
   `features/*/screens/` y la devuelven. Cero lógica, cero estilos ahí.
 - Una feature no importa de otra feature. Lo compartido entre features vive en
   `shared/` (UI) o `domain/` (lógica).
-- `profile/` es un placeholder: no implementar lógica ahí hasta que el
-  alcance del MVP lo indique.
 - Toda feature tiene la misma forma: `screens/` (lo que importa `app/`),
   `components/`, `hooks/` si los hay, y un `index.ts` que exporta sus
   pantallas. `app/` importa SIEMPRE del barrel (`@/features/settings`), nunca
@@ -58,6 +56,7 @@ Piezas comunes que hay que usar antes de escribir otra:
 | Cargar un motor, voces pulsadas, efectos | `shared/sound` |
 | Medidas y gesto de un teclado de piano | `shared/design-system/pianoKeyboard.ts` |
 | Guardar en el dispositivo | `shared/storage` |
+| La sesión y el perfil guardados | `shared/account` |
 | Registrar el uso (toda actividad o ejercicio nuevo) y medir tiempo | `shared/usage` |
 | Opciones y ritmos de una práctica | `domain/lessons/practiceParts.ts` |
 

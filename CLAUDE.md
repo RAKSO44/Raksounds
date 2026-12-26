@@ -11,18 +11,17 @@ llegar a lo complejo.
 
 ## Alcance ACTUAL (MVP) — léelo con atención
 
-Hay cuatro secciones construidas: **Home** ("Ruta de aprendizaje",
+Hay cinco secciones construidas: **Home** ("Ruta de aprendizaje",
 con lección en los Módulos 1 a 6 y 16 (6/8)), **Librería**, **Ejercicios**
-(auditivos y de entonación) y **Configuración** (ya no es pestaña: se abre
-desde el engranaje de la cabecera de Librería, ruta `/settings`).
+(auditivos y de entonación), **Perfil** (la cuenta, última pestaña) y
+**Configuración** (no es pestaña: se abre desde el engranaje, ruta `/settings`).
 NO implementes todavía:
 
-- Autenticación ni sincronización con Supabase (la base ya está creada; ver abajo)
 - Contenido de los módulos del Home más allá de lo ya construido: se trabajan de uno en uno y
   solo cuando el usuario lo pida (`.claude/rules/roadmap.md`). En la ruta ya
   aparecen los demás Módulos hasta el 40 (Etapas 0 a 7) como "Próximamente" (neutros; su tarjeta se abre y el aviso sale al pulsar Teoría o Ejercicios), solo con su
   título y temario
-- La sección "Perfil" (logros, diamantes, desbloqueables)
+- Estadísticas, logros, diamantes o desbloqueables en Perfil
 - Rachas, logros, ligas y pantallas de historial. La experiencia (XP) y cada
   actividad terminada SÍ se guardan, en el dispositivo (MMKV), igual que el
   progreso de los módulos del Home. También el uso (sesiones, respuestas,
@@ -30,9 +29,9 @@ NO implementes todavía:
 - Grabación de la voz a archivo (la última toma se guarda solo en MEMORIA,
   para volver a oírla al corregir, y se descarta al continuar)
 
-Perfil existe como **placeholder** ("Próximamente"), solo para que la
-arquitectura ya lo contemple. Desde el 2026-12-09 su pestaña está **oculta**
-(`href: null` en `app/(tabs)/_layout.tsx`) a pedido del usuario.
+**En desarrollo** (rama `feature/login`): cuenta con correo y contraseña, Perfil y
+sincronización. Se avanza por pasos, cada uno con el visto bueno del usuario; las reglas
+están en `docs/features/account.md` y `docs/base-de-datos/cuenta.md`.
 
 ## Qué hace cada sección (especificación en `docs/features/`)
 
@@ -48,6 +47,7 @@ tocarla y actualízalo cuando se tome una decisión nueva:
   (`docs/base-de-datos/experiencia.md`).
 - **Librería** (`docs/features/library.md`): escalas y arpegios desde
   cualquiera de las 12 notas; cada nota es un botón que suena con piano real.
+- **Perfil** (`docs/features/account.md`): la cuenta, siempre opcional.
 - **Ejercicios** (`docs/features/exercises.md`): rondas auditivas (intervalo y
   nota, 6 niveles) y de entonación (se canta y el micrófono califica sin
   importar la octava).
@@ -61,12 +61,12 @@ escalas) y debe ser 100% testeable con Jest sin emulador ni dispositivo.
 ```
 src/
   domain/          # TS puro: music-theory, ear-training, pitch, singing, lessons,
-                   #   experience (XP y sus tablas),
+                   #   experience (XP y sus tablas), account (reglas de la cuenta),
                    #   audio (solo interfaces)
-  infrastructure/  # implementaciones nativas (audio, micrófono; .web.ts donde hace falta)
-  features/        # home, library, exercises, settings, credits, profile (placeholder)
+  infrastructure/  # audio, micrófono y supabase (.web.ts donde hace falta)
+  features/        # home, library, exercises, settings, credits, profile (la cuenta)
                    #   cada una: screens/ + components/ + hooks/ + index.ts
-  shared/          # design-system, theme, navigation, haptics, settings, usage
+  shared/          # design-system, theme, navigation, haptics, settings, usage, account
   app/             # rutas de Expo Router: wrappers finos que devuelven una screen
 ```
 
@@ -93,6 +93,7 @@ está mal — detente y avísame en vez de continuar.
   de React Native solo concede el toque a un componente a la vez, así que con
   `Pressable` era imposible pulsar varias notas a la vez
 - Zustand para estado global (liviano, suficiente para el alcance actual; instalar cuando se use)
+- **@supabase/supabase-js** para la cuenta, solo dentro de `infrastructure/supabase/`
 - **react-native-svg** para dibujos con formas o degradados (el metrónomo).
   `skewX` en vistas NO funciona en Android: no dibujar formas inclinadas así
 - **Sin framework de estilos** (ni NativeWind ni similares): componentes 100% propios con
@@ -108,12 +109,13 @@ está mal — detente y avísame en vez de continuar.
   `.claude/rules/design-system.md`
 - Jest + React Native Testing Library (v14: `render` es **async**, siempre `await render(...)`)
 
-## Base de datos (Supabase) — creada, la app aún no se conecta
+## Base de datos (Supabase)
 
 Las tablas de progreso, métricas y uso están aplicadas desde el 2026-12-25
-(`docs/base-de-datos/metricas-y-uso.md`). La app lo registra todo en el dispositivo y
-**debe funcionar siempre sin internet**; faltan la Edge Function, el login y la
-sincronización. **Antes de crear o cambiar cualquier objeto** se usa la skill
+(`docs/base-de-datos/metricas-y-uso.md`). Las de la
+cuenta, también (`docs/base-de-datos/cuenta.md`). La app lo registra todo en el dispositivo y
+**debe funcionar siempre sin internet**; el progreso todavía no se
+sincroniza. La Edge Function `account` está en `supabase/functions/`. **Antes de crear o cambiar cualquier objeto** se usa la skill
 `crear-sql-supabase` y se siguen las convenciones de `.claude/rules/base-de-datos.md`
 (PascalCase entre comillas, datos en esquemas privados, la app solo llama funciones
 del esquema `api`, RLS en toda tabla, migraciones versionadas en

@@ -41,6 +41,8 @@ suelto en un feature).
   En un aviso, el botón principal va en celeste (`secondary`), también cuando
   solo cierra (`dismissTone`, el "Entendido" de la brújula); neutro solo el que
   descarta algo ("Ahora no").
+- **`TextField`** y **`CheckRow`** — campo de texto (nombre siempre visible, ayuda o
+  error debajo, ojo para la contraseña) y casilla. Todo formulario va con ellos.
 - **`ConfirmDialog`** — diálogo modal para una acción que se pierde si se hace
   sin querer (abandonar una ronda). Dos `PushButton`: el destructivo en rojo
   (`solid`) y el de quedarse como `selectable` neutro. Sin `cancelLabel` es un
@@ -50,7 +52,7 @@ aún no existen).
   `onBack` muestra una flecha de volver a la izquierda del título; con `action`,
   un ícono a la derecha (el engranaje de Configuración en Librería).
 - **`AppIcons`** (`MapIcon`, `BookIcon`, `HeadphonesIcon`, `GearIcon`,
-  `CompassIcon`: la guía hacia la ruta, nunca un "?") y
+  `ProfileIcon`, `CompassIcon`: la guía hacia la ruta, nunca un "?") y
   **`XpMedal`** — íconos PROPIOS en SVG para pestañas, cabeceras, Configuración
   y experiencia. Formas llenas y redondas, dos tonos del mismo color y un solo
   detalle; minimalistas con carácter, ni infantiles ni recargados. Los símbolos
@@ -65,7 +67,7 @@ aún no existen).
   por cifra.
 - **`DuolingoTabBar`** — barra inferior solo con íconos (sin texto), siempre a
   color; la elegida lleva un recuadro suave. Vibra al TOCAR, no al soltar, igual
-  que el engranaje. Orden: Home, Ejercicios, Librería y Perfil (oculta).
+  que el engranaje. Orden: Home, Ejercicios, Librería y Perfil.
   Configuración NO es pestaña.
 - **`MicButton`** — el micrófono de los ejercicios de hablar de Duolingo, en el
   azul secundario: cuadrado con ícono en reposo → se ENSANCHA (cambio de

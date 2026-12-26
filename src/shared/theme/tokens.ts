@@ -93,6 +93,8 @@ export const controls = {
   gaugeTickWidth: 2,
   /** Íconos propios en la barra de pestañas y en las cabeceras. */
   appIconSize: 34,
+  /** El ícono de Perfil, grande, en su pantalla. */
+  profileIconSize: 96,
   /** Tope del total y del "+N" de experiencia de la cabecera: nunca se parten en dos líneas. */
   xpTextMaxWidth: 120,
   /** Recuadro de la pestaña elegida. */
@@ -460,6 +462,8 @@ export const typography = {
   heroValue: { fontSize: 52, fontFamily: fonts.extrabold },
   /** Texto corrido de la teoría: legible, con aire entre líneas. */
   body: { fontSize: 17, lineHeight: 26, fontFamily: fonts.medium },
+  /** Lo que se escribe en un campo: sin `lineHeight`, que descentra el texto en Android. */
+  input: { fontSize: 17, fontFamily: fonts.medium },
   caption: { fontSize: 12, fontFamily: fonts.semibold },
   /** Frase de un globo de definición: corta y un poco más grande que el texto chico. */
   tooltip: { fontSize: 16, lineHeight: 22, fontFamily: fonts.semibold },

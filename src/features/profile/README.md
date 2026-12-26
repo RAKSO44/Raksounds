@@ -1,6 +1,6 @@
 # features/profile/
 
-**Placeholder — NO implementar todavía.**
+La pestaña Perfil y la cuenta: registro, entrada, recuperación y edición. Reglas en
+`docs/features/account.md`. Todavía sin estadísticas ni logros.
 
-Futuro: logros, diamantes, desbloqueables. Existe solo para que la navegación
-y la arquitectura ya lo contemplen.
+`hooks/useAccount.ts` es el único punto que conoce el servicio real.

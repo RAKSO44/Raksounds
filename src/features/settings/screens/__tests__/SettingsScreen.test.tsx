@@ -1,7 +1,8 @@
 import { ReactNode } from 'react';
-import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useAccountStore } from '@/shared/account';
 import { useSettingsStore } from '@/shared/settings';
 import { ThemeProvider } from '@/shared/theme';
 
@@ -10,6 +11,10 @@ import { SettingsScreen } from '../SettingsScreen';
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
   useNavigation: () => ({ isFocused: () => true }),
+}));
+
+jest.mock('@/infrastructure/supabase/accountService', () => ({
+  accountService: { signOut: jest.fn().mockRejectedValue(new Error('sin red')) },
 }));
 
 function Providers({ children }: { children: ReactNode }) {
@@ -88,5 +93,29 @@ describe('SettingsScreen', () => {
     await user.press(screen.getByText('Oscuro'));
 
     expect(useSettingsStore.getState().themeMode).toBe('dark');
+  });
+
+  it('la cuenta solo aparece con sesión, y se cierra aunque falle el servidor', async () => {
+    const user = userEvent.setup();
+    useAccountStore.setState({ profile: null });
+    const { rerender } = await renderScreen();
+    expect(screen.queryByText('Cerrar sesión')).toBeNull();
+
+    await act(async () => {
+      useAccountStore.setState({
+        profile: {
+          userId: 'ana-id',
+          email: 'ana@x.com',
+          username: 'ana',
+          firstName: '',
+          lastName: '',
+          instruments: [],
+        },
+      });
+    });
+    await rerender(<SettingsScreen />);
+    await user.press(screen.getByText('Cerrar sesión'));
+    await user.press(screen.getByText('Cerrar'));
+    await waitFor(() => expect(useAccountStore.getState().profile).toBeNull());
   });
 });
