@@ -122,6 +122,19 @@ function roundActivities(exercise: RoundKind): ActivitySeed[] {
   return [...all, ...own];
 }
 
+let refsByCode: ReadonlyMap<string, ActivityRef> | null = null;
+
+/** Lo contrario de `activityCode`; `undefined` si esta versión no lo conoce. */
+export function activityRefByCode(code: string): ActivityRef | undefined {
+  refsByCode ??= new Map(
+    [
+      ...LESSON_MODULES.flatMap(({ id }) => moduleActivities(id)),
+      ...ROUND_KINDS.flatMap(roundActivities),
+    ].map(({ ref }) => [activityCode(ref), ref]),
+  );
+  return refsByCode.get(code);
+}
+
 type CatalogTable =
   'T_Seccion' | 'T_ActividadTipo' | 'T_ExperienciaConcepto' | 'T_ActividadGrupo' | 'T_Actividad';
 

@@ -159,3 +159,55 @@ export function recordSet(
     practiceCompletedAt: progress.practiceCompletedAt ?? (all ? at : null),
   };
 }
+
+/** La primera de dos fechas ISO; `null` = no pasó. */
+function earliest(a: string | null, b: string | null): string | null {
+  if (a === null || b === null) return a ?? b;
+  return a < b ? a : b;
+}
+
+type JoinAttempts = (a: number, b: number) => number;
+const sum: JoinAttempts = (a, b) => a + b;
+
+function mergeModule(
+  id: ModuleId,
+  a: ModuleProgress,
+  b: ModuleProgress,
+  joinAttempts: JoinAttempts,
+): ModuleProgress {
+  const completedSets = [...new Set([...(a.completedSets ?? []), ...(b.completedSets ?? [])])];
+  const lessons = practiceLessons(id);
+  // Una lección en cada lado también completa la práctica.
+  const all = lessons.length > 0 && lessons.every((lesson) => completedSets.includes(lesson.id));
+  const scores = [a.bestScore, b.bestScore].filter((score) => score !== null);
+  return {
+    theoryCompleted: a.theoryCompleted || b.theoryCompleted,
+    theoryCompletedAt: earliest(a.theoryCompletedAt, b.theoryCompletedAt),
+    practiceCompleted: a.practiceCompleted || b.practiceCompleted || all,
+    practiceCompletedAt: earliest(a.practiceCompletedAt, b.practiceCompletedAt),
+    bestScore: scores.length === 0 ? null : Math.max(...scores),
+    lastScore: b.lastScore ?? a.lastScore,
+    attempts: joinAttempts(a.attempts, b.attempts),
+    ...(completedSets.length > 0 && { completedSets }),
+  };
+}
+
+/**
+ * Une dos progresos (el de la cuenta y el hecho sin ella). Lo completado en
+ * cualquiera queda completado: unir nunca quita nada. `joinAttempts`: los intentos
+ * se suman, salvo que los dos lados cuenten los mismos (`Math.max`).
+ */
+export function mergeProgress(
+  target: ProgressMap,
+  added: ProgressMap,
+  joinAttempts: JoinAttempts = sum,
+): ProgressMap {
+  const merged: ProgressMap = { ...target };
+  // Las claves de un ProgressMap son ModuleId; `Object.keys` solo dice string.
+  for (const id of Object.keys(added) as ModuleId[]) {
+    const mine = target[id];
+    const other = progressOf(added, id);
+    merged[id] = mine === undefined ? other : mergeModule(id, mine, other, joinAttempts);
+  }
+  return merged;
+}
