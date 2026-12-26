@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import {
   completeTheory,
+  mergeProgress,
   ModuleId,
   PracticeSetId,
   practiceLength,
@@ -13,7 +14,13 @@ import {
   recordSet,
   SetAttempt,
 } from '@/domain/lessons';
-import { mmkvStorage } from '@/shared/storage';
+import {
+  clearAnonymous,
+  followOwner,
+  mergeOwned,
+  ownedStorage,
+  readAnonymous,
+} from '@/shared/account';
 
 interface LessonProgressState {
   modules: ProgressMap;
@@ -25,6 +32,8 @@ interface LessonProgressState {
   /** Una lección terminada, en los módulos cuya práctica se divide en varias. */
   recordSet: (id: ModuleId, set: PracticeSetId, attempt: SetAttempt) => void;
 }
+
+const NAME = 'lesson-progress';
 
 /**
  * Progreso de la ruta del Home, guardado en el dispositivo con MMKV (el mismo
@@ -86,10 +95,24 @@ export const useLessonProgressStore = create<LessonProgressState>()(
         })),
     }),
     {
-      name: 'lesson-progress',
+      name: NAME,
       version: 1,
-      storage: createJSONStorage(() => mmkvStorage),
+      storage: createJSONStorage(() => ownedStorage),
+      merge: mergeOwned<LessonProgressState>({ modules: {} }),
       partialize: (state) => ({ modules: state.modules }),
     },
   ),
 );
+followOwner(useLessonProgressStore);
+
+/** Lo hecho sin cuenta en la ruta. */
+export function anonymousProgress(): ProgressMap {
+  return readAnonymous<Pick<LessonProgressState, 'modules'>>(NAME)?.modules ?? {};
+}
+
+/** Pasa lo hecho sin cuenta a la cuenta con la que se entró. */
+export function adoptAnonymousProgress(): void {
+  const added = anonymousProgress();
+  useLessonProgressStore.setState(({ modules }) => ({ modules: mergeProgress(modules, added) }));
+  clearAnonymous(NAME);
+}

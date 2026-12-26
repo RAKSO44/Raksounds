@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { PathModuleId, stageOfModule } from '@/domain/lessons';
-import { mmkvStorage } from '@/shared/storage';
+import { followOwner, mergeOwned, ownedStorage } from '@/shared/account';
 
 interface StageSelectionState {
   /** Etapa elegida en la pantalla de etapas, pendiente de que el Home la muestre. */
@@ -46,8 +46,10 @@ export const useStageSelectionStore = create<StageSelectionState>()(
     {
       name: 'home-stage',
       version: 1,
-      storage: createJSONStorage(() => mmkvStorage),
+      storage: createJSONStorage(() => ownedStorage),
+      merge: mergeOwned<StageSelectionState>({ pending: null, pendingModule: null, last: 0 }),
       partialize: (state) => ({ last: state.last }),
     },
   ),
 );
+followOwner(useStageSelectionStore);

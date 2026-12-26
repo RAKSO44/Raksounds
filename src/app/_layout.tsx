@@ -7,6 +7,7 @@ import * as SystemUI from 'expo-system-ui';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useProgressSync } from '@/features/profile';
 import { SheetHost, useGhostClickGuard } from '@/shared/design-system';
 import { ThemeProvider, useTheme } from '@/shared/theme';
 import { useSessionTracking } from '@/shared/usage';
@@ -22,6 +23,7 @@ function ThemedApp() {
   const { colors } = useTheme();
   useGhostClickGuard();
   useSessionTracking();
+  useProgressSync();
 
   // Mantiene el fondo del sistema (visible en transiciones y tras la tab bar
   // bajo edge-to-edge) sincronizado con el tema activo.

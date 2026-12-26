@@ -13,6 +13,7 @@ export const usageStorage: RecordStorage = {
       // pierde una métrica, nunca la práctica que el usuario está haciendo.
     }
   },
+  remove: (key) => localStorage.removeItem(PREFIX + key),
   keys: () =>
     Object.keys(localStorage)
       .filter((key) => key.startsWith(PREFIX))

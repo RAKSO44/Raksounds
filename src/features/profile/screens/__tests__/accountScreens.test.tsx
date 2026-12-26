@@ -1,9 +1,13 @@
-import { ReactElement, ReactNode } from 'react';
-import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { ReactElement, ReactNode, useEffect } from 'react';
+import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { IAccountService, Profile } from '@/domain/account';
+import { totalXp } from '@/domain/experience';
 import { useAccountStore } from '@/shared/account';
+import { recordActivity, useExperienceStore } from '@/shared/experience';
+import { useLessonProgressStore } from '@/shared/lesson-progress';
+import { recordScaleNote, storedUsage } from '@/shared/usage';
 import { ThemeProvider } from '@/shared/theme';
 
 import { ConfirmEmailScreen } from '../ConfirmEmailScreen';
@@ -19,7 +23,9 @@ const mockRouter = {
   replace: jest.fn(),
   dismissTo: jest.fn(),
 };
+const mockUseEffect = useEffect;
 jest.mock('expo-router', () => ({
+  useFocusEffect: (effect: () => void) => mockUseEffect(effect, [effect]),
   useRouter: () => mockRouter,
   useNavigation: () => ({ isFocused: () => true }),
   Redirect: () => null,
@@ -76,7 +82,7 @@ const profile = () => useAccountStore.getState().profile;
 beforeEach(() => {
   jest.clearAllMocks();
   service.loadProfile.mockResolvedValue({ ok: true, value: ANA });
-  useAccountStore.setState({ profile: null, pendingEmail: null });
+  useAccountStore.setState({ profile: null, pendingEmail: null, progressOfferAnswered: false });
 });
 
 describe('Perfil', () => {
@@ -93,7 +99,7 @@ describe('Perfil', () => {
     useAccountStore.setState({ profile: ANA });
     service.loadProfile.mockResolvedValue({ ok: false, problem: 'offline' });
     await show(<ProfileScreen />);
-    expect(screen.getByText('@ana')).toBeOnTheScreen();
+    expect(screen.getByText('ana')).toBeOnTheScreen();
     expect(profile()).toEqual(ANA);
   });
 
@@ -232,5 +238,65 @@ describe('Editar perfil', () => {
     expect(await screen.findByText(/ya está en uso/)).toBeOnTheScreen();
     expect(service.saveDetails).not.toHaveBeenCalled();
     expect(profile()).toEqual(ANA);
+  });
+});
+
+describe('el progreso hecho sin cuenta', () => {
+  const BETO: Profile = { ...ANA, userId: 'beto-id', username: 'beto' };
+  const enterAs = (who: Profile | null) =>
+    act(async () => useAccountStore.setState({ profile: who, progressOfferAnswered: false }));
+  // El servidor responde con el perfil de quien tiene la sesión.
+  beforeEach(() =>
+    service.loadProfile.mockImplementation(async () => ({ ok: true, value: profile() ?? ANA })),
+  );
+  const xp = () => totalXp(useExperienceStore.getState().database);
+  const theory = () => useLessonProgressStore.getState().modules.notes?.theoryCompleted;
+  const practise = () => {
+    recordActivity(
+      { type: 'theory', module: 'notes' },
+      { total: 0, correct: 0, close: 0, corrected: 0, durationMs: 1000 },
+    );
+    useLessonProgressStore.getState().completeTheory('notes');
+    recordScaleNote('major', { letter: 'C', accidental: 0 });
+  };
+
+  it('no se añade solo; con "Ahora no" se queda aparte y se vuelve a preguntar', async () => {
+    practise();
+    const earned = xp();
+    await enterAs(ANA);
+    expect([xp(), theory(), storedUsage('scale')]).toEqual([0, undefined, []]);
+
+    const view = await show(<ProfileScreen />);
+    expect(screen.getByText('¿Añadir tu progreso?')).toBeOnTheScreen();
+    await press('Ahora no');
+    expect(screen.queryByText('¿Añadir tu progreso?')).toBeNull();
+    expect(xp()).toBe(0);
+    await view.unmount();
+
+    await enterAs(null);
+    expect([xp(), theory()]).toEqual([earned, true]);
+    await enterAs(ANA);
+    await show(<ProfileScreen />);
+    expect(screen.getByText('¿Añadir tu progreso?')).toBeOnTheScreen();
+  });
+
+  it('con "Añadir" pasa entero a esa cuenta y a ninguna otra', async () => {
+    await enterAs(null);
+    const earned = xp();
+    expect(earned).toBeGreaterThan(0);
+    await enterAs(ANA);
+    const view = await show(<ProfileScreen />);
+    await press('Añadir');
+    expect([xp(), theory(), storedUsage('scale').length]).toEqual([earned, true, 1]);
+    await view.unmount();
+
+    await enterAs(null);
+    expect([xp(), theory(), storedUsage('scale')]).toEqual([0, undefined, []]);
+    await enterAs(BETO);
+    await show(<ProfileScreen />);
+    expect(screen.queryByText('¿Añadir tu progreso?')).toBeNull();
+    expect(xp()).toBe(0);
+    await enterAs(ANA);
+    expect([xp(), theory()]).toEqual([earned, true]);
   });
 });

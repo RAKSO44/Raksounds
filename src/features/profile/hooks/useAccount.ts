@@ -8,7 +8,11 @@ import { useAccountStore } from '@/shared/account';
 async function enter(): Promise<AccountResult> {
   const loaded = await accountService.loadProfile();
   if (!loaded.ok) return loaded;
-  useAccountStore.setState({ profile: loaded.value, pendingEmail: null });
+  useAccountStore.setState({
+    profile: loaded.value,
+    pendingEmail: null,
+    progressOfferAnswered: false,
+  });
   return { ok: true, value: null };
 }
 

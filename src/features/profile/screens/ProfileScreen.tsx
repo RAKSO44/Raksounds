@@ -5,14 +5,16 @@ import { useAccountStore } from '@/shared/account';
 import { useScreenRouter, useSettingsAction } from '@/shared/navigation';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
-import { ProfileCard } from '../components';
+import { ProfileCard, ProgressOfferSheet } from '../components';
 import { useProfile } from '../hooks/useAccount';
+import { useProgressOffer } from '../hooks/useProgressOffer';
 
 export function ProfileScreen() {
   const { colors } = useTheme();
   const router = useScreenRouter();
   const settings = useSettingsAction();
   const profile = useProfile();
+  const offer = useProgressOffer();
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <Header icon={<ProfileIcon />} title="Perfil" action={settings} />
@@ -34,6 +36,7 @@ export function ProfileScreen() {
           </>
         )}
       </ScrollView>
+      {offer !== null && <ProgressOfferSheet {...offer} />}
     </View>
   );
 }

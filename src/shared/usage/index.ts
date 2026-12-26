@@ -1,5 +1,6 @@
 export { activeNow } from './activeClock';
 export * from './scaleUsage';
+export { deviceInfo } from './session';
 export * from './useActivityLog';
 export * from './useSessionTracking';
-export { storedUsage } from './usageStore';
+export { adoptAnonymousUsage, discardUsage, dropUsage, storedUsage } from './usageStore';

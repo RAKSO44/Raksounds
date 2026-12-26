@@ -1,3 +1,4 @@
+export * from './hooks/useProgressSync';
 export * from './screens/ProfileScreen';
 export * from './screens/SignInScreen';
 export * from './screens/SignUpScreen';

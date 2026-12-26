@@ -4,6 +4,7 @@ import { createMMKV } from 'react-native-mmkv';
 export interface RecordStorage {
   readonly get: (key: string) => string | null;
   readonly set: (key: string, value: string) => void;
+  readonly remove: (key: string) => void;
   readonly keys: () => readonly string[];
 }
 
@@ -13,5 +14,6 @@ const storage = createMMKV({ id: 'raksound-usage' });
 export const usageStorage: RecordStorage = {
   get: (key) => storage.getString(key) ?? null,
   set: (key, value) => storage.set(key, value),
+  remove: (key) => storage.remove(key),
   keys: () => storage.getAllKeys(),
 };

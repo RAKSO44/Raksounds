@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { activityCode, ActivityRef, createLocalId } from '@/domain/experience';
 import { ActivityRecord, AnswerLog } from '@/domain/usage';
+import { currentOwner } from '@/shared/account';
 
 import { activeNow } from './activeClock';
 import { onSessionTouch, touchSession } from './session';
@@ -12,6 +13,13 @@ export interface ActivityLog {
   readonly answer: (answer: AnswerLog) => void;
   /** Se llegó al final. Devuelve lo que comparte con su fila de experiencia. */
   readonly finish: () => { readonly id: string; readonly durationMs: number };
+}
+
+const open = new Set<string>();
+
+/** Las actividades que se están haciendo ahora: todavía pueden cambiar. */
+export function openActivityIds(): ReadonlySet<string> {
+  return open;
 }
 
 interface ActivityPlan {
@@ -25,6 +33,8 @@ interface ActivityPlan {
 
 function createActivityLog({ ref, total, seed, isReview }: ActivityPlan) {
   const id = createLocalId(Math.random);
+  // Termina en el cajón donde empezó, el mismo de su sesión.
+  const owner = currentOwner();
   const startedAt = activeNow();
   let record: ActivityRecord | null = null;
   let stopFollowing: (() => void) | null = null;
@@ -37,11 +47,12 @@ function createActivityLog({ ref, total, seed, isReview }: ActivityPlan) {
       durationMs: Math.max(0, Math.round(activeNow() - startedAt)),
       endedAt: new Date().toISOString(),
     };
-    saveUsage('activity', record);
+    saveUsage('activity', record, owner);
   };
   const close = () => {
     stopFollowing?.();
     stopFollowing = null;
+    open.delete(id);
   };
 
   return {
@@ -64,6 +75,7 @@ function createActivityLog({ ref, total, seed, isReview }: ActivityPlan) {
         answers: [],
       };
       save();
+      open.add(id);
       stopFollowing = onSessionTouch(() => save());
     },
     leave: () => {

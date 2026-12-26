@@ -4,6 +4,8 @@ import { act, renderHook } from '@testing-library/react-native';
 import { ActivityRef } from '@/domain/experience';
 import { AnswerLog } from '@/domain/usage';
 
+import { useAccountStore } from '@/shared/account';
+
 import { recordScaleNote, storedUsage, useActivityLog, useSessionTracking } from '..';
 
 const lesson: ActivityRef = { type: 'practice', module: 'figures', set: 'lesson1' };
@@ -127,4 +129,23 @@ it('las notas de una escala se suman a la misma práctica', async () => {
     }),
     expect.objectContaining({ scale: 'EscalaMayorNatural', notes: 1 }),
   ]);
+});
+
+it('una actividad termina en el cajón donde empezó, aunque se cierre la sesión a mitad', async () => {
+  const profile = {
+    userId: 'ana-id',
+    email: 'ana@x.com',
+    username: 'ana',
+    firstName: '',
+    lastName: '',
+    instruments: [],
+  };
+  useAccountStore.setState({ profile });
+  const { result } = await renderHook(() => useActivityLog(plan));
+  await act(async () => useAccountStore.setState({ profile: null }));
+  result.current.finish();
+  expect(since(storedUsage('activity'))).toEqual([]);
+  useAccountStore.setState({ profile });
+  expect(storedUsage('activity')).toMatchObject([{ status: 'Terminada' }]);
+  useAccountStore.setState({ profile: null });
 });

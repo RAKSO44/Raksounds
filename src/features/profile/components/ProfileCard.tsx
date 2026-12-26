@@ -14,7 +14,7 @@ export function ProfileCard({ profile }: { profile: Profile }) {
       {fullName !== '' && (
         <Text style={[styles.name, { color: colors.textPrimary }]}>{fullName}</Text>
       )}
-      <Text style={[styles.username, { color: colors.brandText }]}>{`@${profile.username}`}</Text>
+      <Text style={[styles.username, { color: colors.brandText }]}>{profile.username}</Text>
       <Text style={[styles.detail, { color: colors.textSecondary }]}>{profile.email}</Text>
       {instruments.length > 0 && (
         <Text style={[styles.detail, { color: colors.textPrimary }]}>

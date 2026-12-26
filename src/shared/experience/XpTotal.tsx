@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { create } from 'zustand';
 
 import { totalXp } from '@/domain/experience';
+import { onOwnerChange } from '@/shared/account';
 import { XpCounter } from '@/shared/design-system';
 import { motion } from '@/shared/theme';
 
@@ -15,6 +16,13 @@ import { useExperienceStore, useTotalXp } from './experienceStore';
 const useSeenXp = create<{ seen: number }>(() => ({
   seen: totalXp(useExperienceStore.getState().database),
 }));
+
+/** Da por visto el total: cambiar de cuenta o añadir lo anterior no es ganar XP. */
+export function markXpSeen(): void {
+  useSeenXp.setState({ seen: totalXp(useExperienceStore.getState().database) });
+}
+// El store de la experiencia se cargó antes, así que aquí ya tiene lo de su dueño.
+onOwnerChange(markXpSeen);
 
 /** La experiencia total, para la cabecera de una pestaña. */
 export function XpTotal({ showGain }: { showGain?: boolean }) {

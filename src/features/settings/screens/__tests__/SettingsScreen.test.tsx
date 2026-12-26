@@ -2,7 +2,10 @@ import { ReactNode } from 'react';
 import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import type { IProgressSyncService } from '@/domain/sync';
 import { useAccountStore } from '@/shared/account';
+import { recordActivity } from '@/shared/experience';
+import { hasPendingPractice } from '@/shared/sync';
 import { useSettingsStore } from '@/shared/settings';
 import { ThemeProvider } from '@/shared/theme';
 
@@ -16,6 +19,13 @@ jest.mock('expo-router', () => ({
 jest.mock('@/infrastructure/supabase/accountService', () => ({
   accountService: { signOut: jest.fn().mockRejectedValue(new Error('sin red')) },
 }));
+
+jest.mock('@/infrastructure/supabase/progressSyncService', () => ({
+  progressSyncService: { upload: jest.fn(), download: jest.fn(), scores: jest.fn() },
+}));
+const { progressSyncService: sync } = jest.requireMock<{
+  progressSyncService: jest.Mocked<IProgressSyncService>;
+}>('@/infrastructure/supabase/progressSyncService');
 
 function Providers({ children }: { children: ReactNode }) {
   return (
@@ -117,5 +127,35 @@ describe('SettingsScreen', () => {
     await user.press(screen.getByText('Cerrar sesión'));
     await user.press(screen.getByText('Cerrar'));
     await waitFor(() => expect(useAccountStore.getState().profile).toBeNull());
+  });
+
+  it('con progreso sin subir avisa, y si se cierra igual lo conserva para esa cuenta', async () => {
+    const user = userEvent.setup();
+    const profile = {
+      userId: 'beto-id',
+      email: 'beto@x.com',
+      username: 'beto',
+      firstName: '',
+      lastName: '',
+      instruments: [],
+    };
+    useAccountStore.setState({ profile });
+    recordActivity(
+      { type: 'theory', module: 'notes' },
+      { total: 0, correct: 0, close: 0, corrected: 0, durationMs: 1000 },
+    );
+    sync.upload.mockResolvedValue({ ok: false, problem: 'offline' });
+    await renderScreen();
+    await user.press(screen.getByText('Cerrar sesión'));
+    await user.press(screen.getByText('Cerrar'));
+    expect(await screen.findByText('Hay progreso sin subir')).toBeOnTheScreen();
+    expect(useAccountStore.getState().profile).toEqual(profile);
+
+    await user.press(screen.getByText('Cerrar igual'));
+    await waitFor(() => expect(useAccountStore.getState().profile).toBeNull());
+    expect(hasPendingPractice()).toBe(false);
+    await act(async () => useAccountStore.setState({ profile }));
+    expect(hasPendingPractice()).toBe(true);
+    await act(async () => useAccountStore.setState({ profile: null }));
   });
 });
