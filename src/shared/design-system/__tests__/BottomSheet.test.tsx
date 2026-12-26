@@ -1,5 +1,5 @@
 import { act, render, screen, userEvent } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { BackHandler, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { motion, ThemeProvider } from '@/shared/theme';
@@ -34,7 +34,7 @@ function Shortcut() {
   return <Text onPress={() => leave(onLeave)}>Atajo</Text>;
 }
 
-async function openSheet() {
+async function openSheet(required = false) {
   await render(
     <SafeAreaProvider
       initialMetrics={{
@@ -47,6 +47,7 @@ async function openSheet() {
           <Text>Pantalla</Text>
           <BottomSheet
             title="Nivel 2"
+            required={required}
             action={{ label: 'Empezar', tone: 'brand', onPress }}
             dismissLabel="Entendido"
             onClose={onClose}
@@ -121,4 +122,28 @@ describe('BottomSheet', () => {
     });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    [false, 1],
+    [true, 0],
+  ])(
+    'con required=%s, el "atrás" lo cierra %i veces; el botón, siempre',
+    async (required, times) => {
+      const listen = jest.spyOn(BackHandler, 'addEventListener');
+      const user = await openSheet(required);
+      expect(screen.queryAllByLabelText('Cerrar')).toHaveLength(required ? 0 : 1);
+      // El manejador del panel no usa el evento que le pasa Android.
+      const back = listen.mock.calls.at(-1)![1] as () => unknown;
+      const settle = () => act(async () => jest.advanceTimersByTime(motion.panel * 2));
+      await act(async () => {
+        expect(back()).toBe(true);
+      });
+      await settle();
+      expect(onClose).toHaveBeenCalledTimes(times);
+      await user.press(screen.getByText('Entendido'));
+      await settle();
+      expect(onClose).toHaveBeenCalled();
+      listen.mockRestore();
+    },
+  );
 });

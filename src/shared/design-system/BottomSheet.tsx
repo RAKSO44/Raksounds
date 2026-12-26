@@ -72,6 +72,8 @@ interface BottomSheetProps {
   dismissLabel?: string;
   /** A color entero, cuando es la acción principal del panel; si no, neutro. */
   dismissTone?: PushButtonTone;
+  /** Hay que responder con un botón: ni el fondo ni el "atrás" lo cierran. */
+  required?: boolean;
   /**
    * El panel ya no se ve y hay que desmontarlo: terminó de bajar (fondo o
    * "atrás") o la pantalla que abrió su acción ya lo tapa.
@@ -94,6 +96,7 @@ export function BottomSheet({
   action,
   dismissLabel,
   dismissTone,
+  required = false,
   onClose,
 }: BottomSheetProps) {
   const { colors } = useTheme();
@@ -179,7 +182,7 @@ export function BottomSheet({
   );
 
   useHardwareBack(() => {
-    close();
+    if (!required) close();
     return true;
   });
 
@@ -193,12 +196,14 @@ export function BottomSheet({
       <Animated.View
         style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrimStyle]}
       >
+        {/* Obligatorio, sigue aquí sin hacer nada: para el toque antes de lo de detrás. */}
         <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Cerrar"
+          accessible={!required}
+          accessibilityRole={required ? undefined : 'button'}
+          accessibilityLabel={required ? undefined : 'Cerrar'}
           style={StyleSheet.absoluteFill}
           onPress={() => {
-            if (settled.current) close();
+            if (settled.current && !required) close();
           }}
         />
       </Animated.View>
