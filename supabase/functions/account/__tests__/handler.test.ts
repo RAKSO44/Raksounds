@@ -89,7 +89,6 @@ describe('registrarse', () => {
     email: 'Beto@x.com',
     username: 'Beto',
     password: 'segura123',
-    isOldEnough: true,
     acceptsPolicy: true,
   };
   const register = (backend: Backend, changes = {}) =>
@@ -106,7 +105,6 @@ describe('registrarse', () => {
     { email: 'beto' },
     { username: 'b!' },
     { password: 'corta' },
-    { isOldEnough: false },
     { acceptsPolicy: 'sí' },
   ])('rechaza %j sin crear nada', async (changes) => {
     const { backend } = fakeBackend();

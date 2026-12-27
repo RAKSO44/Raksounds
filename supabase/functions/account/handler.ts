@@ -81,7 +81,6 @@ async function register(body: Body, backend: Backend): Promise<Reply> {
     !isValidEmail(email) ||
     usernameProblem(username) !== null ||
     passwordProblem(password) !== null ||
-    body.isOldEnough !== true ||
     body.acceptsPolicy !== true
   ) {
     return fail('invalid-data');
