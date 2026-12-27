@@ -14,9 +14,10 @@ pausas y reglas del nombre de usuario: `docs/base-de-datos/cuenta.md`.
 
 ## Pantallas
 
-- **Perfil** es la última pestaña. Sin sesión: crear cuenta, iniciar sesión, recuperar la
-  contraseña y, si quedó un registro a medias, "Escribir mi código". Con sesión: los datos
-  y "Editar perfil", sin estadísticas todavía.
+- **Perfil** es la última pestaña. Sin sesión: lo que se gana con la cuenta, "Iniciar
+  sesión" como botón principal, crear cuenta y recuperar la contraseña como
+  enlaces y, si quedó un registro a medias, "Escribir mi código". Con sesión: los datos y
+  "Editar perfil", sin estadísticas todavía.
 - **Crear cuenta**: correo, nombre de usuario, contraseña (6 o más), "Tengo 14 años o más"
   y aceptar la política. Los errores salen al enviar, no mientras se escribe.
 - **Confirmar el correo**: código de 6 dígitos. Al confirmarlo se entra y se ofrece
@@ -25,8 +26,9 @@ pausas y reglas del nombre de usuario: `docs/base-de-datos/cuenta.md`.
   datos falló. En pausa se ve la cuenta atrás, y solo bloquea esa cuenta.
 - **Recuperar la contraseña**: código al correo y contraseña nueva, que puede ser la misma.
   No dice si el correo tiene cuenta. Funciona también durante la pausa.
-- **Cerrar sesión** está en Configuración. Antes sube lo pendiente (espera 10 s como
-  mucho); si algo no sube, avisa y deja elegir entre quedarse y cerrar igual.
+- **Cerrar sesión** es el botón rojo al final de Configuración. Antes sube lo
+  pendiente (espera 10 s como mucho); si algo no sube, avisa y deja elegir entre quedarse
+  y cerrar igual.
 
 ## El progreso y la cuenta
 
