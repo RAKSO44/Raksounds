@@ -4,9 +4,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import type { IAccountService, Profile } from '@/domain/account';
 import { totalXp } from '@/domain/experience';
+import type { IProgressSyncService } from '@/domain/sync';
 import { useAccountStore } from '@/shared/account';
 import { recordActivity, useExperienceStore } from '@/shared/experience';
 import { useLessonProgressStore } from '@/shared/lesson-progress';
+import { hasPendingPractice } from '@/shared/sync';
 import { recordScaleNote, storedUsage } from '@/shared/usage';
 import { ThemeProvider } from '@/shared/theme';
 
@@ -51,6 +53,13 @@ jest.mock('@/infrastructure/supabase/accountService', () => {
 const { accountService: service } = jest.requireMock<{
   accountService: jest.Mocked<IAccountService>;
 }>('@/infrastructure/supabase/accountService');
+
+jest.mock('@/infrastructure/supabase/progressSyncService', () => ({
+  progressSyncService: { upload: jest.fn(), download: jest.fn(), scores: jest.fn() },
+}));
+const { progressSyncService: sync } = jest.requireMock<{
+  progressSyncService: jest.Mocked<IProgressSyncService>;
+}>('@/infrastructure/supabase/progressSyncService');
 
 const ANA: Profile = {
   userId: 'ana-id',
@@ -101,6 +110,37 @@ describe('Perfil', () => {
     await show(<ProfileScreen />);
     expect(screen.getByText('ana')).toBeOnTheScreen();
     expect(profile()).toEqual(ANA);
+  });
+
+  it('la cabecera lleva el nombre y abre Editar perfil; sin sesión dice Perfil', async () => {
+    const view = await show(<ProfileScreen />);
+    expect(screen.getByText('Perfil')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Editar perfil' })).toBeNull();
+    await view.unmount();
+
+    useAccountStore.setState({ profile: ANA });
+    await show(<ProfileScreen />);
+    expect(screen.queryByText('Perfil')).toBeNull();
+    await press('Editar perfil');
+    expect(mockRouter.push).toHaveBeenCalledWith('/account/edit');
+  });
+
+  it('sin nombre, la cabecera dice Mi perfil y no el nombre de usuario', async () => {
+    const unnamed = { ...ANA, firstName: '' };
+    useAccountStore.setState({ profile: unnamed });
+    service.loadProfile.mockResolvedValue({ ok: true, value: unnamed });
+    await show(<ProfileScreen />);
+    expect(screen.getByText('Mi perfil')).toBeOnTheScreen();
+  });
+
+  it('sin sesión, tocar la cabecera saca un globo y otro toque lo quita', async () => {
+    await show(<ProfileScreen />);
+    const tip = { name: 'Inicia sesión Cerrar' };
+    expect(screen.queryByRole('button', tip)).toBeNull();
+    await press('Perfil');
+    expect(screen.getByRole('button', tip)).toBeOnTheScreen();
+    await press('Perfil');
+    expect(screen.queryByRole('button', tip)).toBeNull();
   });
 
   it('si el servidor ya no reconoce la sesión, vuelve a pedir entrar', async () => {
@@ -158,6 +198,15 @@ describe('Iniciar sesión', () => {
 });
 
 describe('Crear cuenta', () => {
+  it('el enlace abre la política dentro de la app sin marcar la casilla', async () => {
+    await show(<SignUpScreen />);
+    await userEvent.press(screen.getByText('política de privacidad'));
+    expect(mockRouter.push).toHaveBeenCalledWith('/privacidad');
+    expect(
+      screen.getByRole('checkbox', { name: 'Acepto la política de privacidad' }),
+    ).not.toBeChecked();
+  });
+
   it('no envía nada hasta que todo es válido, y dice qué falta', async () => {
     await show(<SignUpScreen />);
     await write('Nombre de usuario', 'josé');
@@ -166,8 +215,18 @@ describe('Crear cuenta', () => {
     expect(
       screen.getByText('Solo letras sin tilde, números, punto y guion bajo.'),
     ).toBeOnTheScreen();
-    expect(screen.getByText('Marca las dos casillas para crear la cuenta.')).toBeOnTheScreen();
+    expect(screen.getByText('Debes aceptar la política de privacidad.')).toBeOnTheScreen();
     expect(service.register).not.toHaveBeenCalled();
+  });
+
+  it('avisa mientras lo escrito no vale y deja de avisar al cumplirlo', async () => {
+    await show(<SignUpScreen />);
+    const tooShort = 'Debe tener al menos 6 caracteres.';
+    expect(screen.queryByText(tooShort)).toBeNull();
+    await write('Contraseña', 'abc');
+    expect(screen.getByText(tooShort)).toBeOnTheScreen();
+    await write('Contraseña', 'abcdef');
+    expect(screen.queryByText(tooShort)).toBeNull();
   });
 
   it('registra y pasa a pedir el código', async () => {
@@ -175,7 +234,6 @@ describe('Crear cuenta', () => {
     await write('Correo', ' Ana@X.com ');
     await write('Nombre de usuario', 'ana');
     await write('Contraseña', 'segura123');
-    await userEvent.press(screen.getByRole('checkbox', { name: 'Tengo 14 años o más' }));
     await userEvent.press(
       screen.getByRole('checkbox', { name: 'Acepto la política de privacidad' }),
     );
@@ -184,7 +242,6 @@ describe('Crear cuenta', () => {
       email: 'ana@x.com',
       username: 'ana',
       password: 'segura123',
-      isOldEnough: true,
       acceptsPolicy: true,
     });
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/account/confirm'));
@@ -214,6 +271,33 @@ it('recuperar: correo, código con contraseña nueva, y a entrar', async () => {
 describe('Editar perfil', () => {
   beforeEach(() => useAccountStore.setState({ profile: ANA }));
 
+  it('sin cambios no hay nada que guardar, y deshacerlos lo vuelve a deshabilitar', async () => {
+    await show(<EditProfileScreen />);
+    await press('Guardar');
+    await write('Apellidos', 'Díaz');
+    await write('Apellidos', ' ');
+    await press('Guardar');
+    expect(service.saveDetails).not.toHaveBeenCalled();
+    expect(mockRouter.back).not.toHaveBeenCalled();
+  });
+
+  it('mientras guarda, el botón lo dice y no se puede repetir', async () => {
+    let finish: () => void = () => undefined;
+    service.saveDetails.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = () => resolve({ ok: true, value: null });
+      }),
+    );
+    await show(<EditProfileScreen />);
+    await write('Apellidos', 'Díaz');
+    await press('Guardar');
+    expect(screen.queryByText('Guardar')).toBeNull();
+    await press('Guardando');
+    expect(service.saveDetails).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
+    await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+  });
+
   it('guarda los datos sin tocar el nombre de usuario si no cambió', async () => {
     await show(<EditProfileScreen />);
     await write('Apellidos', 'Díaz');
@@ -238,6 +322,46 @@ describe('Editar perfil', () => {
     expect(await screen.findByText(/ya está en uso/)).toBeOnTheScreen();
     expect(service.saveDetails).not.toHaveBeenCalled();
     expect(profile()).toEqual(ANA);
+  });
+});
+
+describe('Cerrar sesión', () => {
+  beforeEach(() => useAccountStore.setState({ profile: ANA }));
+
+  it('pide confirmación, se cierra aunque falle el servidor y vuelve a Perfil', async () => {
+    service.signOut.mockRejectedValueOnce(new Error('sin red'));
+    await show(<EditProfileScreen />);
+    await press('Cerrar sesión');
+    expect(profile()).toEqual(ANA);
+    await press('Cerrar');
+    await waitFor(() => expect(mockRouter.dismissTo).toHaveBeenCalledWith('/profile'));
+    expect(profile()).toBeNull();
+  });
+
+  it('mientras sube el progreso no deja guardar; si no sube, avisa y lo conserva', async () => {
+    const CAROL: Profile = { ...ANA, userId: 'carol-id', username: 'carol' };
+    await act(async () => useAccountStore.setState({ profile: CAROL }));
+    recordActivity(
+      { type: 'theory', module: 'notes' },
+      { total: 0, correct: 0, close: 0, corrected: 0, durationMs: 1000 },
+    );
+    let answer: (result: Awaited<ReturnType<typeof sync.upload>>) => void = () => undefined;
+    sync.upload.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await show(<EditProfileScreen />);
+    await write('Apellidos', 'Díaz');
+    await press('Cerrar sesión');
+    await press('Cerrar');
+    expect(screen.getByText('Guardando tu progreso')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
+
+    await act(async () => answer({ ok: false, problem: 'offline' }));
+    expect(await screen.findByText('Hay progreso sin subir')).toBeOnTheScreen();
+    expect(profile()).toEqual(CAROL);
+    await press('Cerrar igual');
+    await waitFor(() => expect(profile()).toBeNull());
+    expect(hasPendingPractice()).toBe(false);
+    await act(async () => useAccountStore.setState({ profile: CAROL }));
+    expect(hasPendingPractice()).toBe(true);
   });
 });
 

@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Header } from '@/shared/design-system';
+import { Header, TooltipHost } from '@/shared/design-system';
 import { useScreenRouter } from '@/shared/navigation';
 import { controls, spacing, typography, useTheme } from '@/shared/theme';
 
@@ -34,7 +34,9 @@ export function FormScreen({ title, intro, error, children, actions }: FormScree
           {intro != null && (
             <Text style={[styles.intro, { color: colors.textSecondary }]}>{intro}</Text>
           )}
-          {children}
+          <TooltipHost>
+            <View style={styles.fields}>{children}</View>
+          </TooltipHost>
           {error != null && (
             <Text accessibilityRole="alert" style={[styles.error, { color: colors.dangerText }]}>
               {error}
@@ -56,6 +58,9 @@ const styles = StyleSheet.create({
     maxWidth: controls.pathMaxWidth,
     alignSelf: 'center',
     padding: spacing.lg,
+    gap: spacing.md,
+  },
+  fields: {
     gap: spacing.md,
   },
   intro: {

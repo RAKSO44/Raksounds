@@ -5,7 +5,7 @@ import { useSettingsStore } from '@/shared/settings';
 import { useScreenRouter } from '@/shared/navigation';
 import { spacing, useTheme } from '@/shared/theme';
 
-import { AccountSection, SettingToggle, ThemeModeSelector } from '../components';
+import { SettingRows, ThemeModeSelector } from '../components';
 
 export function SettingsScreen() {
   const { colors } = useTheme();
@@ -24,55 +24,46 @@ export function SettingsScreen() {
       <Header title="Configuración" onBack={() => router.back()} />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <SectionCard
-          icon="vibrate"
-          title="Háptica"
-          headerRight={
-            <SettingToggle
-              accessibilityLabel="Háptica"
-              value={hapticsEnabled}
-              onValueChange={setHapticsEnabled}
-            />
-          }
+        <SettingRows
+          rows={[
+            {
+              icon: 'vibrate',
+              title: 'Háptica',
+              value: hapticsEnabled,
+              onChange: setHapticsEnabled,
+            },
+            {
+              icon: 'volume-high',
+              title: 'Efectos de sonido',
+              value: soundEffectsEnabled,
+              onChange: setSoundEffectsEnabled,
+            },
+            { icon: 'numeric', title: 'Octava', value: showOctave, onChange: setShowOctave },
+          ]}
         />
 
-        <SectionCard
-          icon="volume-high"
-          title="Efectos de sonido"
-          headerRight={
-            <SettingToggle
-              accessibilityLabel="Efectos de sonido"
-              value={soundEffectsEnabled}
-              onValueChange={setSoundEffectsEnabled}
-            />
-          }
-        />
-
-        <SectionCard
-          icon="numeric"
-          title="Octava"
-          headerRight={
-            <SettingToggle
-              accessibilityLabel="Octava"
-              value={showOctave}
-              onValueChange={setShowOctave}
-            />
-          }
-        />
-
-        <SectionCard icon="palette" title="Apariencia">
+        <SectionCard compact icon="palette" title="Apariencia">
           <ThemeModeSelector selected={themeMode} onSelect={setThemeMode} />
         </SectionCard>
 
-        <AccountSection />
-
-        <SectionCard icon="information" title="Acerca de">
+        <SectionCard compact icon="information" title="Acerca de">
           <PushButton
             label="Créditos"
             icon="heart"
+            iconPlacement="start"
             variant="selectable"
+            size="compact"
             fullWidth
             onPress={() => router.push('/credits')}
+          />
+          <PushButton
+            label="Política de privacidad"
+            icon="shield-lock"
+            iconPlacement="start"
+            variant="selectable"
+            size="compact"
+            fullWidth
+            onPress={() => router.push('/privacidad')}
           />
         </SectionCard>
       </ScrollView>
@@ -86,7 +77,6 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: spacing.md,
-    paddingTop: spacing.lg,
     paddingBottom: spacing.xl,
     gap: spacing.lg,
   },

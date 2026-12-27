@@ -27,9 +27,9 @@ export async function uploadAndSignOut(): Promise<'signed-out' | 'pending'> {
   const outcome = await Promise.race([syncProgress(progressSyncService, { closing: true }), limit]);
   clearTimeout(timer);
   if (hasPendingPractice()) return 'pending';
-  const closing = signOut();
+  // Sin esperar al servidor: la sesión ya está cerrada en la app.
+  void signOut();
   // Ya está todo en la cuenta: en el dispositivo no queda nada suyo.
   if (outcome === 'done' && owner !== null) dropAccountData(owner);
-  await closing;
   return 'signed-out';
 }

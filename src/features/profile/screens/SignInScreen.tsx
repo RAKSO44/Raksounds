@@ -3,7 +3,7 @@ import { TextInput } from 'react-native';
 
 import { normalizeIdentifier } from '@/domain/account';
 import { useAccountStore } from '@/shared/account';
-import { PushButton, TextField } from '@/shared/design-system';
+import { PushButton, TextField, TextLink } from '@/shared/design-system';
 import { useScreenRouter } from '@/shared/navigation';
 
 import { FormScreen } from '../components';
@@ -54,19 +54,15 @@ export function SignInScreen() {
         <>
           <PushButton
             tone="secondary"
-            label={busy ? 'Entrando…' : 'Entrar'}
+            label="Entrar"
+            busy={busy}
+            busyLabel="Entrando"
             fullWidth
             yieldsToScroll
             disabled={!canSubmit}
             onPress={submit}
           />
-          <PushButton
-            variant="selectable"
-            label="Olvidé mi contraseña"
-            fullWidth
-            yieldsToScroll
-            onPress={() => router.push('/account/recover')}
-          />
+          <TextLink label="Olvidé mi contraseña" onPress={() => router.push('/account/recover')} />
         </>
       }
     >

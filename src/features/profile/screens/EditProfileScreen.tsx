@@ -3,6 +3,7 @@ import { StyleSheet, Text } from 'react-native';
 import { Redirect } from 'expo-router';
 
 import {
+  hasProfileChanges,
   NAME_MAX_LENGTH,
   normalizeIdentifier,
   Profile,
@@ -14,9 +15,10 @@ import { PushButton, TextField } from '@/shared/design-system';
 import { useScreenRouter } from '@/shared/navigation';
 import { typography, useTheme } from '@/shared/theme';
 
-import { FormScreen, InstrumentPicker } from '../components';
+import { FormScreen, InstrumentPicker, SignOutButton } from '../components';
 import { account } from '../hooks/useAccount';
 import { useAccountRequest } from '../hooks/useAccountRequest';
+import { useSignOut } from '../hooks/useSignOut';
 import { PROBLEM_MESSAGES, USERNAME_MESSAGES } from '../messages';
 
 export function EditProfileScreen() {
@@ -29,6 +31,7 @@ function EditProfileForm({ profile }: { profile: Profile }) {
   const { colors } = useTheme();
   const router = useScreenRouter();
   const { busy, failure, run } = useAccountRequest();
+  const signOut = useSignOut();
   const [username, setUsername] = useState(profile.username);
   const [firstName, setFirstName] = useState(profile.firstName);
   const [lastName, setLastName] = useState(profile.lastName);
@@ -36,37 +39,40 @@ function EditProfileForm({ profile }: { profile: Profile }) {
   const cleanUsername = normalizeIdentifier(username);
   const wrongUsername = usernameProblem(cleanUsername);
 
+  const details = { firstName: firstName.trim(), lastName: lastName.trim(), instruments };
+  // Lo guardado ahora: un guardado a medias pudo dejar ya cambiado el nombre de usuario.
+  const current = useAccountStore((state) => state.profile) ?? profile;
+  const unchanged = !hasProfileChanges(current, cleanUsername, details);
+
   const save = async () => {
-    // Un guardado a medias pudo dejar ya cambiado el nombre de usuario.
-    const current = useAccountStore.getState().profile ?? profile;
-    const result = await run(() =>
-      account.saveProfile(current, cleanUsername, {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        instruments,
-      }),
-    );
+    const result = await run(() => account.saveProfile(current, cleanUsername, details));
     if (result.ok) router.back();
   };
 
   return (
     <FormScreen
       title="Editar perfil"
-      intro="Solo el nombre de usuario es obligatorio."
       error={failure === null ? null : PROBLEM_MESSAGES[failure.problem]}
       actions={
-        <PushButton
-          tone="secondary"
-          label={busy ? 'Guardando…' : 'Guardar'}
-          fullWidth
-          yieldsToScroll
-          disabled={busy || wrongUsername !== null}
-          onPress={save}
-        />
+        <>
+          <PushButton
+            tone="secondary"
+            label="Guardar"
+            busy={busy}
+            busyLabel="Guardando"
+            fullWidth
+            yieldsToScroll
+            // Guardar mientras se cierra la sesión volvería a dejar puesto el perfil.
+            disabled={wrongUsername !== null || unchanged || signOut.step === 'uploading'}
+            onPress={save}
+          />
+          <SignOutButton signOut={signOut} disabled={busy} />
+        </>
       }
     >
       <TextField
         label="Nombre de usuario"
+        required
         error={wrongUsername === null ? null : USERNAME_MESSAGES[wrongUsername]}
         value={username}
         onChangeText={setUsername}
@@ -90,7 +96,7 @@ function EditProfileForm({ profile }: { profile: Profile }) {
         autoComplete="family-name"
         textContentType="familyName"
       />
-      <Text style={[styles.label, { color: colors.textPrimary }]}>¿Qué cantas o tocas?</Text>
+      <Text style={[styles.label, { color: colors.textPrimary }]}>Instrumento(s)</Text>
       <InstrumentPicker selected={instruments} onChange={setInstruments} />
     </FormScreen>
   );

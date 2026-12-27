@@ -19,7 +19,7 @@ type Step = 'email' | 'password' | 'done';
 
 export function RecoverPasswordScreen() {
   const router = useScreenRouter();
-  const { busy, failure, run } = useAccountRequest();
+  const { busy, running, failure, run } = useAccountRequest();
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -30,7 +30,8 @@ export function RecoverPasswordScreen() {
 
   const sendCode = async () => {
     if (busy || !isValidEmail(cleanEmail)) return;
-    if ((await run(() => account.sendRecoveryCode(cleanEmail))).ok) setStep('password');
+    const source = step === 'email' ? 'main' : 'resend';
+    if ((await run(() => account.sendRecoveryCode(cleanEmail), source)).ok) setStep('password');
   };
   const canSave = !busy && code.trim().length === CODE_LENGTH && wrongPassword === null;
   const save = async () => {
@@ -66,10 +67,12 @@ export function RecoverPasswordScreen() {
         actions={
           <PushButton
             tone="secondary"
-            label={busy ? 'Enviando…' : 'Enviar código'}
+            label="Enviar código"
+            busy={busy}
+            busyLabel="Enviando"
             fullWidth
             yieldsToScroll
-            disabled={busy || !isValidEmail(cleanEmail)}
+            disabled={!isValidEmail(cleanEmail)}
             onPress={sendCode}
           />
         }
@@ -97,7 +100,9 @@ export function RecoverPasswordScreen() {
         <>
           <PushButton
             tone="secondary"
-            label={busy ? 'Guardando…' : 'Guardar contraseña'}
+            label="Guardar contraseña"
+            busy={running === 'main'}
+            busyLabel="Guardando"
             fullWidth
             yieldsToScroll
             disabled={!canSave}
@@ -108,7 +113,8 @@ export function RecoverPasswordScreen() {
             label="Enviar otro código"
             fullWidth
             yieldsToScroll
-            disabled={busy}
+            busy={running === 'resend'}
+            busyLabel="Enviando"
             onPress={sendCode}
           />
         </>

@@ -13,7 +13,7 @@ import { PROBLEM_MESSAGES } from '../messages';
 
 export function ConfirmEmailScreen() {
   const router = useScreenRouter();
-  const { busy, failure, run } = useAccountRequest();
+  const { busy, running, failure, run } = useAccountRequest();
   // Se lee una vez: al confirmar deja de estar pendiente y la pantalla aún se ve.
   const [email] = useState(() => useAccountStore.getState().pendingEmail);
   const [code, setCode] = useState('');
@@ -28,8 +28,9 @@ export function ConfirmEmailScreen() {
     if (result.ok) router.replace('/account/edit');
   };
   const resend = async () => {
+    if (busy) return;
     setResent(false);
-    const result = await run(() => account.resendCode(email));
+    const result = await run(() => account.resendCode(email), 'resend');
     setResent(result.ok);
   };
 
@@ -43,6 +44,8 @@ export function ConfirmEmailScreen() {
           <PushButton
             tone="secondary"
             label="Confirmar"
+            busy={running === 'main'}
+            busyLabel="Confirmando"
             fullWidth
             yieldsToScroll
             disabled={!canSubmit}
@@ -51,9 +54,10 @@ export function ConfirmEmailScreen() {
           <PushButton
             variant="selectable"
             label="Enviar otro código"
+            busy={running === 'resend'}
+            busyLabel="Enviando"
             fullWidth
             yieldsToScroll
-            disabled={busy}
             onPress={resend}
           />
           <PushButton
@@ -61,8 +65,9 @@ export function ConfirmEmailScreen() {
             label="Me equivoqué de correo"
             fullWidth
             yieldsToScroll
-            disabled={busy}
-            onPress={() => router.replace('/account/sign-up')}
+            onPress={() => {
+              if (!busy) router.replace('/account/sign-up');
+            }}
           />
         </>
       }

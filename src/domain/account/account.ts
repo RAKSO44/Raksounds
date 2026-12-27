@@ -45,7 +45,6 @@ export interface Registration {
   readonly email: string;
   readonly password: string;
   readonly username: string;
-  readonly isOldEnough: boolean;
   readonly acceptsPolicy: boolean;
 }
 

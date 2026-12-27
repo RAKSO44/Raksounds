@@ -1,11 +1,7 @@
 import { ReactNode } from 'react';
-import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { render, screen, userEvent } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import type { IProgressSyncService } from '@/domain/sync';
-import { useAccountStore } from '@/shared/account';
-import { recordActivity } from '@/shared/experience';
-import { hasPendingPractice } from '@/shared/sync';
 import { useSettingsStore } from '@/shared/settings';
 import { ThemeProvider } from '@/shared/theme';
 
@@ -15,17 +11,6 @@ jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), back: jest.fn() }),
   useNavigation: () => ({ isFocused: () => true }),
 }));
-
-jest.mock('@/infrastructure/supabase/accountService', () => ({
-  accountService: { signOut: jest.fn().mockRejectedValue(new Error('sin red')) },
-}));
-
-jest.mock('@/infrastructure/supabase/progressSyncService', () => ({
-  progressSyncService: { upload: jest.fn(), download: jest.fn(), scores: jest.fn() },
-}));
-const { progressSyncService: sync } = jest.requireMock<{
-  progressSyncService: jest.Mocked<IProgressSyncService>;
-}>('@/infrastructure/supabase/progressSyncService');
 
 function Providers({ children }: { children: ReactNode }) {
   return (
@@ -61,6 +46,7 @@ describe('SettingsScreen', () => {
     expect(screen.getByText('Octava')).toBeOnTheScreen();
     expect(screen.getByText('Efectos de sonido')).toBeOnTheScreen();
     expect(screen.getByText('Créditos')).toBeOnTheScreen();
+    expect(screen.getByText('Política de privacidad')).toBeOnTheScreen();
     for (const option of ['Claro', 'Oscuro', 'Sistema']) {
       expect(screen.getByText(option)).toBeOnTheScreen();
     }
@@ -69,7 +55,7 @@ describe('SettingsScreen', () => {
   it('apagar el toggle desactiva la háptica en el store', async () => {
     await renderScreen();
 
-    fireEvent(screen.getByRole('switch', { name: 'Háptica' }), 'valueChange', false);
+    await userEvent.press(screen.getByRole('switch', { name: 'Háptica' }));
 
     expect(useSettingsStore.getState().hapticsEnabled).toBe(false);
   });
@@ -78,9 +64,9 @@ describe('SettingsScreen', () => {
     await renderScreen();
 
     const toggle = screen.getByRole('switch', { name: 'Efectos de sonido' });
-    expect(toggle.props.value).toBe(true);
+    expect(toggle).toBeChecked();
 
-    fireEvent(toggle, 'valueChange', false);
+    await userEvent.press(toggle);
 
     expect(useSettingsStore.getState().soundEffectsEnabled).toBe(false);
   });
@@ -89,9 +75,9 @@ describe('SettingsScreen', () => {
     await renderScreen();
 
     const toggle = screen.getByRole('switch', { name: 'Octava' });
-    expect(toggle.props.value).toBe(false);
+    expect(toggle).not.toBeChecked();
 
-    fireEvent(toggle, 'valueChange', true);
+    await userEvent.press(toggle);
 
     expect(useSettingsStore.getState().showOctave).toBe(true);
   });
@@ -103,59 +89,5 @@ describe('SettingsScreen', () => {
     await user.press(screen.getByText('Oscuro'));
 
     expect(useSettingsStore.getState().themeMode).toBe('dark');
-  });
-
-  it('la cuenta solo aparece con sesión, y se cierra aunque falle el servidor', async () => {
-    const user = userEvent.setup();
-    useAccountStore.setState({ profile: null });
-    const { rerender } = await renderScreen();
-    expect(screen.queryByText('Cerrar sesión')).toBeNull();
-
-    await act(async () => {
-      useAccountStore.setState({
-        profile: {
-          userId: 'ana-id',
-          email: 'ana@x.com',
-          username: 'ana',
-          firstName: '',
-          lastName: '',
-          instruments: [],
-        },
-      });
-    });
-    await rerender(<SettingsScreen />);
-    await user.press(screen.getByText('Cerrar sesión'));
-    await user.press(screen.getByText('Cerrar'));
-    await waitFor(() => expect(useAccountStore.getState().profile).toBeNull());
-  });
-
-  it('con progreso sin subir avisa, y si se cierra igual lo conserva para esa cuenta', async () => {
-    const user = userEvent.setup();
-    const profile = {
-      userId: 'beto-id',
-      email: 'beto@x.com',
-      username: 'beto',
-      firstName: '',
-      lastName: '',
-      instruments: [],
-    };
-    useAccountStore.setState({ profile });
-    recordActivity(
-      { type: 'theory', module: 'notes' },
-      { total: 0, correct: 0, close: 0, corrected: 0, durationMs: 1000 },
-    );
-    sync.upload.mockResolvedValue({ ok: false, problem: 'offline' });
-    await renderScreen();
-    await user.press(screen.getByText('Cerrar sesión'));
-    await user.press(screen.getByText('Cerrar'));
-    expect(await screen.findByText('Hay progreso sin subir')).toBeOnTheScreen();
-    expect(useAccountStore.getState().profile).toEqual(profile);
-
-    await user.press(screen.getByText('Cerrar igual'));
-    await waitFor(() => expect(useAccountStore.getState().profile).toBeNull());
-    expect(hasPendingPractice()).toBe(false);
-    await act(async () => useAccountStore.setState({ profile }));
-    expect(hasPendingPractice()).toBe(true);
-    await act(async () => useAccountStore.setState({ profile: null }));
   });
 });

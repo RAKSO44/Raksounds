@@ -1,15 +1,13 @@
 import { useState } from 'react';
-import { Linking } from 'react-native';
 
 import {
   isValidEmail,
   normalizeIdentifier,
-  PASSWORD_MIN_LENGTH,
   passwordProblem,
   USERNAME_MAX_LENGTH,
   usernameProblem,
 } from '@/domain/account';
-import { PRIVACY_POLICY_URL, useAccountStore } from '@/shared/account';
+import { useAccountStore } from '@/shared/account';
 import { CheckRow, PushButton, TextField } from '@/shared/design-system';
 import { useScreenRouter } from '@/shared/navigation';
 
@@ -24,33 +22,28 @@ export function SignUpScreen() {
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [isOldEnough, setIsOldEnough] = useState(false);
   const [acceptsPolicy, setAcceptsPolicy] = useState(false);
-  /** Los errores se muestran al intentar enviar, no mientras se escribe por primera vez. */
+  /** Un campo vacío solo se reclama al intentar enviar; uno a medias, mientras se escribe. */
   const [tried, setTried] = useState(false);
 
   const cleanEmail = normalizeIdentifier(email);
   const wrongUsername = usernameProblem(normalizeIdentifier(username));
   const wrongPassword = passwordProblem(password);
   const isValid =
-    isValidEmail(cleanEmail) &&
-    wrongUsername === null &&
-    wrongPassword === null &&
-    isOldEnough &&
-    acceptsPolicy;
+    isValidEmail(cleanEmail) && wrongUsername === null && wrongPassword === null && acceptsPolicy;
+
+  const shows = (text: string) => tried || text !== '';
 
   const submit = async () => {
     setTried(true);
     if (!isValid || busy) return;
     const result = await run(() =>
-      account.register({ email: cleanEmail, username, password, isOldEnough, acceptsPolicy }),
+      account.register({ email: cleanEmail, username, password, acceptsPolicy }),
     );
     if (!result.ok) return;
     useAccountStore.getState().setPendingEmail(cleanEmail);
     router.replace('/account/confirm');
   };
-
-  const missingChecks = tried && !(isOldEnough && acceptsPolicy);
 
   return (
     <FormScreen
@@ -58,25 +51,25 @@ export function SignUpScreen() {
       error={
         failure !== null
           ? PROBLEM_MESSAGES[failure.problem]
-          : missingChecks
-            ? 'Marca las dos casillas para crear la cuenta.'
+          : tried && !acceptsPolicy
+            ? 'Debes aceptar la política de privacidad.'
             : null
       }
       actions={
         <PushButton
           tone="secondary"
-          label={busy ? 'Creando…' : 'Crear cuenta'}
+          label="Crear cuenta"
+          busy={busy}
+          busyLabel="Creando"
           fullWidth
           yieldsToScroll
-          disabled={busy}
           onPress={submit}
         />
       }
     >
       <TextField
         label="Correo"
-        hint="Te enviaremos un código para confirmarlo."
-        error={tried && !isValidEmail(cleanEmail) ? 'Escribe un correo válido.' : null}
+        error={shows(email) && !isValidEmail(cleanEmail) ? 'Escribe un correo válido.' : null}
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
@@ -85,8 +78,7 @@ export function SignUpScreen() {
       />
       <TextField
         label="Nombre de usuario"
-        hint="Letras sin tilde, números, punto y guion bajo."
-        error={tried && wrongUsername !== null ? USERNAME_MESSAGES[wrongUsername] : null}
+        error={shows(username) && wrongUsername !== null ? USERNAME_MESSAGES[wrongUsername] : null}
         value={username}
         onChangeText={setUsername}
         maxLength={USERNAME_MAX_LENGTH}
@@ -95,8 +87,7 @@ export function SignUpScreen() {
       />
       <TextField
         label="Contraseña"
-        hint={`Al menos ${PASSWORD_MIN_LENGTH} caracteres.`}
-        error={tried && wrongPassword !== null ? PASSWORD_MESSAGES[wrongPassword] : null}
+        error={shows(password) && wrongPassword !== null ? PASSWORD_MESSAGES[wrongPassword] : null}
         password
         value={password}
         onChangeText={setPassword}
@@ -104,25 +95,11 @@ export function SignUpScreen() {
         textContentType="newPassword"
       />
       <CheckRow
-        label="Tengo 14 años o más"
-        checked={isOldEnough}
-        onChange={setIsOldEnough}
-        hasError={tried && !isOldEnough}
-      />
-      <CheckRow
-        label="Acepto la política de privacidad"
+        label="Acepto la"
+        link={{ text: 'política de privacidad', onPress: () => router.push('/privacidad') }}
         checked={acceptsPolicy}
         onChange={setAcceptsPolicy}
         hasError={tried && !acceptsPolicy}
-      />
-      <PushButton
-        variant="selectable"
-        size="compact"
-        label="Leer la política de privacidad"
-        icon="open-in-new"
-        iconPlacement="start"
-        yieldsToScroll
-        onPress={() => Linking.openURL(PRIVACY_POLICY_URL)}
       />
     </FormScreen>
   );
