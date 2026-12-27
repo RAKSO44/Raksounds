@@ -172,7 +172,9 @@ texto ni animar escala. La lógica musical va en `domain/`; `music-theory/` y
 Si no se pudo abrir el navegador, se dice; no se da por revisado. El sonido, la vibración
 y el arrastre real los prueba el usuario en el teléfono.
 
-## 8. Documentar y entregar
+## 8. Entregar y, solo si el usuario lo pide, documentar
+
+Los dos primeros puntos se hacen **solo cuando el usuario pida actualizar la documentación**.
 
 - `docs/roadmap/etapa-N/modulo-N.md` (misma forma que `modulo-6.md`): estado, hojas o
   tabla de ejercicios, qué dice la investigación **con enlaces**, decisiones con su fecha
@@ -183,5 +185,4 @@ y el arrastre real los prueba el usuario en el teléfono.
   teléfono**. Después de la teoría, decir que sigue la práctica, sin empezarla.
 - Commit, ramas y APK, solo cuando los pida.
 
-Mientras se pule, cada cambio que pida se anota en el documento del módulo. Si la
-corrección vale para **todos** los módulos, se propone añadirla a esta skill.
+Si una corrección vale para **todos** los módulos, se propone añadirla a esta skill.

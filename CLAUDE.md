@@ -37,7 +37,8 @@ están en `docs/features/account.md` y `docs/base-de-datos/cuenta.md`.
 ## Qué hace cada sección (especificación en `docs/features/`)
 
 Las reglas de negocio de cada sección viven en su documento; léelo antes de
-tocarla y actualízalo cuando se tome una decisión nueva:
+tocarla. La documentación (`docs/`, el manual, los README y `.claude/rules/`) se
+actualiza **solo cuando el usuario lo pida**, nunca por iniciativa propia:
 
 - **Home** (`docs/features/home.md`): ruta por etapas; cada módulo es un círculo
   que se estira hasta una tarjeta con Teoría y Ejercicios. **Nada se bloquea**:
@@ -56,9 +57,9 @@ tocarla y actualízalo cuando se tome una decisión nueva:
 ## Manual (`docs/manual/`)
 
 Documentación general en HTML (la app, arquitectura, base de datos, API y
-desarrollo), que se abre con `index.html`. Al cambiar una pantalla, un módulo, una
-tabla, un endpoint o un comando, se actualiza su página y la fecha del pie. Da la
-visión general, en palabras sencillas; el detalle sigue en `docs/`.
+desarrollo), que se abre con `index.html`. Se actualiza solo cuando el usuario lo pida
+(la página y la fecha del pie). Da la visión general, en palabras sencillas; el detalle
+sigue en `docs/`.
 
 ## Arquitectura — REGLA DE ORO
 

@@ -52,8 +52,8 @@ la sección Ejercicios se enlaza en `exerciseGuide.ts`.
 - Ninguna mecánica nueva sin justificación pedagógica. Si falta una decisión
   pedagógica importante, **preguntar antes de asumirla**.
 - La lista de ejercicios propuestos por módulo no es definitiva. Las decisiones
-  tomadas durante el desarrollo prevalecen sobre el documento; cuando se tome
-  una, documentarla en `docs/roadmap/` (p. ej. un archivo por módulo).
+  tomadas durante el desarrollo prevalecen sobre el documento; se
+  documentan en `docs/roadmap/` (un archivo por módulo) solo cuando el usuario lo pida.
 
 ## Flujo por módulo
 

@@ -44,6 +44,8 @@ suelto en un feature).
   pregunta que hay que responder.
 - **`TextField`** y **`CheckRow`** — campo de texto (nombre siempre visible, ayuda o
   error debajo, ojo para la contraseña) y casilla. Todo formulario va con ellos.
+- **`TextLink`** — acción de texto sin relieve, para lo menos importante que acompaña a
+  un botón principal ("Crear cuenta" bajo "Iniciar sesión" en Perfil).
 - **`ConfirmDialog`** — diálogo modal para una acción que se pierde si se hace
   sin querer (abandonar una ronda). Dos `PushButton`: el destructivo en rojo
   (`solid`) y el de quedarse como `selectable` neutro. Sin `cancelLabel` es un
@@ -53,7 +55,7 @@ aún no existen).
   `onBack` muestra una flecha de volver a la izquierda del título; con `action`,
   un ícono a la derecha (el engranaje de Configuración en Librería).
 - **`AppIcons`** (`MapIcon`, `BookIcon`, `HeadphonesIcon`, `GearIcon`,
-  `ProfileIcon`, `CompassIcon`: la guía hacia la ruta, nunca un "?") y
+  `ProfileIcon` (plano, sin relieve), `CompassIcon`: la guía hacia la ruta, nunca un "?") y
   **`XpMedal`** — íconos PROPIOS en SVG para pestañas, cabeceras, Configuración
   y experiencia. Formas llenas y redondas, dos tonos del mismo color y un solo
   detalle; minimalistas con carácter, ni infantiles ni recargados. Los símbolos
