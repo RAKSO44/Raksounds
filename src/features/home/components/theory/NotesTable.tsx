@@ -3,11 +3,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { NOTE_LETTERS, NOTE_NAMES, noteClip } from '@/domain/lessons';
-import { PushButton } from '@/shared/design-system';
+import { PushButton, useTooltip } from '@/shared/design-system';
 import { borders, iconSizes, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { useClipPlayer } from '../../hooks/useClipPlayer';
-import { useTooltip } from './TooltipHost';
 
 /** Las columnas de la tabla y lo que explica cada título al tocarlo. */
 const COLUMNS = [

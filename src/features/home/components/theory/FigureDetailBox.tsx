@@ -3,12 +3,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { figureById, FigureId } from '@/domain/rhythm';
+import { useTooltip } from '@/shared/design-system';
 import { borders, motion, radii, spacing, typography, useTheme } from '@/shared/theme';
 
 import { DetailBlock, FIGURE_DETAILS } from './figureDetails';
 import { FigurePortion } from './FigurePortion';
 import { RichText } from './RichText';
-import { useTooltip } from './TooltipHost';
 
 /**
  * Recuadro discontinuo bajo la tabla de figuras: invita a elegir una y,

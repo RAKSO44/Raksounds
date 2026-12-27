@@ -11,6 +11,8 @@ interface SectionCardProps {
   title: string;
   /** Control alineado a la derecha, a la altura del título (p. ej. un toggle). */
   headerRight?: ReactNode;
+  /** Menos aire: para una pantalla con varias tarjetas cortas. */
+  compact?: boolean;
   children?: ReactNode;
 }
 
@@ -19,11 +21,23 @@ interface SectionCardProps {
  * altura del título (`headerRight`) o contenido debajo (`children`). Agrupa
  * ajustes o bloques de información relacionados como en la referencia visual.
  */
-export function SectionCard({ icon, title, headerRight, children }: SectionCardProps) {
+export function SectionCard({
+  icon,
+  title,
+  headerRight,
+  compact = false,
+  children,
+}: SectionCardProps) {
   const { colors } = useTheme();
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View
+      style={[
+        styles.card,
+        compact && styles.compact,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+      ]}
+    >
       <View style={styles.header}>
         <MaterialCommunityIcons name={icon} size={iconSizes.md} color={colors.textPrimary} />
         <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
@@ -42,6 +56,10 @@ const styles = StyleSheet.create({
     // y al contenido, y la pantalla se leía apretada.
     padding: spacing.lg,
     gap: spacing.lg,
+  },
+  compact: {
+    padding: spacing.md,
+    gap: spacing.md,
   },
   header: {
     flexDirection: 'row',

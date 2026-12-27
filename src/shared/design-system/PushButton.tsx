@@ -1,11 +1,12 @@
 import { ComponentProps, ReactNode, useCallback, useMemo } from 'react';
-import { StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { Platform, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { hapticPressIn } from '@/shared/haptics';
 
+import { Spinner } from './Spinner';
 import { createPressGesture, SCROLL_TOUCH_ACTION } from './pressGesture';
 import {
   controls,
@@ -101,6 +102,13 @@ interface PushButtonProps {
    */
   disabled?: boolean;
   /**
+   * Está guardando o enviando: no se puede pulsar, pero no se apaga como un
+   * `disabled`. Se queda en su tono, más hondo y sin labio, con las barras de carga.
+   */
+  busy?: boolean;
+  /** Texto mientras está `busy` ("Guardando"). */
+  busyLabel?: string;
+  /**
    * `center` apila label y sublabel (teclas, opciones). `spread` los reparte en
    * una fila —label a la izquierda, sublabel a la derecha—, que es la forma de
    * una fila de nivel ("NIVEL 1" / "8ª justa y 5ª justa").
@@ -157,9 +165,9 @@ interface PushButtonProps {
  * pulsación simultánea de varias notas funciona.
  */
 export function PushButton({
-  label,
-  sublabel,
-  icon,
+  label: restLabel,
+  sublabel: restSublabel,
+  icon: restIcon,
   glyph,
   trailing,
   onPress,
@@ -169,6 +177,8 @@ export function PushButton({
   tone = 'brand',
   selected = false,
   disabled = false,
+  busy = false,
+  busyLabel,
   align = 'center',
   size = 'regular',
   iconPlacement = 'above',
@@ -183,6 +193,10 @@ export function PushButton({
 }: PushButtonProps) {
   const { colors } = useTheme();
   const translateY = useSharedValue(0);
+  const label = busy ? (busyLabel ?? restLabel) : restLabel;
+  const sublabel = busy ? undefined : restSublabel;
+  const icon = busy ? undefined : restIcon;
+  const isOff = disabled || busy;
 
   const faceAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
@@ -208,41 +222,45 @@ export function PushButton({
     () =>
       createPressGesture({
         yieldsToScroll,
-        enabled: !disabled,
+        enabled: !isOff,
         onPressIn: handlePressIn,
         onPress,
         onPressOut: handlePressOut,
       }),
-    [yieldsToScroll, handlePressIn, handlePressOut, onPress, disabled],
+    [yieldsToScroll, handlePressIn, handlePressOut, onPress, isOff],
   );
 
-  const iconStart = iconPlacement === 'start';
+  const iconStart = busy || iconPlacement === 'start';
   const hasText = (label != null && label !== '') || sublabel != null;
-  const isSolid = variant === 'solid';
+  const isSolid = busy || variant === 'solid';
   const isSelected = variant === 'selectable' && selected;
   const toneColors = resolveTone(tone, colors);
 
   // Un botón deshabilitado no es un botón atenuado: pierde el color, el relieve
   // y el gesto, como el "Continuar" de Duolingo antes de elegir respuesta.
-  const faceColor = disabled
-    ? colors.disabledSurface
-    : isSolid
-      ? toneColors.face
-      : isSelected
-        ? toneColors.tint
-        : colors.surface;
-  const lipColor = disabled
-    ? colors.disabledSurface
-    : isSolid || isSelected
-      ? toneColors.lip
-      : colors.surfaceShadow;
-  const labelColor = disabled
-    ? colors.disabledText
-    : isSolid
-      ? toneColors.onFace
-      : isSelected
-        ? toneColors.text
-        : colors.textPrimary;
+  const faceColor = busy
+    ? toneColors.lip
+    : disabled
+      ? colors.disabledSurface
+      : isSolid
+        ? toneColors.face
+        : isSelected
+          ? toneColors.tint
+          : colors.surface;
+  const lipColor =
+    disabled && !busy
+      ? colors.disabledSurface
+      : isSolid || isSelected
+        ? toneColors.lip
+        : colors.surfaceShadow;
+  const labelColor =
+    disabled && !busy
+      ? colors.disabledText
+      : isSolid
+        ? toneColors.onFace
+        : isSelected
+          ? toneColors.text
+          : colors.textPrimary;
   const sublabelColor = disabled
     ? colors.disabledText
     : isSolid
@@ -265,12 +283,16 @@ export function PushButton({
       <View
         accessible
         accessibilityRole="button"
-        accessibilityState={{ selected: variant === 'selectable' ? selected : undefined, disabled }}
+        accessibilityState={{
+          selected: variant === 'selectable' ? selected : undefined,
+          disabled: isOff,
+          busy,
+        }}
         accessibilityLabel={accessibilityLabel ?? label}
         // El lector de pantalla no distingue press-in de press-out: activar
         // equivale a un tap completo (pulsar y soltar).
         onAccessibilityTap={() => {
-          if (disabled) return;
+          if (isOff) return;
           onPressIn?.();
           onPress?.();
           onPressOut?.();
@@ -304,9 +326,11 @@ export function PushButton({
             },
             iconStart && styles.faceRow,
             { backgroundColor: faceColor, borderColor, borderWidth: isSolid ? 0 : 2 },
+            busy && styles.faceSunk,
             faceAnimatedStyle,
           ]}
         >
+          {busy && <Spinner color={labelColor} />}
           {icon != null && (
             <MaterialCommunityIcons name={icon} size={iconSizes.lg} color={labelColor} />
           )}
@@ -318,12 +342,20 @@ export function PushButton({
               style={[
                 styles.texts,
                 iconStart && styles.textsStart,
-                iconStart && fullWidth && styles.textsGrow,
+                iconStart && fullWidth && !busy && styles.textsGrow,
                 align === 'spread' && styles.textsSpread,
               ]}
             >
               {label != null && label !== '' && (
-                <Text style={[typography.chip, styles.label, labelStyle, { color: labelColor }]}>
+                <Text
+                  style={[
+                    typography.chip,
+                    styles.label,
+                    busy && styles.busyLabel,
+                    labelStyle,
+                    { color: labelColor },
+                  ]}
+                >
                   {label}
                 </Text>
               )}
@@ -467,6 +499,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.xs,
   },
+  // Ocupado se queda hundido: la cara ocupa el sitio del labio. Si asomara, al ser del
+  // mismo color el botón parecería más alto y el texto, subido.
+  faceSunk: {
+    marginTop: elevation.buttonLip,
+    marginBottom: 0,
+  },
   faceRow: {
     flexDirection: 'row',
     gap: spacing.md,
@@ -506,6 +544,10 @@ const styles = StyleSheet.create({
   },
   label: {
     textAlign: 'center',
+  },
+  // Junto al dibujo de carga se nota que el texto no está en el centro.
+  busyLabel: {
+    top: Platform.OS === 'android' ? controls.androidTextDrop : 0,
   },
   sublabel: {
     ...typography.caption,

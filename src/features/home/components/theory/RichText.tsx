@@ -2,6 +2,7 @@ import { ReactNode, useId, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { beamedGlyph, figureById, FigureGlyph as Glyph, FigureId } from '@/domain/rhythm';
+import { TipIcon, useOptionalTooltip, useTooltip } from '@/shared/design-system';
 import {
   borders,
   controls,
@@ -14,7 +15,6 @@ import {
 
 import { glyphOf, GlyphSvg } from '../notation/FigureGlyph';
 import { Apple } from './Apple';
-import { TipIcon, useOptionalTooltip, useTooltip } from './TooltipHost';
 
 /**
  * Un trozo de un párrafo de teoría: texto llano o una palabra destacada.

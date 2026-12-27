@@ -142,23 +142,65 @@ export function CompassIcon({ size = controls.appIconSize }: AppIconProps) {
   );
 }
 
-/** El perfil: una persona. */
+const STAT_BARS = [
+  { x: 4, top: 22 },
+  { x: 15.5, top: 13 },
+  { x: 27, top: 4 },
+] as const;
+const STAT_BAR_BOTTOM = 34;
+
+/** Las estadísticas: tres barras que suben, con su labio. */
+export function StatsIcon({ size = controls.appIconSize }: AppIconProps) {
+  const { colors } = useTheme();
+  return (
+    <Svg width={size} height={size} viewBox={`0 0 ${VIEW} ${VIEW}`}>
+      {STAT_BARS.map(({ x, top }) => (
+        <G key={x}>
+          <Rect
+            x={x}
+            y={top + 2.5}
+            width={9}
+            height={STAT_BAR_BOTTOM - top}
+            rx={3.5}
+            fill={colors.brandShadow}
+          />
+          <Rect
+            x={x}
+            y={top}
+            width={9}
+            height={STAT_BAR_BOTTOM - top}
+            rx={3.5}
+            fill={colors.brand}
+          />
+          <Rect
+            x={x + 2}
+            y={top + 3}
+            width={2.5}
+            height={5}
+            rx={1.25}
+            fill={colors.progressShine}
+          />
+        </G>
+      ))}
+    </Svg>
+  );
+}
+
+/** El perfil: una persona. Plana, sin el segundo tono de los demás (pedido del usuario). */
 export function ProfileIcon({ size = controls.appIconSize }: AppIconProps) {
   const { colors } = useTheme();
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${VIEW} ${VIEW}`}>
-      <Path d="M5 36 V34 A15 12 0 0 1 35 34 V36 Z" fill={colors.accentShadow} />
       <Path
-        d="M5 33 A15 11 0 0 1 35 33 Z"
+        d="M5 35 A15 11 0 0 1 35 35 Z"
         fill={colors.accent}
         stroke={colors.accent}
         strokeWidth={2}
         strokeLinejoin="round"
       />
-      <Circle cx={20} cy={13} r={9.5} fill={colors.accentShadow} />
-      <Circle cx={20} cy={11.5} r={9.5} fill={colors.accent} />
+      <Circle cx={20} cy={12} r={9.5} fill={colors.accent} />
       <Path
-        d="M16 13 A4.5 4.5 0 0 0 24 13"
+        d="M16 13.5 A4.5 4.5 0 0 0 24 13.5"
         stroke={colors.textOnBrand}
         strokeWidth={2.4}
         strokeLinecap="round"

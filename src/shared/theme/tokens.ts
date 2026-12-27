@@ -26,6 +26,7 @@ export const radii = {
 export const borders = {
   thin: 1,
   regular: 2,
+  thick: 3,
 } as const;
 
 /** Lado de los íconos. */
@@ -44,6 +45,8 @@ export const elevation = {
   buttonLip: 4,
   /** Labio de los nodos de la ruta del Home: más grueso, para que su color se lea. */
   nodeLip: 6,
+  /** Labio de la ficha con el número de una parte. */
+  badgeLip: 3,
 } as const;
 
 /** Medidas de controles que se repiten entre pantallas de ejercicios. */
@@ -58,6 +61,26 @@ export const controls = {
   progressShineHeight: 5,
   /** Separación del brillo respecto al borde superior del relleno. */
   progressShineInset: 3,
+  /** Barras de carga de un botón: las del micrófono, en pequeño. */
+  loadingBarWidth: 5,
+  loadingBarGap: 3,
+  loadingBarMinHeight: 6,
+  loadingBarMaxHeight: 22,
+  /** Interruptor: la pista y su ficha. */
+  toggleWidth: 56,
+  toggleHeight: 30,
+  toggleThumbWidth: 26,
+  /** Ficha con el número de una parte (la política, las guías). */
+  numberBadgeSize: 32,
+  /** Punto de una enumeración. */
+  bulletSize: 7,
+  /** Ícono de la sección que encabeza su guía. */
+  guideIconSize: 72,
+  /** Flecha de las guías: su caja, su trazo y lo que dista la punta del borde. */
+  guideArrowWidth: 48,
+  guideArrowHeight: 36,
+  guideArrowStroke: 3,
+  guideArrowTipInset: 10,
   /** Padding vertical de la cara de un botón compacto (la acción principal). */
   compactButtonPaddingY: 10,
   /** Diámetro del disco con el icono de la hoja de corrección. */
@@ -163,6 +186,8 @@ export const controls = {
    * (g, p, q) y nada lo ocupa. Se baja la mitad de ese hueco.
    */
   capsLabelDrop: 3,
+  /** Android reserva más aire bajo la letra que encima: lo que baja el texto para quedar centrado. */
+  androidTextDrop: 1.5,
   /**
    * Metrónomo de la práctica: ancho del dibujo (el alto sale de su forma,
    * ~1,24 × el ancho) y el factor de los que se comparan lado a lado.
@@ -323,6 +348,12 @@ export const controls = {
 
 /** Duraciones (ms) de las animaciones. Cortas y directas, nunca rebotes. */
 export const motion = {
+  /** Las barras de "Guardando" suben y bajan una vez. */
+  loadingCycle: 1800,
+  /** La ficha de un interruptor cruza al otro lado. */
+  toggle: 140,
+  /** La voz de muestra de la guía de Ejercicios: cada subida o bajada. */
+  demoVoice: 420,
   /** Fundido de entrada de un elemento nuevo. */
   enter: 220,
   /** Salida / transición de layout. */
@@ -462,6 +493,8 @@ export const typography = {
   heroValue: { fontSize: 52, fontFamily: fonts.extrabold },
   /** Texto corrido de la teoría: legible, con aire entre líneas. */
   body: { fontSize: 17, lineHeight: 26, fontFamily: fonts.medium },
+  /** Texto de un documento largo (la política de privacidad). */
+  document: { fontSize: 16, lineHeight: 25, fontFamily: fonts.medium },
   /** Lo que se escribe en un campo: sin `lineHeight`, que descentra el texto en Android. */
   input: { fontSize: 17, fontFamily: fonts.medium },
   caption: { fontSize: 12, fontFamily: fonts.semibold },

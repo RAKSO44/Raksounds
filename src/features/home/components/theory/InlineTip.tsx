@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { TipCard, TipText, useTooltip } from '@/shared/design-system';
 import { controls, easeOut, motion, spacing } from '@/shared/theme';
-
-import { TipCard, TipText, useTooltip } from './TooltipHost';
 
 interface InlineTipProps {
   /** La clave con la que se abre (`toggle(key, …, { inline: true })`). */

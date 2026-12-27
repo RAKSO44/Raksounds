@@ -128,6 +128,10 @@ export interface ThemeColors {
   warningTint: string;
   warningText: string;
 
+  /** Pista de un interruptor apagado y su labio. */
+  toggleOff: string;
+  toggleOffShadow: string;
+
   /** Cara de un botón deshabilitado (gris plano, sin relieve). */
   disabledSurface: string;
   /** Texto de un botón deshabilitado. */
@@ -315,6 +319,9 @@ export const lightColors: ThemeColors = {
   warningTint: palette.yellowTintLight,
   warningText: palette.yellowTextLight,
 
+  toggleOff: palette.swan,
+  toggleOffShadow: palette.swanShadow,
+
   disabledSurface: palette.swan,
   disabledText: palette.hare,
   progressTrack: palette.swan,
@@ -466,6 +473,9 @@ export const darkColors: ThemeColors = {
   warningShadow: palette.yellowShadow,
   warningTint: palette.yellowTintDark,
   warningText: palette.yellowTextDark,
+
+  toggleOff: palette.steel,
+  toggleOffShadow: palette.slateEdge,
 
   disabledSurface: palette.steel,
   disabledText: palette.dim,

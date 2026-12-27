@@ -41,6 +41,7 @@ module.exports = {
   useSharedValue: (initial) => ({ value: initial }),
   useAnimatedStyle: () => ({}),
   useAnimatedProps: () => ({}),
+  withRepeat: (value) => value,
   // La animación "termina" al instante: su callback de fin corre ya.
   withTiming: (toValue, _config, callback) => {
     callback?.(true);

@@ -24,3 +24,5 @@ un control nuevo, reutiliza estos:
   volumen de la voz al escuchar, y gris hundido con puntos al deshabilitarse.
   Mismo relieve y háptica que `PushButton`; el volumen llega como `SharedValue`
   para que las barras se muevan sin repintar React.
+- **`TextLink`** — acción de texto, sin relieve, por debajo de un `PushButton` ("Crear
+  cuenta" en Perfil).

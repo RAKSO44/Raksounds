@@ -1,5 +1,5 @@
 import { ReactNode, useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,10 +15,15 @@ export interface HeaderAction {
   onPress: () => void;
 }
 
+/** Lo que hace el ícono y el título al tocarlos. */
+export type HeaderTitleAction = Omit<HeaderAction, 'icon'>;
+
 interface HeaderProps {
   /** Ícono propio de la sección, junto al título. Solo en las pestañas. */
   icon?: ReactNode;
   title: string;
+  /** Si se pasa, el ícono y el título se pueden tocar (el perfil abre su edición). */
+  titleAction?: HeaderTitleAction;
   /** Si se pasa, la cabecera muestra una flecha de volver a su izquierda. */
   onBack?: () => void;
   /** Acción opcional pegada a la derecha. */
@@ -27,18 +32,56 @@ interface HeaderProps {
   children?: ReactNode;
 }
 
+interface HeaderButtonProps extends HeaderTitleAction {
+  style: StyleProp<ViewStyle>;
+  children: ReactNode;
+}
+
+/** Algo de la cabecera que se toca: baja un poco mientras se pulsa. */
+function HeaderButton({ accessibilityLabel, onPress, style, children }: HeaderButtonProps) {
+  const pressed = useSharedValue(0);
+  const pressedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: pressed.value * controls.iconPressDrop }],
+  }));
+  const gesture = useMemo(
+    () =>
+      Gesture.Tap()
+        .runOnJS(true)
+        // Vibra al tocar, no al soltar: así se siente como un botón.
+        .onBegin(() => {
+          // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
+          pressed.value = 1;
+          hapticPressIn();
+        })
+        .onEnd(() => onPress())
+        .onFinalize(() => {
+          // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
+          pressed.value = 0;
+        }),
+    [onPress, pressed],
+  );
+  return (
+    <GestureDetector gesture={gesture}>
+      <Animated.View
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        style={[style, pressedStyle]}
+      >
+        {children}
+      </Animated.View>
+    </GestureDetector>
+  );
+}
+
 /**
  * Cabecera de marca (morada). Pinta también el área de la barra de estado
  * (inset superior) para que el sistema operativo no "choque" con el contenido
  * y la status bar quede del mismo color que la cabecera.
  */
-export function Header({ icon, title, onBack, action, children }: HeaderProps) {
+export function Header({ icon, title, titleAction, onBack, action, children }: HeaderProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const pressed = useSharedValue(0);
-  const actionStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: pressed.value * controls.iconPressDrop }],
-  }));
 
   // Como en el resto de controles, el gesto va con gesture-handler y no con
   // Pressable (ver PushButton).
@@ -53,22 +96,11 @@ export function Header({ icon, title, onBack, action, children }: HeaderProps) {
     [onBack],
   );
 
-  const actionGesture = useMemo(
-    () =>
-      Gesture.Tap()
-        .runOnJS(true)
-        // Vibra al tocar, no al soltar: así se siente como un botón.
-        .onBegin(() => {
-          // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
-          pressed.value = 1;
-          hapticPressIn();
-        })
-        .onEnd(() => action?.onPress())
-        .onFinalize(() => {
-          // eslint-disable-next-line react-hooks/immutability -- mutar .value es la API de shared values de reanimated
-          pressed.value = 0;
-        }),
-    [action, pressed],
+  const heading = (
+    <>
+      {icon}
+      <Text style={[styles.title, { color: colors.textOnBrand }]}>{title}</Text>
+    </>
   );
 
   return (
@@ -85,20 +117,22 @@ export function Header({ icon, title, onBack, action, children }: HeaderProps) {
             </View>
           </GestureDetector>
         )}
-        {icon}
-        <Text style={[styles.title, { color: colors.textOnBrand }]}>{title}</Text>
+        {titleAction == null ? (
+          heading
+        ) : (
+          <HeaderButton {...titleAction} style={styles.heading}>
+            {heading}
+          </HeaderButton>
+        )}
         {children}
         {action != null && (
-          <GestureDetector gesture={actionGesture}>
-            <Animated.View
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel={action.accessibilityLabel}
-              style={[styles.action, actionStyle]}
-            >
-              {action.icon}
-            </Animated.View>
-          </GestureDetector>
+          <HeaderButton
+            accessibilityLabel={action.accessibilityLabel}
+            onPress={action.onPress}
+            style={styles.action}
+          >
+            {action.icon}
+          </HeaderButton>
         )}
       </View>
     </View>
@@ -110,11 +144,18 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   bar: {
-    height: controls.headerHeight,
+    // Mínimo y no fijo: un nombre largo ocupa dos líneas, nunca se corta.
+    minHeight: controls.headerHeight,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     paddingHorizontal: spacing.md,
+  },
+  heading: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
   title: {
     ...typography.headerTitle,

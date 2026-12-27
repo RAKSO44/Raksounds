@@ -5,7 +5,7 @@ import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
 import { ActivityRef } from '@/domain/experience';
 import { moduleById, ModuleId } from '@/domain/lessons';
-import { ConfirmDialog, Header } from '@/shared/design-system';
+import { ConfirmDialog, Header, TooltipHost } from '@/shared/design-system';
 import { recordActivity } from '@/shared/experience';
 import { useBackGesture, useScreenRouter } from '@/shared/navigation';
 import { controls, motion, spacing, useTheme } from '@/shared/theme';
@@ -13,7 +13,6 @@ import { useActivityLog } from '@/shared/usage';
 
 import { TheoryPager } from '../components/theory/TheoryPager';
 import { THEORY_PAGES } from '../components/theory/theoryPages';
-import { TooltipHost } from '../components/theory/TooltipHost';
 import { useRevealScroll } from '@/shared/scroll';
 import { useLessonProgressStore } from '@/shared/lesson-progress';
 
