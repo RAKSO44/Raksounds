@@ -6,6 +6,7 @@ import { useSettingsStore } from '@/shared/settings';
 import { ThemeProvider } from '@/shared/theme';
 import { storedUsage } from '@/shared/usage';
 
+import { LibraryGuideScreen } from '../LibraryGuideScreen';
 import { LibraryScreen } from '../LibraryScreen';
 
 const mockPush = jest.fn();
@@ -65,6 +66,20 @@ describe('LibraryScreen', () => {
     await renderScreen();
     await user.press(screen.getByLabelText('Configuración'));
     expect(mockPush).toHaveBeenCalledWith('/settings');
+  });
+
+  it('la cabecera abre su guía', async () => {
+    await renderScreen();
+    await userEvent.press(screen.getByLabelText('Cómo funciona la Librería'));
+    expect(mockPush).toHaveBeenCalledWith('/guide/library');
+  });
+
+  it('la guía suena, pero no cuenta como práctica', async () => {
+    const before = JSON.stringify(storedUsage('scale'));
+    await render(<LibraryGuideScreen />, { wrapper: Providers });
+    await userEvent.press(screen.getByLabelText('Nota E'));
+    expect(mockNoteOn).toHaveBeenCalledWith(64);
+    expect(JSON.stringify(storedUsage('scale'))).toBe(before);
   });
 
   it('muestra por defecto la escala de C mayor', async () => {

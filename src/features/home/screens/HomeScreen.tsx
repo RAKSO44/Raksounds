@@ -143,7 +143,14 @@ export function HomeScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <Header icon={<MapIcon />} title="Ruta">
+      <Header
+        icon={<MapIcon />}
+        title="Ruta"
+        titleAction={{
+          accessibilityLabel: 'Cómo funciona la Ruta',
+          onPress: () => router.push('/guide/path'),
+        }}
+      >
         <XpTotal showGain />
       </Header>
       <View style={styles.body} onLayout={onViewportLayout}>

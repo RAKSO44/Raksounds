@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BookIcon, Header } from '@/shared/design-system';
-import { useSettingsAction } from '@/shared/navigation';
+import { useScreenRouter, useSettingsAction } from '@/shared/navigation';
 import { useRevealScroll } from '@/shared/scroll';
 import { useSettingsStore } from '@/shared/settings';
 import { spacing, typography, useTheme } from '@/shared/theme';
@@ -18,6 +18,7 @@ import { useScalePlayer } from '../hooks/useScalePlayer';
 
 export function LibraryScreen() {
   const { colors } = useTheme();
+  const router = useScreenRouter();
   const settings = useSettingsAction();
   const {
     root,
@@ -41,7 +42,15 @@ export function LibraryScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header icon={<BookIcon />} title="Librería" action={settings} />
+      <Header
+        icon={<BookIcon />}
+        title="Librería"
+        titleAction={{
+          accessibilityLabel: 'Cómo funciona la Librería',
+          onPress: () => router.push('/guide/library'),
+        }}
+        action={settings}
+      />
 
       <ScrollView
         ref={scrollRef}

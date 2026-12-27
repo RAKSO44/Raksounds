@@ -8,7 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useProgressSync } from '@/features/profile';
-import { SheetHost, useGhostClickGuard } from '@/shared/design-system';
+import { SheetHost, useAutofillStyle, useGhostClickGuard } from '@/shared/design-system';
 import { ThemeProvider, useTheme } from '@/shared/theme';
 import { useSessionTracking } from '@/shared/usage';
 
@@ -22,6 +22,7 @@ export const unstable_settings = { anchor: '(tabs)' };
 function ThemedApp() {
   const { colors } = useTheme();
   useGhostClickGuard();
+  useAutofillStyle();
   useSessionTracking();
   useProgressSync();
 
@@ -47,6 +48,11 @@ function ThemedApp() {
             con la flecha de la cabecera. */}
         <Stack.Screen name="settings" />
         <Stack.Screen name="credits" />
+        <Stack.Screen name="privacidad" />
+        {/* Qué es cada sección, al tocar su cabecera. */}
+        <Stack.Screen name="guide/path" />
+        <Stack.Screen name="guide/exercises" />
+        <Stack.Screen name="guide/library" />
         {/* La cuenta, desde Perfil. */}
         <Stack.Screen name="account/sign-in" />
         <Stack.Screen name="account/sign-up" />

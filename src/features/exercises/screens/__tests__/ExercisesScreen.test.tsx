@@ -6,6 +6,7 @@ import { MicrophonePermission } from '@/domain/audio';
 import { useLessonProgressStore, usePracticeGuideStore } from '@/shared/lesson-progress';
 import { ThemeProvider } from '@/shared/theme';
 
+import { ExercisesGuideScreen } from '../ExercisesGuideScreen';
 import { ExercisesScreen } from '../ExercisesScreen';
 
 const mockPush = jest.fn();
@@ -113,5 +114,22 @@ describe('ExercisesScreen', () => {
       pathname: '/exercise/levels',
       params: { mode: 'singInterval' },
     });
+  });
+});
+
+describe('la guía', () => {
+  it('se abre desde la cabecera', async () => {
+    await render(<ExercisesScreen />, { wrapper: Providers });
+    await userEvent.press(screen.getByLabelText('Cómo funcionan los Ejercicios'));
+    expect(mockPush).toHaveBeenCalledWith('/guide/exercises');
+  });
+
+  it('corrige el ejercicio de muestra al elegir y no pide el micrófono', async () => {
+    await render(<ExercisesGuideScreen />, { wrapper: Providers });
+    expect(screen.getByLabelText('Nota a adivinar')).toBeOnTheScreen();
+    expect(screen.getByText('?')).toBeOnTheScreen();
+    await userEvent.press(screen.getByLabelText('3ª mayor'));
+    expect(screen.queryByText('?')).toBeNull();
+    expect(mockRequestPermission).not.toHaveBeenCalled();
   });
 });

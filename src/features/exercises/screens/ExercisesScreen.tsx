@@ -41,7 +41,14 @@ export function ExercisesScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <Header icon={<HeadphonesIcon />} title="Ejercicios">
+      <Header
+        icon={<HeadphonesIcon />}
+        title="Ejercicios"
+        titleAction={{
+          accessibilityLabel: 'Cómo funcionan los Ejercicios',
+          onPress: () => router.push('/guide/exercises'),
+        }}
+      >
         <XpTotal />
       </Header>
 

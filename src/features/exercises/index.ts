@@ -4,3 +4,4 @@ export * from './screens/ExerciseRoundScreen';
 export * from './screens/RoundSummaryScreen';
 export * from './screens/SingingRoundScreen';
 export * from './screens/SingingSummaryScreen';
+export * from './screens/ExercisesGuideScreen';

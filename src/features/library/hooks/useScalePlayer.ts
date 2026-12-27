@@ -51,7 +51,12 @@ export interface ScalePlayer {
   releaseKey: (midi: number) => void;
 }
 
-export function useScalePlayer(): ScalePlayer {
+interface ScalePlayerOptions {
+  /** Anota en el uso las escalas que se tocan. */
+  recordsUsage?: boolean;
+}
+
+export function useScalePlayer({ recordsUsage = true }: ScalePlayerOptions = {}): ScalePlayer {
   const [root, setRoot] = useState<NoteName>(CHROMATIC_ROOTS[0]);
   const [scaleType, setScaleType] = useState<ScaleType>('major');
   const ready = useLoaded(pianoPlayer);
@@ -75,9 +80,9 @@ export function useScalePlayer(): ScalePlayer {
     (id: string, midi: number) => {
       if (!ready) return;
       hold(id, [midi]);
-      recordScaleNote(scaleType, root);
+      if (recordsUsage) recordScaleNote(scaleType, root);
     },
-    [ready, hold, scaleType, root],
+    [ready, hold, recordsUsage, scaleType, root],
   );
 
   const pressDegree = useCallback(
